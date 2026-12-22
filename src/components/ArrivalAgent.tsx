@@ -31,7 +31,8 @@ export default function ArrivalAgent() {
   const now = useNow(30)
   if (!gps) return null
   const trip=tripStatus(now)
-  if (focus && walkById(focus)?.day.n!==trip.day?.n) return null
+  // a walk belongs to a plan (cid), not to a calendar position: they differ when days 2 and 3 are swapped
+  if (focus && walkById(focus)?.day.n !== (trip.day?.cid ?? trip.day?.n)) return null
   let walkId = focus
   if (!walkId) {
     const st = tripStatus(now)

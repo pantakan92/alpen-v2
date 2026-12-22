@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Banknote, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon } from 'lucide-react'
+import { Banknote, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon } from 'lucide-react'
 import { BINGO, FOOD, FUN_FACTS, HOLIDAYS, LAYERS, PHOTO_GUIDE, PHRASES, SAFETY, SIGNS, SOUVENIRS, SPECIAL_EVENTS, SUPERMARKETS } from '../data/reference'
 import { PLAN_B, SKY_RULES, SWAPS } from '../data/planb'
 import { useNow } from '../lib/clock'
@@ -30,6 +30,7 @@ const GROUPS: { t: string; items: Item[] }[] = [
     [Banknote, 'แปลงเงินและราคา', 'ฟรังก์ ยูโร บาท', 'guide/money'],
   ] },
   { t: 'ในเมืองและบนเขา', items: [
+    [MapPin, 'หมุดใน Google Maps', 'ทุกจุด กิจกรรม ร้าน ที่พัก แยกตามวัน', 'guide/pins'],
     [MountainSnow, 'ยอดเขาชื่ออะไร', 'พาโนรามาพร้อมชื่อยอดจาก 5 จุดชมวิว', 'guide/peaks'],
     [Camera, 'แสงและรูปถ่าย', 'ทิศแดดรายชั่วโมง รายการรูปที่ต้องได้', 'guide/light'],
     [Utensils, 'กินอะไรดี', 'จานประจำถิ่น ซูเปอร์ ของฝาก', 'guide/food'],

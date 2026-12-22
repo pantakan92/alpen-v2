@@ -25,6 +25,7 @@ import Mom from './screens/Mom'
 const MapScreen = lazy(() => import('./screens/MapScreen'))
 const WalkView = lazy(() => import('./screens/WalkView'))
 const SyncView = lazy(() => import('./screens/Sync'))
+const PinsView = lazy(() => import('./screens/Pins'))
 const ReadyView = lazy(() => import('./screens/Ready'))
 const PeaksView = lazy(() => import('./screens/Peaks'))
 
@@ -51,6 +52,7 @@ function Screen({ r: [a, b, c] }: { r: string[] }) {
     case 'sync': return <SyncView key={b} code={b} />
     // links saved from the first version of the app still open the right page
     case 'guide': case 'kit': if (b === 'ready') return <ReadyView />
+      if (b === 'pins') return <PinsView key={c} n={c} />
       if (b === 'peaks') return <PeaksView key={c} id={c} />
       return TOOLS[b ?? '']?.() ?? <Guide />
     default: return <Today />

@@ -1,3 +1,4 @@
+import { ACTIVITIES, FIT_TH } from '../data/activities'
 import { guideSteps,localGuide,stepKey,questions } from './guideSteps'
 import type { Day } from '../data'
 import { days, rideFor, servicesFor } from './days'
@@ -102,6 +103,10 @@ export function offlineAnswer(qRaw: string, now: number): string {
     return tips.length
       ? `วันที่ ${target.n} นั่งฝั่งไหนวิวดี (ซ้าย/ขวา เมื่อหันหน้าไปทางที่รถวิ่ง):\n${tips.map(({ e, t }) => `• ${e.start} ${e.title}: นั่ง${t!.side}${t!.text && t!.text !== `นั่ง${t!.side}` ? ` · ${t!.text}` : ''}`).join('\n')}`
       : `วันที่ ${target.n} ไม่มีขาไหนที่ต้องเลือกฝั่ง นั่งฝั่งไหนก็ได้`
+  }
+  if (has(q, 'กิจกรรม', 'ทำอะไรดี', 'เล่นอะไร', 'activity', 'สเก็ต', 'เลื่อนหิมะ', 'จองอะไร')) {
+    const list = target.walks.flatMap((w) => (ACTIVITIES[w.id] ?? []).map((a) => `• ${a.name} (${w.title}) ${a.price} · ${FIT_TH[a.fit]} · ${a.ahead ? 'ต้องจองล่วงหน้า' : 'ไม่ต้องจอง'}`))
+    if (list.length) return `กิจกรรมวันที่ ${target.n}:\n${list.join('\n')}\nเปิดหน้าเดินของเมืองนั้น เพื่อดูวิธีจองและหมุดแผนที่`
   }
   if (has(q, 'พาส', 'pass', 'ตั๋ว', 'ticket')) {
     return `${PASS.name} (${PASS.valid})\nฟรี: ${PASS.free.slice(0, 6).join(', ')} ฯลฯ\nลด 50%: ${PASS.half.join(', ')}\nลด 25%: ${PASS.quarter.join(', ')}\nไม่รวม: ${PASS.none.join(', ')}\nค่าใช้จ่ายเพิ่มวันที่ ${target.n}: ${target.extra}`
@@ -221,7 +226,7 @@ function tripContext(): string {
       return `${e.start}${e.end ? '–' + e.end : ''} ${e.title}${e.leaveBy ? ` (leave by ${e.leaveBy})` : ''}${ride ? ` [${ride.map((l) => `${l.line}${l.pl ? ` pl.${l.pl}` : ''} ${l.stops[0][0]} ${l.stops[0][1]}→${l.stops[l.stops.length - 1][0]} ${l.stops[l.stops.length - 1][1]}`).join(', ')}${alt.length ? `; later: ${alt.join(', ')}` : ''}]` : ''}`
     }).join('; ')
     const stay = stayById(d.stayId)
-    return `Day ${d.n} ${d.date} ${d.title}. Stay: ${stay.name}, ${stay.address}. Bags: ${d.bags}. Extra cost: ${d.extra}. Events: ${ev}. If slow: ${d.ifBroken.slow} If tired: ${d.ifBroken.tired} If weather bad: ${d.ifBroken.weather} Restaurants: ${d.restaurants.map((r) => `${r.name} ${r.price} ${r.hours}`).join('; ')}. Mom: ${d.mom.walking}; wait at ${d.mom.wait}.${d.seats.length ? ` Seats: ${d.seats.map((x) => `${x.leg}: ${x.side}`).join('; ')}.` : ''}`
+    return `Day ${d.n} ${d.date} ${d.title}. Stay: ${stay.name}, ${stay.address}. Bags: ${d.bags}. Extra cost: ${d.extra}. Events: ${ev}. If slow: ${d.ifBroken.slow} If tired: ${d.ifBroken.tired} If weather bad: ${d.ifBroken.weather} Activities: ${d.walks.flatMap((w) => (ACTIVITIES[w.id] ?? []).map((a) => `${a.name} ${a.price} [${a.fit}] ${a.book}`)).join('; ')}. Restaurants: ${d.restaurants.map((r) => `${r.name} ${r.price} ${r.hours}`).join('; ')}. Mom: ${d.mom.walking}; wait at ${d.mom.wait}.${d.seats.length ? ` Seats: ${d.seats.map((x) => `${x.leg}: ${x.side}`).join('; ')}.` : ''}`
   }).join('\n')
   const plans = PLAN_B.map((p) => `${p.id} ${p.title} (${p.when}; days ${p.days}): ${p.applies.map(n => 'day ' + n + ' (estimated): ' + planStepsForDay(p, n).map(x => x.join(' ')).join('; ')).join(' | ')}`).join('\n')
   const spots = days().flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => { const f = spotRich(`${w.id}:${i}`); return f ? `day ${d.n} ${x.at} ${x.name}: ${[f.hours, f.fee, f.stand, f.wc, f.step].filter(Boolean).join(' | ')}` : '' }))).filter(Boolean).join('\n')

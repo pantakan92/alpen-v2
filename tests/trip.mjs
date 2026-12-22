@@ -64,7 +64,10 @@ try {
   assert.equal(zParts(zEpoch('2026-12-31','00:05',true)).date,'2027-01-01')
   assert.equal(walkById('zermatt-transfer').walk.stops.length,2)
   assert.match(walkById('zermatt-village').walk.stops[0].name,/GGB/)
-  const {activities, previews, fold, spare} = await load("lib/field")
+  const {ACTIVITIES} = await load('data/activities')
+  const {gPlace} = await load('lib/links')
+  assert(!gPlace({q:'Oeschinensee'}).includes('/dir/'))
+  const {previews, fold, spare} = await load("lib/field")
   assert.equal(fold("Mürren"),"murren")
   assert.equal(spare(time("12:05"),time("11:50"),10),5)
   assert.equal(spare(time("11:05"),time("11:50"),10),0)
@@ -88,8 +91,8 @@ try {
       assert(!ids.has(w.id),w.id)
       ids.add(w.id)
       assert(observe[w.id], w.id)
-      assert(activities[w.id].length>0)
-      for(const item of activities[w.id]) assert.equal(new URL(item[4]).protocol,"https:")
+      assert(ACTIVITIES[w.id].length>0)
+      for(const a of ACTIVITIES[w.id]) { assert.equal(new URL(a.url).protocol,"https:"); assert(a.q && a.price && a.book && a.note && a.min>0,a.name) }
       w.stops.forEach((s,i)=>{if(!i || s.liftUrl)return;const prev=w.stops[i-1]; assert(Math.hypot(111000*(s.lat-prev.lat),77000*(s.lng-prev.lng))<=95*s.walk+50,w.id+" check distance to "+s.name)})
       for(const p of w.stops) assert(p.lat>45 && p.lat<49 && p.lng>5 && p.lng<11,w.id+' '+p.name)
       for (const mode of ['classic','easy','express','explorer']) {

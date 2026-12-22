@@ -2,6 +2,7 @@ import { BINGO, DOCUMENTS, EMERGENCY, FOOD, PACKING, PHRASES, SAFETY, SIGNS, SPE
 import { OFF_PLAN, PLAN_B, WHAT_IF } from '../data/planb'
 import { STATIONS, STAYS } from '../data/places'
 import { PEAKS, VIEWS } from '../data/peaks'
+import { ACTIVITIES } from '../data/activities'
 import { SPOTS } from '../data/spots'
 import { days } from './days'
 import { fold } from './field'
@@ -25,6 +26,7 @@ function index(): Entry[] {
       add({ title: `เดิน ${w.title}`, sub: `วันที่ ${d.n} · ${w.subtitle}`, group: 'สถานที่', to: `walk/${w.id}` })
       for (const s of w.stops) add({ title: s.name, sub: `วันที่ ${d.n} · ${s.at} · ${w.title}`, group: 'สถานที่', to: `walk/${w.id}` }, `${s.note} ${Object.values(SPOTS[`${w.id}:${w.stops.indexOf(s)}`] ?? {}).filter((x) => typeof x === 'string').join(' ')}`)
     }
+    for (const w of d.walks) for (const a of ACTIVITIES[w.id] ?? []) add({ title: a.name, sub: `วันที่ ${d.n} · ${a.price}`, group: 'กิจกรรม', to: `walk/${w.id}` }, `${a.note} ${a.book} ${a.q}`)
     for (const r of d.restaurants) add({ title: r.name, sub: `วันที่ ${d.n} · ${r.price}`, group: 'กิน', to: `day/${d.n}/eat` }, `${r.menu} ร้านอาหาร`)
     for (const p of d.photos) add({ title: p.name, sub: `มุมถ่ายรูปวันที่ ${d.n}`, group: 'ถ่ายรูป', to: `day/${d.n}/photo` }, `${p.shot} ${p.where}`)
   }
@@ -45,7 +47,7 @@ function index(): Entry[] {
   for (const [t, s, to, more] of [
     ['แปลงเงิน', 'ฟรังก์ ยูโร บาท', 'guide/money', 'เรต chf eur thb'], ['ค่าใช้จ่าย', 'จดและหารเงิน', 'guide/expenses', 'หารกัน เคลียร์เงิน'], ['ฝากกระเป๋า', 'เลขตู้ รหัส รูป', 'guide/bags', 'ล็อกเกอร์ locker schliessfächer'],
     ['Swiss Travel Pass', 'อะไรฟรี อะไรลด', 'guide/pass', 'พาส ตั๋ว'], ['แสงและทิศแดด', 'แสงทอง พระอาทิตย์ตก', 'guide/light', 'golden hour ถ่ายรูป'], ['สนามบินและ Muscat', 'ต่อเครื่อง', 'guide/airport', 'zurich changi oman visa วีซ่า'],
-    ['ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์', 'sync', 'แชร์ ซิงก์ sync qr'], ['เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS รุ่นแอป', 'guide/ready', 'offline อัปเดต version'],
+    ['หมุดใน Google Maps', 'ทุกจุดแยกตามวัน', 'guide/pins', 'google map รีวิว แผนที่'], ['ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์', 'sync', 'แชร์ ซิงก์ sync qr'], ['เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS รุ่นแอป', 'guide/ready', 'offline อัปเดต version'],
     ['ตั้งค่า', 'ตัวอักษร จอคุณแม่ สำรองข้อมูล', 'settings', 'ธีม มืด api key'], ['บันทึกการเดินทาง', 'ไดอารี่และรูป', 'guide/journal', 'journal'], ['บิงโก', BINGO[0], 'guide/fun', 'เกม'],
   ]) add({ title: t, sub: s, group: 'เครื่องมือ', to }, more)
   cache = { swap: all, list }

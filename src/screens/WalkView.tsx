@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronRight, Footprints, LocateFixed, MapPin, MountainSnow, Navigation, Play, RotateCcw } from 'lucide-react'
 import { walkById, type Importance, type Stop } from '../data'
+import { ACTIVITIES } from '../data/activities'
 import { WALK_MAP } from '../data/maps'
 import { SPOTS } from '../data/spots'
 import { useNow } from '../lib/clock'
 import { useDays } from '../lib/days'
 import { tripStatus } from '../lib/engine'
 import { can } from '../lib/env'
-import { activities, previews } from '../lib/field'
+import { previews } from '../lib/field'
 import { distance, enableGps, fmtDist, freshFix, useGeo, walkMinutes } from '../lib/geo'
-import { gNear, gSearch, gWalk } from '../lib/links'
+import { gNear, gPlace, gWalk } from '../lib/links'
 import { fmtM, legsOf, metres, remaining, type Leg } from '../lib/path'
 import { observe } from '../lib/guideSteps'
 import { back, go } from '../lib/router'
@@ -21,10 +22,11 @@ import { zEpoch } from '../lib/time'
 import { toast } from '../lib/bus'
 import { defaultMode, walkPlan, type Mode } from '../lib/walkPlan'
 import { setFocusWalk } from '../components/ArrivalAgent'
+import Activities from '../components/Activities'
 import LeafMap, { type Line, type Pin } from '../components/LeafMap'
 import SpotFacts from '../components/SpotFacts'
 import WalkPlayer from '../components/WalkPlayer'
-import { cx, Empty, Ext, Fold, img, Page, Row, Say, Sec, Seg, Stat, Toggle } from '../components/ui'
+import { cx, Empty, Ext, Fold, img, Page, Say, Sec, Seg, Stat, Toggle } from '../components/ui'
 
 const MODES: { v: Mode; label: string; t: string }[] = [
   { v: 'easy', label: 'สบาย', t: 'จุดหลักและที่พัก เหมาะกับคุณแม่' }, { v: 'express', label: 'เร็ว', t: 'เฉพาะจุดห้ามพลาด' }, { v: 'classic', label: 'ตามแผน', t: 'ตามเวลาในแผน' }, { v: 'explorer', label: 'ครบ', t: 'รวมจุดเสริมทั้งหมด' },
@@ -67,17 +69,16 @@ export default function WalkView({ id }: { id: string }) {
   const plan = walkPlan(walk, mode)
   const done = list.length - list.filter((x) => !stops[x.key]).length
   const me = fix && Date.now() - fix.ts < 300_000 ? fix : null
-  const acts = activities[walk.id] ?? []
   const reset = () => setState((s) => { const st = { ...s.stops }; list.forEach((x) => delete st[x.key]); return { ...s, stops: st } })
   return (
     <Page title={walk.title} sub={`วันที่ ${day.n} · ${walk.subtitle}`} fallback={`day/${day.n}--walk`}>
-      <LeafMap pins={pins} lines={lines} drive={drive} sheets={[WALK_MAP[walk.id]]} fitKey={`${walk.id}:${mode}:${play ? 1 : 0}`} focus={focus} me={me} rays={rays} className="h-[44dvh] min-h-72 w-full rounded-card" />
-      {play ? <WalkPlayer walk={walk} list={list} legs={legs} drive={drive} onEnd={() => setPlay(false)} />
-        : list.length > 2 && <button className="btn mt-3 w-full" onClick={() => { setPlay(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><Play size={18} className="text-glow-ink" /> เล่นเส้นทางให้ดูก่อน</button>}
+      <LeafMap pins={pins} lines={lines} drive={drive} sheets={[WALK_MAP[walk.id]]} fitKey={`${walk.id}:${mode}:${play ? 1 : 0}`} focus={focus} me={me} rays={rays} className="h-[38dvh] min-h-64 w-full rounded-card" />
+      {play && <WalkPlayer walk={walk} list={list} legs={legs} drive={drive} onEnd={() => setPlay(false)} />}
+      {play ? null : next ? <NextStop n={at + 1} total={list.length} x={next} leg={at > 0 ? legs[at - 1] : undefined} live={live} gps={gps} fix={fix} relaxed={mode === 'easy'} onFocus={() => setFocus({ lat: next.s.lat, lng: next.s.lng })} /> : <div className="mt-4 rounded-card bg-ok-bg p-5 text-center"><p className="t-head">ครบทุกจุดแล้ว</p><button className="btn btn-sm mt-3" onClick={() => back(`day/${day.n}`)}>กลับไปแผนวันนี้</button></div>}
+
+      {!play && list.length > 2 && <button className="btn mt-3 w-full" onClick={() => { setPlay(true); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><Play size={18} className="text-glow-ink" /> เล่นเส้นทางให้ดูก่อน</button>}
       <div className="mt-3"><Seg<Mode> label="ความยาวเส้นทาง" value={mode} onChange={setMode} options={MODES} /></div>
       <p className="t-note mt-1.5 text-center text-mute">{MODES.find((m) => m.v === mode)!.t}</p>
-
-      {play ? null : next ? <NextStop n={at + 1} total={list.length} x={next} leg={at > 0 ? legs[at - 1] : undefined} live={live} gps={gps} fix={fix} relaxed={mode === 'easy'} onFocus={() => setFocus({ lat: next.s.lat, lng: next.s.lng })} /> : <div className="mt-4 rounded-card bg-ok-bg p-5 text-center"><p className="t-head">ครบทุกจุดแล้ว</p><button className="btn btn-sm mt-3" onClick={() => back(`day/${day.n}`)}>กลับไปแผนวันนี้</button></div>}
 
       <dl className="card mt-3 grid grid-cols-4 gap-2 p-4"><Stat k="เริ่ม" v={walk.start} /><Stat k="ถึงแล้ว" v={`${done}/${list.length}`} /><Stat k="เดิน" v={fmtM(metres(legs))} /><Stat k="เวลาเดิน" v={`${plan.minutes} นาที`} /></dl>
       <div className="card rows mt-3">
@@ -98,12 +99,7 @@ export default function WalkView({ id }: { id: string }) {
       {walk.story && <Sec title={walk.story.title}><div className="card p-5"><p className="t-body whitespace-pre-line">{walk.story.text}</p>{walk.story.tip && <p className="t-body mt-3 rounded-xl bg-ice p-3">{walk.story.tip}</p>}<div className="mt-3 flex items-center gap-2"><Say text={`${walk.story.title}. ${walk.story.text}`} label="ฟังเรื่องเล่า" /><span className="t-note text-mute">ฟังเรื่องเล่า</span></div></div></Sec>}
       {observe[walk.id] && <Sec title="ลองสังเกต"><p className="t-body rounded-card bg-ice p-4">{observe[walk.id]}</p></Sec>}
 
-      {(acts.length > 0 || walk.extras?.length) && (
-        <Sec title="ถ้ายังมีเวลา"><div className="card rows">
-          {acts.map(([name, min, cost, how, url]) => <div key={name} className="px-4 py-3.5"><p className="flex justify-between gap-3"><b className="t-item">{name}</b><span className="num t-note shrink-0 text-mute">{min} นาที</span></p><p className="t-body">{cost}</p><p className="t-note text-mute">{how}</p><Ext href={url} className="btn btn-sm mt-2">เว็บทางการ</Ext></div>)}
-          {walk.extras?.map((e) => <Row key={e.name} title={e.name} sub={e.meta} href={gSearch(`${e.name} ${walk.area}`)} />)}
-        </div></Sec>
-      )}
+      {ACTIVITIES[walk.id] && <Sec title={`กิจกรรมที่ ${walk.title}`}><Activities id={walk.id} /></Sec>}
       <Sec title="ใกล้ตรงนี้"><div className="grid grid-cols-3 gap-2">{[['ห้องน้ำ', 'toilet'], ['คาเฟ่', 'cafe'], ['ร้านขายยา', 'pharmacy']].map(([t, q]) => <Ext key={q} href={gNear(`${q} ${walk.area}`, next?.s)} className="btn">{t}</Ext>)}</div><p className="t-tiny mt-3 text-mute">เส้นทึบคือทางเดินจริงจาก OpenStreetMap{legs.some((l) => l.kind === 'guess' && l.m > 14) ? ' · เส้นประคือทิศคร่าว ๆ ให้เดินตามป้ายหน้างาน' : ''}{legs.some((l) => l.kind === 'lift') ? ' · เส้นประยาวคือกระเช้า' : ''} · หน้าหนาวบางช่วงอาจปิด · เผื่อเวลาไว้แล้ว {walk.totals.buffer} นาที</p></Sec>
     </Page>
   )
@@ -118,21 +114,22 @@ function NextStop({ n, total, x, leg, live, gps, fix, relaxed, onFocus }: { n: n
   const lift = !!x.s.liftUrl
   const spot = SPOTS[x.key]
   return (
-    <section className="card mt-4 overflow-hidden">
+    <section className="card mt-3 overflow-hidden">
       <div className="relative bg-[#0b3a3d] text-white dark:bg-[#0f464b]">
-        {spot?.photo && <img src={img(spot.photo)} alt="" className="h-52 w-full object-cover" />}
-        <div className={cx('p-5', spot?.photo && 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04181a] via-[#04181a]/75 to-transparent pt-20')}>
+        {spot?.photo && <img src={img(spot.photo)} alt="" className="h-40 w-full object-cover" />}
+        <div className={cx('p-5', spot?.photo && 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04181a] via-[#04181a]/75 to-transparent !pb-3 pt-14')}>
           <p className="num t-note text-white/85">จุดถัดไป {n} จาก {total} · {live ? '' : 'ตามแผน '}{x.s.at}</p>
           <button className="mt-0.5 block border-0 bg-transparent p-0 text-left" onClick={onFocus}><h2 className="t-title">{x.s.name}</h2></button>
           <p className="num t-body mt-0.5 font-semibold text-[#ffb7a5]">{m != null && m < 5000 ? `เหลือ ${fmtDist(m)} · เดิน ${walkMinutes(m, relaxed)} นาที` : legText(leg, x.s)}</p>
         </div>
       </div>
-      <div className="p-5">
+      <div className="p-4">
         <div className="flex items-center gap-2">
           <Ext href={x.s.liftUrl ?? gWalk({ ...x.s, q: spot?.q })} className="btn btn-main flex-1"><Navigation size={18} /> {lift ? 'รอบกระเช้า' : 'นำทาง'}</Ext>
           <button className="btn btn-glow flex-1" onClick={() => toggleStop(x.key)}><Check size={18} /> ถึงแล้ว</button>
           <Say text={narration(x.key, x.s)} />
         </div>
+        <Ext href={gPlace({ ...x.s, q: spot?.q })} className="btn mt-2 w-full"><MapPin size={18} /> ดูสถานที่ใน Google Maps</Ext>
         <p className="t-body mt-4">{x.s.note}</p>
         <SpotFacts k={x.key} className="mt-4 border-0 border-t border-solid border-line pt-4" />
         {cues[id]?.[+i] && <p className="t-body mt-4 rounded-2xl bg-ice p-3">{cues[id][+i]}</p>}
@@ -166,7 +163,7 @@ function StopRow({ k, n, s, leg, done, next, onFocus }: { k: string; n: number; 
           <SpotFacts k={k} className="mt-3" />
           {cues[id]?.[+i] && <p className="t-body mt-3 rounded-2xl bg-ice p-3">{cues[id][+i]}</p>}
           {s.lens && <p className="t-note mt-2 text-mute">เลนส์ {s.lens}</p>}
-          <div className="mt-3 flex flex-wrap items-center gap-2"><button className="btn btn-sm" onClick={onFocus}><LocateFixed size={16} /> ดูบนแผนที่</button><Ext href={s.liftUrl ?? gWalk({ ...s, q: spot?.q })} className="btn btn-sm"><Footprints size={16} /> {s.liftUrl ? 'รอบกระเช้า' : 'นำทาง'}</Ext><Say text={narration(k, s)} /></div>
+          <div className="mt-3 flex flex-wrap items-center gap-2"><button className="btn btn-sm" onClick={onFocus}><LocateFixed size={16} /> ดูบนแผนที่</button><Ext href={gPlace({ ...s, q: spot?.q })} className="btn btn-sm"><MapPin size={16} /> Google Maps</Ext><Ext href={s.liftUrl ?? gWalk({ ...s, q: spot?.q })} className="btn btn-sm"><Footprints size={16} /> {s.liftUrl ? 'รอบกระเช้า' : 'นำทาง'}</Ext><Say text={narration(k, s)} /></div>
         </div>
       )}
     </li>

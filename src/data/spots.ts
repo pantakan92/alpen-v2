@@ -73,7 +73,7 @@ export const SPOTS: Record<string, Spot> = {
   'blausee:4': { q: 'Blausee Shop', photo: 'blausee', see: 'ร้านของอุทยาน จุดเริ่มทางไฟ', stand: 'ช่วงโค้งแรกของทาง ให้ไฟนำสายตาเข้าไปในป่า', hours: '16:00–20:00 · ปิดไฟเมื่อลมกระโชกแรง', fee: 'รวมในบัตรเข้า ถามยืนยันที่ซุ้ม', wc: 'ร้านอาหาร', step: 'ลื่นได้แม้โรยกรวดแล้ว ใช้รองเท้าดอกยางลึกและไฟฉาย', src: [BLAU] },
   'grindelwald:0': { q: 'Grindelwald railway station' },
   'grindelwald:1': { q: 'Sportzentrum Grindelwald', photo: 'eiger-grindelwald', see: 'อาคารกีฬาริมถนนหลัก Eiger ตั้งเต็มฉากหลัง', stand: 'ฝั่งตรงข้ามถนน ใช้เลนส์ซูมบีบให้ผาเหนือหลังคาบ้านไม้', fee: 'ฟรี', wc: 'สถานี Grindelwald', step: 'ถนนโรยเกลือแล้ว ทางเท้าเป็นช่วง ๆ' },
-  'grindelwald:2': { q: 'Firstbahn, Grindelwald' },
+  'grindelwald:2': { q: 'Firstbahn AG, Dorfstrasse 187, Grindelwald' },
   'grindelwald:4': { q: 'Grindelwald railway station' },
   'kleine-scheidegg:0': { q: 'Kleine Scheidegg railway station' },
   'kleine-scheidegg:1': { photo: 'kleine-scheidegg', see: 'สันเขาโล่ง สามยอดเรียงกัน Eiger ซ้าย Mönch กลาง Jungfrau ขวา', stand: 'หลังอาคารสถานี ห่างรางออกมา ให้ขบวนสีเขียวเหลืองอยู่ขอบภาพ', fee: 'วิวฟรี · รถไฟช่วง Grindelwald–Kleine Scheidegg–Wengen มีพาสลด 25%', wc: 'ในสถานี', step: 'คนเล่นสกีตัดผ่าน เดินเฉพาะทางป้ายชมพู หิมะอัดแน่นลื่น', src: [['myswissalps.com', 'https://www.myswissalps.com/details/swiss-travel-pass-validity/']] },
@@ -87,7 +87,8 @@ export const SPOTS: Record<string, Spot> = {
   'interlaken:4': { q: 'Happy Inn Lodge, Interlaken' },
   'lauterbrunnen:0': { q: 'Lauterbrunnen railway station' },
   'lauterbrunnen:2': { q: 'Reformierte Kirche Lauterbrunnen', photo: 'lauterbrunnen', see: 'โบสถ์ขาวหลังเล็ก น้ำตก Staubbach ทิ้งตัวเกือบ 300 เมตรอยู่หลังหน้าผา', stand: 'บนถนนก่อนถึงโบสถ์ หันไปทางใต้ ให้หอระฆังอยู่ข้างน้ำตก', hours: 'เช้าหุบยังอยู่ในเงา หน้าหนาวน้ำน้อยหรือเป็นน้ำแข็ง', fee: 'ฟรี', wc: 'สถานี Lauterbrunnen ใช้ก่อนเดิน', step: 'ทางเรียบตลอด ทางขึ้นหลังม่านน้ำตกปิดหน้าหนาว' },
-  'murren:3': { q: 'Allmendhubelbahn, Mürren', photo: 'murren', see: 'สถานีรถรางกลางหมู่บ้าน ทางเข้าอยู่ริมถนนบน', hours: 'เปิด 12 ธ.ค.–4 เม.ย. 9:00–17:00 ทุก 15–20 นาที', fee: 'ราคาก่อนฤดูนี้ CHF 16 ไป-กลับ มีพาส CHF 8', wc: 'ที่สถานี', step: 'หมู่บ้านไม่มีรถ แต่ถนนเป็นหิมะอัด ใส่แผ่นกันลื่นทุกคน', src: [['schilthorn.ch', 'https://schilthorn.ch/8/en/Allmendhubel']] },
+  // no q: Google opens the summit instead of the village station
+  'murren:3': { photo: 'murren', see: 'สถานีรถรางกลางหมู่บ้าน ทางเข้าอยู่ริมถนนบน', hours: 'เปิด 12 ธ.ค.–4 เม.ย. 9:00–17:00 ทุก 15–20 นาที', fee: 'ราคาก่อนฤดูนี้ CHF 16 ไป-กลับ มีพาส CHF 8', wc: 'ที่สถานี', step: 'หมู่บ้านไม่มีรถ แต่ถนนเป็นหิมะอัด ใส่แผ่นกันลื่นทุกคน', src: [['schilthorn.ch', 'https://schilthorn.ch/8/en/Allmendhubel']] },
   'allmendhubel:1': { photo: 'murren', see: 'ลานหน้าร้าน Panorama สูง 1,907 ม.', stand: 'ขอบลานฝั่งตะวันออก Eiger Mönch Jungfrau เรียงข้ามหุบ', hours: 'ร้านเปิดตามเวลารถราง 9:00–17:00', wc: 'ในร้านอาหาร', step: 'ลานกวาดหิมะแล้ว ไม่ต้องเดินไกล เหมาะกับคุณแม่', src: [['muerren.swiss', 'https://muerren.swiss/en/map/detail/allmendhubel-4afbeaa1-005f-4e3e-9df4-fae6d8b05bb9.html']] },
   'luzern-nye:0': { q: 'Bahnhofplatz, Luzern' },
   'luzern-nye:1': { q: 'Kapellbrücke, Luzern', photo: 'luzern-kapellbrucke', see: 'สะพานไม้มีหลังคาทอดเฉียงข้ามแม่น้ำ หอน้ำแปดเหลี่ยมอยู่กลางน้ำ', stand: 'บนสะพาน Seebrücke หรือริมฝั่ง Rathausquai ให้หอน้ำสะท้อนไฟ', hours: 'เดินข้ามได้ตลอด ฟรี', step: 'มีขั้นบันไดหัวท้าย พื้นไม้ชื้นลื่น' },

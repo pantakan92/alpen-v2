@@ -1,6 +1,6 @@
 import { walkById, type Day, type TripEvent } from '../data'
 import { STATIONS } from '../data/places'
-import { activities } from './field'
+import { ACTIVITIES } from '../data/activities'
 
 export const sources: Record<string, string> = {
   'Zürich Flughafen': 'https://www.sbb.ch/en/travel-information/stations/find-station/station.3016.zurich-airport.html',
@@ -124,7 +124,7 @@ export const questions = ['ทำขั้นไหนต่อ', 'ทางอ�
 export function localGuide(q: string, day: Day, ev: TripEvent, steps: string[], remaining: number) {
   const w = ev.walkId ? walkById(ev.walkId)?.walk : undefined
   const st = stationFor(ev)
-  const a = w && activities[w.id]?.[0]
+  const a = w && ACTIVITIES[w.id]?.filter((x) => x.fit !== 'closed')
   switch (q) {
     case questions[0]:
       return ev.title + ' · ' + (steps[0] || 'ทำครบแล้ว ตรวจรายการถัดไปในหน้าวันนี้')
@@ -135,8 +135,8 @@ export function localGuide(q: string, day: Day, ev: TripEvent, steps: string[], 
           ? w.stops.map((p) => p.name).join(' → ')
           : ev.detail
     case questions[2]:
-      return a
-        ? [a[0], a[2], a[3], a[4]].join('\n')
+      return a?.length
+        ? a.map((x) => `${x.name} · ${x.price}\n${x.book}`).join('\n\n')
         : day.budget.items.map((b) => b.label + ' · งบ ' + b.amount).join('\n') + '\nตรวจราคาและพาสที่เคาน์เตอร์ก่อนจ่าย'
     case questions[3]:
       return (

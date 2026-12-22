@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Camera, ChevronLeft, ChevronRight, Footprints, Navigation, Shuffle, TriangleAlert, Utensils } from 'lucide-react'
+import { ArrowLeftRight, Camera, ChevronLeft, ChevronRight, Footprints, MapPin, Navigation, Shuffle, TriangleAlert, Utensils } from 'lucide-react'
 import type { BudgetStatus, Day } from '../data'
 import { stayById } from '../data/places'
 import { PLAN_B } from '../data/planb'
@@ -9,7 +9,7 @@ import { timedEvents, todayView, tripStatus } from '../lib/engine'
 import { highest, altPath } from '../lib/profile'
 import { defaultMode, walkPlan } from '../lib/walkPlan'
 import { useStore, setPlanB, toggleCheck } from '../lib/store'
-import { gSearch, gWalk } from '../lib/links'
+import { gPlace, gWalk } from '../lib/links'
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
 import DayStory from '../components/DayStory'
@@ -80,6 +80,7 @@ function Walks({ day }: { day: Day }) {
   const stops = useStore((s) => s.stops)
   return (
     <div className="mt-3 space-y-3">
+      <button className="btn w-full" onClick={() => go(`guide/pins/${day.n}`)}><MapPin size={18} /> หมุดทุกที่ของวันนี้ใน Google Maps</button>
       {day.walks.map((w) => {
         const p = walkPlan(w, defaultMode(energy))
         const done = p.list.filter((x) => stops[x.key]).length
@@ -99,7 +100,7 @@ function Eat({ day }: { day: Day }) {
   return (
     <>
       <section className="card mt-3 p-5"><p className="t-note text-mute">ต้องลอง</p><h2 className="t-head">{day.mustTry}</h2></section>
-      <Sec title="ร้านของวันนี้"><div className="card rows">{day.restaurants.map((r) => <Row key={r.name} icon={Utensils} title={r.name} sub={<>{r.meal} · <span className="num">{r.price}</span><br />{r.menu}<br />{r.hours}</>} href={gSearch(r.q)} />)}</div><p className="t-tiny mt-2 text-mute">ช่วงวันหยุดเวลาร้านเปลี่ยนได้ แตะเพื่อดูเวลาล่าสุดใน Google Maps</p></Sec>
+      <Sec title="ร้านของวันนี้"><div className="card rows">{day.restaurants.map((r) => <Row key={r.name} icon={Utensils} title={r.name} sub={<>{r.meal} · <span className="num">{r.price}</span><br />{r.menu}<br />{r.hours}</>} href={gPlace({ q: r.q })} />)}</div><p className="t-tiny mt-2 text-mute">ช่วงวันหยุดเวลาร้านเปลี่ยนได้ แตะเพื่อดูเวลาล่าสุดใน Google Maps</p></Sec>
       <Sec title="เงินที่ใช้วันนี้" note={`ราว ${day.budget.perPerson} (${day.budget.thb}) ต่อคน`}><div className="card rows">{day.budget.items.map((b) => <div key={b.label} className="flex items-center gap-3 px-4 py-3"><span className="t-body min-w-0 flex-1">{b.label}</span><span className={cx('chip', MONEY[b.status].c)}>{MONEY[b.status].t}</span><b className="num t-body w-24 text-right">{b.amount}</b></div>)}</div></Sec>
       {day.showThis && <Sec title="ยื่นให้เจ้าหน้าที่"><button className="card block w-full border-0 p-5 text-left" onClick={() => open({ kind: 'show', text: day.showThis! })}><span className="t-head block whitespace-pre-line">{day.showThis}</span><span className="t-note mt-2 block text-link">แตะเพื่อขยายเต็มจอ</span></button></Sec>}
     </>
