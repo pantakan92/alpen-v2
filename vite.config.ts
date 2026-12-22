@@ -57,6 +57,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // without this a new version downloads and then waits forever behind the old one
+        skipWaiting: true,
         clientsClaim: true,
         globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '**/*.woff'],
         globPatterns: ['**/*.{js,css,html,png,webp,woff2,svg,ics}'],

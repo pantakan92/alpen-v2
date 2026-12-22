@@ -26,7 +26,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: test -f dist/sw.js && test -f dist/version.json
+      - run: test -f dist/sw.js && test -f dist/version.json && grep -q "self.skipWaiting()," dist/sw.js
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

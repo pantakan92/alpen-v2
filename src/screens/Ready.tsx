@@ -29,7 +29,7 @@ async function version(): Promise<R> {
   try {
     const v = (await (await ask('./version.json')).json()) as { id: string }
     if (v.id === __BUILD__.id) return { s: 'ok', t: `ล่าสุดแล้ว · ${mine}` }
-    return { s: 'fix', t: `มีรุ่นใหม่กว่า · เครื่องนี้ใช้${mine}`, act: ['อัปเดต', async () => { await (await navigator.serviceWorker?.getRegistration())?.update().catch(() => {}); setTimeout(() => location.reload(), 1500) }] }
+    return { s: 'fix', t: `มีรุ่นใหม่กว่า · เครื่องนี้ใช้${mine}`, act: ['อัปเดต', async () => { toast('กำลังโหลดรุ่นใหม่ รอสักครู่'); navigator.serviceWorker?.addEventListener('controllerchange', () => location.reload(), { once: true }); await (await navigator.serviceWorker?.getRegistration())?.update().catch(() => {}); setTimeout(() => location.reload(), 30_000) }] }
   } catch { return { s: 'opt', t: `ออฟไลน์ เช็กไม่ได้ · ${mine}` } }
 }
 async function clock(): Promise<R> {
