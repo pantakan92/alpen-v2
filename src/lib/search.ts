@@ -57,6 +57,7 @@ function index(): Entry[] {
     ['หมุดใน Google Maps', 'ทุกจุดแยกตามวัน', 'guide/pins', 'google map รีวิว แผนที่'], ['ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์', 'sync', 'แชร์ ซิงก์ sync qr'], ['เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS รุ่นแอป', 'guide/ready', 'offline อัปเดต version'],
     ['ตั้งค่า', 'ตัวอักษร จอคุณแม่ สำรองข้อมูล', 'settings', 'ธีม มืด api key'], ['บันทึกการเดินทาง', 'ไดอารี่และรูป', 'guide/journal', 'journal'], ['บิงโก', BINGO[0], 'guide/fun', 'เกม'],
   ]) add({ title: t, sub: s, group: 'เครื่องมือ', to }, more)
+  add({ title: 'ที่ไหนฟ้าดี', sub: 'พยากรณ์ทุกที่ ทุกวัน', group: 'เครื่องมือ', open: { kind: 'fx' } }, 'อากาศ พยากรณ์ หมอก เมฆ weather forecast สลับวัน ฝน หิมะ')
   cache = { swap: all, list }
   return list
 }

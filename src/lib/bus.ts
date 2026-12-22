@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
-export type Overlay = null | { kind: 'sos' } | { kind: 'ask'; q?: string } | { kind: 'offplan' } | { kind: 'family' } | { kind: 'show'; text: string; title?: string } | { kind: 'webcams'; ids: string[] } | { kind: 'sim' } | { kind: 'search' } | { kind: 'fx' } | { kind: 'swap' }
+export type Overlay = null | { kind: 'sos' } | { kind: 'ask'; q?: string } | { kind: 'offplan' } | { kind: 'family' } | { kind: 'show'; text: string; title?: string } | { kind: 'webcams'; ids: string[] } | { kind: 'sim' } | { kind: 'search' } | { kind: 'fx'; date?: string } | { kind: 'swap' }
 
 let overlay: Overlay = null
 const subs = new Set<() => void>()

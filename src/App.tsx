@@ -44,7 +44,7 @@ const TOOLS: Record<string, () => ReactNode> = {
   language: () => <LanguageView />, food: () => <FoodView />, events: () => <EventsView />, safety: () => <SafetyView />, light: () => <LightView />, fun: () => <FunView />, settings: () => <SettingsView />,
 }
 
-function Screen({ r: [a, b, c] }: { r: string[] }) {
+function Screen({ r: [a, b, c, d, e] }: { r: string[] }) {
   switch (a) {
     case 'trip': case 'journey': return <Trip />
     case 'day': return <DayDetail key={b} n={Number(b) || 1} tab={c} />
@@ -56,7 +56,7 @@ function Screen({ r: [a, b, c] }: { r: string[] }) {
     // links saved from the first version of the app still open the right page
     case 'guide': case 'kit': if (b === 'ready') return <ReadyView />
       if (b === 'pins') return <PinsView key={c} n={c} />
-      if (b === 'live') return <LiveView />
+      if (b === 'live') return <LiveView key={`${c}${d}${e}`} from={c} to={d} date={e} />
       if (b === 'howto') return <HowToView />
       if (b === 'finder') return <FinderView />
       if (b === 'peaks') return <PeaksView key={c} id={c} />
@@ -152,6 +152,9 @@ function Reminder() {
   const now = useNow(15)
   const [a, setA] = useState<{ key: string; title: string; body: string; until: number } | null>(null)
   const covered = !!useOverlay()
+  const sim = useStore((s) => s.sim.on)
+  // a reminder belongs to the clock it was made with: starting or ending the rehearsal clears it
+  useEffect(() => setA(null), [sim])
   useEffect(() => {
     const s = getState()
     const st = tripStatus(now)
@@ -175,9 +178,9 @@ function Reminder() {
     }
   }, [now])
   const route = useRoute()[0]
-  if (!a || now > a.until || covered || route === 'today') return null
+  if (!a || now > a.until || now < a.until - 100_000 || covered || route === 'today') return null
   return (
-    <div className="fixed inset-x-0 top-0 z-50 px-3 pt-2 pad-top" role="alert">
+    <div className={cx('fixed inset-x-0 z-50 px-3 pt-2 pad-top', sim ? 'top-12' : 'top-0')} role="alert">
       <div className="rise mx-auto flex max-w-xl items-center gap-3 rounded-2xl bg-glow p-3 pl-4 text-[#2a0a02] shadow-lg">
         <BellRing size={21} className="shrink-0" />
         <button className="min-w-0 flex-1 border-0 bg-transparent p-0 text-left" onClick={() => { setA(null); go('today') }}><b className="t-item block">{a.title}</b><span className="t-note block truncate">{a.body}</span></button>

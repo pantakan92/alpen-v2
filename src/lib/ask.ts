@@ -15,7 +15,8 @@ import { getState } from './store'
 import { seatFor } from './seat'
 import { latestFor } from './sbb'
 import { currentFix, freshFix, nearestPlace } from './geo'
-import { fxFor, currentBoard, scoreTone, SCORE_TH, swapAdvice, viewScore, VIEW_PLACE, wmo } from './weather'
+import { fxFor, currentBoard, rate, swapAdvice, VIEW_PLACE, wmo } from './weather'
+import { FIT_TH as GO_TH, optionsFor, verdict } from './skyplan'
 import { ratesOf } from './money'
 import { fold } from './field'
 import { SPOTS, SPOTS_CHECKED, spotRich } from '../data/spots'
@@ -50,7 +51,7 @@ export function offlineAnswer(qRaw: string, now: number): string {
     else if (!dated[2] && n >= 1 && n <= 7) target = DAYS[n - 1]
   } else if (has(q, 'พรุ่งนี้', 'tomorrow')) target = DAYS[Math.min(st.day ? day.n : 0, 6)]
 
-  if (has(q, 'ฉุกเฉิน', 'emergency', 'เจ็บ', 'ป่วย', 'รถพยาบาล', 'หมอ', 'ตำรวจ')) {
+  if (has(q.replace(/หมอก/g, ''), 'ฉุกเฉิน', 'emergency', 'เจ็บ', 'ป่วย', 'รถพยาบาล', 'หมอ', 'ตำรวจ')) {
     return `เบอร์ฉุกเฉิน: ${EMERGENCY.map((e) => `${e.n} ${e.label} (${e.where})`).join(' · ')}\nกดปุ่ม SOS สีแดงเพื่อโทรได้ทันที`
   }
   if (has(q, 'หลง', 'lost', 'พลัด')) {
@@ -80,11 +81,19 @@ export function offlineAnswer(qRaw: string, now: number): string {
   if (has(q, 'กระเป๋า', 'ล็อกเกอร์', 'locker', 'bag')) {
     return `วันที่ ${target.n}: ${target.bags}`
   }
+  if (has(q, 'อากาศ', 'ฟ้า', 'พยากรณ์', 'weather', 'หมอก') && has(q, 'ที่ไหน', 'ไหนดี', 'ที่อื่น', 'where')) {
+    const board = currentBoard()
+    const list = optionsFor(board, target.date, s.swap23)
+    const v = verdict(list, swapAdvice(board, s.swap23))
+    const near = list.filter((o) => o.fit !== 'far')
+    const line = (o: (typeof list)[number]) => `• ${o.r.name} ${o.s.n} คะแนน ${o.s.th} · ${o.fit === 'plan' || o.fit === 'swap' ? GO_TH[o.fit] : o.ride}`
+    return `${target.dateTh}: ${v.title}${v.text ? `\n${v.text}` : ''}\nวิวภูเขา\n${near.filter((o) => o.r.kind === 'view').slice(0, 4).map(line).join('\n')}\nเดินเมือง\n${near.filter((o) => o.r.kind === 'town').slice(0, 3).map(line).join('\n')}\nพยากรณ์จาก Open-Meteo.com เมื่อ ${thDate(zParts(board.at).date)} ${fmtClock(board.at)} น. เวลาสวิส`
+  }
   if (has(q, 'อากาศ', 'หนาว', 'weather', 'องศา', 'หิมะ')) {
     const board = currentBoard()
     const rows = target.weather.map((w) => ({ w, f: fxFor(board, w.place, target.date) })).map(({ w, f }) => (f ? `• ${w.place}: ${wmo(f.code).th} ${f.lo}° ถึง ${f.hi}° แดด ${f.sun} ชม. ลม ${f.wind} กม./ชม.${f.snow ? ` หิมะ ${f.snow} ซม.` : ''}` : `• ${w.place}: ปกติ ${w.lo}° ถึง ${w.hi}°`))
     const view = fxFor(board, VIEW_PLACE[target.cid ?? target.n], target.date)
-    return `วันที่ ${target.n} (${target.dateTh})\n${rows.join('\n')}${view ? `\n${VIEW_PLACE[target.cid ?? target.n]}: ${SCORE_TH[scoreTone(viewScore(view))]} (${viewScore(view)} คะแนน)` : ''}\nพยากรณ์เมื่อ ${thDate(zParts(board.at).date)} · อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set}`
+    return `วันที่ ${target.n} (${target.dateTh})\n${rows.join('\n')}${view ? `\n${VIEW_PLACE[target.cid ?? target.n]}: ${rate(VIEW_PLACE[target.cid ?? target.n], view).th} (${rate(VIEW_PLACE[target.cid ?? target.n], view).n} คะแนน)` : ''}\nพยากรณ์จาก Open-Meteo.com เมื่อ ${thDate(zParts(board.at).date)} · อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set}`
   }
   if (has(q.replace(/เกิน/g, ''), 'กิน', 'ร้าน', 'อาหาร', 'food', 'eat', 'หิว')) {
     return `วันที่ ${target.n} ร้านที่เลือกไว้:\n${target.restaurants.map((r) => `• ${r.meal}: ${r.name} (${r.price}) ${r.hours}`).join('\n')}\nเมนูต้องลอง: ${target.mustTry}`
@@ -209,7 +218,8 @@ function liveContext(now: number): string {
     }
   }
   const board = currentBoard()
-  lines.push(`Forecast (${board.source}, fetched ${new Date(board.at).toISOString().slice(0, 16)}Z; view score 0-100): ${days().map((d) => { const f = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date); return f ? `day ${d.n} ${VIEW_PLACE[d.cid ?? d.n]} ${wmo(f.code).th} cloud ${f.cloud}% sun ${f.sun}h ${f.lo}..${f.hi}C score ${viewScore(f)}` : '' }).join('; ')}`)
+  lines.push(`Forecast (${board.source}, fetched ${new Date(board.at).toISOString().slice(0, 16)}Z; score 0-100, computed by this app: open sky for mountains, no rain for towns): ${days().map((d) => { const f = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date); return f ? `day ${d.n} ${VIEW_PLACE[d.cid ?? d.n]} ${wmo(f.code).th} cloud ${f.cloud}% sun ${f.sun}h ${f.lo}..${f.hi}C score ${rate(VIEW_PLACE[d.cid ?? d.n], f).n}` : '' }).join('; ')}`)
+  lines.push(`Scores of every place we could go, per date (source Open-Meteo.com): ${days().map((d) => `${d.date}: ${optionsFor(board, d.date, s.swap23).map((o) => `${o.r.name} ${o.s.n} (${o.fit})`).join(', ')}`).join('; ')}. Fit: plan = that day's plan, swap = can be traded inside the app, easy/day/long = reachable from where we sleep, far = not realistic.`)
   lines.push(`Zermatt/Colmar days ${s.swap23 ? 'ARE swapped (Colmar 27 Dec, Zermatt 28 Dec)' : 'are in the original order (Zermatt 27 Dec, Colmar 28 Dec); swapping is possible but TER tickets and the taxi must be booked for the new date'}.`)
   lines.push(`Energy mode: ${s.settings.energy}.`)
   const f = currentFix()

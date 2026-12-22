@@ -41,14 +41,15 @@ function Stop({ label, value, onChange }: { label: string; value: string; onChan
   )
 }
 
-const Delay = ({ d }: { d: number | null }) => (d ? <b className="num text-stop dark:text-glow-ink">+{d}</b> : null)
+/** Three different things: late, reported on time, and no live report at all. */
+const Delay = ({ d }: { d: number | null }) => (d ? <b className="num text-stop dark:text-glow-ink">+{d} นาที</b> : <span className={cx('t-tiny block whitespace-nowrap', d === 0 ? 'font-semibold text-ok' : 'text-mute')}>{d === 0 ? 'ตรงเวลา' : 'ตามตาราง'}</span>)
 
 function Row({ r, now }: { r: BoardRow; now: number }) {
   const I = ICON[r.kind]
   const left = Math.round((r.dep + (r.delay ?? 0) * 60000 - now) / 60000)
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <span className="w-14 shrink-0"><span className="clock block text-[1.375rem]">{r.depHM}</span><Delay d={r.delay} /></span>
+      <span className="w-16 shrink-0"><span className="clock block text-[1.375rem]">{r.depHM}</span><Delay d={r.delay} /></span>
       <span className="min-w-0 flex-1"><span className="t-item flex items-center gap-1.5"><I size={16} className="shrink-0 text-link" /><span className="linebox">{r.line}</span><span className="min-w-0 truncate">{r.to}</span></span><span className="t-tiny block truncate text-mute">{left >= 0 && left < 60 ? `อีก ${left} นาที` : ''}{r.via ? `${left >= 0 && left < 60 ? ' · ' : ''}ผ่าน ${r.via}` : ''}</span></span>
       {r.platform && <Plate pl={r.platform} small />}
     </li>
@@ -60,7 +61,7 @@ function TripRow({ t }: { t: Trip }) {
   return (
     <li>
       <button className="flex w-full items-center gap-3 border-0 bg-transparent px-4 py-3.5 text-left" aria-expanded={on} onClick={() => setOn(!on)}>
-        <span className="w-14 shrink-0"><span className="clock block text-[1.375rem]">{t.depHM}</span><Delay d={t.delay} /></span>
+        <span className="w-16 shrink-0"><span className="clock block text-[1.375rem]">{t.depHM}</span><Delay d={t.delay} /></span>
         <span className="min-w-0 flex-1"><span className="num t-item block">ถึง {t.arrHM}{t.arr ? ` · ${fmtDur((t.arr - t.dep) / 60000)}` : ''}</span><span className="mt-1 flex flex-wrap items-center gap-1.5">{t.legs.filter((l) => !l.walk).map((l, i) => <span key={i} className="linebox">{l.line}</span>)}<span className="t-tiny text-mute">{t.changes ? `เปลี่ยน ${t.changes} ครั้ง` : 'ไม่ต้องเปลี่ยน'}</span></span></span>
         {t.platform && <Plate pl={t.platform} small />}<ChevronDown size={18} className={cx('shrink-0 text-mute transition-transform', on && 'rotate-180')} />
       </button>
@@ -69,13 +70,13 @@ function TripRow({ t }: { t: Trip }) {
   )
 }
 
-export default function LiveView() {
+export default function LiveView({ from: f0, to: t0, date }: { from?: string; to?: string; date?: string }) {
   const now = useNow(20)
   const sim = useStore((s) => s.sim.on)
-  const [mode, setMode] = useState<'board' | 'trip'>('board')
-  const [from, setFrom] = useState('Interlaken Ost')
-  const [to, setTo] = useState('Lauterbrunnen')
-  const [when, setWhen] = useState<{ date: string; time: string } | null>(null)
+  const [mode, setMode] = useState<'board' | 'trip'>(t0 ? 'trip' : 'board')
+  const [from, setFrom] = useState(f0 || 'Interlaken Ost')
+  const [to, setTo] = useState(t0 || 'Lauterbrunnen')
+  const [when, setWhen] = useState<{ date: string; time: string } | null>(() => (date && /^\d{4}-\d\d-\d\d$/.test(date) && date !== zParts(nowMs()).date ? { date, time: '07:30' } : null))
   const [board, setBoard] = useState<Reply<{ name: string; rows: BoardRow[] }> | null>(null)
   const [trips, setTrips] = useState<Reply<Trip[]> | null>(null)
   const [busy, setBusy] = useState(false)
@@ -122,7 +123,7 @@ export default function LiveView() {
           : <>
               <p className="t-note mb-2 px-1 text-mute">{mode === 'board' && board?.ok ? board.data.name : `${from} ไป ${to}`} · {when ? `${thDate(when.date)} ${when.time}` : sim ? 'เวลาจำลอง' : 'ตอนนี้'} · เช็กเมื่อ {fmtClock(at)}</p>
               <ol className="card rows">{mode === 'board' ? (list as BoardRow[]).map((r, i) => <Row key={`${r.dep}${r.line}${i}`} r={r} now={now} />) : (list as Trip[]).map((t, i) => <TripRow key={`${t.dep}${i}`} t={t} />)}</ol>
-              <p className="t-tiny mt-3 text-mute">ข้อมูลจาก transport.opendata.ch ตัวเลขแดงคือช้ากี่นาที ชานชาลาเปลี่ยนได้ ดูจอสถานีก่อนขึ้น</p>
+              <p className="t-tiny mt-3 text-mute">ตัวเลขแดงคือช้ากี่นาที “ตามตาราง” คือสายนี้ยังไม่มีรายงานสด ให้เผื่อเวลาและดูจอที่ป้าย · ข้อมูลจาก transport.opendata.ch</p>
             </>}
       </div>
     </Page>

@@ -24,7 +24,7 @@ import Scene from '../components/Scene'
 import SpotFacts from '../components/SpotFacts'
 import StoryCard from '../components/StoryCard'
 import { BriefCard, FirstTime, WindowGuide } from '../components/RideGuide'
-import { fxFor, VIEW_PLACE, viewScore, wmo } from '../lib/weather'
+import { fxFor, VIEW_PLACE, rate, wmo } from '../lib/weather'
 import { whereAt } from '../lib/where'
 import { SPOTS } from '../data/spots'
 import DepartureBoard, { RideList, Services } from '../components/Board'
@@ -119,7 +119,7 @@ function DayBanner({ day, now }: { day: Day; now: number }) {
   return (
     <button className="block w-full border-0 bg-transparent p-0 text-left" onClick={() => go(`day/${day.n}`)} aria-label={`เปิดแผนวันที่ ${day.n}`}>
       <Scene day={day} at={Math.round(now / 300000) * 300000} fx={fx} live wide id="now" vt={`day-${day.n}`} className="h-52 rounded-card text-white">
-        {fx && <span className="absolute inset-x-0 top-0 block bg-gradient-to-b from-[#04181a]/65 to-transparent p-4 pb-10"><span className="t-item block">{place} {fx.lo}° ถึง {fx.hi}°</span><span className="t-note block text-white/90">{wmo(fx.code).th} · โอกาสเห็นวิว {viewScore(fx)}</span></span>}
+        {fx && <span className="absolute inset-x-0 top-0 block bg-gradient-to-b from-[#04181a]/65 to-transparent p-4 pb-10"><span className="t-item block">{place} {fx.lo}° ถึง {fx.hi}°</span><span className="t-note block text-white/90">{wmo(fx.code).th} · {rate(place, fx).th} {rate(place, fx).n}</span></span>}
       </Scene>
     </button>
   )

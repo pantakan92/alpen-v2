@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CircleStop, CloudFog, CloudRain, Clock3, Globe, House, Loader2, MapPinned, Navigation, OctagonX, Phone, Play, RefreshCw, Search as SearchIcon, SendHorizontal, Snowflake, TrainFront, Trash2, BatteryLow, Video, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CircleStop, CloudFog, CloudRain, Clock3, Globe, House, Loader2, MapPinned, Navigation, OctagonX, Phone, Play, Search as SearchIcon, SendHorizontal, Snowflake, TrainFront, Trash2, BatteryLow, Video, type LucideIcon } from 'lucide-react'
 import type { Day } from '../data'
-import { FX_PLACES } from '../data/forecast'
 import { stayById, WEBCAMS } from '../data/places'
 import { OFF_PLAN, PLAN_B, SKY_RULES, WHAT_IF, type OffPlanId } from '../data/planb'
 import { EMBASSIES, EMERGENCY, FAMILY_CARD, MEDICAL_PHRASES } from '../data/reference'
@@ -9,7 +8,7 @@ import { close, open, toast, useOverlay, confirmAsk, type Overlay } from '../lib
 import { nowMs, shiftSim, startSim, stopSim, useNow } from '../lib/clock'
 import { datesNow, daysFor, useDays } from '../lib/days'
 import { timedEvents, todayView, tripStatus } from '../lib/engine'
-import { isPreview, can } from '../lib/env'
+import { isPreview } from '../lib/env'
 import { aiError, askClaude, askOpenRouter, askPreview, offlineAnswer, previewError } from '../lib/ask'
 import { METEO, gTransitHere, gWalk, tel } from '../lib/links'
 import { gHome, shareMyLocation } from '../lib/share'
@@ -18,9 +17,10 @@ import { search } from '../lib/search'
 import { session } from '../lib/safe'
 import { addAdjust, markBoard, setPlanB, setSetting, setState, setSwap, useStore, type ChatMsg } from '../lib/store'
 import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
-import { dayScore, fxFor, loadForecast, SCORE_TH, scoreTone, swapAdvice, viewScore, wmo } from '../lib/weather'
+import { fxFor, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
-import { fxStamp, ScoreDot, SkyIcon, useBoard } from './WeatherBits'
+import SkySheet, { Source } from './SkySheet'
+import { fxStamp, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
 export default function Overlays() {
   const o = useOverlay()
@@ -37,7 +37,7 @@ function One({ o }: { o: NonNullable<Overlay> }) {
     case 'ask': return <Ask q={o.q} />
     case 'sim': return <Sheet title="จำลองวันเดินทาง" sub="ข้อมูลที่เปลี่ยนระหว่างจำลองจะไม่ถูกเก็บ" onClose={close}><Sim /></Sheet>
     case 'search': return <SearchSheet />
-    case 'fx': return <FxSheet />
+    case 'fx': return <SkySheet date={o.date} />
     case 'swap': return <SwapSheet />
   }
 }
@@ -228,35 +228,6 @@ function SearchSheet() {
 }
 
 /* ------------------------------------------------------------------ forecast board and day swap */
-function FxSheet() {
-  const { board } = useBoard()
-  const [busy, setBusy] = useState(false)
-  const days = useDays()
-  return (
-    <Sheet title="ฟ้าของทั้งทริป" sub={fxStamp(board)} onClose={close}>
-      <div className="space-y-3 pt-1">
-        <div className="card rows">
-          {days.map((d) => {
-            const n = dayScore(board, d)
-            const spots = d.weather.map((w) => w.place).filter((p) => FX_PLACES[p])
-            return (
-              <button key={d.n} className="flex w-full items-start gap-3 border-0 bg-transparent px-4 py-3 text-left" onClick={() => go(`day/${d.n}`)}>
-                {n != null && <ScoreDot n={n} />}
-                <span className="min-w-0 flex-1"><span className="t-item block">{d.dowShort} {d.dateTh} · {d.title}</span>
-                  <span className="mt-1 grid gap-1">{spots.map((p) => { const f = fxFor(board, p, d.date); return f && <span key={p} className="num t-note flex items-center gap-2 text-mute"><SkyIcon code={f.code} size={17} className="text-link" /><span className="min-w-0 flex-1 truncate">{p}</span><span>แดด {f.sun} ชม.</span><span className="w-20 text-right">{f.lo}° ถึง {f.hi}°</span></span> })}</span>
-                </span>
-              </button>
-            )
-          })}
-        </div>
-        <p className="t-note text-mute">คะแนน {`${65}`} ขึ้นไปคือ{SCORE_TH.go} คิดจากเมฆ ชั่วโมงแดด หิมะ และลม ยิ่งไกลวันยิ่งคลาดเคลื่อน</p>
-        {can.net ? <button className="btn w-full" disabled={busy} onClick={() => { setBusy(true); void loadForecast(true).then((b) => { setBusy(false); toast(b.error ?? 'พยากรณ์ล่าสุดแล้ว') }) }}><RefreshCw size={17} className={busy ? 'animate-spin' : ''} /> โหลดใหม่</button> : <Note>ตัวอย่างนี้ใช้พยากรณ์ที่บันทึกไว้ แอปจริงโหลดใหม่ให้เองเมื่อมีเน็ต</Note>}
-        <button className="btn w-full" onClick={() => open({ kind: 'swap' })}><ArrowLeftRight size={18} /> เทียบก่อนสลับ 27 กับ 28</button>
-      </div>
-    </Sheet>
-  )
-}
-
 const SWAP_TODO = ['ซื้อหรือเปลี่ยนตั๋ว TER เป็น 27 ธ.ค. ไป 09:21 กลับ 19:23', 'นัดแท็กซี่ Colmar 27 ธ.ค. ไป 10:15 กลับ 13:00', 'ดูกล้องและพยากรณ์ Gornergrat อีกครั้งคืนวันที่ 26']
 function SwapSheet() {
   const { board } = useBoard()
@@ -264,7 +235,7 @@ function SwapSheet() {
   const checks = useStore((s) => s.checks)
   const a = swapAdvice(board, on)
   const [plain, swapped] = [daysFor(false), daysFor(true)]
-  const cell = (place: string, date: string) => { const f = fxFor(board, place, date); return f ? { f, n: viewScore(f) } : null }
+  const cell = (place: string, date: string) => { const f = fxFor(board, place, date); return f ? { f, s: rate(place, f) } : null }
   const now = useNow(300)
   const started = zParts(now).date >= '2026-12-27'
   const cols: [string, string, string][] = [['2026-12-27', 'อา. 27', '27'], ['2026-12-28', 'จ. 28', '28']]
@@ -275,8 +246,9 @@ function SwapSheet() {
         {a && <Note tone={a.sure ? 'ok' : 'info'} title={a.sure ? `ขึ้น Gornergrat วันที่ ${best} มีโอกาสเห็น Matterhorn มากกว่าชัดเจน` : 'สองวันใกล้เคียงกัน'}>{a.sure ? 'พยากรณ์ยังเปลี่ยนได้ ดูอีกครั้งก่อนจ่ายเงินที่คืนไม่ได้' : 'ยังไม่คุ้มที่จะสลับ รอดูพยากรณ์วันต่อไป'}</Note>}
         <div className="grid grid-cols-[4.5rem_1fr_1fr] gap-2">
           <span />{cols.map(([, l]) => <b key={l} className="t-item text-center">{l}</b>)}
-          {(['Gornergrat', 'Colmar'] as const).map((p) => <div key={p} className="contents"><span className="t-note self-center font-semibold">{p}</span>{cols.map(([date]) => { const c = cell(p, date); return <div key={date} className="card flex flex-col items-center gap-1 p-3 text-center">{c && <><SkyIcon code={c.f.code} size={24} className="text-link" /><span className="t-note font-semibold">{wmo(c.f.code).th}</span><span className="num t-tiny text-mute">แดด {c.f.sun} ชม. · {c.f.lo}° ถึง {c.f.hi}°</span><span className={cx('chip mt-0.5', scoreTone(c.n) === 'go' ? 'bg-ok-bg text-ok' : scoreTone(c.n) === 'wait' ? 'bg-warn-bg text-warn' : 'bg-stop-bg text-stop dark:text-ink')}>{c.n} คะแนน</span></>}</div> })}</div>)}
+          {(['Gornergrat', 'Colmar'] as const).map((p) => <div key={p} className="contents"><span className="t-note self-center font-semibold">{p}</span>{cols.map(([date]) => { const c = cell(p, date); return <div key={date} className="card flex flex-col items-center gap-1 p-3 text-center">{c && <><SkyIcon code={c.f.code} size={24} className="text-link" /><span className="t-note font-semibold">{wmo(c.f.code).th}</span><span className="num t-tiny text-mute">แดด {c.f.sun} ชม. · {c.f.lo}° ถึง {c.f.hi}°</span><span className={cx('chip mt-0.5', TONE_BG[c.s.tone])}>{c.s.n} คะแนน</span></>}</div> })}</div>)}
         </div>
+        <p className="t-note text-mute">Gornergrat คิดจากฟ้าเปิด Colmar คิดจากฝน เพราะเที่ยวในเมือง</p>
         <Sec title="อะไรเปลี่ยนบ้าง" className="!mt-6"><div className="card rows">
           <Row title="Zermatt" sub={`รถทุกขบวนเวลาเดิม ออก ${plain[1].leave}`} />
           <Row title="Colmar วันอาทิตย์" sub={`ไม่มี TER 08:51 ใช้ 09:21 ออกจากห้อง ${swapped[1].leave} แทน ${plain[2].leave} ถึง Colmar 10:04`} />
@@ -284,6 +256,7 @@ function SwapSheet() {
           <Row title="ร้านทั่วไป" sub="วันอาทิตย์ปิดเป็นส่วนใหญ่ โทรถามร้านอาหารก่อน" />
         </div></Sec>
         <Sec title="ถ้าจะสลับ ต้องทำ" className="!mt-6"><div className="card rows">{SWAP_TODO.map((t, i) => <CheckRow key={t} on={!!checks[`swap:${i}`]} onToggle={() => setState((s) => ({ ...s, checks: { ...s.checks, [`swap:${i}`]: !s.checks[`swap:${i}`] } }))}>{t}</CheckRow>)}</div></Sec>
+        <Source board={board} />
       </div>
     </Sheet>
   )

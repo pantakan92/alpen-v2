@@ -44,6 +44,22 @@ export function viewScore(d: DayFx): number {
 export const scoreTone = (n: number): 'go' | 'wait' | 'stop' => (n >= 65 ? 'go' : n >= 40 ? 'wait' : 'stop')
 export const SCORE_TH = { go: 'น่าจะเห็นวิว', wait: 'ลุ้น', stop: 'วิวน่าจะปิด' } as const
 
+/** Forecast points where we walk in a town: cloud hardly matters there, rain does. */
+const TOWN = new Set(['Colmar', 'Bern', 'Luzern', 'Interlaken'])
+export function townScore(d: DayFx): number {
+  const s = 100 - d.rain * 0.75 - Math.min(15, d.snow * 2) - Math.max(0, d.wind - 35) * 0.8 - (d.hi < -3 ? 10 : 0)
+  return Math.round(Math.max(0, Math.min(100, s)))
+}
+const TOWN_TH = { go: 'เดินเมืองสบาย', wait: 'อาจเปียก', stop: 'น่าจะเปียก' } as const
+export interface Rating { n: number; tone: 'go' | 'wait' | 'stop'; th: string; town: boolean }
+/** One number for any place, judged by what we go there for. */
+export function rate(place: string, d: DayFx): Rating {
+  const town = TOWN.has(place)
+  const n = town ? townScore(d) : viewScore(d)
+  const tone = scoreTone(n)
+  return { n, tone, th: town ? TOWN_TH[tone] : SCORE_TH[tone], town }
+}
+
 /** The place whose sky decides whether each plan is worth it (null = a town day, weather matters less). */
 export const VIEW_PLACE: Record<number, string> = { 1: 'Gruyères', 2: 'Gornergrat', 3: 'Colmar', 4: 'Oeschinensee', 5: 'Kleine Scheidegg', 6: 'Mürren', 7: 'Rigi Kulm' }
 
@@ -85,7 +101,7 @@ export async function loadForecast(force = false): Promise<Board> {
   const timer = setTimeout(() => ctrl.abort(), 12_000)
   try {
     const res = await fetch(url, { signal: ctrl.signal })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    if (!res.ok) throw new Error(res.status === 429 ? 'limit' : `HTTP ${res.status}`)
     const rows = (await res.json()) as OM[]
     if (!Array.isArray(rows) || rows.length !== names.length) throw new Error('format')
     const fx: Board['fx'] = {}
@@ -108,8 +124,9 @@ export async function loadForecast(force = false): Promise<Board> {
     if (!Object.keys(fx.Bern ?? {}).length) throw new Error('empty')
     board = { source: 'live', at: Date.now(), fx, hours }
     local.set(KEY, JSON.stringify(board))
-  } catch {
-    board = { ...board, error: 'โหลดพยากรณ์ใหม่ไม่สำเร็จ' }
+  } catch (e) {
+    // the free service counts requests per connection: a shared Wi-Fi can use up its share for the day
+    board = { ...board, error: (e as Error)?.message === 'limit' ? 'เน็ตนี้ขอพยากรณ์ครบโควตาแล้ว ลองสลับ Wi-Fi กับเน็ตมือถือ' : 'โหลดพยากรณ์ใหม่ไม่สำเร็จ' }
   } finally {
     clearTimeout(timer)
     loading = false
@@ -126,7 +143,7 @@ export const currentBoard = () => board
 export const fxFor = (b: Board, place: string, date: string): DayFx | undefined => b.fx[place]?.[date] ?? FX_SAVED[place]?.[date]
 export const dayScore = (b: Board, d: Day): number | null => {
   const fx = fxFor(b, VIEW_PLACE[d.cid ?? d.n], d.date)
-  return fx ? viewScore(fx) : null
+  return fx ? rate(VIEW_PLACE[d.cid ?? d.n], fx).n : null
 }
 
 /** Compare the Zermatt day on both possible dates. Positive gain = the other date looks better. */

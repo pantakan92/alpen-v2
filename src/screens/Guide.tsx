@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Banknote, Compass, GraduationCap, Radio, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon } from 'lucide-react'
+import { Banknote, CloudSun, Compass, GraduationCap, Radio, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon } from 'lucide-react'
 import { BINGO, FOOD, FUN_FACTS, HOLIDAYS, LAYERS, PHOTO_GUIDE, PHRASES, SAFETY, SIGNS, SOUVENIRS, SPECIAL_EVENTS, SUPERMARKETS } from '../data/reference'
 import { PLAN_B, SKY_RULES, SWAPS } from '../data/planb'
 import { useNow } from '../lib/clock'
@@ -22,6 +22,7 @@ const TOP: Item[] = [[Ticket, 'พาส', '', 'guide/pass'], [Luggage, 'กร�
 const GROUPS: { t: string; items: Item[] }[] = [
   { t: 'ใช้บ่อยตอนเที่ยว', items: [
     [Radio, 'ค้นรถสด', 'รถออกจากสถานีไหนก็ได้ หรือจากที่นี่ไปที่นั่น', 'guide/live'],
+    [CloudSun, 'ที่ไหนฟ้าดี', 'เลือกวัน แล้วดูว่าควรไปที่ไหน หรือควรสลับไหม', 'sky'],
     [Compass, 'ส่องยอดเขา', 'ยกมือถือขึ้น บอกชื่อและความสูงของยอดตรงหน้า', 'guide/finder'],
     [GraduationCap, 'มือใหม่เริ่มตรงนี้', 'ขึ้นรถไฟ กดกริ่งบัส ฝากกระเป๋า เจอคนตรวจตั๋ว', 'guide/howto'],
   ] },
@@ -58,7 +59,7 @@ export default function Guide() {
       <div className="mx-auto max-w-2xl px-4">
         <button className="field flex items-center gap-3 !text-mute" onClick={() => open({ kind: 'search' })}><Search size={19} /> ค้นหา เช่น ล็อกเกอร์ ฟองดูว์ Visp</button>
         <div className="mt-4 grid grid-cols-4 gap-2">{TOP.map(([I, t, , to]) => <button key={to} className="card relative flex min-h-24 flex-col items-center justify-center gap-2 border-0 px-1" onClick={() => go(to)}><I size={24} className="text-link" /><span className="t-note font-semibold">{t}</span>{to === 'guide/bags' && left > 0 && <span className="num absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-glow px-1 text-[0.8125rem] font-bold text-[#2a0a02]">{left}</span>}</button>)}</div>
-        {GROUPS.map((g) => <Sec key={g.t} title={g.t}><div className="card rows">{g.items.map(([I, t, s, to]) => <Row key={to} icon={I} title={t} sub={s} onClick={() => go(to)} />)}</div></Sec>)}
+        {GROUPS.map((g) => <Sec key={g.t} title={g.t}><div className="card rows">{g.items.map(([I, t, s, to]) => <Row key={to} icon={I} title={t} sub={s} onClick={() => (to === 'sky' ? open({ kind: 'fx' }) : go(to))} />)}</div></Sec>)}
         <Sec title="ขอความช่วยเหลือ"><div className="card rows"><Row icon={Phone} tone="stop" title="ฉุกเฉิน" sub="เบอร์ สถานทูต ประโยคขอความช่วยเหลือ" onClick={() => open({ kind: 'sos' })} /></div></Sec>
       </div>
     </>

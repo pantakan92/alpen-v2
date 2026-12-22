@@ -17,6 +17,7 @@ export const gTransitHere = (to: string) => `https://www.google.com/maps/dir/?ap
 export const SBB = 'https://www.sbb.ch/en'
 export const SNCF = 'https://www.sncf-connect.com/en-en/'
 export const METEO = 'https://www.meteoswiss.admin.ch/'
+export const OPEN_METEO = 'https://open-meteo.com/'
 export const tel = (n: string) => `tel:${n.replace(/\s/g, '')}`
 
 // Keep a shared endpoint between segments. Mobile browsers support three intermediate stops.

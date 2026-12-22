@@ -3,7 +3,7 @@ import { ArrowLeftRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, S
 import type { Day } from '../data'
 import { FX_PLACES } from '../data/forecast'
 import { daysFor } from '../lib/days'
-import { dayScore, fxFor, loadForecast, SCORE_TH, scoreTone, swapAdvice, useForecast, viewScore, VIEW_PLACE, wmo, type Board, type Sky } from '../lib/weather'
+import { fxFor, loadForecast, rate, SCORE_TH, scoreTone, swapAdvice, useForecast, VIEW_PLACE, wmo, type Board, type Sky } from '../lib/weather'
 import { useStore } from '../lib/store'
 import { open } from '../lib/bus'
 import { cx } from './ui'
@@ -24,11 +24,13 @@ export function useBoard() {
 }
 
 const fmtAt = new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-export const fxStamp = (b: Board) => `${b.source === 'live' ? 'พยากรณ์สด' : b.source === 'saved' ? 'พยากรณ์ที่โหลดไว้' : 'พยากรณ์ที่มากับแอป'} ${fmtAt.format(b.at)} น. เวลาไทย`
+/** Always says who made the forecast and when it was fetched. */
+export const fxStamp = (b: Board, short?: boolean) => `${short ? '' : 'จาก Open-Meteo · '}${b.source === 'live' ? 'โหลดสด' : b.source === 'saved' ? 'โหลดไว้' : 'มากับแอป'} ${fmtAt.format(b.at)} (ไทย)`
 
-export function ScoreDot({ n }: { n: number }) {
+export const TONE_BG = { go: 'bg-ok-bg text-ok', wait: 'bg-warn-bg text-warn', stop: 'bg-stop-bg text-stop dark:text-ink' } as const
+export function ScoreDot({ n, th }: { n: number; th?: string }) {
   const t = scoreTone(n)
-  return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', t === 'go' ? 'bg-ok-bg text-ok' : t === 'wait' ? 'bg-warn-bg text-warn' : 'bg-stop-bg text-stop dark:text-ink')} title={SCORE_TH[t]}>{n}</span>
+  return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', TONE_BG[t])} title={th ?? SCORE_TH[t]}>{n}</span>
 }
 
 /** Seven days at a glance; opens the full board. */
@@ -37,21 +39,21 @@ export function WeatherStrip() {
   const swap = useStore((s) => s.swap23)
   return (
     <button className="card block w-full border-0 p-4 text-left" onClick={() => open({ kind: 'fx' })}>
-      <span className="flex items-baseline justify-between gap-2"><span className="t-item">โอกาสเห็นวิว 7 วัน</span><span className="t-tiny text-link">ดูทั้งหมด</span></span>
+      <span className="flex items-baseline justify-between gap-2"><span className="t-item">ฟ้า 7 วันตามแผน</span><span className="t-note font-semibold text-link">ดูว่าที่ไหนฟ้าดี</span></span>
       <span className="mt-3 grid grid-cols-7 gap-1 text-center">
         {daysFor(swap).map((d) => {
           const fx = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date)
-          const n = dayScore(board, d)
+          const s = fx && rate(VIEW_PLACE[d.cid ?? d.n], fx)
           return (
             <span key={d.n} className="flex flex-col items-center gap-1.5">
               <span className="num t-tiny text-mute">{d.date.slice(8).replace(/^0/, '')}</span>
               {fx && <SkyIcon code={fx.code} />}
-              {n != null && <ScoreDot n={n} />}
+              {s && <ScoreDot n={s.n} th={s.th} />}
             </span>
           )
         })}
       </span>
-      <span className="t-tiny mt-3 block text-mute">คะแนน 100 คือฟ้าเปิดทั้งวัน · {fxStamp(board)}</span>
+      <span className="t-tiny mt-3 block text-mute">ยอดเขาดูฟ้าเปิด วัน Colmar ดูฝน · {fxStamp(board)}</span>
     </button>
   )
 }
@@ -80,12 +82,12 @@ export function DayWeather({ day }: { day: Day }) {
   const places = [place, ...day.weather.map((w) => w.place)].filter((p, i, a) => FX_PLACES[p] && a.indexOf(p) === i)
   const main = fxFor(board, place, day.date)
   if (!main) return null
-  const score = viewScore(main)
+  const score = rate(place, main)
   return (
     <div className="card p-4">
       <div className="flex items-center gap-3">
-        <ScoreDot n={score} />
-        <div className="min-w-0 flex-1"><p className="t-item">{SCORE_TH[scoreTone(score)]}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}</p></div>
+        <ScoreDot n={score.n} th={score.th} />
+        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}</p></div>
       </div>
       <dl className="rows mt-3">
         {places.map((p) => {
@@ -95,7 +97,7 @@ export function DayWeather({ day }: { day: Day }) {
       </dl>
       <div className="mt-2 flex flex-wrap gap-2">
         {day.webcams.length > 0 && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: day.webcams })}><Video size={16} /> กล้องสด</button>}
-        <button className="btn btn-sm" onClick={() => open({ kind: 'fx' })}>เทียบทั้ง 7 วัน</button>
+        <button className="btn btn-sm" onClick={() => open({ kind: 'fx', date: day.date })}>วันนี้ที่ไหนฟ้าดี</button>
       </div>
       <p className="t-tiny mt-2 text-mute">{fxStamp(board)}</p>
     </div>

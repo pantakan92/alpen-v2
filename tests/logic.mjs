@@ -183,6 +183,46 @@ try {
       assert.deepEqual([r.kind, r.line, r.delay, r.platform, r.changed, r.via], ['bus', 'B 103', 4, '5', true, ''])
     })
   }
+  {
+    const K = await load('lib/skyplan'), W = await load('lib/weather'), R = await load('data/regions'), F = await load('data/forecast')
+    const { walkById } = await load('data/index'), Q = await load('lib/ask'), { WEBCAMS } = await load('data/places')
+    const board = { source: 'bundled', at: 0, fx: F.FX_SAVED }
+    t('every place can be rated on every date, in both orders of the plan', () => {
+      for (const r of R.REGIONS) { assert.ok(F.FX_PLACES[r.fx], r.id); if (r.cam) assert.ok(WEBCAMS.some((c) => c.id === r.cam), r.cam); assert.ok(walkById(r.walk), r.walk) }
+      for (const swap of [false, true]) for (const d of daysFor(swap)) {
+        const list = K.optionsFor(board, d.date, swap)
+        assert.equal(list.length, R.REGIONS.length)
+        const plan = list.filter((o) => o.fit === 'plan'); assert.equal(plan.length, 1, d.date); assert.equal(plan[0].r.cid, d.cid)
+        assert.equal(list.filter((o) => o.fit === 'swap').length, ['2026-12-27', '2026-12-28'].includes(d.date) ? 1 : 0)
+        const near = list.filter((o) => o.fit !== 'far'); near.forEach((o, i) => i && assert.ok(near[i - 1].s.n >= o.s.n)); assert.ok(near.length >= 3, d.date)
+        assert.ok(K.verdict(list).title); for (const o of list) assert.ok(!/undefined|NaN/.test(o.ride + o.effect.join()), o.r.id)
+      }
+    })
+    t('asking where the weather is good answers for that date and names the source; fog is not a doctor', () => {
+      const a = Q.offlineAnswer('วันที่ 28 ที่ไหนอากาศดี', Date.now()); assert.match(a, /28 ธ\.ค/); assert.match(a, /Gornergrat/); assert.match(a, /Open-Meteo/)
+      assert.match(Q.offlineAnswer('วันที่ 28 หมอกลงที่ไหน', Date.now()), /Open-Meteo/)
+    })
+    t('a grey dry day is fine for a town and bad for a view; a wet one is bad for both', () => {
+      const grey = { hi: 8, lo: 3, code: 3, rain: 10, wind: 8, snow: 0, sun: 0, cloud: 100 }
+      assert.equal(W.rate('Colmar', grey).tone, 'go'); assert.equal(W.rate('Gornergrat', grey).tone, 'stop')
+      assert.equal(W.rate('Colmar', { ...grey, rain: 95 }).tone, 'stop')
+    })
+    t('the headline follows the sky', () => {
+      const clear = { hi: 2, lo: -3, code: 0, rain: 0, wind: 5, snow: 0, sun: 8, cloud: 5 }, shut = { ...clear, code: 73, rain: 90, sun: 0, cloud: 100, snow: 5 }
+      const fx = Object.fromEntries(Object.keys(F.FX_PLACES).map((p) => [p, Object.fromEntries(F.FX_DATES.map((d) => [d, shut]))]))
+      const say = (over, date, swap = false) => { const b = { ...board, fx: { ...fx, ...over } }; return K.verdict(K.optionsFor(b, date, swap), W.swapAdvice(b, swap)) }
+      assert.equal(say({ Gornergrat: { '2026-12-28': clear } }, '2026-12-28').best.fit, 'swap')
+      assert.match(say({ Gornergrat: { '2026-12-28': clear } }, '2026-12-27').title, /สลับ/, 'the bad day points at the swap too')
+      assert.equal(say({ Gornergrat: { '2026-12-28': clear } }, '2026-12-28', true).tone, 'ok', 'nothing to swap once swapped')
+      assert.equal(say({ 'Mürren': { '2026-12-30': clear } }, '2026-12-30').best.r.id, 'murren')
+      assert.equal(say({ Bern: { '2026-12-29': { ...shut, rain: 5, snow: 0 } } }, '2026-12-29').best.r.id, 'bern')
+      assert.equal(say({}, '2026-12-30').best, undefined)
+      assert.equal(say({ Gornergrat: { '2026-12-29': clear } }, '2026-12-29').best, undefined, 'never sends us back to a place we have been')
+      assert.equal(say({ 'Kleine Scheidegg': { '2026-12-30': clear } }, '2026-12-30').tone, 'ok')
+      assert.deepEqual(K.clearest([20, 90, 80, 10, 12, 15, 60, 90].map((cloud, i) => ({ t: `${String(8 + i).padStart(2, '0')}:00`, cloud }))), { from: '11:00', to: '14:00', cloud: 12 })
+      assert.equal(K.clearest(undefined), null)
+    })
+  }
   console.log(`logic: ${n} groups passed`)
 } finally { await vite.close() }
 process.exit(0)
