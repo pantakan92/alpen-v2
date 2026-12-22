@@ -22,6 +22,8 @@ import Postcards from '../components/Postcards'
 import Relief from '../components/Relief'
 import Scene from '../components/Scene'
 import SpotFacts from '../components/SpotFacts'
+import StoryCard from '../components/StoryCard'
+import { BriefCard, FirstTime, WindowGuide } from '../components/RideGuide'
 import { fxFor, VIEW_PLACE, viewScore, wmo } from '../lib/weather'
 import { whereAt } from '../lib/where'
 import { SPOTS } from '../data/spots'
@@ -62,19 +64,22 @@ function TripDay({ day, now }: { day: Day; now: number }) {
     <>
       <TopBar title={<>วันที่ {day.n} · {day.title}</>} sub={`${day.dow} ${day.dateTh} · ${fmtClock(now)} น. · ไทย ${bkkClock(now)}`} />
       <div className="mx-auto max-w-2xl px-4">
-        <DayBanner day={day} now={now} />
-        <DaySky day={day} now={now} className="mt-3" onPick={(id) => { go(`day/${day.n}`); setTimeout(() => document.getElementById(`ev-${id}`)?.scrollIntoView({ block: 'center' }), 80) }} />
+        {!aboard && <DayBanner day={day} now={now} />}
+        {!aboard && <DaySky day={day} now={now} className="mt-3" onPick={(id) => { go(`day/${day.n}`); setTimeout(() => document.getElementById(`ev-${id}`)?.scrollIntoView({ block: 'center' }), 80) }} />}
 
-        <div className="mt-4 space-y-4">
+        <div className={cx('space-y-4', aboard ? 'mt-1' : 'mt-4')}>
           {day.n === 6 && now > zEpoch(day.date, '21:00') && <NewYear now={now} />}
           {pb && <Note tone="warn" title={`ใช้แผนสำรอง ${pb.title}`} action={<button className="btn btn-sm" onClick={() => setPlanB(day.n, null)}><Undo2 size={16} /> กลับแผนหลัก</button>}>{pb.bags}</Note>}
           {missed ? <Missed day={day} ev={missed} now={now} />
             : v.confirm && !aboard ? <Confirm ev={v.confirm} now={now} />
-            : aboard ? <Riding day={day} ev={aboard} now={now} />
+            : aboard ? <><Riding day={day} ev={aboard} now={now} />{!aboard.planB && <WindowGuide ev={aboard} now={now} />}</>
             : v.finished || cur?.kind === 'stay' ? <Tonight day={day} now={now} />
             : cur && !cur.depart ? <Here day={day} v={v} ev={cur} now={now} /> : null}
           {!missed && !aboard && dep && v.target?.ev.kind === 'meet' && v.target.ev.s < dep.s && <Meet ev={v.target.ev} now={now} />}
           {!missed && dep && !v.confirm && <Board day={day} ev={dep} now={now} soon={dep.s - now < 90 * MIN} big={!aboard} />}
+          {!missed && !aboard && (dep ?? cur) && <FirstTime ev={dep && dep.s - now < 45 * MIN ? dep : cur ?? dep!} />}
+          {aboard && !aboard.planB && <BriefCard id={aboard.id} />}
+          {aboard && <RideMap day={day} ev={aboard} now={now} />}
           {sum && !pb && <Replanned day={day} sum={sum} />}
           {!v.finished && <Quick day={day} v={v} now={now} />}
         </div>
@@ -113,7 +118,7 @@ function DayBanner({ day, now }: { day: Day; now: number }) {
   const fx = fxFor(board, place, day.date)
   return (
     <button className="block w-full border-0 bg-transparent p-0 text-left" onClick={() => go(`day/${day.n}`)} aria-label={`เปิดแผนวันที่ ${day.n}`}>
-      <Scene day={day} at={Math.round(now / 300000) * 300000} fx={fx} live wide id="now" className="h-52 rounded-card text-white">
+      <Scene day={day} at={Math.round(now / 300000) * 300000} fx={fx} live wide id="now" vt={`day-${day.n}`} className="h-52 rounded-card text-white">
         {fx && <span className="absolute inset-x-0 top-0 block bg-gradient-to-b from-[#04181a]/65 to-transparent p-4 pb-10"><span className="t-item block">{place} {fx.lo}° ถึง {fx.hi}°</span><span className="t-note block text-white/90">{wmo(fx.code).th} · โอกาสเห็นวิว {viewScore(fx)}</span></span>}
       </Scene>
     </button>
@@ -177,7 +182,7 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
   const photo = day.heroes[0]
   return (
     <section className="card overflow-hidden">
-      {ev.kind === 'visit' && photo && !ev.planB && !(day.n === 6 && now > zEpoch(day.date, '21:00')) && <img src={img((next && SPOTS[next.key]?.photo) ?? photoFor(ev.walkId) ?? photo)} alt="" className="h-40 w-full object-cover" />}
+      {ev.kind === 'visit' && photo && !ev.planB && !(day.n === 6 && now > zEpoch(day.date, '21:00')) && <img src={img((next && SPOTS[next.key]?.photo) ?? photoFor(ev.walkId) ?? photo)} alt="" className="par h-40 w-full object-cover" />}
       <div className="p-5">
         <p className="t-note flex items-center gap-1.5 text-mute"><span className="now-dot relative h-2 w-2 rounded-full bg-glow" /> ตอนนี้ · {K.th}</p>
         <h2 className="t-title mt-1">{ev.title}</h2>
@@ -194,6 +199,7 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
           </button>
         )}
         {next && <SpotFacts k={next.key} only={['stand', 'hours', 'wc']} className="mt-4" />}
+        {next && <StoryCard k={next.key} className="mt-4" />}
         <div className="mt-4 flex gap-2">
           <button className="btn btn-main flex-1" onClick={() => { markDone(ev.id); toast('ไปต่อ') }}><Check size={18} /> เสร็จแล้ว ไปต่อ</button>
           {walk && <button className="btn" onClick={() => go(`walk/${walk.id}`)}><Footprints size={18} /> แผนที่</button>}
@@ -241,7 +247,17 @@ function Riding({ day, ev, now }: { day: Day; ev: TimedEvent; now: number }) {
           <button className="btn btn-sm bg-white/15 text-white" onClick={() => markBoard(ev.id, null)}><Undo2 size={16} /> ยังไม่ได้ขึ้น</button>
         </div>
       </div>
-      {!moved && <Relief cid={day.cid} ratio={1.5} dot={whereAt(day, now)} className="w-full" />}
+    </section>
+  )
+}
+
+/** Where the train is, and every stop still to come. */
+function RideMap({ day, ev, now }: { day: Day; ev: TimedEvent; now: number }) {
+  if (ev.shift && ev.s !== ev.shift.orig.s) return null
+  const legs = rideFor(ev.id)
+  return (
+    <section className="card overflow-hidden">
+      <Relief cid={day.cid} ratio={1.5} dot={whereAt(day, now)} className="w-full" />
       {legs && <div className="p-4"><RideList legs={legs} now={now} date={day.date} /></div>}
     </section>
   )
@@ -370,7 +386,7 @@ function Tomorrow({ day }: { day: Day }) {
   return (
     <Sec title="พรุ่งนี้" action={<More to={`day/${day.n}`}>ดูแผน</More>}>
       <button className="card block w-full overflow-hidden border-0 text-left" onClick={() => go(`day/${day.n}`)}>
-        <img src={img(day.heroes[0])} alt="" className="h-32 w-full object-cover" />
+        <img src={img(day.heroes[0])} alt="" className="par h-32 w-full object-cover" />
         <span className="block p-4"><span className="t-item block">{day.title}</span><span className="num t-body mt-1 block text-mute">{/\d/.test(day.leave) ? `ตื่น ${day.wake} · ออก ${day.leave} · ` : `${day.wake} · `}รถ {day.firstTrain}</span></span>
       </button>
     </Sec>

@@ -1,3 +1,5 @@
+import { STORIES } from '../data/stories'
+import { SIGHTS } from '../data/sights'
 import { ACTIVITIES, FIT_TH } from '../data/activities'
 import { guideSteps,localGuide,stepKey,questions } from './guideSteps'
 import type { Day } from '../data'
@@ -137,10 +139,11 @@ export function offlineAnswer(qRaw: string, now: number): string {
   }
   const words = fold(q)
   const place = DAYS.flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => ({ d, x, k: `${w.id}:${i}`, names: x.name.split(/[·(]/).concat(SPOTS[`${w.id}:${i}`]?.q?.split(',')[0] ?? []).map((n) => fold(n)).filter((n) => /[a-z]{5}/.test(n)) }))))
-    .filter(({ k, names }) => spotRich(k) && names.some((n) => words.includes(n)))[0]
+    .filter(({ k, names }) => (spotRich(k) || STORIES[k]) && names.some((n) => words.includes(n)))[0]
   if (place) {
-    const f = SPOTS[place.k]
-    return [`${place.x.name} · วันที่ ${place.d.n} ราว ${place.x.at}`, f.hours && `เวลา: ${f.hours}`, f.fee && `ค่าเข้า: ${f.fee}`, f.stand && `ยืนถ่าย: ${f.stand}`, f.wc && `ห้องน้ำ: ${f.wc}`, f.step && `ทางเดิน: ${f.step}`, `ตรวจข้อมูล ${SPOTS_CHECKED}`].filter(Boolean).join('\n')
+    const f = SPOTS[place.k] ?? {}
+    const story = STORIES[place.k]
+    return [`${place.x.name} · วันที่ ${place.d.n} ราว ${place.x.at}`, story && `${story.title}: ${story.t}`, f.hours && `เวลา: ${f.hours}`, f.fee && `ค่าเข้า: ${f.fee}`, f.stand && `ยืนถ่าย: ${f.stand}`, f.wc && `ห้องน้ำ: ${f.wc}`, f.step && `ทางเดิน: ${f.step}`, `ตรวจข้อมูล ${SPOTS_CHECKED}`].filter(Boolean).join('\n')
   }
   for (const w of WHAT_IF) {
     if (q.includes(w.q.slice(0, 6))) return w.a
@@ -230,7 +233,7 @@ function tripContext(): string {
   }).join('\n')
   const plans = PLAN_B.map((p) => `${p.id} ${p.title} (${p.when}; days ${p.days}): ${p.applies.map(n => 'day ' + n + ' (estimated): ' + planStepsForDay(p, n).map(x => x.join(' ')).join('; ')).join(' | ')}`).join('\n')
   const spots = days().flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => { const f = spotRich(`${w.id}:${i}`); return f ? `day ${d.n} ${x.at} ${x.name}: ${[f.hours, f.fee, f.stand, f.wc, f.step].filter(Boolean).join(' | ')}` : '' }))).filter(Boolean).join('\n')
-  return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
+  return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nSTORIES (sourced)\n${Object.values(STORIES).map((x) => `${x.title}: ${x.t}`).join('\n')}\n\nTRAIN WINDOWS (side facing forward)\n${SIGHTS.map((x) => `${x.ride} ${x.a}-${x.b} ${x.side}: ${x.name}`).join('; ')}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
 }
 
 const SYSTEM = `You are ALPEN, a calm, practical Thai-speaking travel companion for a family of three (a son who leads the trip, his partner, and his mother) on a winter trip in Switzerland and Alsace, 26 Dec 2026 – 1 Jan 2027.

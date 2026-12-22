@@ -276,12 +276,12 @@ export const DAY5: Day = {
     },
   ],
   restaurants: [
-    { meal: 'เช้า Grindelwald', name: 'Grindelwald Bakery', type: 'cafe', price: 'CHF 7–16', menu: 'ขนมปัง ครัวซองต์ กาแฟ', hours: 'เปิดเช้า', q: 'Bäckerei Grindelwald' },
-    { meal: 'กาแฟ', name: 'EigerBean', type: 'cafe', price: 'CHF 5–12', menu: 'กาแฟพิเศษ', hours: 'ตรวจเวลา', q: 'EigerBean Grindelwald' },
-    { meal: 'กลางวัน', name: 'ร้านอาหารสถานี Kleine Scheidegg', type: 'local', price: 'CHF 20–40', menu: 'Rösti ซุป Älplermagronen', hours: 'ตามเวลารถไฟ', q: 'Restaurant Bahnhof Kleine Scheidegg' },
-    { meal: 'ขนม Wengen', name: 'Bäckerei Vincenz', type: 'cafe', price: 'CHF 6–15', menu: 'ขนมปัง ขนมหวาน', hours: 'ตรวจเวลา', q: 'Bäckerei Vincenz Wengen' },
-    { meal: 'เย็น (ประหยัด)', name: 'Coop Restaurant Interlaken Ost', type: 'budget', price: 'CHF 12–23', menu: 'self-service ใกล้สถานี', hours: 'เปิดถึงเย็น', q: 'Coop Restaurant Interlaken Ost' },
-    { meal: 'เย็น', name: 'Grand Café Schuh', type: 'local', price: 'CHF 25–45', menu: 'Höheweg ตรงข้าม Höhematte · ช็อกโกแลตบ้าน', hours: 'ตรวจเวลา', q: 'Grand Café Restaurant Schuh Interlaken' },
+    { meal: 'เช้า Grindelwald', name: 'Grindelwald Bakery', type: 'cafe', price: 'CHF 7–16', menu: 'ขนมปัง ครัวซองต์ กาแฟ', hours: 'พ. 7:00–18:30', verified: true, q: 'Bäckerei Grindelwald' },
+    { meal: 'กาแฟ', name: 'EigerBean', type: 'cafe', price: 'CHF 5–12', menu: 'กาแฟพิเศษ', hours: 'ทุกวัน 9:00–17:00', verified: true, q: 'EigerBean Grindelwald' },
+    { meal: 'กลางวัน', name: 'ร้านอาหารสถานี Kleine Scheidegg', type: 'local', price: 'CHF 20–40', menu: 'Rösti ซุป Älplermagronen', hours: 'ทุกวัน 8:00–17:00', verified: true, q: 'Restaurant Bahnhof Kleine Scheidegg' },
+    { meal: 'ขนม Wengen', name: 'Bäckerei Vincenz', type: 'cafe', price: 'CHF 6–15', menu: 'ขนมปัง ขนมหวาน', hours: 'ทุกวัน 7:00–18:30', verified: true, q: 'Bäckerei Vincenz Wengen' },
+    { meal: 'เย็น (ประหยัด)', name: 'Coop Restaurant Interlaken Ost', type: 'budget', price: 'CHF 12–23', menu: 'self-service ใกล้สถานี', hours: 'พ. 8:00–18:30', verified: true, q: 'Coop Restaurant Interlaken Ost' },
+    { meal: 'เย็น', name: 'Grand Café Schuh', type: 'local', price: 'CHF 25–45', menu: 'Höheweg ตรงข้าม Höhematte · ช็อกโกแลตบ้าน', hours: 'พ. 10:00–23:00', verified: true, q: 'Grand Café Restaurant Schuh Interlaken' },
   ],
   photos: [
     { name: 'Grindelwald · หน้าผา Eiger', lens: '70–200mm', shot: 'ผนังหินดำของ Eiger เหนือหลังคาไม้', where: 'Dorfstrasse ใกล้ Sportzentrum', time: '08:45–10:00' },
@@ -522,7 +522,7 @@ export const DAY6: Day = {
       area: 'Lauterbrunnen',
       stops: [
         { name: 'Lauterbrunnen Bahnhof', lat: 46.59836, lng: 7.90799, at: '08:26', walk: 0, stay: 2, imp: 'must', note: 'กระเช้า BLM อยู่ตรงข้ามสถานี จำทางไว้' },
-        { name: 'Dorfstrasse', lat: 46.59544, lng: 7.90782, at: '08:35', walk: 7, stay: 5, imp: 'should', note: 'ถนนหลักเลียบหุบ ร้าน Airtime Café อยู่ทางนี้' },
+        { name: 'Dorfstrasse', lat: 46.59544, lng: 7.90782, at: '08:35', walk: 7, stay: 5, imp: 'should', note: 'ถนนหลักเลียบหุบ มีร้านค้าและ Coop' },
         { name: 'โบสถ์ + น้ำตก Staubbach', lat: 46.59268, lng: 7.90806, at: '08:46', walk: 6, stay: 15, imp: 'must', note: 'มุมคลาสสิก: โบสถ์ขาว + น้ำตกหลังหน้าผา', lens: '16–35mm' },
         { name: 'กระเช้า BLM', lat: 46.59848, lng: 7.90733, at: '09:16', walk: 15, stay: 0, imp: 'must', note: 'ขึ้นกระเช้าไป Grütschalp · นัด 09:40' },
       ],
@@ -606,12 +606,12 @@ export const DAY6: Day = {
     },
   ],
   restaurants: [
-    { meal: 'เช้า Lauterbrunnen', name: 'Airtime Café', type: 'cafe', price: 'CHF 9–20', menu: 'กาแฟ เบเกิล ร้านหนังสือ', hours: 'ตรวจเวลา', q: 'Airtime Cafe Lauterbrunnen' },
-    { meal: 'เสบียง', name: 'Coop Lauterbrunnen', type: 'budget', price: 'CHF 6–15', menu: 'ของว่าง น้ำ', hours: 'ปิดเร็ววันส่งท้ายปี', q: 'Coop Lauterbrunnen' },
-    { meal: 'กาแฟ Mürren', name: 'Café LIV', type: 'cafe', price: 'CHF 10–24', menu: 'กาแฟ ขนม', hours: 'ตรวจเวลา', q: 'Café LIV Mürren' },
+    { meal: 'ปิดวันนี้', name: 'Airtime Café', type: 'cafe', price: 'CHF 9–20', menu: 'กาแฟ เบเกิล ร้านหนังสือ', hours: 'ปิดวันที่เราไป เปิดแค่เสาร์และอาทิตย์ 10:00–17:00', verified: true, q: 'Airtime Cafe Lauterbrunnen' },
+    { meal: 'เสบียง', name: 'Coop Lauterbrunnen', type: 'budget', price: 'CHF 6–15', menu: 'ของว่าง น้ำ', hours: 'เปิด 8:00 · 31 ธ.ค. อาจปิดเร็วราว 17:00', q: 'Coop Lauterbrunnen' },
+    { meal: 'กาแฟ Mürren', name: 'Café LIV', type: 'cafe', price: 'CHF 10–24', menu: 'กาแฟ ขนม', hours: 'ทุกวัน 9:30–17:30', verified: true, q: 'Café LIV Mürren' },
     { meal: 'กลางวัน', name: 'Panorama Restaurant Allmendhubel', type: 'local', price: 'CHF 20–40', menu: 'อาหารสวิส ลานชมวิว · +41 33 855 25 12', hours: '09:00–16:00', verified: true, q: 'Panorama Restaurant Allmendhubel' },
     { meal: 'เย็น NYE (จองแล้ว)', name: 'Restaurant Des Alpes', type: 'local', price: 'CHF 83–111', menu: 'Furrengasse 3 · มื้อพิเศษคืนส่งท้ายปี', hours: 'ตรวจอีเมลยืนยันการจอง', q: 'Restaurant Des Alpes Luzern' },
-    { meal: 'สำรอง', name: 'Rathaus Brauerei', type: 'local', price: 'CHF 25–45', menu: 'โรงเบียร์ใต้ซุ้มริมแม่น้ำ', hours: 'ตรวจเวลา · คืนปีใหม่ควรจอง', q: 'Rathaus Brauerei Luzern' },
+    { meal: 'สำรอง', name: 'Rathaus Brauerei', type: 'local', price: 'CHF 25–45', menu: 'โรงเบียร์ใต้ซุ้มริมแม่น้ำ', hours: 'พฤ. 10:00–24:00 · คืนปีใหม่ควรจองหรือโทรถาม', verified: true, q: 'Rathaus Brauerei Luzern' },
   ],
   photos: [
     { name: 'โบสถ์ + Staubbach', lens: '16–35mm', shot: 'โบสถ์ขาวหน้าน้ำตกและหน้าผา', where: 'ถนนใต้โบสถ์ หันไปทางใต้', time: '08:45–09:15' },
@@ -833,7 +833,7 @@ export const DAY7: Day = {
   restaurants: [
     { meal: 'เช้า', name: 'ร้านในสถานี Luzern / Arth-Goldau', type: 'budget', price: 'CHF 8–15', menu: 'ครัวซองต์ กาแฟ แซนด์วิช', hours: 'เปิดวันปีใหม่', q: 'Bahnhof Luzern Bäckerei' },
     { meal: 'บนยอด', name: 'Rigi Kulm Hotel self-service', type: 'local', price: 'CHF 12–30', menu: 'ซุป Rösti ช็อกโกแลตร้อน', hours: 'ตามเวลารถไฟ', q: 'Rigi Kulm Hotel' },
-    { meal: 'ของว่าง', name: 'Rigi Bistro', type: 'cafe', price: 'CHF 6–16', menu: 'เครื่องดื่มร้อน ขนม', hours: 'ตรวจเวลา', q: 'Rigi Kulm Bistro' },
+    { meal: 'ของว่าง', name: 'Rigi Bistro', type: 'cafe', price: 'CHF 6–16', menu: 'เครื่องดื่มร้อน ขนม', hours: 'ศ. 9:00–16:20', verified: true, q: 'Rigi Kulm Bistro' },
     { meal: 'ก่อนบิน', name: 'ร้านในสนามบิน Zürich', type: 'budget', price: 'CHF 15–35', menu: 'Coop ใต้สนามบิน + ร้านอาหารหลังผ่าน ตม.', hours: 'เปิดทุกวัน', q: 'Coop Zürich Flughafen' },
   ],
   photos: [

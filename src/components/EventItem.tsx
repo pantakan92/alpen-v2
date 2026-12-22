@@ -8,11 +8,13 @@ import { headwayMin, HEADWAY_NOTE } from '../lib/replan'
 import { gTransitHere, gWalk } from '../lib/links'
 import { placeCoord } from '../lib/geo'
 import { rail } from '../lib/tour'
+import { SIGHTS } from '../data/sights'
 import { seatFor } from '../lib/seat'
 import { clearAdjust, markBoard, markDone, toggleCheck, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
 import { LiveLine, RideList, Services } from './Board'
+import { BriefCard, SightList } from './RideGuide'
 import { CheckRow, cx, Ext, Plate, Say, ShowBtn } from './ui'
 
 export const KIND: Record<EventKind, { icon: LucideIcon; th: string }> = {
@@ -39,6 +41,8 @@ export function Steps({ ev, day, aboard = false, limit }: { ev: TimedEvent; day:
   )
 }
 
+const cuesKnown = (id: string) => SIGHTS.some((x) => x.ride === id)
+
 export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: number }) {
   const legs = ev.planB ? undefined : rideFor(ev.id)
   const st = stationFor(ev)
@@ -54,7 +58,9 @@ export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: num
       {legs && <RideList legs={legs} now={today ? now : undefined} date={day.date} />}
       {ev.depart && ev.kind !== 'taxi' && <LiveLine ev={ev} />}
       {seat && <p className="t-body"><b>นั่งฝั่ง{seat.side}</b>{seat.text && seat.text !== seat.side ? ` · ${seat.text}` : ''}</p>}
-      {rail[ev.id] && <p className="t-body text-mute">{rail[ev.id]}</p>}
+      {!ev.planB && <SightList ev={ev} />}
+      {rail[ev.id] && !cuesKnown(ev.id) && <p className="t-body text-mute">{rail[ev.id]}</p>}
+      {!ev.planB && <BriefCard id={ev.id} fold />}
       {walk && (
         <button className="btn btn-main w-full" onClick={() => go(`walk/${walk.id}`)}><Footprints size={18} /> เปิดเส้นทางเดิน {walk.stops.length} จุด</button>
       )}

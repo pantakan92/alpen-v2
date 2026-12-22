@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import { ArrowLeft, Check, ChevronDown, ChevronRight, Copy, Info, Maximize2, Square, TriangleAlert, Volume2, X, type LucideIcon } from 'lucide-react'
 import { back, go, pushLayer } from '../lib/router'
 import { copy, open } from '../lib/bus'
@@ -6,6 +6,8 @@ import { canSpeak, speak, stopSpeak, usePlaying, type Lang } from '../lib/speech
 import { toast } from '../lib/bus'
 
 export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Boolean).join(' ')
+/** Two screens that name the same picture let it travel from one to the other. A name may appear once per screen. */
+export const art = (name: string) => ({ viewTransitionName: name, viewTransitionClass: 'art' }) as CSSProperties
 export const img = (f: string) => `./img/${f}.webp`
 
 export function Ext({ href, className, children, label }: { href: string; className?: string; children: ReactNode; label?: string }) {
@@ -13,20 +15,24 @@ export function Ext({ href, className, children, label }: { href: string; classN
   return <a href={href} aria-label={label} className={className} {...(local ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{children}</a>
 }
 
-/** Screen shell with a compact header that stays put. */
-export function Page({ title, sub, fallback = 'today', action, children, wide }: { title: string; sub?: string; fallback?: string; action?: ReactNode; children: ReactNode; wide?: boolean }) {
+/**
+ * Screen shell with a compact header that stays put.
+ * With a hero picture the header starts clear on top of it and turns solid as the page scrolls.
+ */
+export function Page({ title, sub, fallback = 'today', action, children, wide, hero }: { title: string; sub?: string; fallback?: string; action?: ReactNode; children: ReactNode; wide?: boolean; hero?: ReactNode }) {
   return (
-    <div>
-      <header className="sticky top-0 z-30 bg-bg/95 pad-top backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center gap-1 px-2 py-1.5">
+    <div className={cx(!!hero && 'has-hero')}>
+      <header className="page-head sticky top-0 z-30 bg-bg/90 pad-top backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-2xl items-center gap-1 px-2">
           <button className="icon-btn" aria-label="ย้อนกลับ" onClick={() => back(fallback)}><ArrowLeft size={22} /></button>
-          <div className="min-w-0 flex-1">
+          <div className="head-text min-w-0 flex-1">
             <h1 className="truncate text-[1.0625rem] font-semibold leading-snug">{title}</h1>
-            {sub && <p className="t-tiny truncate text-mute">{sub}</p>}
+            {sub && <p className="t-tiny truncate opacity-80">{sub}</p>}
           </div>
           {action}
         </div>
       </header>
+      {hero && <div className="page-hero mx-auto max-w-2xl">{hero}</div>}
       <div className={cx('mx-auto px-4 pb-8 pt-2', wide ? 'max-w-3xl' : 'max-w-2xl')}>{children}</div>
     </div>
   )
@@ -34,7 +40,7 @@ export function Page({ title, sub, fallback = 'today', action, children, wide }:
 
 export function Sec({ title, note, action, children, className }: { title: string; note?: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx('mt-8', className)}>
+    <section className={cx('reveal mt-8', className)}>
       <div className="mb-3 flex items-end justify-between gap-3">
         <div className="min-w-0"><h2 className="t-head">{title}</h2>{note && <p className="t-note text-mute">{note}</p>}</div>
         {action}
@@ -159,20 +165,80 @@ export function Plate({ pl, small }: { pl: string; small?: boolean }) {
   return <span className={cx('plate', small && 'plate-sm')} aria-label={`ชานชาลา ${pl}`}>{pl}</span>
 }
 
-/** Bottom sheet. Closes with the X, a tap outside, Escape, a downward swipe on the header, or the phone's Back button. */
+/**
+ * Bottom sheet. Closes with the X, a tap outside, Escape or the phone's Back button, and follows the finger:
+ * pull the top edge, or the content once it is scrolled to the top. A short pull springs back.
+ */
 export function Sheet({ title, sub, onClose, children, foot, full }: { title: string; sub?: ReactNode; onClose: () => void; children: ReactNode; foot?: ReactNode; full?: boolean }) {
   const box = useRef<HTMLDivElement>(null)
-  const drag = useRef<number | null>(null)
-  const [dy, setDy] = useState(0)
+  const veil = useRef<HTMLButtonElement>(null)
+  const body = useRef<HTMLDivElement>(null)
   const id = useId()
   const close = useRef(onClose)
   close.current = onClose
+  const leaving = useRef(false)
+  /** Slide away, then tell the owner. */
+  const leave = useRef(() => {
+    if (leaving.current) return
+    leaving.current = true
+    const el = box.current
+    if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return close.current()
+    el.style.transition = 'transform 0.22s cubic-bezier(0.4, 0, 0.9, 0.4)'
+    el.style.transform = 'translateY(105%)'
+    if (veil.current) { veil.current.style.transition = 'opacity 0.22s'; veil.current.style.opacity = '0' }
+    setTimeout(() => close.current(), 200)
+  })
+  useEffect(() => {
+    const el = box.current!
+    const scroller = body.current!
+    let from: { x: number; y: number; head: boolean } | null = null
+    let pull = 0
+    let on = false
+    let last = { y: 0, t: 0, v: 0 }
+    const put = (y: number) => { pull = y; el.style.transition = 'none'; el.style.transform = `translateY(${y}px)`; if (veil.current) { veil.current.style.transition = 'none'; veil.current.style.opacity = String(Math.max(0.15, 1 - y / el.offsetHeight)) } }
+    const start = (x: number, y: number, t: EventTarget | null) => {
+      const n = t as HTMLElement
+      if (n.closest('input,textarea,select,.leaflet-container,[data-nodrag]')) return
+      from = { x, y, head: !scroller.contains(n) }; on = false; last = { y, t: performance.now(), v: 0 }
+    }
+    const move = (x: number, y: number) => {
+      if (!from) return false
+      const dy = y - from.y
+      if (!on) {
+        if (Math.abs(dy) < 7 && Math.abs(x - from.x) < 7) return false
+        if (Math.abs(x - from.x) > Math.abs(dy) || (!from.head && (dy < 0 || scroller.scrollTop > 0))) { from = null; return false }
+        on = true; from.y = y
+        return true
+      }
+      const now = performance.now()
+      last = { y, t: now, v: now > last.t ? 0.6 * ((y - last.y) / (now - last.t)) + 0.4 * last.v : last.v }
+      put(dy > 0 ? dy : dy * 0.12)
+      return true
+    }
+    const end = () => {
+      if (on && (pull > el.offsetHeight * 0.33 || (last.v > 0.55 && pull > 24))) leave.current()
+      else if (on) { el.style.transition = 'transform 0.55s var(--spring)'; el.style.transform = ''; if (veil.current) { veil.current.style.transition = 'opacity 0.3s'; veil.current.style.opacity = '' } }
+      from = null; on = false; pull = 0
+    }
+    const ts = (e: TouchEvent) => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY, e.target) }
+    const tm = (e: TouchEvent) => { if (move(e.touches[0].clientX, e.touches[0].clientY) && e.cancelable) e.preventDefault() }
+    const md = (e: MouseEvent) => { if (!scroller.contains(e.target as Node) && !(e.target as HTMLElement).closest('button')) start(e.clientX, e.clientY, e.target) }
+    const mm = (e: MouseEvent) => { if (from) move(e.clientX, e.clientY) }
+    el.addEventListener('touchstart', ts, { passive: true })
+    el.addEventListener('touchmove', tm, { passive: false })
+    el.addEventListener('touchend', end)
+    el.addEventListener('touchcancel', end)
+    el.addEventListener('mousedown', md)
+    window.addEventListener('mousemove', mm)
+    window.addEventListener('mouseup', end)
+    return () => { window.removeEventListener('mousemove', mm); window.removeEventListener('mouseup', end) }
+  }, [])
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null
     box.current?.focus({ preventScroll: true })
     const release = pushLayer(() => close.current())
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { e.stopPropagation(); close.current() }
+      if (e.key === 'Escape') { e.stopPropagation(); leave.current() }
       if (e.key !== 'Tab' || !box.current) return
       const f = [...box.current.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input,textarea,select,summary')].filter((x) => x.offsetParent)
       if (!f.length) return
@@ -191,22 +257,16 @@ export function Sheet({ title, sub, onClose, children, foot, full }: { title: st
   }, [])
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-6">
-      <button className="fade-in absolute inset-0 border-0 bg-[#04100f]/55" aria-label="ปิด" tabIndex={-1} onClick={onClose} />
-      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} style={dy ? { transform: `translateY(${dy}px)` } : undefined} className={cx('sheet-in relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[1.75rem] bg-bg outline-none sm:rounded-[1.75rem]', full && 'h-[92dvh]')}>
-        <div
-          className="touch-none px-4 pb-2 pt-2.5"
-          onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) { drag.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId) } }}
-          onPointerMove={(e) => drag.current != null && setDy(Math.max(0, e.clientY - drag.current))}
-          onPointerUp={() => { if (dy > 90) onClose(); drag.current = null; setDy(0) }}
-          onPointerCancel={() => { drag.current = null; setDy(0) }}
-        >
-          <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line sm:hidden" />
+      <button ref={veil} className="fade-in absolute inset-0 border-0 bg-[#04100f]/55" aria-label="ปิด" tabIndex={-1} onClick={() => leave.current()} />
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={id} className={cx('sheet sheet-in relative flex max-h-[92dvh] w-full max-w-xl flex-col rounded-t-[1.75rem] bg-bg outline-none sm:rounded-[1.75rem]', full && 'h-[92dvh]')}>
+        <div className="cursor-grab touch-none px-4 pb-2 pt-2.5">
+          <div className="mx-auto mb-2 h-1.5 w-11 rounded-full bg-mute/35 sm:hidden" />
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1"><h2 id={id} className="t-head">{title}</h2>{sub && <div className="t-note text-mute">{sub}</div>}</div>
-            <button className="icon-btn bg-surface-2" aria-label="ปิด" onClick={onClose}><X size={20} /></button>
+            <button className="icon-btn bg-surface-2" aria-label="ปิด" onClick={() => leave.current()}><X size={20} /></button>
           </div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">{children}</div>
+        <div ref={body} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-6">{children}</div>
         {foot && <div className="border-t border-line bg-bg px-4 py-3 pad-bottom">{foot}</div>}
       </div>
     </div>

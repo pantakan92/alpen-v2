@@ -31,10 +31,9 @@ export default function DayDetail({ n, tab: start }: { n: number; tab?: string }
   const pb = s.planB[day.n]
   const top = highest(altPath(day))
   return (
-    <Page title={`วันที่ ${day.n} · ${day.title}`} sub={`${day.dow} ${day.dateTh}`} fallback="trip" action={
+    <Page title={`วันที่ ${day.n} · ${day.title}`} sub={`${day.dow} ${day.dateTh}`} fallback="trip" hero={<DayStory key={day.n} day={day} now={live ? now : undefined} />} action={
       <span className="flex"><button className="icon-btn" aria-label="วันก่อนหน้า" disabled={day.n === 1} onClick={() => go(`day/${day.n - 1}`, true)}><ChevronLeft size={21} /></button><button className="icon-btn" aria-label="วันถัดไป" disabled={day.n === 7} onClick={() => go(`day/${day.n + 1}`, true)}><ChevronRight size={21} /></button></span>
     }>
-      <DayStory key={day.n} day={day} now={live ? now : undefined} />
       <h2 className="t-title mt-5">{day.tagline}</h2>
       <p className="t-body mt-1.5">{day.lead}</p>
       <dl className="mt-4 grid grid-cols-4 gap-3"><Stat k="ตื่น" v={day.wake} /><Stat k="ออก" v={day.leave} /><Stat k="กลับ" v={day.returnBy} /><Stat k="สูงสุด" v={`${top.m.toLocaleString()} ม.`} /></dl>

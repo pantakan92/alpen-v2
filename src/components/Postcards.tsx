@@ -2,6 +2,7 @@ import { useDays } from '../lib/days'
 import { go } from '../lib/router'
 import { dayScore, fxFor, VIEW_PLACE } from '../lib/weather'
 import DayArt, { type Mood } from './DayArt'
+import { art } from './ui'
 import { SkyIcon, useBoard } from './WeatherBits'
 
 /** The hour each day is remembered for. */
@@ -18,7 +19,7 @@ export default function Postcards() {
         const fx = fxFor(board, VIEW_PLACE[c], d.date)
         const n = dayScore(board, d)
         return (
-          <button key={d.n} className="relative h-60 w-44 overflow-hidden rounded-card border-0 p-0 text-left text-white" onClick={() => go(`day/${d.n}`)}>
+          <button key={d.n} style={art(`day-${d.n}`)} className="relative h-60 w-44 overflow-hidden rounded-card border-0 p-0 text-left text-white" onClick={() => go(`day/${d.n}`)}>
             <DayArt cid={c} mood={DAY_MOOD[c]} sun={DAY_MOOD[c] === 'night' ? [250, 40] : [240, 66]} id={`p${d.n}`} className="absolute inset-0 h-full w-full" />
             <span className="absolute inset-x-0 top-0 block bg-gradient-to-b from-[#04181a]/80 via-[#04181a]/45 to-transparent p-3.5 pb-12">
               <span className="num t-tiny block font-semibold text-white/90">{d.dowShort} {d.dateTh}</span><span className="t-item mt-0.5 line-clamp-2 block">{d.title}</span>

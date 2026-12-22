@@ -142,6 +142,47 @@ try {
     const evil = Y.check({ v: 1, at: 1, from: 'x'.repeat(99), plan: { done: { nope: 1 }, board: { [id]: 'hack' }, planB: { 2: 'nope', 9: 'x' }, adjust: { 2: [{ from: id, at: 1, mode: 'late', delay: 'x' }] }, swap23: 'yes' }, more: { expenses: [{ id: 1 }], rates: { chf: -1, eur: 2 } } })
     assert.deepEqual(evil.plan, { done: {}, board: {}, planB: {}, adjust: {}, swap23: false }); assert.equal(evil.more.rates, null); assert.equal(evil.from.length, 30); n++
   }
+  {
+    const [W, { SIGHTS }, { STORIES }, { BRIEFS }, H, A, P, { seatFor }] = await Promise.all(['lib/window', 'data/sights', 'data/stories', 'data/briefs', 'data/howto', 'lib/aim', 'data/peaks', 'lib/seat'].map(load))
+    const { walkById } = await load('data/index')
+    t('train windows: every sight is on its ride, on the side the map says, and agrees with where we sit', () => {
+      const seen = new Set()
+      for (const d of daysFor(false)) for (const e of d.events) for (const c of W.cuesFor(e.id, rideFor(e.id, false), d.date)) {
+        seen.add(c.name + c.ride)
+        assert.ok(c.t >= zEpoch(d.date, e.start) && c.t <= zEpoch(d.date, e.end ?? '23:59'), c.name)
+        if (c.side !== 'สองฝั่ง') assert.equal(W.sideOf(c), c.side, c.name)
+      }
+      assert.equal(seen.size, SIGHTS.length, 'no sight is lost to a wrong stop name or to darkness')
+      for (const d of daysFor(false)) for (const e of d.events) { const s = seatFor(d, e), c = W.cuesFor(e.id, rideFor(e.id, false), d.date); if (s && c.length) assert.ok(c.some((x) => x.side === s.side), `${e.id} seat ${s.side}`) }
+    })
+    t('a late train is noticed from the position, and a phone elsewhere is ignored', () => {
+      const date = '2026-12-29', legs = RIDES['d4-t1'], now = zEpoch(date, '08:30')
+      const f = (lat, lng) => ({ lat, lng, acc: 30, ts: now })
+      assert.equal(Math.round(W.drift(legs, date, f(46.7548, 7.6296), now) / 60000), 6)
+      assert.equal(W.drift(legs, date, f(47.37, 8.54), now), null); assert.equal(W.drift(legs, date, null, now), null)
+      assert.equal(W.drift(legs, date, { ...f(46.7548, 7.6296), ts: now - 600000 }, now), null)
+    })
+    t('stories sit on real stops and name a source; every train and bus has a briefing', () => {
+      assert.ok(Object.keys(STORIES).length >= 23)
+      for (const [k, s] of Object.entries(STORIES)) { const [w, i] = k.split(':'); assert.ok(walkById(w)?.walk.stops[+i], k); assert.ok(s.src.length && s.src.every(([a, u]) => a && new URL(u).pathname.length > 1), `${k} needs a page, not a home page`); assert.ok(s.quick && s.long && s.t.length > 80, k) }
+      for (const d of daysFor(false)) for (const e of d.events) { if (rideFor(e.id, false)) assert.ok(BRIEFS[e.id], `brief ${e.id}`); H.lessonsFor(e).forEach((l) => assert.ok(l?.steps.length, e.id)) }
+      const ids = daysFor(false).flatMap((d) => d.events.map((e) => e.id)); for (const [id, b] of Object.entries(BRIEFS)) { assert.ok(ids.includes(id), id); if (b.walk) assert.ok(walkById(b.walk), id) }
+    })
+    t('peak finder points the right way', () => {
+      const near = (a, b, tol = 1) => assert.ok(Math.abs(A.delta(a, b)) < tol, `${a} vs ${b}`)
+      near(A.aim(0, 90, 0).az, 0); near(A.aim(270, 90, 0).az, 90); near(A.aim(90, 90, 0).az, 270)
+      assert.ok(Math.abs(A.aim(0, 110, 0).up - 20) < 0.01)
+      const g = P.VIEWS.find((v) => v.id === 'gornergrat'); assert.equal(A.viewNear({ lat: g.lat, lng: g.lng }).id, 'gornergrat'); assert.equal(A.viewNear({ lat: 46.95, lng: 7.44 }), undefined)
+      const m = A.marksAt(g, g).find((x) => x.name === 'Matterhorn'); near(m.az, 265, 2); assert.ok(m.up > 7 && m.up < 9)
+      assert.ok(A.marksAt({ lat: 46.6864, lng: 7.6801, m: 628 }).some((x) => x.name === 'Eiger'), 'works away from the five viewpoints')
+    })
+    const B = await load('lib/sbb')
+    t('free search survives odd replies', () => {
+      assert.equal(B.parseBoard(null), null); assert.equal(B.parseBoard({ stop: {} }), null)
+      const r = B.parseBoard({ category: 'B', number: '103', to: 'Iseltwald', stop: { departureTimestamp: 1798000000, delay: 4, platform: '3', prognosis: { platform: '5' } } })
+      assert.deepEqual([r.kind, r.line, r.delay, r.platform, r.changed, r.via], ['bus', 'B 103', 4, '5', true, ''])
+    })
+  }
   console.log(`logic: ${n} groups passed`)
 } finally { await vite.close() }
 process.exit(0)

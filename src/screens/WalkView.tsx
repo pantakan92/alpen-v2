@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, ChevronRight, Footprints, LocateFixed, MapPin, MountainSnow, Navigation, Play, RotateCcw } from 'lucide-react'
+import { Check, ChevronRight, Compass, Footprints, LocateFixed, MapPin, MountainSnow, Navigation, Play, RotateCcw } from 'lucide-react'
 import { walkById, type Importance, type Stop } from '../data'
 import { ACTIVITIES } from '../data/activities'
 import { WALK_MAP } from '../data/maps'
@@ -25,8 +25,9 @@ import { setFocusWalk } from '../components/ArrivalAgent'
 import Activities from '../components/Activities'
 import LeafMap, { type Line, type Pin } from '../components/LeafMap'
 import SpotFacts from '../components/SpotFacts'
+import StoryCard from '../components/StoryCard'
 import WalkPlayer from '../components/WalkPlayer'
-import { cx, Empty, Ext, Fold, img, Page, Say, Sec, Seg, Stat, Toggle } from '../components/ui'
+import { cx, Empty, Ext, Fold, img, Page, Row, Say, Sec, Seg, Stat, Toggle } from '../components/ui'
 
 const MODES: { v: Mode; label: string; t: string }[] = [
   { v: 'easy', label: 'สบาย', t: 'จุดหลักและที่พัก เหมาะกับคุณแม่' }, { v: 'express', label: 'เร็ว', t: 'เฉพาะจุดห้ามพลาด' }, { v: 'classic', label: 'ตามแผน', t: 'ตามเวลาในแผน' }, { v: 'explorer', label: 'ครบ', t: 'รวมจุดเสริมทั้งหมด' },
@@ -87,7 +88,7 @@ export default function WalkView({ id }: { id: string }) {
         {gps && <Toggle label="เล่าเรื่องเมื่อถึงจุด" on={voice} onChange={(v) => setSetting('voice', v)} />}
       </div>
 
-      {PEAK_AT[walk.id] && <button className="card mt-3 flex w-full items-center gap-4 border-0 p-4 text-left" onClick={() => go(`guide/peaks/${PEAK_AT[walk.id]}`)}><MountainSnow size={24} className="shrink-0 text-link" /><span className="min-w-0 flex-1"><span className="t-item block">ยอดเขาตรงหน้าชื่ออะไร</span><span className="t-note block text-mute">พาโนรามาพร้อมชื่อ ความสูง และทิศแดด</span></span><ChevronRight size={18} className="text-mute" /></button>}
+      {PEAK_AT[walk.id] && <div className="card rows mt-3"><Row icon={Compass} tone="glow" title="ส่องยอดเขา" sub="ยกมือถือขึ้น อ่านชื่อยอดตรงหน้า ไม่ต้องใช้เน็ต" onClick={() => go('guide/finder')} /><Row icon={MountainSnow} title="พาโนรามาวาดพร้อมชื่อ" sub="ดูก่อนไป พร้อมทิศแดด" onClick={() => go(`guide/peaks/${PEAK_AT[walk.id]}`)} /></div>}
 
       {walk.marks.length > 0 && <Sec title="เวลาสำคัญ"><ol className="card rows">{walk.marks.map(([t, l]) => <li key={t + l} className="flex gap-4 px-4 py-2.5"><b className="num w-12">{t}</b><span className="t-body">{l}</span></li>)}</ol></Sec>}
 
@@ -116,7 +117,7 @@ function NextStop({ n, total, x, leg, live, gps, fix, relaxed, onFocus }: { n: n
   return (
     <section className="card mt-3 overflow-hidden">
       <div className="relative bg-[#0b3a3d] text-white dark:bg-[#0f464b]">
-        {spot?.photo && <img src={img(spot.photo)} alt="" className="h-40 w-full object-cover" />}
+        {spot?.photo && <img src={img(spot.photo)} alt="" className="par h-40 w-full object-cover" />}
         <div className={cx('p-5', spot?.photo && 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04181a] via-[#04181a]/75 to-transparent !pb-3 pt-14')}>
           <p className="num t-note text-white/85">จุดถัดไป {n} จาก {total} · {live ? '' : 'ตามแผน '}{x.s.at}</p>
           <button className="mt-0.5 block border-0 bg-transparent p-0 text-left" onClick={onFocus}><h2 className="t-title">{x.s.name}</h2></button>
@@ -131,6 +132,7 @@ function NextStop({ n, total, x, leg, live, gps, fix, relaxed, onFocus }: { n: n
         </div>
         <Ext href={gPlace({ ...x.s, q: spot?.q })} className="btn mt-2 w-full"><MapPin size={18} /> ดูสถานที่ใน Google Maps</Ext>
         <p className="t-body mt-4">{x.s.note}</p>
+        <StoryCard k={x.key} className="mt-4" />
         <SpotFacts k={x.key} className="mt-4 border-0 border-t border-solid border-line pt-4" />
         {cues[id]?.[+i] && <p className="t-body mt-4 rounded-2xl bg-ice p-3">{cues[id][+i]}</p>}
       </div>
@@ -158,8 +160,9 @@ function StopRow({ k, n, s, leg, done, next, onFocus }: { k: string; n: number; 
       </div>
       {on && (
         <div className="rise px-4 pb-5">
-          {spot?.photo && <img src={img(spot.photo)} alt="" className="mb-3 h-44 w-full rounded-2xl object-cover" />}
+          {spot?.photo && <img src={img(spot.photo)} alt="" className="par mb-3 h-44 w-full rounded-2xl object-cover" />}
           <p className="t-body">{s.note}</p>
+          <StoryCard k={k} className="mt-3" />
           <SpotFacts k={k} className="mt-3" />
           {cues[id]?.[+i] && <p className="t-body mt-3 rounded-2xl bg-ice p-3">{cues[id][+i]}</p>}
           {s.lens && <p className="t-note mt-2 text-mute">เลนส์ {s.lens}</p>}

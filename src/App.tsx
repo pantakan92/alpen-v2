@@ -28,6 +28,9 @@ const SyncView = lazy(() => import('./screens/Sync'))
 const PinsView = lazy(() => import('./screens/Pins'))
 const ReadyView = lazy(() => import('./screens/Ready'))
 const PeaksView = lazy(() => import('./screens/Peaks'))
+const LiveView = lazy(() => import('./screens/Live'))
+const HowToView = lazy(() => import('./screens/HowTo'))
+const FinderView = lazy(() => import('./screens/Finder'))
 
 const TABS: { id: string; th: string; icon: LucideIcon; match: string[] }[] = [
   { id: 'today', th: 'วันนี้', icon: Mountain, match: ['today'] },
@@ -53,6 +56,9 @@ function Screen({ r: [a, b, c] }: { r: string[] }) {
     // links saved from the first version of the app still open the right page
     case 'guide': case 'kit': if (b === 'ready') return <ReadyView />
       if (b === 'pins') return <PinsView key={c} n={c} />
+      if (b === 'live') return <LiveView />
+      if (b === 'howto') return <HowToView />
+      if (b === 'finder') return <FinderView />
       if (b === 'peaks') return <PeaksView key={c} id={c} />
       return TOOLS[b ?? '']?.() ?? <Guide />
     default: return <Today />
@@ -76,7 +82,7 @@ export default function App() {
       {!online && <p className="t-tiny flex items-center justify-center gap-1.5 bg-surface-2 px-3 py-1.5 font-semibold pad-top"><WifiOff size={14} /> ไม่มีเน็ต ใช้ข้อมูลที่บันทึกไว้</p>}
       <main className="pb-[calc(var(--bar)+env(safe-area-inset-bottom)+2rem)] lg:pb-10">
         <Guard key={r.join('/')}>
-          <Suspense fallback={<div className="grid h-[60vh] place-items-center text-mute"><Loader2 className="animate-spin" aria-label="กำลังเปิด" /></div>}><div className="rise"><Screen r={r} /></div></Suspense>
+          <Suspense fallback={<div className="grid h-[60vh] place-items-center text-mute"><Loader2 className="animate-spin" aria-label="กำลังเปิด" /></div>}><div className="screen rise"><Screen r={r} /></div></Suspense>
         </Guard>
       </main>
       <TabBar active={active} />
@@ -93,18 +99,18 @@ function TabBar({ active }: { active: string }) {
   const tab = (t: (typeof TABS)[number]) => {
     const on = t.id === active
     return (
-      <button key={t.id} onClick={() => go(t.id)} aria-current={on ? 'page' : undefined} className={cx('flex h-full flex-1 flex-col items-center justify-center gap-0.5 border-0 bg-transparent lg:h-20 lg:flex-none', on ? 'text-link' : 'text-mute')}>
-        <span className={cx('grid h-8 w-14 place-items-center rounded-full transition-colors', on && 'bg-ice')}><t.icon size={22} strokeWidth={on ? 2.3 : 1.9} /></span>
-        <span className="text-[0.8125rem] font-semibold leading-tight">{t.th}</span>
+      <button key={t.id} onClick={() => go(t.id)} aria-current={on ? 'page' : undefined} className={cx('flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-0 bg-transparent lg:h-20 lg:flex-none', on ? 'text-link' : 'text-mute')}>
+        <span className={cx('grid h-8 w-full max-w-14 place-items-center rounded-full', on && 'tab-pill bg-ice')}><t.icon size={22} strokeWidth={on ? 2.3 : 1.9} /></span>
+        <span className="text-[13px] font-semibold leading-tight">{t.th}</span>
       </button>
     )
   }
   return (
-    <nav aria-label="เมนูหลัก" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pad-bottom lg:inset-y-0 lg:right-auto lg:w-24 lg:border-r lg:border-t-0">
-      <div className="mx-auto flex h-[var(--bar)] max-w-xl items-stretch px-1 lg:h-full lg:flex-col lg:justify-center lg:gap-2">
+    <nav aria-label="เมนูหลัก" className="tabbar fixed inset-x-3 bottom-[calc(max(env(safe-area-inset-bottom),0.5rem))] z-40 mx-auto max-w-lg rounded-[1.75rem] bg-surface/88 shadow-[0_8px_30px_rgb(4_24_26/0.18)] ring-1 ring-line/70 backdrop-blur-xl lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:mx-0 lg:w-24 lg:rounded-none lg:shadow-none">
+      <div className="mx-auto flex h-[4.25rem] items-stretch px-1.5 lg:h-full lg:flex-col lg:justify-center lg:gap-2">
         {TABS.slice(0, 2).map(tab)}
-        <button className="flex flex-1 flex-col items-center justify-center gap-0.5 border-0 bg-transparent lg:h-20 lg:flex-none" onClick={() => open({ kind: 'ask' })}>
-          <span className="grid h-8 w-14 place-items-center rounded-full bg-brand text-white"><Sparkles size={19} /></span><span className="text-[0.8125rem] font-semibold leading-tight">ถาม</span>
+        <button className="flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 border-0 bg-transparent lg:h-20 lg:flex-none" onClick={() => open({ kind: 'ask' })}>
+          <span className="grid h-8 w-full max-w-14 place-items-center rounded-full bg-brand text-white"><Sparkles size={19} /></span><span className="text-[13px] font-semibold leading-tight">ถาม</span>
         </button>
         {TABS.slice(2).map(tab)}
       </div>

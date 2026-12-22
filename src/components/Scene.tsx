@@ -4,7 +4,7 @@ import type { DayFx } from '../data/forecast'
 import { sunPos } from '../lib/sun'
 import { wmo, type Sky } from '../lib/weather'
 import DayArt, { type Mood } from './DayArt'
-import { cx } from './ui'
+import { art, cx } from './ui'
 
 /** Light at a place and time, dulled when the sky is closed. */
 export function moodAt(ms: number, lat: number, lng: number, sky?: Sky): Mood {
@@ -58,7 +58,7 @@ function Weather({ sky, night }: { sky: Sky; night: boolean }) {
 }
 
 /** The day's landscape as it should look at `at`: real sun, forecast sky, and the train running. */
-export default function Scene({ day, at, fx, live, bright, wide, className, children, id }: { /** keep daylight colours even while it snows */ bright?: boolean; wide?: boolean; day: Day; at: number; fx?: DayFx; live?: boolean; className?: string; children?: ReactNode; id?: string }) {
+export default function Scene({ day, at, fx, live, bright, wide, className, children, id, vt }: { /** name shared with the same picture on another screen */ vt?: string; /** keep daylight colours even while it snows */ bright?: boolean; wide?: boolean; day: Day; at: number; fx?: DayFx; live?: boolean; className?: string; children?: ReactNode; id?: string }) {
   const { lat, lng } = day.weather[0]
   const sky = fx ? wmo(fx.code).icon : 'partly'
   const mood = moodAt(at, lat, lng, bright ? 'sun' : sky)
@@ -70,8 +70,8 @@ export default function Scene({ day, at, fx, live, bright, wide, className, chil
   }, [at, lat, lng, mood])
   const wet = sky === 'snow' || sky === 'rain' || sky === 'storm'
   return (
-    <div className={cx('relative isolate overflow-hidden', className)}>
-      <DayArt cid={day.cid ?? day.n} mood={mood} sun={sun} run={live} wide={wide} id={id} className="absolute inset-0 h-full w-full" />
+    <div className={cx('relative isolate overflow-hidden', className)} style={vt ? art(vt) : undefined}>
+      <DayArt cid={day.cid ?? day.n} mood={mood} sun={sun} run={live} wide={wide} id={id} className="scene-art absolute inset-0 h-full w-full" />
       {(sky === 'fog' || sky === 'cloud') && mood !== 'night' && <><span className={cx('mist', sky === 'cloud' && 'high')} /><span className={cx('mist two', sky === 'cloud' && 'high')} /></>}
       {wet && live && <Weather sky={sky === 'snow' ? 'snow' : 'rain'} night={mood === 'night'} />}
       {children}

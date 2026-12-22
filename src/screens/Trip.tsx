@@ -18,7 +18,7 @@ import { DAY_MOOD } from '../components/Postcards'
 import Relief from '../components/Relief'
 import TopBar from '../components/TopBar'
 import { ScoreDot, SwapHint, useBoard, WeatherStrip } from '../components/WeatherBits'
-import { cx, Row, Sec, Stat } from '../components/ui'
+import { art, cx, Row, Sec, Stat } from '../components/ui'
 
 /** Tiny altitude line for a day row. */
 function Spark({ n }: { n: number }) {
@@ -41,7 +41,7 @@ export default function Trip() {
     <>
       <TopBar title="ทริปของเรา" sub="26 ธ.ค. 2026 – 1 ม.ค. 2027" />
       <div className="mx-auto max-w-2xl px-4">
-        <section className="grid grid-cols-[minmax(0,11.5rem)_minmax(0,1fr)] gap-5">
+        <section className="grid grid-cols-[minmax(0,184px)_minmax(0,1fr)] gap-4">
           <button className="block border-0 bg-transparent p-0" aria-label="เปิดแผนที่" onClick={() => go('map')}><Relief className="rounded-card" names={['ZRH', 'Bern', 'Interlaken', 'Luzern', 'Colmar', 'Zermatt']} /></button>
           <div className="flex flex-col justify-between py-1">
             <h2 className="t-title">จากหมู่บ้านไม้ใน Alsace ถึงยอดเขา 3,089 เมตร</h2>
@@ -64,7 +64,7 @@ export default function Trip() {
                 <Fragment key={d.n}>
                   <li>
                     <button className={cx('card mb-3 grid w-full grid-cols-[6.5rem_1fr] overflow-hidden border-0 text-left', today === d.n && 'ring-[3px] ring-glow')} onClick={() => go(`day/${d.n}`)}>
-                      <span className="relative block"><DayArt cid={d.cid ?? d.n} mood={DAY_MOOD[d.cid ?? d.n]} sun={[230, 70]} id={`t${d.n}`} className="absolute inset-0 h-full w-full" /></span>
+                      <span className="relative block overflow-hidden" style={art(`day-${d.n}`)}><DayArt cid={d.cid ?? d.n} mood={DAY_MOOD[d.cid ?? d.n]} sun={[230, 70]} id={`t${d.n}`} className="absolute inset-0 h-full w-full" /></span>
                       <span className="block min-w-0 p-3.5">
                         <span className="flex items-start gap-2"><span className="min-w-0 flex-1"><span className="t-note block text-mute">{d.dowShort} {d.dateTh}{today === d.n ? ' · วันนี้' : ''}</span><span className="t-item block">{d.title}</span></span>{score != null && <ScoreDot n={score} />}</span>
                         <Spark n={d.n} />

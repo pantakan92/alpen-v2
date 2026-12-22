@@ -61,14 +61,14 @@ export const ACTIVITIES: Record<string, Activity[]> = {
     { name: 'ตลาดคริสต์มาส 5 ลาน', q: 'Place des Dominicains, Colmar', min: 40, price: 'เข้าฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: 'จันทร์ 11:00–19:00 วันสุดท้ายคือ 29 ธ.ค.', fit: 'plan', note: 'เส้นทางเดินของเราผ่านแล้ว 3 ลาน', url: 'https://www.evous.fr/alsace/colmar/marches-de-noel/' },
   ],
   kandersteg: [
-    { name: 'กระเช้าขึ้น Oeschinensee', q: 'Gondelbahn Kandersteg-Oeschinensee', min: 25, price: 'มีพาสราว CHF 16 ไป-กลับ', ahead: false, book: 'เช็กหน้าจองของเว็บก่อนไป ถ้าวันนั้นมีให้เลือกเวลา ให้จองช่วงเวลาแยกจากตั๋ว', hours: '9:00–17:00', fit: 'plan', note: 'เที่ยวลงสุดท้าย 17:00', url: 'https://www.oeschinensee.ch/en/reservation/' },
+    { name: 'กระเช้าขึ้น Oeschinensee', q: 'Gondelbahn Kandersteg-Oeschinensee', min: 25, price: 'CHF 32 ไป-กลับ · มีพาส CHF 16', ahead: false, book: 'หน้าหนาวนี้ไม่ต้องจองเวลา ซื้อที่สถานีล่างแล้วยื่นพาสได้เลย', hours: '9:00–17:00', fit: 'plan', note: 'เที่ยวลงสุดท้าย 17:00', url: 'https://www.oeschinensee.ch/en/reservation/' },
   ],
   oeschinensee: [
     { name: 'เลื่อนหิมะลงไปทะเลสาบ', q: 'Restaurant Bergstübli, Oeschinensee', min: 45, price: 'เช่าเลื่อนไม้ CHF 20 ทั้งวัน', ahead: false, book: 'เช่าที่สถานีบน คืนก่อน 16:30 จ่ายบัตรได้', hours: '9:00–16:30 เช็กป้ายว่าทางเลื่อนเปิด', fit: 'plan', note: 'เลื่อนขาไปแทนเดินได้ ลงแค่ 80 ม. แต่ขากลับต้องลากขึ้น ห้ามเลื่อนลงหุบเขา ทางนั้นปิดถาวร', url: 'https://www.oeschinensee.ch/en/schlitteln/' },
     { name: 'ตกปลาบนน้ำแข็ง และเดินบนทะเลสาบ', q: 'Oeschinensee', min: 60, price: 'ตั๋วตกปลา CHF 32', ahead: false, book: 'ดูหน้าสถานะก่อนไป', fit: 'closed', note: 'ปกติเริ่มราว 1 ม.ค. ถ้ายังไม่ประกาศเปิด ห้ามลงไปบนน้ำแข็งเด็ดขาด', url: 'https://www.oeschinensee.ch/en/live/' },
   ],
   blausee: [
-    { name: 'Path of 1000 Lights', q: 'Blausee, Kandergrund', min: 60, price: 'รวมในค่าเข้า ราว CHF 10–11', ahead: false, book: 'ซื้อค่าเข้าที่ทางเข้าหรือในเว็บ', hours: '25 ธ.ค.–3 ม.ค. 16:00–20:00', fit: 'plan', note: 'อยู่ต่อหลังไฟเปิดราว 16:00 แล้วกลับให้ทันบัส', url: 'https://www.blausee.ch/en/events/' },
+    { name: 'Path of 1000 Lights', q: 'Blausee, Kandergrund', min: 60, price: 'รวมในค่าเข้า ราว CHF 8–13 ตามวันและเวลา', ahead: false, book: 'ซื้อค่าเข้าที่ทางเข้าหรือในเว็บ', hours: '25 ธ.ค.–3 ม.ค. 16:00–20:00', fit: 'plan', note: 'อยู่ต่อหลังไฟเปิดราว 16:00 แล้วกลับให้ทันบัส', url: 'https://www.blausee.ch/en/events/' },
   ],
   grindelwald: [
     { name: 'First Cliff Walk', q: 'Firstbahn AG, Dorfstrasse 187, Grindelwald', min: 150, price: 'กระเช้าไป-กลับราว CHF 72 · มีพาสลดครึ่ง · ทางเดินฟรี', ahead: false, book: 'ซื้อที่สถานีกระเช้าหรือเว็บ Jungfrau ดูหน้าสถานะว่าทางเดินเปิดก่อนจ่าย', fit: 'swap', note: 'ต้องตัด Wengen หรือ Kleine Scheidegg ออกหนึ่งที่ ทางเดินเป็นตะแกรงริมผา ใครกลัวความสูงควรข้าม', url: JF + 'grindelwaldfirst/first-cliff-walk-by-tissot/' },
@@ -77,7 +77,7 @@ export const ACTIVITIES: Record<string, Activity[]> = {
     { name: 'เลื่อนหิมะ Eiger Run', q: 'Kleine Scheidegg', min: 90, price: 'ตั๋วรวมรถไฟจาก Grindelwald เริ่ม CHF 37.60 · ค่าเลื่อนแยก', ahead: false, book: 'ซื้อที่สถานี Grindelwald และดูสถานะทางเลื่อนก่อน', fit: 'swap', note: 'ทางเลื่อนลงฝั่ง Grindelwald จึงต้องตัด Wengen ใครไม่เคยเลื่อนยาวๆ ไม่แนะนำ', url: JF + 'jungfrau-ski-region/jungfrau-region-hiking-sledging-pass/?category=hiking' },
   ],
   wengen: [
-    { name: 'กระเช้าขึ้น Männlichen', q: 'Luftseilbahn Wengen-Männlichen', min: 75, price: 'ราว CHF 62 ไป-กลับ · มีพาสราว CHF 31', ahead: false, book: 'ซื้อที่สถานีกระเช้ากลางหมู่บ้าน ถามเที่ยวลงสุดท้ายก่อนจ่าย', hours: '8:15–16:15', fit: 'swap', note: 'ขึ้นแค่ 5 นาทีก็เห็น Eiger Mönch Jungfrau แต่ต้องนั่งรถลงช้ากว่าแผน ที่นั่งบนหลังคากระเช้ามีเฉพาะหน้าร้อน', url: 'https://www.myswitzerland.com/en-ch/experiences/maennlichen/' },
+    { name: 'กระเช้าขึ้น Männlichen', q: 'Luftseilbahn Wengen-Männlichen', min: 75, price: 'CHF 62 ไป-กลับ · มีพาส CHF 31', ahead: false, book: 'ซื้อที่สถานีกระเช้ากลางหมู่บ้าน ถามเที่ยวลงสุดท้ายก่อนจ่าย', hours: '8:15–16:15', fit: 'swap', note: 'ขึ้นแค่ 5 นาทีก็เห็น Eiger Mönch Jungfrau แต่ต้องนั่งรถลงช้ากว่าแผน ที่นั่งบนหลังคากระเช้ามีเฉพาะหน้าร้อน', url: 'https://www.myswitzerland.com/en-ch/experiences/maennlichen/' },
   ],
   interlaken: [
     { name: 'ทำช็อกโกแลต Funky Chocolate Club', q: 'Funky Chocolate Club, Postgasse 10, Interlaken', min: 75, price: 'เริ่ม CHF 65 · เว็บขายต่อแพงกว่า', ahead: true, book: 'จองในเว็บร้านก่อนไป รอบทั่วไป 12:00 14:00 16:00 18:00 ได้ช็อกโกแลตกลับราว 400 กรัม', fit: 'swap', note: 'เรากลับถึง Interlaken ราว 16:30 วันที่ 30 จึงมีแค่รอบ 18:00 แต่ Google Maps ขึ้นว่าร้านปิด 19:00 ถามก่อนว่ามีรอบนี้จริง', url: 'https://www.funkychocolateclub.com/', tel: '+41 78 606 35 48' },

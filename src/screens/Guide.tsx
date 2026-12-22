@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Banknote, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon } from 'lucide-react'
+import { Banknote, Compass, GraduationCap, Radio, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon } from 'lucide-react'
 import { BINGO, FOOD, FUN_FACTS, HOLIDAYS, LAYERS, PHOTO_GUIDE, PHRASES, SAFETY, SIGNS, SOUVENIRS, SPECIAL_EVENTS, SUPERMARKETS } from '../data/reference'
 import { PLAN_B, SKY_RULES, SWAPS } from '../data/planb'
 import { useNow } from '../lib/clock'
@@ -20,6 +20,11 @@ import { cx, Ext, Fold, img, Page, Pills, Row, Say, Sec, Seg, ShowBtn } from '..
 type Item = [LucideIcon, string, string, string]
 const TOP: Item[] = [[Ticket, 'พาส', '', 'guide/pass'], [Luggage, 'กระเป๋า', '', 'guide/bags'], [Receipt, 'ค่าใช้จ่าย', '', 'guide/expenses'], [Languages, 'ภาษา', '', 'guide/language']]
 const GROUPS: { t: string; items: Item[] }[] = [
+  { t: 'ใช้บ่อยตอนเที่ยว', items: [
+    [Radio, 'ค้นรถสด', 'รถออกจากสถานีไหนก็ได้ หรือจากที่นี่ไปที่นั่น', 'guide/live'],
+    [Compass, 'ส่องยอดเขา', 'ยกมือถือขึ้น บอกชื่อและความสูงของยอดตรงหน้า', 'guide/finder'],
+    [GraduationCap, 'มือใหม่เริ่มตรงนี้', 'ขึ้นรถไฟ กดกริ่งบัส ฝากกระเป๋า เจอคนตรวจตั๋ว', 'guide/howto'],
+  ] },
   { t: 'ก่อนไปและระหว่างทาง', items: [
     [QrCode, 'ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์ ให้ทุกคนเห็นแผนเดียวกัน', 'sync'],
     [ShieldCheck, 'เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS เวลารถสด รุ่นแอป', 'guide/ready'],
@@ -49,7 +54,7 @@ export default function Guide() {
   const left = useStore((s) => s.luggage).filter((l) => !l.collected).length
   return (
     <>
-      <TopBar title="เครื่องมือ" sub="ทุกอย่างใช้ได้โดยไม่ต้องมีเน็ต" />
+      <TopBar title="เครื่องมือ" sub="ใช้ได้โดยไม่ต้องมีเน็ต ยกเว้นค้นรถสด" />
       <div className="mx-auto max-w-2xl px-4">
         <button className="field flex items-center gap-3 !text-mute" onClick={() => open({ kind: 'search' })}><Search size={19} /> ค้นหา เช่น ล็อกเกอร์ ฟองดูว์ Visp</button>
         <div className="mt-4 grid grid-cols-4 gap-2">{TOP.map(([I, t, , to]) => <button key={to} className="card relative flex min-h-24 flex-col items-center justify-center gap-2 border-0 px-1" onClick={() => go(to)}><I size={24} className="text-link" /><span className="t-note font-semibold">{t}</span>{to === 'guide/bags' && left > 0 && <span className="num absolute right-2 top-2 grid h-5 min-w-5 place-items-center rounded-full bg-glow px-1 text-[0.8125rem] font-bold text-[#2a0a02]">{left}</span>}</button>)}</div>

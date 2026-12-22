@@ -17,4 +17,8 @@
 - `src/screens` หน้าจอ: `Sync` ส่งและรับแผน, `Ready` เช็กความพร้อมของเครื่อง
 - API key ของ AI ผู้ใช้ใส่เองในตั้งค่า เก็บในเครื่องนั้นเท่านั้น ห้าม commit
 
+- `src/data/sights` จุดน่ามองนอกหน้าต่างรถไฟ (ชุดทดสอบคำนวณซ้ายขวาซ้ำจากพิกัด), `stories` เรื่องเล่าพร้อมที่มา, `briefs` รู้ก่อนถึง, `howto` บทเรียนมือใหม่
+- `src/screens`: `Live` ค้นรถสด, `Finder` ส่องยอดเขาด้วยเข็มทิศ
+- การเปลี่ยนหน้าใช้ View Transitions และภาพขยับตามเลื่อนใช้ scroll-driven animations เครื่องที่ไม่รองรับหรือปิดการเคลื่อนไหวไว้จะเห็นหน้าแบบนิ่ง
+
 ข้อมูล: transport.opendata.ch, Open-Meteo, OpenStreetMap contributors, รูปจาก Wikimedia Commons (เครดิตในแอป)

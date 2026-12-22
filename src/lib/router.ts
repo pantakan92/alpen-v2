@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 
 /** Hash routes use '--' between segments (e.g. #day--2, #kit--expenses): plain ASCII names that
  *  survive hosts which only pass simple #names. Legacy '#/day/2' links are still understood. */
@@ -11,9 +12,33 @@ function current() {
   }
   return h || 'today'
 }
+const subs = new Set<() => void>()
+const tell = () => subs.forEach((f) => f())
+/** A screen change is waiting for its picture of the old screen: the browser's own hashchange must not swap it early. */
+let pending = false
+let shown = typeof location === 'undefined' ? '' : current()
 function subscribe(f: () => void) {
-  window.addEventListener('hashchange', f)
-  return () => window.removeEventListener('hashchange', f)
+  subs.add(f)
+  return () => subs.delete(f)
+}
+if (typeof window !== 'undefined') window.addEventListener('hashchange', () => { if (!pending) { shown = current(); tell() } })
+
+const MAIN = ['today', 'trip', 'map', 'guide']
+type Way = 'push' | 'back' | 'fade'
+/** Swap screens. Where the browser can, the old and new screens flow into each other and shared pictures travel between them. */
+function swap(way: Way, after: () => void) {
+  const same = shown === current()
+  shown = current()
+  const paint = () => { pending = false; flushSync(tell); after() }
+  const doc = document as Document & { startViewTransition?: (f: () => void) => { finished: Promise<void>; ready: Promise<void>; updateCallbackDone: Promise<void> } }
+  if (same || !doc.startViewTransition || document.visibilityState !== 'visible' || matchMedia('(prefers-reduced-motion: reduce)').matches) return paint()
+  pending = true
+  const root = document.documentElement
+  root.dataset.nav = way
+  const t = doc.startViewTransition(paint)
+  t.ready.catch(() => {})
+  t.updateCallbackDone.catch(() => {})
+  void t.finished.catch(() => {}).then(() => { if (!pending) delete root.dataset.nav })
 }
 export function useRoute(): string[] {
   const r = useSyncExternalStore(subscribe, current)
@@ -59,8 +84,7 @@ export function go(path: string, replace = false) {
     if (over && !replace) depth++
     write('replace', { alpen: depth }, h)
   } else write('push', state, h)
-  window.dispatchEvent(new HashChangeEvent('hashchange'))
-  window.scrollTo({ top: 0 })
+  swap(replace || MAIN.includes(path) ? 'fade' : 'push', () => window.scrollTo({ top: 0 }))
 }
 
 export function back(fallback = 'today') {
@@ -91,7 +115,7 @@ export function pushLayer(close: () => void): () => void {
 }
 
 if (typeof window !== 'undefined' && typeof history !== 'undefined') {
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (e) => {
     const here = mark().layer ?? 0
     while (layers.length && layers[layers.length - 1].id > here) layers.pop()!.close()
     // the entry of a sheet that is no longer open: step over it
@@ -99,10 +123,11 @@ if (typeof window !== 'undefined' && typeof history !== 'undefined') {
     const d = mark().alpen ?? 0
     if (d < depth) restore = true
     depth = d
-    if (restore) {
-      restore = false
-      const y = scrolls.get(current()) ?? 0
-      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y })))
-    }
+    if (current() === shown) { restore = false; return }
+    const y = restore ? (scrolls.get(current()) ?? 0) : 0
+    restore = false
+    const to = () => { window.scrollTo({ top: y }); requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y }))) }
+    // the phone has already animated the swipe itself
+    if ((e as PopStateEvent & { hasUAVisualTransition?: boolean }).hasUAVisualTransition) { shown = current(); tell(); to() } else swap('back', to)
   })
 }

@@ -194,3 +194,66 @@ export function savedConn(date: string, s: [string, string, string, string]): Li
   const dep = zEpoch(date, s[0])
   return { dep, depHM: s[0], delay: null, expHM: s[0], platform: s[3] || null, platformChanged: false, arr: zEpoch(date, s[1]), arrHM: s[1], line: s[2], changes: null }
 }
+
+/* ---------- free search: any stop, any time ---------- */
+export interface BoardRow { dep: number; depHM: string; delay: number | null; platform: string | null; changed: boolean; line: string; kind: 'train' | 'bus' | 'boat' | 'lift'; to: string; via: string }
+export type Reply<T> = { ok: true; data: T } | { ok: false; reason: Exclude<LiveResult, { ok: true }>['reason'] }
+const ROOT = API.replace('/connections', '')
+async function ask(path: string, q: Record<string, string>): Promise<Reply<Obj>> {
+  if (!can.net) return { ok: false, reason: 'preview' }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, reason: 'offline' }
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT)
+  try {
+    const res = await fetch(`${ROOT}/${path}?${new URLSearchParams(q)}`, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+    if (!res.ok) return { ok: false, reason: 'http' }
+    const data = obj(await res.json())
+    return data ? { ok: true, data } : { ok: false, reason: 'format' }
+  } catch (e) {
+    return { ok: false, reason: (e as Error)?.name === 'AbortError' ? 'timeout' : 'network' }
+  } finally { clearTimeout(timer) }
+}
+const kindOf = (cat: string): BoardRow['kind'] => (/^(B|BUS|NFB|T|NB|EXB)$/i.test(cat) ? 'bus' : /^(BAT|FAE)$/i.test(cat) ? 'boat' : /^(GB|PB|LB|FUN|CC|SL|ASC)$/i.test(cat) ? 'lift' : 'train')
+export function parseBoard(raw: unknown): BoardRow | null {
+  const r = obj(raw)
+  const stop = obj(r?.stop)
+  const dep = parseTime(stop?.departure, stop?.departureTimestamp)
+  if (!r || !stop || dep == null) return null
+  const prog = obj(stop.prognosis)
+  const cat = str(r.category) ?? ''
+  const no = str(r.number) ?? ''
+  const planned = str(stop.platform)
+  const real = str(prog?.platform)
+  const pass = (Array.isArray(r.passList) ? r.passList : []).map((x) => str(obj(obj(x)?.station)?.name)).filter((x): x is string => !!x)
+  return { dep, depHM: fmtClock(dep), delay: num(stop.delay), platform: real ?? planned, changed: !!(real && planned && real !== planned), line: `${cat} ${no.length > 4 ? '' : no}`.trim() || str(r.name) || '', kind: kindOf(cat), to: str(r.to) ?? '', via: pass.slice(1, 5).join(' · ') }
+}
+export async function fetchBoard(station: string, date: string, time: string): Promise<Reply<{ name: string; rows: BoardRow[] }>> {
+  const r = await ask('stationboard', { station, limit: '16', datetime: `${date} ${time}` })
+  if (!r.ok) return r
+  if (!Array.isArray(r.data.stationboard)) return { ok: false, reason: 'format' }
+  return { ok: true, data: { name: str(obj(r.data.station)?.name) ?? station, rows: r.data.stationboard.map(parseBoard).filter((x): x is BoardRow => !!x).sort((a, b) => a.dep - b.dep) } }
+}
+const names = (d: Obj) => (Array.isArray(d.stations) ? d.stations : []).map((x) => ({ id: str(obj(x)?.id), name: str(obj(x)?.name) })).filter((x): x is { id: string; name: string } => !!x.id && !!x.name)
+/** Stops matching what was typed; stops only, not addresses. */
+export async function findStops(q: string): Promise<string[]> { const r = await ask('locations', { query: q, type: 'station' }); return r.ok ? names(r.data).map((x) => x.name).slice(0, 6) : [] }
+export async function stopsNear(lat: number, lng: number): Promise<string[]> { const r = await ask('locations', { x: String(lat), y: String(lng), type: 'station' }); return r.ok ? names(r.data).map((x) => x.name).slice(0, 5) : [] }
+
+export interface Trip extends LiveConn { legs: { line: string; from: string; to: string; dep: string; arr: string; pl: string | null; walk?: number }[] }
+/** Full journeys between any two stops, with every change spelled out. */
+export async function fetchTrips(from: string, to: string, date: string, time: string, arrive = false): Promise<Reply<Trip[]>> {
+  const r = await ask('connections', { from, to, date, time, limit: '5', ...(arrive ? { isArrivalTime: '1' } : {}) })
+  if (!r.ok) return r
+  if (!Array.isArray(r.data.connections)) return { ok: false, reason: 'format' }
+  return { ok: true, data: r.data.connections.flatMap((c) => {
+    const base = parseConn(c)
+    if (!base) return []
+    const legs = (Array.isArray(obj(c)?.sections) ? (obj(c)!.sections as unknown[]) : []).flatMap((x) => {
+      const s = obj(x), a = obj(s?.departure), b = obj(s?.arrival), j = obj(s?.journey)
+      const d = parseTime(a?.departure, a?.departureTimestamp), e = parseTime(b?.arrival, b?.arrivalTimestamp)
+      if (!s || !a || !b || d == null || e == null) return []
+      const no = str(j?.number) ?? ''
+      return [{ line: j ? `${str(j.category) ?? ''} ${no.length > 4 ? '' : no}`.trim() : 'เดิน', from: str(obj(a.station)?.name) ?? '', to: str(obj(b.station)?.name) ?? '', dep: fmtClock(d), arr: fmtClock(e), pl: str(obj(a.prognosis)?.platform) ?? str(a.platform), ...(j ? {} : { walk: Math.max(1, Math.round((e - d) / 60000)) }) }]
+    })
+    return [{ ...base, legs }]
+  }) }
+}

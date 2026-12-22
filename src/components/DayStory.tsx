@@ -38,20 +38,20 @@ export default function DayStory({ day, now }: { day: Day; now?: number }) {
   const alt = Math.round(altAt(altPath(day), t) / 10) * 10
   return (
     <section>
-      <Scene day={day} at={Math.round(t / 240000) * 240000} fx={fx} live id="story" className="h-72 rounded-card text-white">
-        <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-[#04181a]/75 to-transparent p-5 pb-16">
+      <Scene day={day} at={Math.round(t / 240000) * 240000} fx={fx} live id="story" vt={`day-${day.n}`} className="h-[23rem] rounded-b-[1.75rem] text-white">
+        <div className="hero-top absolute inset-x-0 top-0 bg-gradient-to-b from-[#04181a]/80 via-[#04181a]/45 to-transparent p-5 pb-16">
           <p className="flex items-end justify-between gap-3"><span className="clock text-[3rem]">{fmtClock(t)}</span><span className="num t-note text-right font-semibold">{alt.toLocaleString()} ม.{fx ? <><br />{wmo(fx.code).th} {fx.lo}° ถึง {fx.hi}°</> : null}</span></p>
           <h2 className="t-head mt-1.5 line-clamp-2">{w.ev?.title}</h2>
         </div>
       </Scene>
-      <div className="mt-3 flex items-center gap-3">
+      <div className="mt-3 flex items-center gap-3 px-4">
         <button className="btn btn-glow h-12 w-12 shrink-0 !rounded-full !p-0" aria-label={play ? 'หยุด' : 'เล่นทั้งวัน'} onClick={() => { if (!play && t >= to - 60000) setT(from); setPlay(!play) }}>{play ? <Pause size={20} /> : <Play size={20} />}</button>
         <input type="range" min={from} max={to} step={60000} value={t} onChange={(e) => { setPlay(false); setT(+e.target.value) }} className="h-12 min-w-0 flex-1 accent-[#ff6b4a]" aria-label="เลื่อนดูเวลาของวัน" aria-valuetext={`${fmtClock(t)} ${w.ev?.title ?? ''}`} />
         <button className={cx('icon-btn shrink-0', map ? 'bg-brand text-white' : 'bg-surface-2')} aria-label="ดูตำแหน่งบนแผนที่" aria-pressed={map} onClick={() => setMap(!map)}><MapIcon size={20} /></button>
         <button className="icon-btn shrink-0 bg-surface-2" aria-label="บันทึกเป็นโปสการ์ด" onClick={() => void savePoster(day)}><ImageDown size={20} /></button>
       </div>
-      <DaySky day={day} now={t} className="mt-3" />
-      {map && <Relief cid={day.cid} ratio={1.35} dot={w} className="rise mt-3 w-full rounded-card" />}
+      <div className="px-4"><DaySky day={day} now={t} className="mt-3" />
+      {map && <Relief cid={day.cid} ratio={1.35} dot={w} className="rise mt-3 w-full rounded-card" />}</div>
     </section>
   )
 }

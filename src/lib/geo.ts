@@ -16,6 +16,8 @@ export interface Fix {
   /** accuracy radius in metres */
   acc: number
   ts: number
+  /** metres above the sea, when the phone knows */
+  alt?: number
 }
 
 export type GeoError = 'denied' | 'unavailable' | 'unsupported' | null
@@ -34,7 +36,7 @@ function emit() {
 }
 
 function onPos(p: GeolocationPosition) {
-  fix = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now() }
+  fix = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now(), ...(p.coords.altitude != null ? { alt: p.coords.altitude } : {}) }
   error = null
   emit()
 }

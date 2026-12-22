@@ -236,11 +236,11 @@ export const DAY1: Day = {
     },
   ],
   restaurants: [
-    { meal: 'กลางวัน', name: 'Le Chalet de Gruyères', type: 'local', price: 'CHF 30–50', menu: 'ฟองดูว์ ราเคล็ตต์ · Rue du Bourg 53 · +41 26 921 34 34', hours: 'ตรวจเวลาวันหยุด · ควรโทรจอง', q: 'Le Chalet de Gruyères' },
-    { meal: 'กลางวัน (สำรอง)', name: 'La Table des Chevaliers', type: 'local', price: 'CHF 25–45', menu: 'เครือเดียวกับ Le Chalet เมนูคล้ายกัน', hours: 'เปิดทุกวัน 12:00–19:00', verified: true, q: 'La Table des Chevaliers Gruyères' },
-    { meal: 'ของว่าง/คาเฟ่', name: 'La Maison du Gruyère', type: 'cafe', price: 'CHF 15–35', menu: 'โรงชีสใกล้สถานี Gruyères (ก่อนขึ้นบัส)', hours: 'ตรวจเวลาเปิด', q: 'La Maison du Gruyère' },
-    { meal: 'เย็น', name: 'Kornhauskeller', type: 'local', price: 'CHF 40–75', menu: 'ห้องใต้ดินเพดานโค้ง · Kornhausplatz 18 · +41 31 327 72 72', hours: 'ส. ครัว 17:30–23:00 แต่ 26 ธ.ค. วันหยุด ต้องโทรถาม', q: 'Kornhauskeller Bern' },
-    { meal: 'เย็น (ประหยัด)', name: 'tibits Bahnhofplatz', type: 'budget', price: 'CHF 15–28', menu: 'บุฟเฟต์มังสวิรัติชั่งน้ำหนัก ในอาคารสถานี', hours: 'ร้านในสถานีมักเปิดวันหยุด ตรวจก่อน', q: 'tibits Bern Bahnhofplatz' },
+    { meal: 'กลางวัน', name: 'Le Chalet de Gruyères', type: 'local', price: 'CHF 30–50', menu: 'ฟองดูว์ ราเคล็ตต์ · Rue du Bourg 53 · +41 26 921 34 34', hours: '26 ธ.ค. 12:00–23:00', verified: true, q: 'Le Chalet de Gruyères' },
+    { meal: 'กลางวัน (สำรอง)', name: 'La Table des Chevaliers', type: 'local', price: 'CHF 25–45', menu: 'เครือเดียวกับ Le Chalet เมนูคล้ายกัน', hours: '26 ธ.ค. 12:00–22:00', verified: true, q: 'La Table des Chevaliers Gruyères' },
+    { meal: 'ของว่าง/คาเฟ่', name: 'La Maison du Gruyère', type: 'cafe', price: 'CHF 15–35', menu: 'โรงชีสใกล้สถานี Gruyères (ก่อนขึ้นบัส)', hours: 'ทุกวัน 7:30–18:30', verified: true, q: 'La Maison du Gruyère' },
+    { meal: 'เย็น', name: 'Kornhauskeller', type: 'local', price: 'CHF 40–75', menu: 'ห้องใต้ดินเพดานโค้ง · Kornhausplatz 18 · +41 31 327 72 72', hours: '26 ธ.ค. 11:30–15:00 และ 17:30–23:00 · ควรจอง', verified: true, q: 'Kornhauskeller Bern' },
+    { meal: 'เย็น (ประหยัด)', name: 'tibits Bahnhofplatz', type: 'budget', price: 'CHF 15–28', menu: 'บุฟเฟต์มังสวิรัติชั่งน้ำหนัก ในอาคารสถานี', hours: '26 ธ.ค. 8:00–21:00', verified: true, q: 'tibits Bern Bahnhofplatz' },
     { meal: 'สำรองสุดท้าย', name: 'Coop / Migros ในสถานี Bern', type: 'budget', price: 'CHF 8–15', menu: 'อาหารพร้อมกิน ชั้นใต้ดินสถานี', hours: 'เปิดทุกวันรวมวันหยุด', q: 'Coop Bern Bahnhof' },
   ],
   photos: [
@@ -610,11 +610,11 @@ export const DAY2: Day = {
     },
   ],
   restaurants: [
-    { meal: 'กลางวันเร็ว', name: 'Fuchs Bakery & Café', type: 'cafe', price: 'CHF 9–18', menu: 'Bahnhofstrasse ซื้อแล้วเดินต่อได้', hours: 'เมืองท่องเที่ยว เปิดวันอาทิตย์', q: 'Fuchs Bakery Zermatt' },
-    { meal: 'มื้อท้องถิ่น', name: 'Walliserkanne', type: 'local', price: 'CHF 25–45', menu: 'จานแคว้นวาเลส์ ราเคล็ตต์ Rösti', hours: 'ตรวจเวลา · ช่วงเทศกาลควรจอง', q: 'Walliserkanne Zermatt' },
-    { meal: 'ฟองดูว์', name: 'Whymper Stube', type: 'local', price: 'CHF 32–55', menu: 'ฟองดูว์และราเคล็ตต์ ร้านดังควรจอง', hours: 'ตรวจเวลา · ควรจอง', q: 'Whymper Stube Zermatt' },
+    { meal: 'กลางวันเร็ว', name: 'Fuchs Bakery & Café', type: 'cafe', price: 'CHF 9–18', menu: 'Bahnhofstrasse ซื้อแล้วเดินต่อได้', hours: 'ทุกวัน 7:00–19:00', verified: true, q: 'Fuchs Bakery Zermatt' },
+    { meal: 'มื้อท้องถิ่น', name: 'Walliserkanne', type: 'local', price: 'CHF 25–45', menu: 'จานแคว้นวาเลส์ ราเคล็ตต์ Rösti', hours: 'อา. 11:30–23:00 · ปิดจันทร์และอังคาร', verified: true, q: 'Walliserkanne Zermatt' },
+    { meal: 'ฟองดูว์', name: 'Whymper Stube', type: 'local', price: 'CHF 32–55', menu: 'ฟองดูว์และราเคล็ตต์ ร้านดังควรจอง', hours: 'ทุกวัน 12:00–21:30 · ควรจอง', verified: true, q: 'Whymper Stube Zermatt' },
     { meal: 'บนยอด', name: '3100 Kulmhotel Gornergrat', type: 'cafe', price: 'CHF 8–25', menu: 'ร้านในอาคารบนยอด อุ่นและมีห้องน้ำ', hours: 'ตามเวลารถไฟ', q: '3100 Kulmhotel Gornergrat' },
-    { meal: 'ประหยัด', name: 'Coop Zermatt', type: 'budget', price: 'CHF 8–15', menu: 'ใกล้สถานี ซื้อแซนด์วิช น้ำ ของว่าง', hours: 'ตรวจเวลาวันอาทิตย์', q: 'Coop Zermatt' },
+    { meal: 'ประหยัด', name: 'Coop Zermatt', type: 'budget', price: 'CHF 8–15', menu: 'ใกล้สถานี ซื้อแซนด์วิช น้ำ ของว่าง', hours: 'ทุกวัน 8:00–20:00 รวมวันอาทิตย์', verified: true, q: 'Coop Zermatt' },
   ],
   photos: [
     { name: 'Gornergrat · ลานชมวิว', lens: '70–200mm + 16–35mm', shot: 'ยอด Matterhorn ยืนเดี่ยว / พาโนรามาธารน้ำแข็ง Gorner', where: 'Matterhorn อยู่ทางตะวันตก · ธารน้ำแข็งทางใต้', time: '11:00–12:00 ก่อนเมฆบ่ายก่อตัว · ใช้ CPL' },
@@ -892,11 +892,11 @@ export const DAY3: Day = {
     },
   ],
   restaurants: [
-    { meal: 'กลางวัน Eguisheim', name: "Caveau d'Eguisheim", type: 'local', price: 'EUR 18–35', menu: 'อาหารอาลซัส ใกล้ Place du Château', hours: 'ตรวจเวลา · ควรจอง', q: "Caveau d'Eguisheim" },
+    { meal: 'กลางวัน Eguisheim', name: "Caveau d'Eguisheim", type: 'local', price: 'EUR 18–35', menu: 'อาหารอาลซัส ใกล้ Place du Château', hours: 'จ. 11:30–14:30 และ 18:30–21:30 · ควรจอง', verified: true, q: "Caveau d'Eguisheim" },
     { meal: 'ซื้อกลับ', name: 'Maison A. Edel', type: 'budget', price: 'EUR 6–15', menu: 'เบเกอรี Kougelhopf ขนมปังเครื่องเทศ', hours: 'ตรวจเวลา', q: 'Maison A. Edel Eguisheim' },
     { meal: 'กลางวัน/บ่าย Colmar', name: 'Wistub Brenner', type: 'local', price: 'EUR 22–40', menu: '1 Rue de Turenne · Petite Venise', hours: 'จ. 12:00–16:00 · มื้อเย็นเริ่ม 19:00 (ไม่ทันรถ)', verified: true, q: 'Wistub Brenner Colmar' },
-    { meal: 'กลางวัน (สำรอง)', name: 'Les Bateliers', type: 'local', price: 'EUR 20–38', menu: 'ริมคลอง', hours: 'ตรวจเวลา', q: 'Les Bateliers Colmar' },
-    { meal: 'มื้อเย็นก่อนกลับ', name: 'Schwendi Bier und Wistub', type: 'local', price: 'EUR 15–30', menu: '23–25 Grand Rue ข้าง Koïfhus · ครัวเปิดต่อเนื่อง เหมาะกินเย็นเร็ว', hours: 'ตรวจเวลา · ควรจอง', q: 'Schwendi Bier und Wistub Colmar' },
+    { meal: 'กลางวัน (สำรอง)', name: 'Les Bateliers', type: 'local', price: 'EUR 20–38', menu: 'ริมคลอง', hours: 'จ. 11:30–16:30 และ 18:30–21:00 · ปิดพุธและศุกร์', verified: true, q: 'Les Bateliers Colmar' },
+    { meal: 'มื้อเย็นก่อนกลับ', name: 'Schwendi Bier und Wistub', type: 'local', price: 'EUR 15–30', menu: '23–25 Grand Rue ข้าง Koïfhus · ครัวเปิดต่อเนื่อง เหมาะกินเย็นเร็ว', hours: 'จ. 11:30–21:30', verified: true, q: 'Schwendi Bier und Wistub Colmar' },
     { meal: 'ประหยัด', name: 'ซุ้มอาหารตลาดคริสต์มาส', type: 'budget', price: 'EUR 8–15', menu: 'Marché gourmand · ไวน์ร้อน tarte flambée', hours: 'ตลาดเปิดถึง 29 ธ.ค.', q: 'Marché de Noël Colmar' },
   ],
   photos: [
@@ -1232,11 +1232,11 @@ export const DAY4: Day = {
     },
   ],
   restaurants: [
-    { meal: 'เสบียงเช้า', name: 'Sennerei Kandersteg', type: 'budget', price: 'CHF 5–15', menu: 'ชีส ขนมปัง ของว่าง ใกล้เส้นทาง', hours: 'ตรวจเวลา', q: 'Sennerei Kandersteg' },
-    { meal: 'คาเฟ่', name: 'Tea Room Marmotte', type: 'cafe', price: 'CHF 7–16', menu: 'เบเกอรีในหมู่บ้าน', hours: 'ตรวจเวลา', q: 'Tea Room Marmotte Kandersteg' },
+    { meal: 'เสบียงเช้า', name: 'Sennerei Kandersteg', type: 'budget', price: 'CHF 5–15', menu: 'ชีส ขนมปัง ของว่าง ใกล้เส้นทาง', hours: 'อ. ปกติเปิดเช้า 8:00–12:00 ซื้อก่อนขึ้นกระเช้า', verified: true, q: 'Sennerei Kandersteg' },
+    { meal: 'คาเฟ่', name: 'Tea Room Marmotte', type: 'cafe', price: 'CHF 7–16', menu: 'เบเกอรีในหมู่บ้าน', hours: 'อ. 7:30–18:00', verified: true, q: 'Tea Room Marmotte Kandersteg' },
     { meal: 'กลางวันริมทะเลสาบ', name: 'Bergrestaurant Oeschinensee', type: 'local', price: 'CHF 15–28', menu: 'ซุป Rösti ช็อกโกแลตร้อน มีเตาผิง', hours: 'self-service ทุกวัน 09:30–16:00', verified: true, q: 'Bergrestaurant Oeschinensee' },
     { meal: 'สำรอง/จุดรอคุณแม่', name: 'Bergstübli (สถานีบน)', type: 'cafe', price: 'CHF 8–20', menu: 'ข้างสถานีกระเช้าบน เมนูจำกัด', hours: 'ทุกวัน 09:00–16:30', verified: true, q: 'Bergstübli Oeschinen' },
-    { meal: 'เย็น Blausee', name: 'Restaurant Blausee', type: 'local', price: 'CHF 40–50', menu: 'ปลาเทราต์จากบ่อของอุทยาน', hours: 'ตรวจเวลา · ควรจอง', q: 'Restaurant Blausee' },
+    { meal: 'เย็น Blausee', name: 'Restaurant Blausee', type: 'local', price: 'CHF 40–50', menu: 'ปลาเทราต์จากบ่อของอุทยาน', hours: 'ทุกวัน 9:00–22:00 · ควรจอง', verified: true, q: 'Restaurant Blausee' },
     { meal: 'เย็น Interlaken', name: 'ร้านแถว Interlaken West / Höheweg', type: 'budget', price: 'CHF 12–30', menu: 'ซูเปอร์หรือร้านใกล้ที่พักหลังเช็กอิน', hours: 'เปิดถึงค่ำ', q: 'restaurant Interlaken West' },
   ],
   photos: [

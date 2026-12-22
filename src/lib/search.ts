@@ -4,6 +4,9 @@ import { STATIONS, STAYS } from '../data/places'
 import { PEAKS, VIEWS } from '../data/peaks'
 import { ACTIVITIES } from '../data/activities'
 import { SPOTS } from '../data/spots'
+import { STORIES } from '../data/stories'
+import { BRIEFS } from '../data/briefs'
+import { LESSONS } from '../data/howto'
 import { days } from './days'
 import { fold } from './field'
 import type { Overlay } from './bus'
@@ -30,6 +33,9 @@ function index(): Entry[] {
     for (const r of d.restaurants) add({ title: r.name, sub: `วันที่ ${d.n} · ${r.price}`, group: 'กิน', to: `day/${d.n}/eat` }, `${r.menu} ร้านอาหาร`)
     for (const p of d.photos) add({ title: p.name, sub: `มุมถ่ายรูปวันที่ ${d.n}`, group: 'ถ่ายรูป', to: `day/${d.n}/photo` }, `${p.shot} ${p.where}`)
   }
+  for (const [k, s] of Object.entries(STORIES)) add({ title: s.title, sub: 'เรื่องเล่าและวิธีเที่ยวจุดนี้', group: 'เรื่องเล่า', to: `walk/${k.split(':')[0]}` }, `${s.t} ${s.quick}`)
+  for (const l of LESSONS) add({ title: l.title, sub: l.when, group: 'มือใหม่', to: 'guide/howto' }, l.steps.flat().join(' ') + l.slip.join(' '))
+  for (const [id, b] of Object.entries(BRIEFS)) add({ title: `รู้ก่อนถึง ${b.to}`, sub: b.best, group: 'แผน', to: `day/${all.find((d) => d.events.some((e) => e.id === id))?.n ?? 1}` }, `${b.what} ${b.exit} ${b.slip}`)
   for (const v of VIEWS) for (const p of v.peaks) add({ title: p, sub: `${PEAKS[p][2].toLocaleString()} ม. · มองจาก ${v.name}`, group: 'ยอดเขา', to: `guide/peaks/${v.id}` })
   for (const s of STATIONS) add({ title: `สถานี ${s.name}`, sub: s.title, group: 'สถานที่', to: 'guide/stations' }, `${s.steps.join(' ')} ${s.signs.join(' ')} ${s.note} ล็อกเกอร์ ห้องน้ำ`)
   for (const s of STAYS) add({ title: s.name, sub: `ที่พัก ${s.city} · ${s.address}`, group: 'ที่พัก', to: 'guide/wallet' }, `โรงแรม ${s.notes} ${s.fromStation}`)
@@ -47,6 +53,7 @@ function index(): Entry[] {
   for (const [t, s, to, more] of [
     ['แปลงเงิน', 'ฟรังก์ ยูโร บาท', 'guide/money', 'เรต chf eur thb'], ['ค่าใช้จ่าย', 'จดและหารเงิน', 'guide/expenses', 'หารกัน เคลียร์เงิน'], ['ฝากกระเป๋า', 'เลขตู้ รหัส รูป', 'guide/bags', 'ล็อกเกอร์ locker schliessfächer'],
     ['Swiss Travel Pass', 'อะไรฟรี อะไรลด', 'guide/pass', 'พาส ตั๋ว'], ['แสงและทิศแดด', 'แสงทอง พระอาทิตย์ตก', 'guide/light', 'golden hour ถ่ายรูป'], ['สนามบินและ Muscat', 'ต่อเครื่อง', 'guide/airport', 'zurich changi oman visa วีซ่า'],
+    ['ค้นรถสด', 'ทุกสถานี ทุกเวลา', 'guide/live', 'ตารางรถ รถไฟ บัส สด เวลารถ sbb departure timetable'], ['ส่องยอดเขา', 'เข็มทิศบอกชื่อยอดตรงหน้า', 'guide/finder', 'ภูเขา ชื่ออะไร peak finder ar กล้อง'], ['มือใหม่เริ่มตรงนี้', 'ขึ้นรถไฟ บัส ล็อกเกอร์', 'guide/howto', 'ครั้งแรก วิธีขึ้น'],
     ['หมุดใน Google Maps', 'ทุกจุดแยกตามวัน', 'guide/pins', 'google map รีวิว แผนที่'], ['ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์', 'sync', 'แชร์ ซิงก์ sync qr'], ['เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS รุ่นแอป', 'guide/ready', 'offline อัปเดต version'],
     ['ตั้งค่า', 'ตัวอักษร จอคุณแม่ สำรองข้อมูล', 'settings', 'ธีม มืด api key'], ['บันทึกการเดินทาง', 'ไดอารี่และรูป', 'guide/journal', 'journal'], ['บิงโก', BINGO[0], 'guide/fun', 'เกม'],
   ]) add({ title: t, sub: s, group: 'เครื่องมือ', to }, more)
