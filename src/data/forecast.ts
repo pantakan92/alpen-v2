@@ -1,5 +1,13 @@
 /** A real forecast saved with the app (Open-Meteo, CC BY 4.0). Used until a fresher one can be downloaded. */
-export interface DayFx { hi: number; lo: number; code: number; rain: number; wind: number; snow: number; sun: number; cloud: number }
+export interface DayFx {
+  hi: number; lo: number; code: number; rain: number; wind: number; snow: number; sun: number; cloud: number
+  /**
+   * Present when everything except hi and lo was worked out from the hours 08–16 only. Percentages of cloud:
+   * `shut` how blocked the view is, `at` where we stand, `up` at the peaks, `low`/`high` the cloud layers;
+   * `wet` and `fog` count hours, `lit` is the share of possible sunshine (0–1).
+   */
+  day?: { shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number }
+}
 
 export const FX_SAVED_AT = Date.UTC(2026, 11, 22, 11, 17)
 export const FX_DATES = ['2026-12-26', '2026-12-27', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01']
@@ -36,9 +44,12 @@ const ROWS: Record<string, number[][]> = {
   'Rigi Kulm': [[2, -2, 0, 15, 5, 0, 6.7, 1], [0, -5, 85, 50, 11, 2, 6.5, 67], [3, -4, 71, 46, 9, 0, 7.4, 73], [1, -6, 45, 13, 6, 0, 4.8, 71], [-4, -7, 71, 53, 2, 0, 4.1, 90], [-6, -7, 73, 70, 5, 3, 0.0, 100], [-7, -10, 45, 67, 5, 0, 4.2, 99]],
 }
 
+/** The daily code is the worst hour of 24: fog before dawn on a sunny day. With hours of sunshine and no real snowfall, show the day instead. */
+export const usual = (code: number, snow: number, sun: number, cloud: number) => (sun >= 4.5 && snow <= (sun >= 6 ? 2 : 0) && code >= 45 && code < 95 ? (cloud < 25 ? 0 : 2) : code)
+
 export const FX_SAVED: Record<string, Record<string, DayFx>> = Object.fromEntries(
   Object.entries(ROWS).map(([place, rows]) => [
     place,
-    Object.fromEntries(rows.map(([hi, lo, code, rain, wind, snow, sun, cloud], i) => [FX_DATES[i], { hi, lo, code, rain, wind, snow, sun, cloud }])),
+    Object.fromEntries(rows.map(([hi, lo, code, rain, wind, snow, sun, cloud], i) => [FX_DATES[i], { hi, lo, code: usual(code, snow, sun, cloud), rain, wind, snow, sun, cloud }])),
   ]),
 )

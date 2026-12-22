@@ -1,10 +1,13 @@
 import { useEffect } from 'react'
-import { ArrowLeftRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Snowflake, Sun, Video } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Snowflake, Sun, Video } from 'lucide-react'
 import type { Day } from '../data'
 import { FX_PLACES } from '../data/forecast'
 import { daysFor } from '../lib/days'
-import { fxFor, loadForecast, rate, SCORE_TH, scoreTone, swapAdvice, useForecast, VIEW_PLACE, wmo, type Board, type Sky } from '../lib/weather'
+import { fxFor, isDaylight, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
+import { FINE_DAYS, isTrend, trendTh } from '../lib/skyplan'
 import { useStore } from '../lib/store'
+import { nowMs } from '../lib/clock'
+import { zParts } from '../lib/time'
 import { open } from '../lib/bus'
 import { cx } from './ui'
 
@@ -33,10 +36,22 @@ export function ScoreDot({ n, th }: { n: number; th?: string }) {
   return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', TONE_BG[t])} title={th ?? SCORE_TH[t]}>{n}</span>
 }
 
+/** Up or down since the forecast before. Nothing for small moves. */
+export function Move({ t, size = 13, num }: { t: Trend | null; size?: number; num?: boolean }) {
+  if (!t || Math.abs(t.by) < MOVE) return null
+  const I = t.by > 0 ? ArrowUp : ArrowDown
+  return <span className={cx('num t-tiny inline-flex items-center font-semibold', t.by > 0 ? 'text-ok' : 'text-stop dark:text-[#ff9aa8]')}><I size={size} strokeWidth={2.75} aria-label={t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} />{num && Math.abs(t.by)}</span>
+}
+
+/** First date whose numbers are only a trend, or null when the whole trip is near enough. */
+export const trendFrom = (dates: string[]) => { const today = zParts(nowMs()).date; return dates.find((d) => isTrend(d, today)) ?? null }
+export const FAR_NOTE = `ไกลเกิน ${FINE_DAYS} วัน เป็นแค่แนวโน้ม`
+
 /** Seven days at a glance; opens the full board. */
 export function WeatherStrip() {
   const { board } = useBoard()
   const swap = useStore((s) => s.swap23)
+  const far = trendFrom(daysFor(swap).map((d) => d.date))
   return (
     <button className="card block w-full border-0 p-4 text-left" onClick={() => open({ kind: 'fx' })}>
       <span className="flex items-baseline justify-between gap-2"><span className="t-item">ฟ้า 7 วันตามแผน</span><span className="t-note font-semibold text-link">ดูว่าที่ไหนฟ้าดี</span></span>
@@ -49,11 +64,12 @@ export function WeatherStrip() {
               <span className="num t-tiny text-mute">{d.date.slice(8).replace(/^0/, '')}</span>
               {fx && <SkyIcon code={fx.code} />}
               {s && <ScoreDot n={s.n} th={s.th} />}
+              <Move t={trend(board, VIEW_PLACE[d.cid ?? d.n], d.date)} num />
             </span>
           )
         })}
       </span>
-      <span className="t-tiny mt-3 block text-mute">ยอดเขาดูฟ้าเปิด วัน Colmar ดูฝน · {fxStamp(board)}</span>
+      <span className="t-tiny mt-3 block text-mute">ยอดเขาดูฟ้าเปิด วัน Colmar ดูฝน{far && ` · ตั้งแต่วันที่ ${Number(far.slice(8))} เป็นแค่แนวโน้ม`} · {fxStamp(board)}</span>
     </button>
   )
 }
@@ -83,12 +99,16 @@ export function DayWeather({ day }: { day: Day }) {
   const main = fxFor(board, place, day.date)
   if (!main) return null
   const score = rate(place, main)
+  const sky = layerWord(board, place, day.date)
+  const tr = trend(board, place, day.date)
   return (
     <div className="card p-4">
       <div className="flex items-center gap-3">
         <ScoreDot n={score.n} th={score.th} />
-        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}</p></div>
+        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{isDaylight(board) && ' · 08–16 น.'}</p></div>
       </div>
+      {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{sky.more}</span></p>}
+      {tr && <p className="t-note mt-1 text-mute">{trendTh(tr)}</p>}
       <dl className="rows mt-3">
         {places.map((p) => {
           const f = fxFor(board, p, day.date)

@@ -219,8 +219,68 @@ try {
       assert.equal(say({}, '2026-12-30').best, undefined)
       assert.equal(say({ Gornergrat: { '2026-12-29': clear } }, '2026-12-29').best, undefined, 'never sends us back to a place we have been')
       assert.equal(say({ 'Kleine Scheidegg': { '2026-12-30': clear } }, '2026-12-30').tone, 'ok')
-      assert.deepEqual(K.clearest([20, 90, 80, 10, 12, 15, 60, 90].map((cloud, i) => ({ t: `${String(8 + i).padStart(2, '0')}:00`, cloud }))), { from: '11:00', to: '14:00', cloud: 12 })
-      assert.equal(K.clearest(undefined), null)
+    })
+    const L = await load('lib/daylight'), DATE = '2026-12-28'
+    /** 24 hours for one date; each value is a number or a function of the hour the row is stamped with */
+    const raw = (o = {}) => { const v = { temperature_2m: 0, weather_code: 0, cloud_cover: 5, wind_speed_10m: 5, precipitation_probability: 0, snowfall: 0, sunshine_duration: (h) => (h >= 10 && h <= 16 ? 3600 : 0), cloud_cover_low: 0, cloud_cover_mid: 0, cloud_cover_high: 0, ...Object.fromEntries(L.LEVELS.map((l) => [`cloud_cover_${l}hPa`, 0])), ...o }
+      return { time: Array.from({ length: 24 }, (_, h) => `${DATE}T${String(h).padStart(2, '0')}:00`), ...Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.from({ length: 24 }, (_, h) => (typeof x === 'function' ? x(h) : x))])) } }
+    const day = (place, o) => ({ hi: 0, lo: -5, ...L.daylight(place, raw(o), DATE).fx })
+    const dark = (x, light = 0) => (h) => (h < 8 || h > 16 ? x : light)
+    t('only the hours of light count: a night of snow and rain costs nothing', () => {
+      const calm = day('Mürren'), night = day('Mürren', { snowfall: dark(3), precipitation_probability: dark(95), weather_code: dark(75), cloud_cover: dark(100), cloud_cover_800hPa: dark(100), wind_speed_10m: dark(80) })
+      assert.equal(W.viewScore(calm), 100); assert.equal(W.viewScore(night), 100); assert.equal(night.snow, 0); assert.equal(night.code, 0)
+      assert.equal(W.townScore(day('Colmar', { precipitation_probability: dark(95) })), 100)
+      assert.ok(W.townScore(day('Colmar', { precipitation_probability: (h) => (h === 14 ? 90 : 0) })) < 40)
+      // sums are stamped at the end of their hour: what fell 15–16 counts, what fell 16–17 does not
+      assert.equal(day('Mürren', { snowfall: (h) => (h === 16 ? 2 : 0) }).snow, 2); assert.equal(day('Mürren', { snowfall: (h) => (h === 17 ? 2 : 0) }).snow, 0)
+      // and daylight snow does hurt
+      assert.equal(W.scoreTone(W.viewScore(day('Mürren', { snowfall: 1, weather_code: 73, cloud_cover: 100, sunshine_duration: 0, cloud_cover_800hPa: 100, cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, cloud_cover_high: 90 }))), 'stop')
+    })
+    t('cloud is judged by its height against the viewpoint and the peaks', () => {
+      const word = (place, o, v) => L.skyWord(place, day(place, o), v)
+      const high = { cloud_cover: 99, cloud_cover_high: 99 }
+      assert.equal(word('Gornergrat', high), 'high'); assert.equal(W.scoreTone(W.viewScore(day('Gornergrat', high))), 'go', 'white sky, sun, open peaks')
+      assert.equal(word('Gornergrat', { cloud_cover_700hPa: 90, cloud_cover_600hPa: 20 }), 'in'); assert.equal(word('Gornergrat', { cloud_cover_600hPa: 80 }), 'peaks')
+      // cloud at 1,900 m wraps Mürren and lies far below Gornergrat
+      const low = { cloud_cover_800hPa: 95, cloud_cover_low: 95, cloud_cover: 95 }
+      assert.equal(word('Mürren', low), 'in'); assert.ok(W.viewScore(day('Gornergrat', low)) > 90); assert.ok(W.viewScore(day('Mürren', low)) < 45)
+      const valley = day('Luzern', { weather_code: 45, cloud_cover: 100, cloud_cover_low: 100, sunshine_duration: 0 })
+      assert.equal(word('Rigi Kulm', {}, valley), 'below'); assert.equal(word('Rigi Kulm', {}, day('Luzern')), 'clear')
+      assert.equal(word('Kleine Scheidegg', { weather_code: 45, sunshine_duration: 0 }), 'in')
+      assert.notEqual(word('Kleine Scheidegg', { weather_code: 45, sunshine_duration: 3600 }), 'in', 'fog code in full sunshine is not a white-out')
+      assert.equal(L.skyWord('Colmar', day('Colmar')), null)
+      for (const p of Object.keys(L.LAYERS)) { assert.ok(F.FX_PLACES[p], p); const v = L.LAYERS[p].valley; if (v) assert.ok(F.FX_PLACES[v][2] < F.FX_PLACES[p][2] - 400, v); for (const l of [L.LAYERS[p].at, ...L.LAYERS[p].up]) assert.ok(L.LEVELS.includes(l)) }
+    })
+    t('missing layers, sunshine or hours degrade quietly', () => {
+      const none = Object.fromEntries([...L.LEVELS.map((l) => [`cloud_cover_${l}hPa`, null])])
+      assert.equal(L.skyWord('Mürren', day('Mürren', { ...none, cloud_cover_low: 90, cloud_cover: 90 })), 'low'); assert.ok(W.viewScore(day('Gornergrat', { ...none, cloud_cover_low: 90, cloud_cover: 90 })) > 85)
+      const r = raw(); delete r.sunshine_duration; for (const k of Object.keys(r)) if (/low|mid|high|hPa|snowfall/.test(k)) delete r[k]
+      const got = W.readForecast([{ daily: { time: [DATE], temperature_2m_max: [1], temperature_2m_min: [-4], sunshine_duration: [27000] }, hourly: r }], ['Bern'])
+      assert.equal(got.fx.Bern[DATE].sun, 7.5); assert.equal(W.isDaylight({ fx: got.fx }), true); assert.ok(!/NaN|null/.test(JSON.stringify(got)))
+      const cut = raw(); cut.cloud_cover[12] = null; assert.equal(L.daylight('Bern', cut, DATE), null); assert.equal(L.daylight('Bern', raw(), '2027-01-05'), null)
+    })
+    t('the best part of the day is named', () => {
+      const part = (o, town = false) => L.bestPart(L.daylight(town ? 'Colmar' : 'Mürren', raw(o), DATE).hours, town)
+      assert.match(part({ cloud_cover_800hPa: (h) => (h < 12 ? 0 : 90) }).th, /เช้าดีกว่า ช่วง 08:00–11:00/); assert.match(part({ cloud_cover_800hPa: (h) => (h < 13 ? 90 : 0) }).th, /บ่ายดีกว่า ช่วง 13:00–16:00/)
+      assert.equal(part({}).th, 'เปิดทั้งวัน'); assert.match(part({ cloud_cover_800hPa: 100 }).th, /ปิดทั้งวัน/); assert.equal(part({}, true).th, 'แห้งทั้งวัน'); assert.match(part({ precipitation_probability: (h) => (h > 12 ? 80 : 5) }, true).th, /เช้าดีกว่า/)
+      assert.equal(L.bestPart(undefined, false), null)
+    })
+    t('arrows compare with a forecast at least three hours older, scored the same way', () => {
+      const H = 3600000, b = (at, o) => ({ source: 'live', at, fx: { 'Mürren': { [DATE]: day('Mürren', o) } } }), snap = (at, n) => ({ at, n: { 'Mürren': { [DATE]: n } } })
+      assert.equal(W.trend(b(10 * H), 'Mürren', DATE, []), null); assert.equal(W.trend(b(10 * H), 'Mürren', DATE, [snap(8 * H, 50)]), null, 'too recent')
+      assert.deepEqual(W.trend(b(10 * H), 'Mürren', DATE, [snap(1 * H, 60), snap(5 * H, 90), snap(9 * H, 10)]), { by: 10, since: 5 * H, swing: 40 })
+      assert.equal(W.trend(board, 'Mürren', DATE, [snap(-9 * H, 50)]), null, 'whole-day numbers are not comparable')
+      assert.match(K.trendTh({ by: 10, since: Date.UTC(2026, 11, 22, 15, 58), swing: 40 }), /ดีขึ้น 10 จากพยากรณ์ 22 ธ\.ค\. 22:58.*แกว่ง/); assert.match(K.trendTh({ by: -2, since: 0, swing: 2 }), /ใกล้เคียง/); assert.equal(K.trendTh(null), '')
+      let log = []; for (let h = 0; h < 90; h++) log = W.addSnap(log, snap(h * H, h)); assert.equal(log.length, 16); assert.ok(log.every((x, i) => !i || x.at - log[i - 1].at >= 3 * H))
+    })
+    t('the line between planning and trend sits after five days', () => {
+      const from = (today) => F.FX_DATES.find((d) => K.isTrend(d, today)); assert.equal(from('2026-12-22'), '2026-12-28'); assert.equal(from('2026-12-25'), '2026-12-31'); assert.equal(from('2026-12-27'), undefined)
+      assert.match(K.trust('2026-12-28', '2026-12-22'), /แนวโน้ม/); assert.match(K.trust('2026-12-27', '2026-12-22'), /วางแผนได้/); assert.match(K.trust('2026-12-27', '2026-12-26'), /ตัดสินใจ/)
+    })
+    t('whole-day numbers that came with the app: sun outweighs cloud, and the picture is not the worst hour', () => {
+      const f = (p, d) => F.FX_SAVED[p][d]
+      assert.ok(W.viewScore(f('Gornergrat', '2026-12-31')) >= 60, 'white but sunny'); assert.notEqual(f('Kleine Scheidegg', '2027-01-01').code, 45); assert.equal(W.scoreTone(W.viewScore(f('Mürren', '2026-12-31'))), 'stop')
+      for (const p of Object.keys(F.FX_SAVED)) for (const d of F.FX_DATES) { const x = f(p, d); if (L.LAYERS[p] && W.scoreTone(W.viewScore(x)) === 'go') assert.ok(x.code < 45, `${p} ${d} code ${x.code} beside a good score`) }
     })
   }
   console.log(`logic: ${n} groups passed`)
