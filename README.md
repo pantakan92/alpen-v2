@@ -1,0 +1,20 @@
+# ALPEN v2
+
+แอปคู่มือทริปสวิสและอัลซาส 26 ธ.ค. 2026 – 1 ม.ค. 2027 ติดตั้งบนมือถือได้ ใช้ออฟไลน์ได้
+
+เว็บ: https://pantakan92.github.io/alpen-v2/
+
+## พัฒนา
+
+- `npm ci && npm run dev` เปิดในเครื่อง
+- `npm test` ตรวจแผน ตารางรถ และการคำนวณ · `npm run build` สร้างไฟล์ใน `dist`
+- push ขึ้น `main` แล้ว GitHub Actions ทดสอบ สร้าง และอัปเดตเว็บเอง (Settings > Pages > Source ต้องเป็น GitHub Actions)
+
+## โครงสร้าง
+
+- `src/data` แผน ตารางรถ สถานที่ เส้นทางเดิน แผนสำรอง
+- `src/lib` การคำนวณ: `engine` ตอนนี้ต้องทำอะไร, `replan` ปรับเวลาเมื่อตกรถ, `sync` ส่งแผนข้ามเครื่องด้วยลิงก์หรือ QR, `path` ทางเดิน, `sbb` เวลารถสด, `weather` พยากรณ์
+- `src/screens` หน้าจอ: `Sync` ส่งและรับแผน, `Ready` เช็กความพร้อมของเครื่อง
+- API key ของ AI ผู้ใช้ใส่เองในตั้งค่า เก็บในเครื่องนั้นเท่านั้น ห้าม commit
+
+ข้อมูล: transport.opendata.ch, Open-Meteo, OpenStreetMap contributors, รูปจาก Wikimedia Commons (เครดิตในแอป)

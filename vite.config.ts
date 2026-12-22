@@ -1,0 +1,76 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import type { Plugin } from 'vite'
+import { DAYS } from './src/data'
+import { buildIcs } from './src/lib/ics'
+
+/** Emits /alpen-trip.ics (the base plan with alarms) so phones can add it to their calendar. */
+function tripCalendar(): Plugin {
+  return {
+    name: 'alpen-trip-calendar',
+    configureServer(server) {
+      server.middlewares.use('/alpen-trip.ics', (_req, res) => {
+        res.setHeader('Content-Type', 'text/calendar; charset=utf-8')
+        res.end(buildIcs(DAYS))
+      })
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'alpen-trip.ics', source: buildIcs(DAYS) })
+    },
+  }
+}
+
+declare const process: { env: Record<string, string | undefined> }
+const BUILD = { id: (process.env.GITHUB_SHA ?? Date.now().toString(36)).slice(0, 7), at: Date.now() }
+/** version.json is never cached, so an open app can tell whether a newer build exists. */
+const versionFile = (): Plugin => ({ name: 'alpen-version', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(BUILD) }) } })
+
+export default defineConfig({
+  define: { __BUILD__: JSON.stringify(BUILD) },
+  base: './',
+  plugins: [
+    react(),
+    tailwindcss(),
+    tripCalendar(),
+    versionFile(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      injectRegister: false,
+      includeAssets: ['icons/*.png', 'img/*.webp', 'maps/*.webp'],
+      manifest: {
+        name: 'ALPEN — Your Personal Swiss Guide',
+        short_name: 'ALPEN',
+        description: 'ไกด์ส่วนตัวทริปสวิส–ฝรั่งเศส 26 ธ.ค. 2026 – 1 ม.ค. 2027',
+        lang: 'th',
+        start_url: './',
+        scope: './',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#F3F7F7',
+        theme_color: '#0B3A3D',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        clientsClaim: true,
+        globIgnores: ['**/*cyrillic*', '**/*greek*', '**/*vietnamese*', '**/*.woff'],
+        globPatterns: ['**/*.{js,css,html,png,webp,woff2,svg,ics}'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        navigateFallback: 'index.html',
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/(tile\.openstreetmap\.org|wmts\.geo\.admin\.ch)\/.*/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'tiles', expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 30 }, cacheableResponse: { statuses: [0, 200] } },
+          },
+        ],
+      },
+    }),
+  ],
+  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+})

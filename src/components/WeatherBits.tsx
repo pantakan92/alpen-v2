@@ -1,0 +1,103 @@
+import { useEffect } from 'react'
+import { ArrowLeftRight, Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Snowflake, Sun, Video } from 'lucide-react'
+import type { Day } from '../data'
+import { FX_PLACES } from '../data/forecast'
+import { daysFor } from '../lib/days'
+import { dayScore, fxFor, loadForecast, SCORE_TH, scoreTone, swapAdvice, useForecast, viewScore, VIEW_PLACE, wmo, type Board, type Sky } from '../lib/weather'
+import { useStore } from '../lib/store'
+import { open } from '../lib/bus'
+import { cx } from './ui'
+
+const ICON: Record<Sky, typeof Sun> = { sun: Sun, partly: CloudSun, cloud: Cloud, fog: CloudFog, rain: CloudRain, snow: Snowflake, storm: CloudLightning }
+export function SkyIcon({ code, size = 20, className }: { code: number; size?: number; className?: string }) {
+  const w = wmo(code)
+  const I = ICON[w.icon]
+  return <I size={size} aria-label={w.th} className={cx('shrink-0', className)} />
+}
+
+/** Shared forecast: asks for a new one when a screen that shows it opens, at most once an hour. */
+export function useBoard() {
+  const f = useForecast()
+  const saver = useStore((s) => s.settings.saver)
+  useEffect(() => { void loadForecast() }, [saver])
+  return f
+}
+
+const fmtAt = new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+export const fxStamp = (b: Board) => `${b.source === 'live' ? 'พยากรณ์สด' : b.source === 'saved' ? 'พยากรณ์ที่โหลดไว้' : 'พยากรณ์ที่มากับแอป'} ${fmtAt.format(b.at)} น. เวลาไทย`
+
+export function ScoreDot({ n }: { n: number }) {
+  const t = scoreTone(n)
+  return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', t === 'go' ? 'bg-ok-bg text-ok' : t === 'wait' ? 'bg-warn-bg text-warn' : 'bg-stop-bg text-stop dark:text-ink')} title={SCORE_TH[t]}>{n}</span>
+}
+
+/** Seven days at a glance; opens the full board. */
+export function WeatherStrip() {
+  const { board } = useBoard()
+  const swap = useStore((s) => s.swap23)
+  return (
+    <button className="card block w-full border-0 p-4 text-left" onClick={() => open({ kind: 'fx' })}>
+      <span className="flex items-baseline justify-between gap-2"><span className="t-item">โอกาสเห็นวิว 7 วัน</span><span className="t-tiny text-link">ดูทั้งหมด</span></span>
+      <span className="mt-3 grid grid-cols-7 gap-1 text-center">
+        {daysFor(swap).map((d) => {
+          const fx = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date)
+          const n = dayScore(board, d)
+          return (
+            <span key={d.n} className="flex flex-col items-center gap-1.5">
+              <span className="num t-tiny text-mute">{d.date.slice(8).replace(/^0/, '')}</span>
+              {fx && <SkyIcon code={fx.code} />}
+              {n != null && <ScoreDot n={n} />}
+            </span>
+          )
+        })}
+      </span>
+      <span className="t-tiny mt-3 block text-mute">คะแนน 100 คือฟ้าเปิดทั้งวัน · {fxStamp(board)}</span>
+    </button>
+  )
+}
+
+/** Suggest trading the Zermatt and Colmar days when the mountain looks clearly better on the other date. */
+export function SwapHint({ quiet }: { quiet?: boolean }) {
+  const { board } = useBoard()
+  const swap = useStore((s) => s.swap23)
+  const a = swapAdvice(board, swap)
+  if (!a || (!a.better && quiet)) return null
+  // an old forecast is no basis for changing tickets
+  if (!a.better || Date.now() - board.at > 18 * 3600000) return null
+  const [now, other] = swap ? ['28', '27'] : ['27', '28']
+  return (
+    <button className="block w-full rounded-card border-0 bg-[#0b3a3d] p-4 text-left text-white dark:bg-[#0f464b]" onClick={() => open({ kind: 'swap' })}>
+      <span className="flex items-center gap-2 text-[1.0625rem] font-semibold"><ArrowLeftRight size={20} className="shrink-0 text-[#ff9c84]" /> สลับ Zermatt ไปวันที่ {other} ดีกว่า</span>
+      <span className="t-body mt-1 block text-white/85">ยอดเขาวันที่ {now} ได้ {swap ? a.d28 : a.d27} คะแนน วันที่ {other} ได้ {swap ? a.d27 : a.d28} คะแนน · แตะเพื่อดูผลต่อตั๋วและแผน</span>
+    </button>
+  )
+}
+
+/** Compact weather line for one day with the camera to check. */
+export function DayWeather({ day }: { day: Day }) {
+  const { board } = useBoard()
+  const place = VIEW_PLACE[day.cid ?? day.n]
+  const places = [place, ...day.weather.map((w) => w.place)].filter((p, i, a) => FX_PLACES[p] && a.indexOf(p) === i)
+  const main = fxFor(board, place, day.date)
+  if (!main) return null
+  const score = viewScore(main)
+  return (
+    <div className="card p-4">
+      <div className="flex items-center gap-3">
+        <ScoreDot n={score} />
+        <div className="min-w-0 flex-1"><p className="t-item">{SCORE_TH[scoreTone(score)]}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}</p></div>
+      </div>
+      <dl className="rows mt-3">
+        {places.map((p) => {
+          const f = fxFor(board, p, day.date)
+          return f && <div key={p} className="flex items-center gap-3 py-2"><dt className="t-note min-w-0 flex-1">{p}</dt><SkyIcon code={f.code} size={18} className="text-link" /><dd className="num t-body w-24 text-right font-semibold">{f.lo}° ถึง {f.hi}°</dd></div>
+        })}
+      </dl>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {day.webcams.length > 0 && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: day.webcams })}><Video size={16} /> กล้องสด</button>}
+        <button className="btn btn-sm" onClick={() => open({ kind: 'fx' })}>เทียบทั้ง 7 วัน</button>
+      </div>
+      <p className="t-tiny mt-2 text-mute">{fxStamp(board)}</p>
+    </div>
+  )
+}

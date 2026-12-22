@@ -1,0 +1,147 @@
+// Logic added in v2: day swap, saved timetable fallback, forecast scores, settling up, search, offline answers, calendar.
+import assert from 'node:assert/strict'
+import { createServer } from 'vite'
+const mem = new Map()
+globalThis.window = Object.assign(globalThis.window ?? {}, { setTimeout, clearTimeout, setInterval, clearInterval, addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }) })
+globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) }
+globalThis.document = { addEventListener() {}, visibilityState: 'visible' }
+const vite = await createServer({ configFile: false, logLevel: 'error', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
+const load = (n) => vite.ssrLoadModule(`/src/${n}.ts`)
+let n = 0
+const t = (name, f) => { f(); n++; void name }
+try {
+  const { daysFor, rideFor, servicesFor, nightList } = await load('lib/days')
+  const { zEpoch, fmtClock } = await load('lib/time')
+  const E = await load('lib/engine')
+  const S = await load('lib/store')
+  const { RIDES, RIDES_SWAPPED } = await load('data/timetable')
+
+  t('swap trades only days 2 and 3 and keeps ids unique', () => {
+    const [a, b] = [daysFor(false), daysFor(true)]
+    assert.deepEqual(b.map((d) => d.cid), [1, 3, 2, 4, 5, 6, 7])
+    assert.deepEqual(a.map((d) => d.date), b.map((d) => d.date))
+    const ids = b.flatMap((d) => d.events.map((e) => e.id))
+    assert.equal(new Set(ids).size, ids.length)
+  })
+  t('events run forward in time and rides match the plan, in both orders', () => {
+    for (const swap of [false, true]) for (const d of daysFor(swap)) {
+      const ev = E.baseEvents(d)
+      ev.forEach((e, i) => { assert(e.e >= e.s, e.id); if (i) assert(e.s >= ev[i - 1].s, `${e.id} before ${ev[i - 1].id}`) })
+      for (const e of ev) {
+        const r = rideFor(e.id, swap)
+        if (!r) continue
+        const flat = r.flatMap((l) => l.stops)
+        assert.equal(flat[0][1], e.start, `${e.id} departs`)
+        const last = flat.at(-1)[1]
+        assert(Math.abs(zEpoch(d.date, last) - e.e) <= 25 * 60000, `${e.id} arrives ${last} vs ${e.end}`)
+        flat.forEach((s, i) => i && assert(s[1] >= flat[i - 1][1], `${e.id} ${s[0]}`))
+        const sv = servicesFor(e.id, swap)
+        assert(sv.some((x) => x[0] === e.start), `${e.id} in services`)
+        assert(sv.some((x) => x[0] > e.start), `${e.id} has a later service`)
+      }
+    }
+    assert(Object.keys(RIDES).length > 20 && Object.keys(RIDES_SWAPPED).length === 2)
+  })
+  t('every morning has a checklist for the night before', () => { for (const s of [false, true]) for (const d of ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-31']) assert(nightList(d, s).length >= 3) })
+  t('late group is moved to a real later service', () => {
+    const day = daysFor(false)[1]
+    const evs = E.timedEvents(day, { planB: {}, adjust: { 2: [{ from: 'd2-t2', at: 0, mode: 'late', delay: 10 }] } })
+    const e = evs.find((x) => x.id === 'd2-t2')
+    assert.equal(e.start, '09:09'); assert.equal(e.shift.known, true); assert.equal(e.shift.est, undefined)
+  })
+  t('the way there and back', () => {
+    const at = (iso) => E.travelNow(Date.parse(iso))
+    assert.equal(at('2026-12-24T12:00:00+07:00'), null)
+    assert.equal(at('2026-12-25T15:00:00+07:00').kind, 'before')
+    assert.equal(at('2026-12-26T00:30:00+08:00').kind, 'layover')
+    assert.equal(at('2026-12-26T03:00:00+01:00').leg.no, 'SQ346')
+    assert.equal(at('2026-12-26T08:30:00+01:00'), null)
+    assert.equal(at('2027-01-02T12:00:00+04:00').dir, 'back')
+    assert.equal(at('2027-01-03T07:00:00+07:00'), null)
+  })
+  const W = await load('lib/weather')
+  t('view score', () => {
+    const clear = { hi: 0, lo: -5, code: 0, rain: 0, wind: 10, snow: 0, sun: 8, cloud: 5 }
+    assert(W.viewScore(clear) > 90); assert(W.viewScore({ ...clear, sun: 0, cloud: 95, snow: 10 }) < 10)
+    const day = (sun, cloud) => ({ ...clear, sun, cloud }); const bd = { source: 'live', at: 0, fx: { Gornergrat: { '2026-12-27': day(0, 90), '2026-12-28': day(8, 10) } } }
+    const a = W.swapAdvice(bd, false); const b = W.swapAdvice(bd, true); console.log(W.swapAdvice(W.currentBoard(), false))
+    assert.equal(a.better, true); assert.equal(b.better, false); assert.equal(a.gain, -b.gain)
+  })
+  const M = await load('lib/money')
+  t('settle up', () => {
+    const e = (who, amount, cur = 'THB') => ({ id: who + amount, ts: 0, day: 1, amount, cur, cat: '', note: '', who })
+    assert.deepEqual(M.settle([]), []); assert.deepEqual(M.settle([e(M.POOL, 900)]), [])
+    assert.deepEqual(M.settle([e('ผม', 900)]).map((d) => [d.to, d.thb]).sort(), [['ผม', 300], ['ผม', 300]])
+    const list = [e('ผม', 100), e('แฟน', 250), e('แม่', 10)]
+    const bal = { ผม: 100, แฟน: 250, แม่: 10 }
+    for (const d of M.settle(list)) { bal[d.from] += d.thb; bal[d.to] -= d.thb }
+    Object.values(bal).forEach((v) => assert(Math.abs(v - 120) <= 1.01, JSON.stringify(bal)))
+    assert.equal(M.parseAmount('1,250.50'), 1250.5); assert.equal(M.parseAmount('12,50'), 12.5); assert.equal(M.parseAmount('1,250'), 1250); assert(Number.isNaN(M.parseAmount('1.2.3')))
+  })
+  const { search } = await load('lib/search')
+  t('search', () => { for (const q of ['Matterhorn', 'ล็อกเกอร์', 'murren', 'Gleis', 'ตกรถ', 'แสงทอง', 'วีซ่า', '144']) assert(search(q).length, q); assert.equal(search('zzzz').length, 0); assert.equal(search('  ').length, 0) })
+  const { offlineAnswer } = await load('lib/ask')
+  t('offline answers', () => {
+    const now = zEpoch('2026-12-27', '08:10')
+    const a = (q, at = now) => offlineAnswer(q, at)
+    assert.match(a('รถคันต่อไปกี่โมง'), /08:36[\s\S]*ชานชาลา 3[\s\S]*09:09/)
+    assert.match(a('ที่พักวันที่ 1 ม.ค.'), /วันที่|ibis|1 ม\.ค\./)
+    assert.match(a('ร้านอาหารวันที่ 28'), /วันที่ 3/)
+    assert.match(a('ร้านอาหารวันที่ 28 ธ.ค.'), /วันที่ 3/)
+    assert.match(a('อากาศพรุ่งนี้'), /Colmar/)
+    assert.match(a('ควรสลับวันไหม'), /28/)
+    assert.match(a('20 ฟรังก์กี่บาท'), /790/)
+    assert(!/ร้านที่เลือกไว้/.test(a('เลยเวลามาเกินไปแล้ว')))
+    assert(!/สำหรับคุณแม่/.test(a('แม่น้ำ Aare อยู่ไหน')))
+    assert.match(a('ตกรถ', zEpoch('2026-12-27', '08:40')), /09:09/)
+    for (const q of ['ตอนนี้ต้องทำอะไร', 'ห้องน้ำ', 'แผนสำรอง', 'พาส', 'บินกี่โมง']) for (const d of ['2026-12-22', '2026-12-26', '2026-12-31', '2027-01-04']) assert(a(q, zEpoch(d, '12:00')).length > 10, q)
+  })
+  const { parseConn } = await load('lib/sbb')
+  t('a connection that starts with a walk uses the train time', () => {
+    const c = parseConn({ from: { departure: '2027-01-01T09:52:00+0100' }, to: { arrival: '2027-01-01T10:34:00+0100' }, sections: [
+      { walk: {}, journey: null, departure: { departure: '2027-01-01T09:52:00+0100' }, arrival: { arrival: '2027-01-01T09:55:00+0100' } },
+      { journey: { category: 'R', number: '81' }, departure: { departure: '2027-01-01T09:55:00+0100', platform: '11' }, arrival: { arrival: '2027-01-01T10:34:00+0100' } }] })
+    assert.equal(c.depHM, '09:55'); assert.equal(c.arrHM, '10:34'); assert.equal(c.platform, '11'); assert.equal(c.line, 'R 81')
+  })
+  const { sunPos, crossing } = await load('lib/sun')
+  t('sun', () => {
+    const noon = zEpoch('2026-12-27', '12:00')
+    const set = fmtClock(crossing(noon, 8, 46.95, 7.44, -0.83, false))
+    assert(set >= '16:40' && set <= '16:52', set)
+    const p = sunPos(zEpoch('2026-12-27', '12:30'), 46.95, 7.44); assert(p.alt > 18 && p.alt < 21 && Math.abs(p.az - 180) < 6, JSON.stringify(p))
+  })
+  const { altPath, highest } = await load('lib/profile')
+  t('altitude profile', () => { for (const s of [false, true]) for (const d of daysFor(s)) { const p = altPath(d); assert(p.length > 5 && p.every((x) => Number.isFinite(x.m) && x.m > 150 && x.m < 3100), `day ${d.n}`) } assert.equal(highest(altPath(daysFor(false)[1])).m, 3089) })
+  const { buildIcs } = await load('lib/ics')
+  t('calendar', () => { for (const s of [false, true]) { const x = buildIcs(daysFor(s)); assert(x.startsWith('BEGIN:VCALENDAR') && x.trimEnd().endsWith('END:VCALENDAR')); assert.equal(x.split('BEGIN:VEVENT').length, x.split('END:VEVENT').length) } })
+  const { guideHtml } = await load('lib/pack')
+  t('offline guide page', () => { const h = guideHtml(); assert(!/undefined|NaN|\[object/.test(h)); assert.equal(h.split('<section>').length, 8) })
+  t('saved data of the wrong shape is ignored, good data survives', () => {
+    const good = JSON.parse(S.exportData()); good.expenses = [{ id: 'a', ts: 1, day: 1, amount: 5, cur: 'CHF', cat: 'x', note: '', who: 'ผม' }]
+    S.importData(JSON.stringify(good)); assert.equal(S.getState().expenses.length, 1)
+    assert.throws(() => S.importData('{"v":1}')); assert.throws(() => S.importData('{"v":1,"settings":{},"stops":{},"expenses":"x"}')); assert.equal(S.getState().expenses.length, 1)
+  })
+  t('settings changed in a rehearsal are kept, trip data is not', () => {
+    S.setState((s) => ({ ...s, sim: { on: true, base: 0, real: 0 } })); S.setSetting('large', true); S.markDone('fake')
+    S.setState((s) => ({ ...s, sim: { on: false, base: 0, real: 0 } })); assert.equal(S.getState().settings.large, true); assert.equal(S.getState().done.fake, undefined)
+  })
+  {
+    const Y = await load('lib/sync')
+    const { eventById } = await load('data/index')
+    const id = daysFor(false)[1].events.find((e) => eventById(e.id)).id
+    S.importData(S.exportData())
+    S.setState((s) => ({ ...s, done: { [id]: 5 }, swap23: true, planB: {}, checks: { mine: true }, chat: [{ role: 'user', text: 'SECRETCHAT', ts: 1 }], settings: { ...s.settings, orKey: 'SECRETKEY' }, expenses: [{ id: 'a', ts: 1, day: 1, amount: 9, cur: 'CHF', cat: 'x', note: 'กาแฟ', who: 'แม่' }], luggage: [{ id: 'l', ts: 1, place: 'Bern', locker: '12', code: 'SECRETCODE', until: '', note: '', collected: false }] }))
+    const raw = JSON.stringify(Y.buildPacket('ลูก', true, 1000)); assert.ok(!raw.includes('SECRET'), 'secrets stay on the phone')
+    const code = await Y.encode(Y.buildPacket('ลูก', true, 1000)); assert.ok(!code.includes('--') && /^[\w.]+$/.test(code))
+    const p = await Y.decode(`แผนล่าสุด\nhttps://x.github.io/alpen-v2/#sync--${code}\nส่งแล้ว`)
+    assert.equal(p.from, 'ลูก'); assert.equal(p.plan.swap23, true); assert.deepEqual(p.plan.done, { [id]: 5 }); assert.equal(p.more.expenses[0].note, 'กาแฟ')
+    const me = { ...S.getState(), done: {}, swap23: false, checks: { theirs: true }, expenses: [{ ...p.more.expenses[0], id: 'b', ts: 2 }], luggage: [{ ...S.getState().luggage[0], code: 'OWN' }] }
+    const m = Y.merge(me, p); assert.equal(m.expenses.length, 2); assert.deepEqual(m.checks, { theirs: true, mine: true }); assert.equal(m.luggage[0].code, 'OWN'); assert.equal(m.swap23, true)
+    assert.equal(Y.merge(m, p).expenses.length, 2, 'opening the same link twice adds nothing')
+    await assert.rejects(Y.decode('hello')); await assert.rejects(Y.decode(`#sync--${code.slice(0, 40)}`)); assert.throws(() => Y.check({ v: 1, at: 1, plan: null }))
+    const evil = Y.check({ v: 1, at: 1, from: 'x'.repeat(99), plan: { done: { nope: 1 }, board: { [id]: 'hack' }, planB: { 2: 'nope', 9: 'x' }, adjust: { 2: [{ from: id, at: 1, mode: 'late', delay: 'x' }] }, swap23: 'yes' }, more: { expenses: [{ id: 1 }], rates: { chf: -1, eur: 2 } } })
+    assert.deepEqual(evil.plan, { done: {}, board: {}, planB: {}, adjust: {}, swap23: false }); assert.equal(evil.more.rates, null); assert.equal(evil.from.length, 30); n++
+  }
+  console.log(`logic: ${n} groups passed`)
+} finally { await vite.close() }
+process.exit(0)
