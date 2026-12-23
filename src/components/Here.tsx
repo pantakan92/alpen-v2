@@ -59,8 +59,8 @@ const KIND: [NearKind, LucideIcon][] = [['wc', Toilet], ['warm', Sofa], ['food',
 const openTh = (x: NearHit) => (x.state === 'open' ? `เปิดถึง ${x.until}` : x.state === 'soon' ? `เปิด ${x.until}` : x.state === 'shut' ? 'น่าจะปิดอยู่' : '')
 const far = (x: NearHit) => (x.m < 40 ? (x.s.near ? 'ใกล้มาก ไม่ถึง 2 นาที' : 'อยู่ตรงนี้') : `เดิน ${x.min} นาที · ${fmtDist(x.m)} ทาง${x.dir}`)
 
-export function NearSheet({ what }: { what?: NearKind }) {
-  const h = useHere()
+export function NearSheet({ what, day }: { what?: NearKind; day?: number }) {
+  const h = useHere(day)
   const [kind, setKind] = useState<NearKind>(what ?? 'wc')
   const relaxed = h.s.settings.energy === 'relax'
   const at = h.here?.at
@@ -101,8 +101,8 @@ const RideLine = ({ r }: { r: Ride }) => (
   <div className="flex items-center gap-3 px-4 py-3"><span className="clock w-16 shrink-0 text-[1.375rem]">{r.depHM}</span><span className="min-w-0 flex-1"><span className="num t-item block">ถึง{r.to ? ` ${r.to}` : ''} {r.arrHM} · {fmtDur((r.arr - r.dep) / 60000)}</span><span className="t-note block text-mute">{r.line}{r.changes != null ? ` · ${r.changes ? `เปลี่ยน ${r.changes} ครั้ง` : 'ไม่ต้องเปลี่ยน'}` : ''}</span></span></div>
 )
 
-export function HomeSheet() {
-  const h = useHere()
+export function HomeSheet({ day }: { day?: number }) {
+  const h = useHere(day)
   const stay = stayById(h.day.stayId)
   const p = h.here ? homePlan(h.day, h.here.at, h.now, h.s) : null
   const [trips, setTrips] = useState<Reply<Trip[]> | null>(null)

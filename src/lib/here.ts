@@ -40,7 +40,7 @@ export function resolveHere(o: { day: Day; now: number; fix: Fix | null; pick: s
 }
 
 /** Day, moment and place that "near me" and "take me back" work from. Before the trip: the day being read, at two in the afternoon. */
-export function useHere() {
+export function useHere(n?: number) {
   const real = useNow(20)
   const days = useDays()
   const s = useStore((x) => x)
@@ -48,7 +48,7 @@ export function useHere() {
   const { fix, error } = useGeoWhen(gps)
   const p = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => picked)
   const live = tripStatus(real).day
-  const day = live ?? days[(viewedDay() ?? 1) - 1]
+  const day = live ?? days[(n ?? viewedDay() ?? 1) - 1]
   const now = live ? real : zEpoch(day.date, '14:00')
   const pick = p ? pickedTown(day.n) : null
   const here = resolveHere({ day, now, fix, pick, st: s })
