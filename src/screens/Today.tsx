@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowRight, Toilet, Check, ChevronRight, Clock3, Footprints, HeartHandshake, Home, Hourglass, Luggage, Moon, Navigation, Play, QrCode, RotateCcw, ShieldCheck, Shuffle, Sunset, Undo2, X } from 'lucide-react'
+import { ArrowRight, Toilet, Check, ChevronRight, Clock3, Footprints, HeartHandshake, Home, Hourglass, House, LifeBuoy, Luggage, Moon, Navigation, Play, QrCode, RotateCcw, ShieldCheck, Shuffle, Sunset, Undo2, X } from 'lucide-react'
 import type { Day } from '../data'
 import { walkById } from '../data'
 import { AIRPORT_PHRASE, AIRPORT_STEPS, COUNTDOWN, DOCUMENTS, MUSCAT, PACKING } from '../data/reference'
@@ -14,7 +14,7 @@ import type { LiveConn } from '../lib/sbb'
 import { addAdjust, clearAdjust, dismiss, markBoard, markDone, setPlanB, setSetting, toggleCheck, useStore } from '../lib/store'
 import { crossing } from '../lib/sun'
 import { bkkClock, daysBetween, fmtClock, fmtDur, thDate, zEpoch, zParts } from '../lib/time'
-import { gNear, gWalk } from '../lib/links'
+import { gWalk } from '../lib/links'
 import { distance, fmtDist, freshFix, placeCoord, useGeoWhen, walkMinutes } from '../lib/geo'
 import { go } from '../lib/router'
 import { open, toast } from '../lib/bus'
@@ -64,7 +64,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
   const upcoming = v.events.filter((e) => !v.past.has(e.id) && e !== cur && e !== dep).slice(0, 4)
   return (
     <>
-      <TopBar title={<>วันที่ {day.n} · {day.title}</>} sub={`${day.dow} ${day.dateTh} · ${fmtClock(now)} น. · ไทย ${bkkClock(now)}`} />
+      <TopBar title={<>วันที่ {day.n} · {day.title}</>} sub={`${day.dateTh} · ${fmtClock(now)} · ไทย ${bkkClock(now)}`} />
       <div className="mx-auto max-w-2xl px-4">
         {!aboard && <DayBanner day={day} now={now} />}
         {!aboard && <DaySky day={day} now={now} className="mt-3" onPick={(id) => { go(`day/${day.n}`); setTimeout(() => document.getElementById(`ev-${id}`)?.scrollIntoView({ block: 'center' }), 80) }} />}
@@ -309,8 +309,6 @@ function Replanned({ day, sum }: { day: Day; sum: ReplanSummary }) {
 
 function Quick({ day, v, now }: { day: Day; v: TodayView; now: number }) {
   const cur = v.current
-  const place = cur?.walkId ? walkById(cur.walkId)?.walk : undefined
-  const near = place?.stops[0]
   const late = () => {
     const ev = cur ?? v.next
     if (!ev) return
@@ -322,13 +320,16 @@ function Quick({ day, v, now }: { day: Day; v: TodayView; now: number }) {
   }
   const items: [string, typeof Clock3, () => void | string][] = [
     ['ช้ากว่าแผน', Hourglass, late],
-    ['เปลี่ยนแผน', Shuffle, () => open({ kind: 'offplan' })],
+    ['รอบตัวฉัน', Toilet, () => open({ kind: 'near' })],
+    [(day.cid ?? day.n) === 7 ? 'ไปสนามบิน' : 'กลับที่พัก', House, () => open({ kind: 'home' })],
     ['การ์ดคุณแม่', HeartHandshake, () => open({ kind: 'family' })],
   ]
   return (
-    <div className="grid grid-cols-4 gap-2">
-      {items.map(([t, I, f]) => <button key={t} className="card flex min-h-20 flex-col items-center justify-center gap-1.5 border-0 px-1 py-3" onClick={() => void f()}><I size={21} className="text-link" /><span className="t-tiny text-center font-semibold">{t}</span></button>)}
-      <Ext href={gNear('toilet', near)} className="card flex min-h-20 flex-col items-center justify-center gap-1.5 px-1 py-3"><Toilet size={21} className="text-link" /><span className="t-tiny text-center font-semibold">ห้องน้ำใกล้ ๆ</span></Ext>
+    <div className="space-y-2">
+      <div className="grid grid-cols-4 gap-2">
+        {items.map(([t, I, f]) => <button key={t} className="card flex min-h-20 flex-col items-center justify-center gap-1.5 border-0 px-1 py-3" onClick={() => void f()}><I size={21} className="text-link" /><span className="t-tiny text-center font-semibold">{t}</span></button>)}
+      </div>
+      <button className="card flex w-full items-center gap-3 border-0 px-4 py-3 text-left" onClick={() => open({ kind: 'offplan' })}><LifeBuoy size={21} className="shrink-0 text-link" /><span className="min-w-0 flex-1"><span className="t-item block">มีปัญหา</span><span className="t-note block text-mute">ตกรถ หิว หลงกัน ฟ้าปิด กดดูวิธีแก้</span></span><ChevronRight size={18} className="shrink-0 text-mute" /></button>
     </div>
   )
 }

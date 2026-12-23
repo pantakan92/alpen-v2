@@ -183,14 +183,26 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
 
 /** reasons shown in the "แผนไม่เป็นไปตามคาด" sheet */
 export const OFF_PLAN = [
-  { id: 'sky', label: 'ฟ้าปิด / เมฆหนา', icon: 'cloud' },
   { id: 'missed', label: 'ตกรถ', icon: 'train' },
   { id: 'slow', label: 'ช้ากว่าแผน', icon: 'clock' },
-  { id: 'cold', label: 'หนาวมาก', icon: 'snow' },
+  { id: 'toilet', label: 'หาห้องน้ำ', icon: 'toilet' },
+  { id: 'hungry', label: 'หิว', icon: 'food' },
+  { id: 'lost', label: 'พลัดหลงกัน', icon: 'lost' },
   { id: 'tired', label: 'เหนื่อย', icon: 'battery' },
-  { id: 'closed', label: 'ทาง/กระเช้าปิด', icon: 'ban' },
+  { id: 'cold', label: 'หนาวมาก', icon: 'snow' },
+  { id: 'sky', label: 'ฟ้าปิด / เมฆหนา', icon: 'cloud' },
   { id: 'rain', label: 'ฝน/หิมะหนัก', icon: 'rain' },
-  { id: 'home', label: 'อยากกลับที่พักก่อน', icon: 'home' },
+  { id: 'closed', label: 'ทาง/กระเช้าปิด', icon: 'ban' },
+  { id: 'bags', label: 'ฝากกระเป๋าไม่ได้', icon: 'bags' },
+  { id: 'home', label: 'กลับที่พักเดี๋ยวนี้', icon: 'home' },
 ] as const
 
 export type OffPlanId = (typeof OFF_PLAN)[number]['id']
+
+/** No free locker on a moving day: what to do instead (the same fallbacks as in the day's own steps). */
+export const NO_LOCKER: Record<number, { th: string; stay?: string }> = {
+  1: { th: 'ทักหรือโทรหาโฮสต์ Kai ว่าวางกระเป๋าก่อนเช็กอิน 16:00 ได้ไหม ที่พักเดินจากสถานีราว 5 นาที รถไป Gruyères รอบถัดไป 12:39', stay: 'bern' },
+  4: { th: 'ถือไปฝาก Happy Inn ที่ Interlaken ก่อน ฝากฟรี แล้วเลือกเที่ยวทะเลสาบเดียว', stay: 'interlaken' },
+  6: { th: 'กลับไปฝาก Happy Inn ฝากฟรี แล้วต้องกลับมา Interlaken West ก่อน 14:30', stay: 'interlaken' },
+  7: { th: 'กลับไปถามเคาน์เตอร์ ibis ว่าฝากหลังเช็กเอาต์ได้ไหม เคาน์เตอร์เปิด 24 ชม. เดินจากสถานี 10–12 นาที', stay: 'luzern' },
+}

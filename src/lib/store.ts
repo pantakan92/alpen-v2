@@ -42,7 +42,15 @@ export interface ChatMsg {
   /** the answer used live web search */
   web?: boolean
   sources?: { url: string; title: string }[]
+  /** the trip clock this answer was worked out for (Zurich), and whether that clock was a rehearsal */
+  at?: number
+  sim?: boolean
+  /** the trip day it is about */
+  about?: number
+  /** a sheet that carries on from the answer */
+  act?: ChatAct
 }
+export type ChatAct = 'wc' | 'warm' | 'food' | 'shop' | 'locker' | 'home'
 
 /** One line of a checklist the group added themselves. */
 export interface CustomItem { id: string; list: string; text: string }

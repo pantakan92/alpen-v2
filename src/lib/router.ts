@@ -44,6 +44,8 @@ export function useRoute(): string[] {
   const r = useSyncExternalStore(subscribe, current)
   return r.split(/--|\//).filter(Boolean)
 }
+/** The screen that is open right now, for code outside React. */
+export const routeNow = () => (typeof location === 'undefined' ? [] : current().split(/--|\//).filter(Boolean))
 export const toHash = (path: string) => '#' + path.split('/').filter(Boolean).join('--')
 
 /** How many in-app screens deep we are, so "back" never leaves the app. */

@@ -1,3 +1,4 @@
+import { NEAR, NEAR_TH, TOWNS } from '../data/near'
 import { BINGO, DOCUMENTS, EMERGENCY, FOOD, PACKING, PHRASES, SAFETY, SIGNS, SPECIAL_EVENTS } from '../data/reference'
 import { OFF_PLAN, PLAN_B, WHAT_IF } from '../data/planb'
 import { STATIONS, STAYS } from '../data/places'
@@ -42,7 +43,7 @@ function index(): Entry[] {
   for (const f of FOOD) add({ title: f.name, sub: `${f.where} · ${f.price}`, group: 'กิน', to: 'guide/food' }, f.text)
   for (const p of PHRASES) add({ title: p.th, sub: `${p.de} · ${p.fr}`, group: 'ภาษา', to: 'guide/language' }, `${p.deSay} ${p.frSay}`)
   for (const s of SIGNS) add({ title: s.de, sub: `${s.th} · ฝรั่งเศส ${s.fr}`, group: 'ป้าย', to: 'guide/language' })
-  for (const o of OFF_PLAN) add({ title: o.label, sub: 'เปลี่ยนแผนวันนี้', group: 'แก้ปัญหา', open: { kind: 'offplan' } }, o.id === 'missed' ? 'พลาดรถ ไม่ทันรถ missed train' : '')
+  for (const o of OFF_PLAN) add({ title: o.label, sub: 'มีปัญหา กดดูวิธีแก้', group: 'แก้ปัญหา', open: o.id === 'toilet' ? { kind: 'near', what: 'wc' } : o.id === 'hungry' ? { kind: 'near', what: 'food' } : o.id === 'home' ? { kind: 'home' } : { kind: 'offplan', why: o.id } }, o.id === 'missed' ? 'พลาดรถ ไม่ทันรถ missed train' : o.id === 'home' ? 'รถเที่ยวสุดท้าย รอบสุดท้าย กลับโรงแรม last train' : '')
   for (const w of WHAT_IF) add({ title: w.q, sub: 'ถ้าเกิดเหตุ', group: 'แก้ปัญหา', text: w.a }, w.a)
   for (const s of SAFETY) add({ title: s.title, sub: s.text, group: 'แก้ปัญหา', to: 'guide/safety' })
   for (const p of PLAN_B) add({ title: `แผนสำรอง ${p.title}`, sub: p.when, group: 'แผน', to: `planb/${p.id}` }, p.steps.map((x) => x[1]).join(' '))
@@ -57,6 +58,8 @@ function index(): Entry[] {
     ['หมุดใน Google Maps', 'ทุกจุดแยกตามวัน', 'guide/pins', 'google map รีวิว แผนที่'], ['ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์', 'sync', 'แชร์ ซิงก์ sync qr'], ['เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS รุ่นแอป', 'guide/ready', 'offline อัปเดต version'],
     ['ตั้งค่า', 'ตัวอักษร จอคุณแม่ สำรองข้อมูล', 'settings', 'ธีม มืด api key'], ['บันทึกการเดินทาง', 'ไดอารี่และรูป', 'guide/journal', 'journal'], ['บิงโก', BINGO[0], 'guide/fun', 'เกม'],
   ]) add({ title: t, sub: s, group: 'เครื่องมือ', to }, more)
+  add({ title: 'รอบตัวฉัน', sub: 'ห้องน้ำ ที่อุ่น ของกิน ซูเปอร์ ตู้ฝาก', group: 'เครื่องมือ', open: { kind: 'near' } }, 'ใกล้ฉัน ใกล้สุด toilet wc supermarket coop migros ล็อกเกอร์ คาเฟ่ อุ่น')
+  for (const n of NEAR) add({ title: n.name, sub: `${TOWNS.find((t) => t.id === n.town)?.name} · ${n.kinds.map((k) => NEAR_TH[k]).join(' ')}`, group: 'ใกล้ ๆ', text: n.note }, n.note)
   add({ title: 'ที่ไหนฟ้าดี', sub: 'พยากรณ์ทุกที่ ทุกวัน', group: 'เครื่องมือ', open: { kind: 'fx' } }, 'อากาศ พยากรณ์ หมอก เมฆ weather forecast สลับวัน ฝน หิมะ')
   cache = { swap: all, list }
   return list

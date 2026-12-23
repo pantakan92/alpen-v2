@@ -1,25 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CircleStop, CloudFog, CloudRain, Clock3, Globe, House, Loader2, MapPinned, Navigation, OctagonX, Phone, Play, Search as SearchIcon, SendHorizontal, Snowflake, TrainFront, Trash2, BatteryLow, Video, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CircleStop, CloudFog, CloudRain, Clock3, Globe, House, Loader2, MapPinned,  OctagonX, Phone, Play, Search as SearchIcon, SendHorizontal, Snowflake, TrainFront, Trash2, BatteryLow, Video, HeartHandshake, Luggage, Sofa, Toilet, UtensilsCrossed, Users, type LucideIcon } from 'lucide-react'
 import type { Day } from '../data'
 import { stayById, WEBCAMS } from '../data/places'
-import { OFF_PLAN, PLAN_B, SKY_RULES, WHAT_IF, type OffPlanId } from '../data/planb'
+import { NO_LOCKER, OFF_PLAN, PLAN_B, SKY_RULES, WHAT_IF, type OffPlanId } from '../data/planb'
 import { EMBASSIES, EMERGENCY, FAMILY_CARD, MEDICAL_PHRASES } from '../data/reference'
 import { close, open, toast, useOverlay, confirmAsk, type Overlay } from '../lib/bus'
 import { nowMs, shiftSim, startSim, stopSim, useNow } from '../lib/clock'
 import { datesNow, daysFor, useDays } from '../lib/days'
 import { timedEvents, todayView, tripStatus } from '../lib/engine'
 import { isPreview } from '../lib/env'
-import { aiError, askClaude, askOpenRouter, askPreview, offlineAnswer, previewError } from '../lib/ask'
-import { METEO, gTransitHere, gWalk, tel } from '../lib/links'
-import { gHome, shareMyLocation } from '../lib/share'
+import { actFor, aiError, askClaude, askOpenRouter, askPreview, offlineAnswer, previewError } from '../lib/ask'
+import { METEO, tel } from '../lib/links'
+import { shareMyLocation } from '../lib/share'
 import { go } from '../lib/router'
+import { viewedDay } from '../lib/here'
 import { search } from '../lib/search'
 import { session } from '../lib/safe'
-import { addAdjust, markBoard, setPlanB, setSetting, setState, setSwap, useStore, type ChatMsg } from '../lib/store'
+import { addAdjust, markBoard, setPlanB, setSetting, setState, setSwap, getState, useStore, type ChatAct, type ChatMsg } from '../lib/store'
 import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
 import { fxFor, MODELS, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
 import SkySheet, { Source } from './SkySheet'
+import { HomeSheet, NearSheet } from './Here'
 import { fxStamp, ScoreDot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
 export default function Overlays() {
@@ -33,7 +35,9 @@ function One({ o }: { o: NonNullable<Overlay> }) {
     case 'family': return <Family />
     case 'show': return <Show text={o.text} title={o.title} />
     case 'webcams': return <Sheet title="กล้องสดบนเขา" sub="ดูหลังฟ้าสว่าง ราว 08:15" onClose={close}><Webcams ids={o.ids} /></Sheet>
-    case 'offplan': return <OffPlan />
+    case 'offplan': return <OffPlan first={o.why} />
+    case 'near': return <NearSheet what={o.what} />
+    case 'home': return <HomeSheet />
     case 'ask': return <Ask q={o.q} />
     case 'sim': return <Sheet title="จำลองวันเดินทาง" sub="ข้อมูลที่เปลี่ยนระหว่างจำลองจะไม่ถูกเก็บ" onClose={close}><Sim /></Sheet>
     case 'search': return <SearchSheet />
@@ -57,7 +61,7 @@ function Sos() {
     <div className="space-y-3 pt-1">
       <Ext href={tel('112')} className="flex items-center gap-4 rounded-card bg-[#c8102e] p-5 text-white"><Phone size={34} /><span><span className="clock block text-[3rem]">112</span><span className="t-body">ฉุกเฉินทุกอย่าง ทั้งสวิสและฝรั่งเศส</span></span></Ext>
       <div className="grid grid-cols-2 gap-2">{EMERGENCY.filter((e) => !e.main).map((e) => <Ext key={e.n + e.where} href={tel(e.n)} className="card flex items-center gap-3 p-4"><span className="clock text-[1.625rem] text-stop dark:text-glow-ink">{e.n}</span><span className="t-note leading-snug"><b className="block">{e.label}</b><span className="text-mute">{e.where}</span></span></Ext>)}</div>
-      <div className="grid grid-cols-2 gap-2"><button className="btn btn-main !min-h-14" onClick={() => void shareMyLocation(stay)}><MapPinned size={19} /> ส่งตำแหน่งฉัน</button><Ext href={gHome(stay)} className="btn !min-h-14"><House size={19} /> พากลับที่พัก</Ext></div>
+      <div className="grid grid-cols-2 gap-2"><button className="btn btn-main !min-h-14" onClick={() => void shareMyLocation(stay)}><MapPinned size={19} /> ส่งตำแหน่งฉัน</button><button className="btn !min-h-14" onClick={() => open({ kind: 'home' })}><House size={19} /> พากลับที่พัก</button></div>
       <button className="btn btn-glow !min-h-14 w-full" onClick={() => open({ kind: 'family' })}>การ์ดคุณแม่ ยื่นให้เจ้าหน้าที่</button>
       <div className="card rows"><Row icon={BedDouble} title={stay.name} sub={`${live ? 'คืนนี้' : 'คืนแรก'} · ${stay.address}`} end={<span className="flex gap-1.5"><Ext href={tel(stay.phone)} className="icon-btn bg-surface-2" label="โทรที่พัก"><Phone size={18} /></Ext><ShowBtn text={`${stay.name}\n${stay.address}`} title="Please take me here" /></span>} /></div>
       <Sec title="พูดขอความช่วยเหลือ" className="!mt-6"><div className="card rows">{MEDICAL_PHRASES.map((m) => <div key={m.lang} className="flex items-center gap-2 px-4 py-3"><p className="t-body min-w-0 flex-1">{m.text}</p><Say text={m.text} lang={m.lang === 'DE' ? 'de-CH' : m.lang === 'FR' ? 'fr-FR' : 'en-GB'} /><ShowBtn text={m.text} /></div>)}</div></Sec>
@@ -105,21 +109,24 @@ function Webcams({ ids }: { ids: string[] }) {
 }
 
 /* ------------------------------------------------------------------ plan changed */
-const ICONS: Record<string, LucideIcon> = { cloud: CloudFog, train: TrainFront, clock: Clock3, snow: Snowflake, battery: BatteryLow, ban: OctagonX, rain: CloudRain, home: House }
-function OffPlan() {
+const ICONS: Record<string, LucideIcon> = { cloud: CloudFog, train: TrainFront, clock: Clock3, snow: Snowflake, battery: BatteryLow, ban: OctagonX, rain: CloudRain, home: House, toilet: Toilet, food: UtensilsCrossed, lost: Users, bags: Luggage }
+/** These have a sheet of their own that works from where we stand. */
+const DIRECT: Partial<Record<OffPlanId, Overlay>> = { toilet: { kind: 'near', what: 'wc' }, hungry: { kind: 'near', what: 'food' }, home: { kind: 'home' } }
+function OffPlan({ first }: { first?: OffPlanId }) {
   const { now, day: today, live } = useToday()
   const days = useDays()
   const [n, setN] = useState(today.n)
-  const [why, setWhy] = useState<OffPlanId | null>(null)
+  const [why, setWhy] = useState<OffPlanId | null>(first ?? null)
   const day = days[n - 1]
   return (
-    <Sheet title={why ? OFF_PLAN.find((r) => r.id === why)!.label : 'เกิดอะไรขึ้น'} sub={`วันที่ ${day.n} · ${day.title}`} onClose={close}>
+    <Sheet title={why ? OFF_PLAN.find((r) => r.id === why)!.label : 'มีปัญหาอะไร'} sub={`วันที่ ${day.n} · ${day.title}`} onClose={close}>
       {!live && !why && <Pills<number> label="วัน" value={n} onChange={setN} options={days.map((d) => ({ v: d.n, label: `วัน ${d.n}` }))} />}
-      {!why ? <div className="grid grid-cols-2 gap-2 pt-2">{OFF_PLAN.map((r) => { const I = ICONS[r.icon] ?? CloudFog; return <button key={r.id} className="card flex min-h-24 flex-col items-start justify-between gap-2 border-0 p-4 text-left" onClick={() => setWhy(r.id)}><I size={23} className="text-link" /><span className="t-item">{r.label}</span></button> })}</div>
+      {!why ? <div className="grid grid-cols-2 gap-2 pt-2">{OFF_PLAN.map((r) => { const I = ICONS[r.icon] ?? CloudFog; return <button key={r.id} className="card flex min-h-16 items-center gap-3 border-0 px-3.5 py-3 text-left" onClick={() => (DIRECT[r.id] ? open(DIRECT[r.id]!) : setWhy(r.id))}><I size={22} className="shrink-0 text-link" /><span className="t-item min-w-0 leading-snug">{r.label}</span></button> })}</div>
         : <><button className="btn btn-sm btn-text !px-0" onClick={() => setWhy(null)}><ArrowLeft size={16} /> เลือกใหม่</button><Remedy day={day} why={why} now={now} live={live && day.n === today.n} /></>}
     </Sheet>
   )
 }
+const LOCKER_EN = 'All the lockers are full. Is there another place to leave our luggage?'
 function Remedy({ day, why, now, live }: { day: Day; why: OffPlanId; now: number; live: boolean }) {
   const s = useStore((x) => x)
   const stay = stayById(day.stayId)
@@ -135,18 +142,28 @@ function Remedy({ day, why, now, live }: { day: Day; why: OffPlanId; now: number
       {sky && <><Note title="วันนี้ทำแบบนี้">{day.ifBroken.weather}</Note><div className="grid grid-cols-2 gap-2">{day.webcams.length > 0 && <button className="btn" onClick={() => open({ kind: 'webcams', ids: day.webcams })}><Video size={18} /> กล้องสด</button>}<Ext href={METEO} className="btn">MeteoSwiss</Ext></div></>}
       {why === 'slow' && <>{ev && <div className="card p-4"><p className="t-item">ช้ากว่าแผนเท่าไร</p><p className="t-note text-mute">นับจาก {ev.start} {ev.title}</p><div className="mt-3 grid grid-cols-4 gap-2">{[15, 30, 45, 60].map((m) => <button key={m} className="btn num" onClick={() => late(m)}>{m}</button>)}</div><p className="t-note mt-2 text-mute">แอปจะบอกว่ายังทันรถคันไหน และข้ามจุดไหนได้</p></div>}<Note tone="warn">{day.ifBroken.slow}</Note></>}
       {why === 'missed' && (gone.length ? <div className="card rows"><p className="t-item px-4 py-3">พลาดคันไหน</p>{gone.map((e) => <Row key={e.id} icon={TrainFront} title={<span className="num">{e.start} {e.title}</span>} onClick={() => { markBoard(e.id, 'missed'); setState((x) => { const dismissed = { ...x.dismissed }; delete dismissed[`miss:${e.id}`]; return { ...x, dismissed } }); go('today') }} />)}</div> : <Note title="ยังไม่มีรถที่พลาด">{live ? 'ถ้าคาดว่าจะไม่ทัน เลือก “ช้ากว่าแผน” แล้วแอปจะหารอบถัดไปให้' : 'ใช้ได้ในวันเดินทาง แต่ละคันมีรอบถัดไปบันทึกไว้ในหน้าแผนรายวัน'}</Note>)}
-      {weak && <><Note title={why === 'cold' ? 'เข้าที่อุ่นก่อน' : 'ลดแผนลง'}>{day.ifBroken.tired}</Note><div className="card rows"><Row title="จุดอุ่น" sub={day.mom.warm} /><Row title="ที่นั่งรอ" sub={day.mom.wait} /><Row title="ทางเลือกที่ง่ายกว่า" sub={day.mom.easy} /></div></>}
-      {why === 'home' && <><Note title={stay.name}>{stay.fromStation}</Note><div className="grid grid-cols-2 gap-2"><Ext href={gTransitHere(stay.station)} className="btn btn-main"><TrainFront size={18} /> รถไป {stay.station}</Ext><Ext href={gWalk(stay)} className="btn"><Navigation size={18} /> เดินไปที่พัก</Ext></div></>}
+      {weak && <><Note title={why === 'cold' ? 'เข้าที่อุ่นก่อน' : 'ลดแผนลง'}>{day.ifBroken.tired}</Note><div className="grid grid-cols-2 gap-2"><button className="btn btn-main" onClick={() => open({ kind: 'near', what: 'warm' })}><Sofa size={18} /> ที่อุ่นใกล้ฉัน</button><button className="btn" onClick={() => open({ kind: 'home' })}><House size={18} /> กลับที่พัก</button></div><div className="card rows"><Row title="จุดอุ่น" sub={day.mom.warm} /><Row title="ที่นั่งรอ" sub={day.mom.wait} /><Row title="ทางเลือกที่ง่ายกว่า" sub={day.mom.easy} /></div></>}
+      {why === 'lost' && <><Note title="หยุดอยู่กับที่ อย่าเดินหา">นัดเจอหน้าช่องขายตั๋วของสถานีที่เพิ่งลง ถ้าอยู่คนละขบวน ลงสถานีถัดไปแล้วรอที่ช่องขายตั๋ว</Note><div className="grid grid-cols-2 gap-2"><button className="btn btn-main" onClick={() => void shareMyLocation(stay)}><MapPinned size={18} /> ส่งตำแหน่งฉัน</button><button className="btn" onClick={() => open({ kind: 'family' })}><HeartHandshake size={18} /> การ์ดคุณแม่</button></div>{s.settings.sonPhone && <Ext href={tel(s.settings.sonPhone)} className="btn w-full"><Phone size={18} /> โทรหาลูก</Ext>}<div className="card"><Row title="หาไม่เจอเกิน 30 นาที" sub="แจ้งเจ้าหน้าที่สถานี หรือโทรตำรวจ 117 ในสวิส หรือ 112 ได้ทุกที่" /></div></>}
+      {why === 'bags' && <><Note title={NO_LOCKER[day.cid ?? day.n] ? 'ทำแบบนี้แทน' : `วันที่ ${day.n} ไม่ต้องฝากกระเป๋า`}>{NO_LOCKER[day.cid ?? day.n]?.th ?? day.bags}</Note>{NO_LOCKER[day.cid ?? day.n]?.stay && <div className="card rows"><Row icon={Phone} title={`โทร ${stayById(NO_LOCKER[day.cid ?? day.n].stay!).name}`} sub={stayById(NO_LOCKER[day.cid ?? day.n].stay!).address} href={tel(stayById(NO_LOCKER[day.cid ?? day.n].stay!).phone)} /></div>}<div className="card flex items-center gap-2 p-4"><p className="t-body min-w-0 flex-1">{LOCKER_EN}<span className="t-note block text-mute">ตู้เต็มหมด มีที่ฝากกระเป๋าที่อื่นไหม</span></p><Say text={LOCKER_EN} lang="en-GB" /><ShowBtn text={LOCKER_EN} title="ฝากกระเป๋า" /></div><button className="btn w-full" onClick={() => open({ kind: 'near', what: 'locker' })}>ตู้ฝากที่อื่นใกล้ฉัน</button></>}
       {(sky || weak) && plans.length > 0 && <Sec title="เปลี่ยนไปแผนสำรอง" className="!mt-6"><div className="space-y-2">{plans.map((p) => { const on = s.planB[day.n] === p.id; return <div key={p.id} className="card p-4"><p className="t-item">{p.title}</p><p className="t-note text-mute">{p.impact}</p><p className="t-note text-mute">กระเป๋า: {p.bags}</p><div className="mt-3 grid grid-cols-2 gap-2"><button className="btn btn-sm" onClick={() => go(`planb/${p.id}`)}>รายละเอียด</button><button className={cx('btn btn-sm', !on && 'btn-main')} onClick={() => { setPlanB(day.n, on ? null : p.id); toast(on ? 'กลับแผนหลักแล้ว' : `ใช้แผน ${p.title}`); if (!on) go('today') }}>{on ? 'เลิกใช้' : 'ใช้แผนนี้'}</button></div></div> })}</div></Sec>}
-      {day.backups.length > 0 && <p className="t-note text-mute">ทางเลือกอื่น: {day.backups.join(', ')}</p>}
+      {(sky || weak) && day.backups.length > 0 && <p className="t-note text-mute">ทางเลือกอื่น: {day.backups.join(', ')}</p>}
       <button className="btn w-full" onClick={() => open({ kind: 'ask', q: `วันที่ ${day.n}: ${OFF_PLAN.find((r) => r.id === why)?.label} ควรทำยังไงดี` })}>ถาม ALPEN ต่อ</button>
     </div>
   )
 }
 
 /* ------------------------------------------------------------------ ask */
-const SUGGEST = ['ตอนนี้ต้องทำอะไร', 'รถคันต่อไปกี่โมง', 'นั่งฝั่งไหนวิวดี', 'ห้องน้ำอยู่ไหน', 'คืนนี้พักที่ไหน', 'แผนสำรองวันนี้', '20 ฟรังก์กี่บาท', 'คุณแม่เหนื่อย ทำไงดี', 'พาสครอบคลุมอะไร']
+const SUGGEST = ['ตอนนี้ต้องทำอะไร', 'รถคันต่อไปกี่โมง', 'ห้องน้ำใกล้สุด', 'รอบสุดท้ายกลับที่พัก', 'นั่งฝั่งไหนวิวดี', 'คืนนี้พักที่ไหน', 'แผนสำรองวันนี้', '20 ฟรังก์กี่บาท', 'คุณแม่เหนื่อย ทำไงดี', 'พาสครอบคลุมอะไร']
+const ACT: Record<ChatAct, [string, Overlay]> = { wc: ['ดูห้องน้ำใกล้ฉัน', { kind: 'near', what: 'wc' }], warm: ['ดูที่อุ่นใกล้ฉัน', { kind: 'near', what: 'warm' }], food: ['ดูของกินใกล้ฉัน', { kind: 'near', what: 'food' }], shop: ['ดูซูเปอร์ใกล้ฉัน', { kind: 'near', what: 'shop' }], locker: ['ดูตู้ฝากใกล้ฉัน', { kind: 'near', what: 'locker' }], home: ['ดูรอบรถกลับจริง', { kind: 'home' }] }
+/** When an answer was worked out, for which clock and which day: an old "in 27 minutes" must not pass for a new one. */
+function Stamp({ m }: { m: ChatMsg }) {
+  const at = m.at ?? m.ts
+  const old = Date.now() - m.ts > 2 * 3600000
+  return <span className="num min-w-0">{m.sim ? 'จำลองเวลา' : 'ตอบเมื่อ'} {thDate(zParts(at).date)} {fmtClock(at)} สวิส{m.about ? ` · เรื่องวันที่ ${m.about}` : ''}{old && !m.sim ? <b> · คำตอบเก่า เวลาอาจเปลี่ยนแล้ว</b> : null}</span>
+}
 function Ask({ q }: { q?: string }) {
+  const days = useDays()
+  const [about, setAbout] = useState(() => viewedDay() ?? tripStatus(nowMs()).day?.n ?? 1)
   const chat = useStore((s) => s.chat)
   const ai = useStore((s) => s.settings)
   const [text, setText] = useState(() => session.get('ask') ?? '')
@@ -161,21 +178,24 @@ function Ask({ q }: { q?: string }) {
     const question = raw.trim()
     if (!question || ctrl.current) return
     type('')
-    const mine: ChatMsg = { role: 'user', text: question, ts: Date.now() }
+    const mine: ChatMsg = { role: 'user', text: question, ts: Date.now(), sim: getState().sim.on || undefined }
     push(mine)
-    const offline = () => offlineAnswer(question, nowMs())
-    if (!ready || (!isPreview && navigator.onLine === false)) return push({ role: 'assistant', text: offline(), ts: Date.now(), src: 'offline' })
+    const at = nowMs()
+    const base = { at, sim: getState().sim.on || undefined, about, act: actFor(question) }
+    const offline = () => offlineAnswer(question, at, about)
+    if (!ready || (!isPreview && navigator.onLine === false)) return push({ role: 'assistant', text: offline(), ts: Date.now(), src: 'offline', ...base })
     const c = new AbortController()
     ctrl.current = c
     setBusy(true)
     setLive('')
     try {
-      const h = [...chat.slice(-12), mine]
-      const opts = { web: ai.webSearch, onText: setLive, signal: c.signal }
-      const r = isPreview ? await askPreview(h, nowMs(), opts) : ai.aiProvider === 'openrouter' ? await askOpenRouter(h, ai.orKey, ai.orModel, nowMs(), opts) : await askClaude(h, ai.apiKey, nowMs(), opts)
-      push(r.text ? { role: 'assistant', text: r.text, ts: Date.now(), src: isPreview ? 'preview' : ai.aiProvider, web: r.web, sources: 'sources' in r ? (r.sources as ChatMsg['sources']) : undefined } : { role: 'assistant', text: offline(), ts: Date.now(), src: 'offline' })
+      // answers from another time or from a rehearsal would mislead the assistant
+      const h = [...chat.filter((m) => Date.now() - m.ts < 6 * 3600000 && !!m.sim === !!base.sim).slice(-12), mine]
+      const opts = { about, web: ai.webSearch, onText: setLive, signal: c.signal }
+      const r = isPreview ? await askPreview(h, at, opts) : ai.aiProvider === 'openrouter' ? await askOpenRouter(h, ai.orKey, ai.orModel, at, opts) : await askClaude(h, ai.apiKey, at, opts)
+      push(r.text ? { role: 'assistant', text: r.text, ts: Date.now(), src: isPreview ? 'preview' : ai.aiProvider, web: r.web, sources: 'sources' in r ? (r.sources as ChatMsg['sources']) : undefined, ...base } : { role: 'assistant', text: offline(), ts: Date.now(), src: 'offline', ...base })
     } catch (e) {
-      if (!c.signal.aborted) push({ role: 'assistant', text: `${offline()}\n\n${isPreview ? previewError(e) : aiError(e, ai.aiProvider)} จึงตอบจากแผนที่บันทึกไว้`, ts: Date.now(), src: 'offline' })
+      if (!c.signal.aborted) push({ role: 'assistant', text: `${offline()}\n\n${isPreview ? previewError(e) : aiError(e, ai.aiProvider)} จึงตอบจากแผนที่บันทึกไว้`, ts: Date.now(), src: 'offline', ...base })
     } finally {
       ctrl.current = null
       setBusy(false)
@@ -189,6 +209,7 @@ function Ask({ q }: { q?: string }) {
   return (
     <Sheet title="ถาม ALPEN" sub={isPreview ? 'Claude ตอบโดยอ่านแผนทริปของเรา' : ready ? `ตอบด้วย ${ai.aiProvider === 'openrouter' ? 'OpenRouter' : 'Claude'} และแผนทริป` : 'ตอบจากแผนทริปในเครื่อง'} onClose={close} full foot={
       <>
+        <label className="t-note mb-2 flex items-center gap-2"><span className="shrink-0 text-mute">ถามเรื่อง</span><select className="day-pick min-w-0 flex-1" value={about} onChange={(e) => setAbout(Number(e.target.value))}>{days.map((d) => <option key={d.n} value={d.n}>วันที่ {d.n} · {thDate(d.date)} · {d.title}</option>)}</select></label>
         <div className="scroll-x -mx-4 mb-2 px-4">
           {ready && <button aria-pressed={ai.webSearch} className={cx('min-h-10 rounded-full border-0 px-3.5 text-[0.875rem] font-semibold', ai.webSearch ? 'bg-way text-white' : 'bg-surface-2')} onClick={() => setSetting('webSearch', !ai.webSearch)}><Globe size={15} className="mr-1 inline" />ค้นเว็บ{ai.webSearch ? 'อยู่' : ''}</button>}
           {SUGGEST.map((x) => <button key={x} disabled={busy} className="min-h-10 rounded-full border-0 bg-surface-2 px-3.5 text-[0.875rem] font-semibold" onClick={() => void send(x)}>{x}</button>)}
@@ -202,7 +223,7 @@ function Ask({ q }: { q?: string }) {
       <div className="space-y-4 pt-1">
         {!chat.length && <Note>ถามเรื่องแผน รถ ที่พัก อาหาร เงิน หรือให้ช่วยตัดสินใจก็ได้{!ready && ' ตอนนี้ตอบจากข้อมูลในเครื่อง ถ้าอยากถามได้กว้างขึ้น ใส่รหัสในตั้งค่า'}</Note>}
         {chat.map((m) => m.role === 'user' ? <p key={m.ts + m.text} className="t-body ml-auto w-fit max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-white">{m.text}</p> : (
-          <div key={m.ts + 'a'}><p className="t-body whitespace-pre-line rounded-2xl rounded-bl-md bg-surface px-4 py-3 [overflow-wrap:anywhere]">{m.text}</p>{m.sources?.length ? <p className="t-note mt-1.5 flex flex-wrap gap-x-3 px-1">{m.sources.map((x) => <Ext key={x.url} href={x.url} className="text-link underline">{x.title || new URL(x.url).hostname}</Ext>)}</p> : null}<div className="t-tiny mt-1 flex items-center gap-2 px-1 text-mute"><Say text={m.text} className="!h-9 !w-9" />{m.src === 'offline' || !m.src ? 'จากแผนที่บันทึกไว้' : m.src === 'openrouter' ? 'OpenRouter' : 'Claude'}{m.web ? ' · ค้นเว็บแล้ว' : ''}</div></div>
+          <div key={m.ts + 'a'}><p className="t-body whitespace-pre-line rounded-2xl rounded-bl-md bg-surface px-4 py-3 [overflow-wrap:anywhere]">{m.text}</p>{m.sources?.length ? <p className="t-note mt-1.5 flex flex-wrap gap-x-3 px-1">{m.sources.map((x) => <Ext key={x.url} href={x.url} className="text-link underline">{x.title || new URL(x.url).hostname}</Ext>)}</p> : null}<div className="t-tiny mt-1 flex items-center gap-2 px-1 text-mute"><Say text={m.text} className="!h-9 !w-9" />{m.src === 'offline' || !m.src ? 'จากแผนที่บันทึกไว้' : m.src === 'openrouter' ? 'OpenRouter' : 'Claude'}{m.web ? ' · ค้นเว็บแล้ว' : ''}</div><p className="t-tiny px-1 text-mute"><Stamp m={m} /></p>{m.act && <button className="btn btn-sm mt-2" onClick={() => open(ACT[m.act!][1])}>{ACT[m.act][0]}</button>}</div>
         ))}
         {busy && <p className="t-body whitespace-pre-line rounded-2xl rounded-bl-md bg-surface px-4 py-3" aria-live="polite">{live || <span className="flex items-center gap-2 text-mute"><Loader2 size={17} className="animate-spin" /> กำลังคิด</span>}</p>}
         {chat.length > 0 && !busy && <button className="btn btn-sm btn-text mx-auto flex" onClick={() => void confirmAsk('ล้างแชททั้งหมด?', 'ล้าง').then((ok) => ok && setState((s) => ({ ...s, chat: [] })))}><Trash2 size={15} /> ล้างแชท</button>}

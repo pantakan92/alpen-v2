@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDownUp, Bus, CableCar, ChevronDown, Footprints, Loader2, LocateFixed, RefreshCw, Search, Ship, TrainFront, WifiOff, X } from 'lucide-react'
+import { ArrowDownUp, Bus, CableCar, Loader2, LocateFixed, RefreshCw, Search, Ship, TrainFront, WifiOff, X } from 'lucide-react'
 import { nowMs, useNow } from '../lib/clock'
 import { can } from '../lib/env'
 import { currentFix, enableGps, freshFix } from '../lib/geo'
@@ -7,8 +7,9 @@ import { fetchBoard, fetchTrips, findStops, REASON_TH, stopsNear, type BoardRow,
 import { setSetting, useStore } from '../lib/store'
 import { toast } from '../lib/bus'
 import { go } from '../lib/router'
-import { fmtClock, fmtDur, thDate, zEpoch, zParts } from '../lib/time'
+import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
 import { cx, Empty, Page, Plate, Seg } from '../components/ui'
+import { Delay, TripRow } from '../components/Trips'
 
 const COMMON = ['Interlaken Ost', 'Interlaken West', 'Bern', 'Luzern', 'Lauterbrunnen', 'Grindelwald', 'Wengen', 'Mürren BLM', 'Zermatt', 'Visp', 'Spiez', 'Kandersteg', 'Blausee BE', 'Gruyères', 'Basel SBB', 'Colmar', 'Arth-Goldau', 'Rigi Kulm', 'Zürich Flughafen', 'Zürich HB', 'Thun', 'Brienz', 'Iseltwald, Dorfplatz']
 const ICON = { train: TrainFront, bus: Bus, boat: Ship, lift: CableCar }
@@ -41,9 +42,6 @@ function Stop({ label, value, onChange }: { label: string; value: string; onChan
   )
 }
 
-/** Three different things: late, reported on time, and no live report at all. */
-const Delay = ({ d }: { d: number | null }) => (d ? <b className="num text-stop dark:text-glow-ink">+{d} นาที</b> : <span className={cx('t-tiny block whitespace-nowrap', d === 0 ? 'font-semibold text-ok' : 'text-mute')}>{d === 0 ? 'ตรงเวลา' : 'ตามตาราง'}</span>)
-
 function Row({ r, now }: { r: BoardRow; now: number }) {
   const I = ICON[r.kind]
   const left = Math.round((r.dep + (r.delay ?? 0) * 60000 - now) / 60000)
@@ -52,20 +50,6 @@ function Row({ r, now }: { r: BoardRow; now: number }) {
       <span className="w-16 shrink-0"><span className="clock block text-[1.375rem]">{r.depHM}</span><Delay d={r.delay} /></span>
       <span className="min-w-0 flex-1"><span className="t-item flex items-center gap-1.5"><I size={16} className="shrink-0 text-link" /><span className="linebox">{r.line}</span><span className="min-w-0 truncate">{r.to}</span></span><span className="t-tiny block truncate text-mute">{left >= 0 && left < 60 ? `อีก ${left} นาที` : ''}{r.via ? `${left >= 0 && left < 60 ? ' · ' : ''}ผ่าน ${r.via}` : ''}</span></span>
       {r.platform && <Plate pl={r.platform} small />}
-    </li>
-  )
-}
-
-function TripRow({ t }: { t: Trip }) {
-  const [on, setOn] = useState(false)
-  return (
-    <li>
-      <button className="flex w-full items-center gap-3 border-0 bg-transparent px-4 py-3.5 text-left" aria-expanded={on} onClick={() => setOn(!on)}>
-        <span className="w-16 shrink-0"><span className="clock block text-[1.375rem]">{t.depHM}</span><Delay d={t.delay} /></span>
-        <span className="min-w-0 flex-1"><span className="num t-item block">ถึง {t.arrHM}{t.arr ? ` · ${fmtDur((t.arr - t.dep) / 60000)}` : ''}</span><span className="mt-1 flex flex-wrap items-center gap-1.5">{t.legs.filter((l) => !l.walk).map((l, i) => <span key={i} className="linebox">{l.line}</span>)}<span className="t-tiny text-mute">{t.changes ? `เปลี่ยน ${t.changes} ครั้ง` : 'ไม่ต้องเปลี่ยน'}</span></span></span>
-        {t.platform && <Plate pl={t.platform} small />}<ChevronDown size={18} className={cx('shrink-0 text-mute transition-transform', on && 'rotate-180')} />
-      </button>
-      {on && <ol className="rise space-y-3 px-4 pb-4">{t.legs.map((l, i) => l.walk ? <li key={i} className="t-note flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2"><Footprints size={16} className="text-link" /> เดิน {l.walk} นาที ไป {l.to}</li> : <li key={i} className="grid grid-cols-[3rem_1fr_auto] items-baseline gap-x-3"><b className="num">{l.dep}</b><span className="t-item">{l.from}</span>{l.pl ? <Plate pl={l.pl} small /> : <span />}<span /><span className="t-note py-0.5"><span className="linebox">{l.line}</span></span><span /><b className="num">{l.arr}</b><span className="t-item">{l.to}</span><span /></li>)}</ol>}
     </li>
   )
 }

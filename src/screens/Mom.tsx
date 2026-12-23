@@ -1,10 +1,10 @@
-import { BedDouble, HeartHandshake, Phone, Siren, Toilet } from 'lucide-react'
+import { BedDouble, ChevronRight, HeartHandshake, Phone, Siren, Toilet } from 'lucide-react'
 import { stayById } from '../data/places'
 import { useNow } from '../lib/clock'
 import { dayN, rideFor } from '../lib/days'
 import { todayView, travelNow, tripStatus } from '../lib/engine'
 import { bkkClock, fmtClock, fmtDur } from '../lib/time'
-import { gWalk, tel } from '../lib/links'
+import { tel } from '../lib/links'
 import { setSetting, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
@@ -41,11 +41,11 @@ export default function Mom() {
             {pl && <p className="mt-3 flex items-center gap-3 text-[1.25rem]">ชานชาลา <span className="plate h-14 min-w-14 text-[2rem]">{pl}</span></p>}
           </section>
         )}
-        {st.day && <section className="card mt-4 flex items-start gap-4 p-5"><Toilet size={30} className="shrink-0 text-link" /><p className="text-[1.125rem] leading-relaxed"><b className="block">ห้องน้ำ</b>{day.mom.toilets}</p></section>}
+        {st.day && <button className="card mt-4 flex w-full items-start gap-4 border-0 p-5 text-left" onClick={() => open({ kind: 'near', what: 'wc' })}><Toilet size={30} className="shrink-0 text-link" /><span className="min-w-0 flex-1 text-[1.125rem] leading-relaxed"><b className="block">ห้องน้ำใกล้สุด</b>{day.mom.toilets}</span><ChevronRight size={24} className="shrink-0 self-center text-mute" /></button>}
         <div className="mt-4 grid gap-3">
           {phone ? <Ext href={tel(phone)} className="btn btn-main !min-h-20 text-[1.375rem]"><Phone size={28} /> โทรหาลูก</Ext> : <button className="btn !min-h-16 text-[1.125rem]" onClick={() => { setSetting('mom', false); go('settings') }}>ใส่เบอร์ลูกในตั้งค่าก่อน</button>}
           <button className="btn btn-glow !min-h-20 text-[1.375rem]" onClick={() => open({ kind: 'family' })}><HeartHandshake size={28} /> หลงกัน ยื่นการ์ดนี้</button>
-          <Ext href={gWalk(stay)} className="btn !min-h-16 text-[1.1875rem]"><BedDouble size={24} /> ทางกลับที่พัก</Ext>
+          <button className="btn !min-h-16 text-[1.1875rem]" onClick={() => open({ kind: 'home' })}><BedDouble size={24} /> ทางกลับที่พัก</button>
           <Ext href="tel:112" className="btn btn-stop !min-h-16 text-[1.1875rem]"><Siren size={24} /> ฉุกเฉิน 112</Ext>
         </div>
         <p className="mt-5 text-[1.0625rem] text-mute">ที่พักคืนนี้ {stay.name}, {stay.address}</p>

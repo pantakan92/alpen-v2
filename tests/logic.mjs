@@ -382,6 +382,61 @@ try {
       assert.match(storm.wear, /4 ชั้น.*ลมกระโชกถึง 72.*คุณแม่/); assert.match(storm.photo, /หิมะ/); assert.doesNotMatch(storm.photo, /Riedweg/)
     })
   }
+  {
+    const { NEAR, TOWNS } = await load('data/near'); const { DAY_RIDES, LAST_RIDES } = await load('data/lastrides')
+    const N = await load('lib/near'); const Ho = await load('lib/home'); const He = await load('lib/here'); const A = await load('lib/ask'); const G = await load('lib/geo'); const St = await load('lib/store'); const { daysFor } = await load('lib/days'); const { stayById } = await load('data/places')
+    const clean = { done: {}, board: {}, planB: {}, adjust: {}, luggage: [], swap23: false, settings: { gps: false } }
+    t('saved places: real towns, unique, close to their town', () => {
+      assert.equal(new Set(NEAR.map((x) => x.id)).size, NEAR.length)
+      for (const x of NEAR) { const w = TOWNS.find((y) => y.id === x.town); assert(w, x.id); assert(G.distance(x, w) < 2600, `${x.id} ${Math.round(G.distance(x, w))}`); assert(x.kinds.length && x.note, x.id); assert(!/·\s*$|undefined/.test(x.note)) }
+      for (const w of TOWNS) assert(NEAR.some((x) => x.town === w.id && x.kinds.includes('wc')), `no toilet in ${w.id}`)
+      for (const x of NEAR) if (x.open) assert(x.open[0] < x.open[1], x.id)
+    })
+    t('saved rides: forward in time, in order, to where we sleep', () => {
+      for (const [date, m] of Object.entries(DAY_RIDES)) for (const [stop, rows] of Object.entries(m)) for (const [to, , , times] of rows) {
+        const list = times.split(' ').map((x) => x.split('-')); assert(to && list.every(([a, b]) => /^\d\d:\d\d$/.test(a) && /^\d\d:\d\d$/.test(b) && a < b), `${date} ${stop}`)
+        assert.deepEqual(list.map((x) => x[0]), list.map((x) => x[0]).slice().sort(), `${date} ${stop}`)
+      }
+      for (const [date, m] of Object.entries(LAST_RIDES)) for (const stop of Object.keys(m)) { const r = Ho.lastRides(date, stop); assert(r.length && r.every((x, i) => x.arr > x.dep && x.arr - x.dep < 5 * 3600000 && (!i || x.dep > r[i - 1].dep)), `${date} ${stop}`) }
+    })
+    t('the way home: every hour of every day gives a way', () => {
+      for (const swap of [false, true]) for (const d of daysFor(swap)) for (let h = 8; h <= 23; h++) {
+        const now = zEpoch(d.date, `${String(h).padStart(2, '0')}:10`), here = He.resolveHere({ day: d, now, fix: null, pick: null, st: clean })
+        assert(here, `${d.date} ${h}`); const p = Ho.homePlan(d, here.at, now, clean)
+        assert(p.goal === ((d.cid ?? d.n) === 7 ? 'airport' : 'stay')); assert(p.saved.every((r) => r.dep >= p.ready))
+        if (h >= 10 && h <= 20 && !p.walk?.best && p.from !== p.first && !(p.goal === 'airport' && h > 14)) assert(p.saved.length || ['Bern', 'Spiez', 'Arth-Goldau', 'Basel SBB', 'Blausee BE', 'Interlaken Ost'].includes(p.from), `${d.date} ${h} ${p.from}>${p.first}`)
+      }
+    })
+    t('the way home: bags, lockers and the last ride', () => {
+      const d6 = daysFor(false)[5], town = (id) => TOWNS.find((x) => x.id === id), at = (hm) => zEpoch(d6.date, hm)
+      let p = Ho.homePlan(d6, town('murren'), at('12:00'), clean); assert.equal(p.first, 'Interlaken Ost'); assert(p.bag.sure); assert.equal(p.to, 'Luzern'); assert(p.saved.slice(0, 3).every((r) => !r.to)); assert.equal(p.lastAfterBag.at(-1).depHM, '00:01')
+      p = Ho.homePlan(d6, town('ost'), at('15:00'), clean); assert(p.bag.sure); assert.equal(p.saved[0].depHM, '16:04')
+      p = Ho.homePlan(d6, town('luzern'), at('19:00'), clean); assert(!p.bag); assert(p.walk.best)
+      p = Ho.homePlan(d6, town('murren'), at('07:00'), clean); assert(!p.bag)
+      const mine = { ...clean, luggage: [{ id: 'a', ts: 1, place: 'Interlaken Ost', locker: '1', code: '', until: '', note: '', collected: true }] }
+      assert(!Ho.homePlan(d6, town('murren'), at('12:00'), mine).bag)
+      const d2 = daysFor(false)[1]; assert(!Ho.homePlan(d2, town('zermatt'), zEpoch(d2.date, '15:00'), clean).bag)
+      assert.equal(Ho.homePlan(daysFor(true)[1], town('colmar'), zEpoch('2026-12-27', '17:00'), clean).last.at(-1).depHM, '20:53')
+    })
+    t('near me: closest first, public before guests only, and nothing from Bangkok', () => {
+      const z = { lat: 46.94805, lng: 7.44749 }, l = N.nearby('wc', z, zEpoch('2026-12-26', '19:00')); assert.equal(l[0].s.id, 'bern-zytglogge'); assert(l.every((x, i) => !i || x.m >= l[i - 1].m))
+      const lu = N.nearby('wc', { lat: 47.0517, lng: 8.3077 }, zEpoch('2026-12-31', '19:00')); assert(!N.guests(N.pick(lu, 'wc').s))
+      assert.equal(N.nearby('food', TOWNS.find((x) => x.id === 'colmar'), zEpoch('2026-12-28', '14:00')).at(-1).s.id, 'colmar-marche')
+      assert.equal(N.nearby('wc', { lat: 13.75, lng: 100.5 }, 0).length, 0); assert(!He.onRoute({ lat: 13.75, lng: 100.5 })); assert(He.onRoute({ lat: 46.6, lng: 7.9 }))
+      const d1 = daysFor(false)[0]; const far = He.resolveHere({ day: d1, now: zEpoch(d1.date, '19:00'), fix: { lat: 13.75, lng: 100.5, acc: 10, ts: Date.now() }, pick: null, st: clean }); assert.equal(far.via, 'plan')
+      assert.equal(N.direction({ lat: 0, lng: 0 }, { lat: 1, lng: 0 }), 'เหนือ'); assert.equal(N.direction({ lat: 0, lng: 0 }, { lat: 0, lng: -1 }), 'ตะวันตก')
+    })
+    t('questions follow the day page that is open', () => {
+      St.setState((x) => ({ ...x, swap23: false, planB: {}, done: {}, board: {}, adjust: {}, luggage: [] }))
+      const pre = zEpoch('2026-12-23', '06:00')
+      assert.match(A.offlineAnswer('คุณแม่เหนื่อย ทำไงดี', pre, 2), /วันที่ 2 Zermatt/); assert.match(A.offlineAnswer('คุณแม่เหนื่อย ทำไงดี', pre), /วันที่ 1/); assert.match(A.offlineAnswer('วันที่ 28 คุณแม่เหนื่อย', pre, 2), /วันที่ 3/)
+      assert.match(A.offlineAnswer('ห้องน้ำใกล้สุด', pre, 2), /ยังไม่ถึงวันเดินทาง/); assert.match(A.offlineAnswer('ห้องน้ำใกล้สุด', zEpoch('2026-12-27', '12:42')), /Riffelberg เดินราว 2 นาที/)
+      assert.match(A.offlineAnswer('ห้องน้ำที่ Colmar', pre, 2), /นับจาก Colmar/); assert.match(A.offlineAnswer('รอบสุดท้ายกลับที่พัก', zEpoch('2026-12-30', '12:00')), /18:31/)
+      assert.equal(A.actFor('ห้องน้ำใกล้สุด'), 'wc'); assert.equal(A.actFor('กลับที่พัก'), 'home'); assert.equal(A.actFor('รถคันต่อไป'), undefined); assert.equal(A.actFor('แม่น้ำ Aare'), undefined)
+      assert.equal(He.viewedDay(['day', '5']), 5); assert.equal(He.viewedDay(['walk', 'gornergrat']), 2); assert.equal(He.viewedDay(['guide', 'money']), null); assert.equal(He.viewedDay(['day', '9']), null)
+      for (const q of ['ห้องน้ำ', 'กลับที่พัก', 'ซูเปอร์', 'ที่อุ่น', 'ตู้ฝากใกล้ฉัน', 'หิว ร้านใกล้ ๆ']) for (const d of daysFor(false)) for (let h = 0; h < 24; h += 2) assert(!/undefined|NaN|null|Invalid/.test(A.offlineAnswer(q, zEpoch(d.date, `${String(h).padStart(2, '0')}:05`))), `${q} ${d.date} ${h}`)
+    })
+  }
   console.log(`logic: ${n} groups passed`)
 } finally { await vite.close() }
 process.exit(0)

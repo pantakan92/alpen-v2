@@ -8,9 +8,14 @@ import { capability } from './env'
 import { stayById, FLIGHTS } from '../data/places'
 import { PLAN_B, WHAT_IF, planStepsForDay } from '../data/planb'
 import { EMERGENCY, PASS, PHRASES, FOOD } from '../data/reference'
-import type { ChatMsg } from './store'
+import type { ChatAct, ChatMsg } from './store'
+import { AIRPORT_BY, AIRPORT_LAST, homePlan } from './home'
+import { pickedTown, resolveHere, type Here } from './here'
+import { nearby, pick as choose, townsFor, type NearHit } from './near'
+import { NEAR, NEAR_CHECKED, NEAR_TH, TOWNS, type NearKind } from '../data/near'
+import { LAST_CHECKED } from '../data/lastrides'
 import { todayView, tripStatus } from './engine'
-import { fmtClock, fmtDur, thDate, zParts } from './time'
+import { fmtClock, fmtDur, thDate, zEpoch, zParts } from './time'
 import { getState } from './store'
 import { seatFor } from './seat'
 import { latestFor } from './sbb'
@@ -23,8 +28,74 @@ import { SPOTS, SPOTS_CHECKED, spotRich } from '../data/spots'
 
 const has = (q: string, ...k: string[]) => k.some((w) => q.includes(w))
 
-/** Deterministic offline answers drawn straight from the trip plan. */
-export function offlineAnswer(qRaw: string, now: number): string {
+/** Which "near me" list a question is after. */
+function nearKind(q: string): NearKind | null {
+  if (has(q, 'ห้องน้ำ', 'สุขา', 'toilet', 'wc', 'ปวดฉี่')) return 'wc'
+  if (has(q, 'ซูเปอร์', 'ซุปเปอร์', 'supermarket', 'coop', 'migros', 'มินิมาร์ท')) return 'shop'
+  if (has(q, 'ที่อุ่น', 'หลบหนาว', 'ที่นั่งพัก', 'นั่งพักที่ไหน')) return 'warm'
+  if (has(q, 'ใกล้') && has(q, 'กิน', 'ร้าน', 'อาหาร', 'คาเฟ่')) return 'food'
+  if (has(q, 'ใกล้') && has(q, 'ตู้ฝาก', 'ล็อกเกอร์', 'ฝากกระเป๋า')) return 'locker'
+  return null
+}
+const wantsHome = (q: string) => has(q, 'กลับที่พัก', 'กลับห้อง', 'กลับโรงแรม', 'อยากกลับ', 'รอบสุดท้าย', 'เที่ยวสุดท้าย', 'ขบวนสุดท้าย', 'รถหมด', 'last train')
+/** The sheet that carries on from an answer, if there is one. */
+export function actFor(qRaw: string): ChatAct | undefined {
+  const q = qRaw.toLowerCase()
+  if (wantsHome(q)) return 'home'
+  return nearKind(q) ?? (has(q, 'หิว') ? 'food' : has(q.replace(/แม่น้ำ/g, ''), 'เหนื่อย', 'หนาวมาก', 'เดินไม่ไหว') ? 'warm' : undefined)
+}
+/** Where we are, without a screen. A phone position is used only when `gps` allows it. */
+function hereNow(day: Day, now: number, gps: boolean): Here | null {
+  const s = getState()
+  return resolveHere({ day, now, fix: gps && s.settings.gps ? currentFix() : null, pick: pickedTown(day.n), st: s })
+}
+const hitLine = (h: NearHit) => `${h.s.name} ${h.m < 40 ? 'อยู่ตรงนี้' : `เดินราว ${h.min} นาที ทาง${h.dir}`}`
+const FROM_TH = { gps: 'จาก GPS', pick: 'ตามเมืองที่เลือก', plan: 'ตามแผน' }
+
+function nearAnswer(kind: NearKind, q: string, target: Day, today: Day | undefined, now: number): string {
+  const s = getState()
+  const named = TOWNS.find((t) => q.includes(t.name.toLowerCase().replace('สถานี ', '').split(' ')[0]) && !/^สนามบิน/.test(t.name)) ?? (has(q, 'สนามบิน') ? TOWNS[0] : undefined)
+  const isToday = !!today && today.n === target.n
+  const here: Here | null = named ? { at: named, name: named.name, next: null, via: 'pick' } : isToday ? hereNow(target, now, true) : null
+  if (!here) {
+    const rows = townsFor(target).flatMap((t) => { const x = NEAR.filter((n) => n.town === t.id && n.kinds.includes(kind)).slice(0, 2); return x.length ? [`• ${t.name}: ${x.map((n) => n.name).join(' หรือ ')}`] : [] })
+    return `${NEAR_TH[kind]}วันที่ ${target.n} ตามเมืองที่ผ่าน\n${rows.join('\n')}\n${today ? '' : 'ยังไม่ถึงวันเดินทาง จึงบอกที่ใกล้สุดไม่ได้ '}กดปุ่มด้านล่างแล้วเลือกเมือง จะเรียงตามระยะให้`
+  }
+  const list = nearby(kind, here.at, now, { next: here.next, relaxed: s.settings.energy === 'relax', limit: 4 })
+  const best = choose(list, kind)
+  if (!best) return `ไม่มี${NEAR_TH[kind]}ที่บันทึกไว้ในระยะเดินจาก ${here.name} กดปุ่มด้านล่างเพื่อเปลี่ยนเมือง หรือเปิดรายการสดใน Google Maps`
+  const left = isToday && !named ? todayView(target, now, s).target : undefined
+  return [
+    `${NEAR_TH[kind]}ที่ควรไป: ${hitLine(best)}`,
+    best.s.note,
+    left && left.leaveAt > now && `${left.label} ${fmtClock(left.leaveAt)} เหลือ ${fmtDur((left.leaveAt - now) / 60000)}`,
+    list.length > 1 && `ที่อื่น: ${list.filter((x) => x !== best).slice(0, 2).map(hitLine).join(' · ')}`,
+    `นับจาก ${here.name} ${named ? '' : FROM_TH[here.via]} ข้อมูลตรวจ ${NEAR_CHECKED}`.replace(/\s+/g, ' '),
+  ].filter(Boolean).join('\n')
+}
+
+function homeAnswer(target: Day, today: Day | undefined, now: number): string {
+  const live = !!today && today.n === target.n
+  const at = live ? now : zEpoch(target.date, '14:00')
+  const here = hereNow(target, at, live)
+  if (!here) return `คืนนั้นพักที่ ${stayById(target.stayId).name} ${stayById(target.stayId).fromStation}`
+  const p = homePlan(target, here.at, at, getState())
+  const stay = stayById(target.stayId)
+  const last = p.last[p.last.length - 1]
+  const next = p.saved.slice(0, 3)
+  return [
+    p.goal === 'airport' ? `วันที่ ${target.n} ปลายทางคือสนามบิน Zürich ควรถึงก่อน ${AIRPORT_BY} อย่างช้า ${AIRPORT_LAST}` : `${live ? 'คืนนี้' : `คืนวันที่ ${target.n} `}พัก ${stay.name} ลงที่ ${stay.station}`,
+    `นับจาก ${here.name} ${live ? FROM_TH[here.via] : 'ตามแผนตอน 14:00'}`,
+    p.bag && (p.bag.sure ? `รับกระเป๋าที่ ${p.bag.stop} ก่อน` : `ถ้ายังไม่ได้รับกระเป๋าที่ ${p.bag.stop} แวะก่อน`),
+    p.walk?.best ? `อยู่ใกล้แล้ว เดินราว ${p.walk.min} นาที` : p.pre,
+    next.length > 0 && !p.walk?.best && `${p.dense ? 'รอบถัดไป' : 'รอบที่บันทึกไว้'}จาก ${p.from}: ${next.map((r) => `${r.depHM} ถึง ${r.to ? `${r.to} ` : ''}${r.arrHM}`).join(' · ')}`,
+    last && p.goal === 'stay' && !p.walk?.best && `รอบสุดท้าย ${last.depHM} ถึง ${last.arrHM} (${last.line})`,
+    p.walk?.best ? 'กดปุ่มด้านล่างเพื่อนำทางเดินกลับ' : `ตารางที่บันทึกไว้ ${LAST_CHECKED} กดปุ่มด้านล่างเพื่อดูรอบจริงตอนนี้`,
+  ].filter(Boolean).join('\n')
+}
+
+/** Deterministic offline answers drawn straight from the trip plan. `about` is the day the question is about when it names none: the day page that is open. */
+export function offlineAnswer(qRaw: string, now: number, about?: number): string {
   const q = qRaw.toLowerCase()
   const st = tripStatus(now)
   const DAYS = days()
@@ -42,7 +113,7 @@ export function offlineAnswer(qRaw: string, now: number): string {
     return localGuide(qRaw.trim(),day,ev,pending,timeLeft)??ev.detail
   }
 
-  let target = day
+  let target = about ? DAYS[about - 1] ?? day : day
   const dated = q.match(/(?:วันที่|วัน|day)?\s*(\d{1,2})\s*(ธ\.?ค|dec|ม\.?ค|jan)?/)
   if (dated && (dated[2] || /(วันที่|วัน|day)\s*\d/.test(q))) {
     const n = Number(dated[1])
@@ -69,6 +140,9 @@ export function offlineAnswer(qRaw: string, now: number): string {
       'กด “ไม่ทัน” ในหน้าวันนี้แล้วเลือกรอบใหม่ แอปจะจัดเวลาที่เหลือให้ ตรวจจอสถานีก่อนขึ้น',
     ].filter(Boolean).join('\n')
   }
+  if (wantsHome(q)) return homeAnswer(target, st.day, now)
+  const kind = nearKind(q)
+  if (kind) return nearAnswer(kind, q, target, st.day, now)
   if (has(q.replace(/ก่อนนอน/g, ''), 'ที่พัก', 'โรงแรม', 'hotel', 'นอน', 'เช็กอิน', 'check-in', 'check in')) {
     const stay = stayById(target.stayId)
     return `คืนนี้ (${target.dateTh}): ${stay.name}\n${stay.address}\nเช็กอิน: ${stay.checkIn}\nเช็กเอาต์: ${stay.checkOut}\n${stay.payment}\n${stay.fromStation}`
@@ -98,11 +172,11 @@ export function offlineAnswer(qRaw: string, now: number): string {
   if (has(q.replace(/เกิน/g, ''), 'กิน', 'ร้าน', 'อาหาร', 'food', 'eat', 'หิว')) {
     return `วันที่ ${target.n} ร้านที่เลือกไว้:\n${target.restaurants.map((r) => `• ${r.meal}: ${r.name} (${r.price}) ${r.hours}`).join('\n')}\nเมนูต้องลอง: ${target.mustTry}`
   }
-  if (has(q, 'ห้องน้ำ', 'toilet', 'wc')) {
-    return `ห้องน้ำวันที่ ${target.n}: ${target.mom.toilets}\nไม่มีห้องน้ำช่วง: ${target.mom.noToilet}\nสถานีเมืองมักคิด ~CHF 1.50–2 จ่ายบัตรได้`
-  }
   if (has(q.replace(/แม่น้ำ/g, ''), 'แม่', 'mom', 'เดินไหว', 'เหนื่อย')) {
     const m = target.mom
+    const here = st.day && st.day.n === target.n ? hereNow(target, now, true) : null
+    const sit = here && choose(nearby('warm', here.at, now, { next: here.next, relaxed: true, limit: 4 }))
+    if (has(q, 'เหนื่อย', 'ไม่ไหว')) return [`วันที่ ${target.n} ${target.title}`, sit && `นั่งพักใกล้สุด: ${hitLine(sit)} ${sit.s.note}`, `ลดแผน: ${target.ifBroken.tired}`, `• แบบง่าย: ${m.easy}`, `• จุดอุ่น: ${m.warm}`, `• จุดนั่งรอ: ${m.wait}`].filter(Boolean).join('\n')
     return `สำหรับคุณแม่ วันที่ ${target.n}:\n• เดิน: ${m.walking}\n• ทางชัน: ${m.climb}\n• จุดอุ่น: ${m.warm}\n• จุดนั่งรอ: ${m.wait}\n• แบบง่าย: ${m.easy}`
   }
   if (has(q, 'แผนสำรอง', 'plan b', 'ฟ้าปิด', 'ฝน', 'เมฆ')) {
@@ -186,13 +260,22 @@ export function offlineAnswer(qRaw: string, now: number): string {
 }
 
 /** Live state: time, today's position in the plan, corrections, location, live departures. Changes every call — not cached. */
-function liveContext(now: number): string {
+function liveContext(now: number, about?: number): string {
   const st = tripStatus(now)
   const s = getState()
   const lines: string[] = []
   lines.push(`Current Zurich time: ${fmtClock(now)} on ${st.zDate}. Trip phase: ${st.phase}.`)
+  if (about && about !== st.day?.n) lines.push(`The user is reading day ${about} in the app. If the question names no day and is not about "now", answer for day ${about} and say which day in the first line.`)
+  if (s.sim.on) lines.push('The clock above is a rehearsal (simulation) the user started, not the real time.')
   if (st.day) {
     const day = st.day
+    const here = hereNow(day, now, s.settings.aiLocation)
+    if (here) {
+      const say = (k: NearKind) => nearby(k, here.at, now, { next: here.next, limit: 3 }).map((h) => `${h.s.name} ~${h.min} min walk (${h.s.note})`).join('; ') || 'none within a walk'
+      lines.push(`Position ${here.via === 'gps' ? 'from the phone' : 'according to the plan'}: ${here.name}. Saved places (checked ${NEAR_CHECKED}), nearest first. Toilets: ${say('wc')}. Warm seats: ${say('warm')}. Supermarkets: ${say('shop')}.`)
+      const p = homePlan(day, here.at, now, s)
+      lines.push(`Going back now: leave from ${p.from ?? 'the nearest stop'} to ${p.to}. Saved timetable (${LAST_CHECKED}): next ${p.saved.slice(0, 3).map((r) => `${r.depHM}-${r.arrHM}${r.to ? ` to ${r.to}` : ''}`).join(', ') || 'not saved'}; last ${p.last.map((r) => r.depHM).slice(-1)[0] ?? 'not saved'}.${p.bag ? ` Bags are in a locker at ${p.bag.stop}${p.bag.sure ? '' : ' unless already collected'}: collect them first.` : ''}`)
+    }
     const v = todayView(day, now, s)
     lines.push(`Today is day ${day.n}: ${day.title}.`)
     if (v.current) lines.push(`Current activity: ${v.current.start} ${v.current.title} — ${v.current.detail}`)
@@ -256,6 +339,8 @@ Prioritise safety (mountain weather, ice, darkness ~16:45) and the mother's comf
 const WEB_NOTE = 'Web search is available: use it for things that change (opening hours today, events, closures, news, weather alerts) or that are not in the trip data, and name the source briefly.'
 
 export interface AskOpts {
+  /** the day page that is open */
+  about?: number
   web: boolean
   onText: (t: string) => void
   signal?: AbortSignal
@@ -281,7 +366,7 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
   const system = [
     { type: 'text' as const, text: SYSTEM },
     { type: 'text' as const, text: tripContext(), cache_control: { type: 'ephemeral' as const } },
-    { type: 'text' as const, text: `${o.web ? `${WEB_NOTE}\n\n` : ''}NOW\n${liveContext(now)}` },
+    { type: 'text' as const, text: `${o.web ? `${WEB_NOTE}\n\n` : ''}NOW\n${liveContext(now, o.about)}` },
   ]
   const tools = [
     {
@@ -337,7 +422,7 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
 
 /** Ask any model through OpenRouter (OpenAI-compatible chat completions, streamed). */
 export async function askOpenRouter(h: ChatMsg[], key: string, model: string, now: number, o: AskOpts): Promise<AskResult> {
-  const sys = `${SYSTEM}${o.web ? `\n${WEB_NOTE}` : ''}\n\n${tripContext()}\n\nNOW\n${liveContext(now)}`
+  const sys = `${SYSTEM}${o.web ? `\n${WEB_NOTE}` : ''}\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}`
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     signal: o.signal,
@@ -418,7 +503,7 @@ export async function askPreview(h: ChatMsg[], now: number, o: AskOpts): Promise
   if (!sample) throw Object.assign(new Error('unavailable'), { code: 'not_granted' })
   const web = o.web && !!(await sample.limits?.().catch(() => null))?.webSearch
   const turns = history(h)
-  const brief = `${SYSTEM}${web ? `\n${WEB_NOTE}` : ''}\nWrite plain text only: no Markdown headings, tables or bold marks.\n\n${tripContext()}\n\nNOW\n${liveContext(now)}`
+  const brief = `${SYSTEM}${web ? `\n${WEB_NOTE}` : ''}\nWrite plain text only: no Markdown headings, tables or bold marks.\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}`
   // the conversation must start with the user and carry its own instructions
   const first = turns.findIndex((m) => m.role === 'user')
   const input = turns.slice(Math.max(0, first)).map((m, i) => (i === 0 ? { ...m, content: `${brief}\n\n---\nQuestion: ${m.content}` } : m)) as { role: 'user' | 'assistant'; content: string }[]

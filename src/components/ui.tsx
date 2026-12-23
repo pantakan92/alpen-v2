@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
-import { ArrowLeft, Check, ChevronDown, ChevronRight, Copy, Info, Maximize2, Square, TriangleAlert, Volume2, X, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, ChevronRight, Copy, Info, LifeBuoy, Maximize2, Square, TriangleAlert, Volume2, X, type LucideIcon } from 'lucide-react'
 import { back, go, pushLayer } from '../lib/router'
 import { copy, open } from '../lib/bus'
 import { canSpeak, speak, stopSpeak, usePlaying, type Lang } from '../lib/speech'
@@ -9,6 +9,9 @@ export const cx = (...a: (string | false | null | undefined)[]) => a.filter(Bool
 /** Two screens that name the same picture let it travel from one to the other. A name may appear once per screen. */
 export const art = (name: string) => ({ viewTransitionName: name, viewTransitionClass: 'art' }) as CSSProperties
 export const img = (f: string) => `./img/${f}.webp`
+
+/** "Something is wrong": opens the list of fixes from any screen. SOS stays for emergencies. */
+export const Trouble = () => <button className="icon-btn trouble" aria-label="มีปัญหา" onClick={() => open({ kind: 'offplan' })}><LifeBuoy size={21} /><span className="trouble-word">มีปัญหา</span></button>
 
 export function Ext({ href, className, children, label }: { href: string; className?: string; children: ReactNode; label?: string }) {
   const local = href.startsWith('tel:')
@@ -30,6 +33,7 @@ export function Page({ title, sub, fallback = 'today', action, children, wide, h
             {sub && <p className="t-tiny truncate opacity-80">{sub}</p>}
           </div>
           {action}
+          <Trouble />
         </div>
       </header>
       {hero && <div className="page-hero mx-auto max-w-2xl">{hero}</div>}

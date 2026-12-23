@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { BedDouble, Footprints, LocateFixed, MapPin, Navigation, Toilet, TrainFront } from 'lucide-react'
+import { BedDouble, Footprints, LocateFixed, MapPin, Navigation, Toilet } from 'lucide-react'
 import { DAYS } from '../data'
 import { DAY_ROUTES, STATIONS, STAYS, stayById } from '../data/places'
 import { MAPS, WALK_MAP } from '../data/maps'
@@ -9,7 +9,7 @@ import { todayView, tripStatus } from '../lib/engine'
 import { can } from '../lib/env'
 import { distance, enableGps, fmtDist, freshFix, useGeo, walkMinutes } from '../lib/geo'
 import { legsOf } from '../lib/path'
-import { gNear, gTransitHere, gWalk } from '../lib/links'
+import { gTransitHere } from '../lib/links'
 import { setSetting, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { open, toast } from '../lib/bus'
@@ -88,9 +88,8 @@ export default function MapScreen() {
           </>
         )}
         <Sec title="ไปเร็ว ๆ"><div className="card rows">
-          <Row icon={BedDouble} title={`กลับที่พัก ${stay.name}`} sub={stay.address} href={gWalk(stay)} />
-          <Row icon={TrainFront} title={`รถกลับ ${stay.station}`} sub="เปิดเส้นทางรถใน Google Maps" href={gTransitHere(stay.station)} />
-          <Row icon={Toilet} title="ห้องน้ำใกล้ฉัน" href={gNear('toilet')} />
+          <Row icon={BedDouble} title={`กลับที่พัก ${stay.name}`} sub="รอบรถถัดไปและรอบสุดท้ายคืนนี้" onClick={() => open({ kind: 'home' })} />
+          <Row icon={Toilet} title="รอบตัวฉัน" sub="ห้องน้ำ ที่อุ่น ของกิน ซูเปอร์ ใช้ได้ไม่มีเน็ต" onClick={() => open({ kind: 'near' })} />
           <Row icon={MapPin} title="กล้องสดบนเขา" sub="ดูฟ้าก่อนขึ้น" onClick={() => open({ kind: 'webcams', ids: [] })} />
         </div></Sec>
         <Sec title="สถานีใหญ่"><div className="card rows">{STATIONS.map((x) => <Row key={x.id} icon={Navigation} title={x.name} sub={datesNow(x.dates)} href={gTransitHere(x.name)} />)}</div></Sec>
