@@ -336,6 +336,7 @@ try {
       const both = (n27, n28) => ({ ...boardOf({ 'Gornergrat|2026-12-27': fog }), models: { at: 0, by: Object.fromEntries(W.MODELS.map((m, i) => [m.id, { Gornergrat: { '2026-12-27': { stay: n27[i] }, '2026-12-28': { stay: n28[i] } } }])) } })
       const safe = both([95, 10, 87, 30], [92, 90, 88, 75]), sa = W.swapAdvice(safe, false), sv = K.verdict(K.optionsFor(safe, '2026-12-27', false), sa)
       assert.equal(sa.safer, true); assert.equal(sa.split, false); assert.match(sv.title, /วันที่ 28 ปลอดภัยกว่า/); assert.match(sv.text, /วันที่ 28 เปิด แต่วันที่ 27 ยังขัดกัน/); assert.match(K.verdict(K.optionsFor(safe, '2026-12-28', false), sa).title, /วันที่ 28 ปลอดภัยกว่า/)
+      assert.match(sv.text, /^ทุกโมเดลว่า/); const three = both([95, 10, 87, 30], [null, 100, 98, 97]); assert.match(K.verdict(K.optionsFor(three, '2026-12-27', false), W.swapAdvice(three, false)).text, /^3 โมเดลที่ทำนายไปถึงแล้วว่าวันที่ 28 เปิด/)
       assert.equal(W.swapAdvice(both([95, 10, 87, 30], [92, 20, 88, 75]), false).safer, false)
       assert.equal(W.sides(W.modelViews(safe, 'Gornergrat', '2026-12-27')), 'สวิส ยุโรป ว่าเปิด · เยอรมนี สหรัฐฯ ว่าปิด')
       const v = K.verdict(K.optionsFor(b, '2026-12-27', false), W.swapAdvice(b, false)); assert.equal(v.tone, 'info'); assert.match(v.title, /ขัดกัน/); assert.equal(W.swapAdvice(b, false).sure, false)

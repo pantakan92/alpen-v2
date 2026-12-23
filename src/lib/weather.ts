@@ -379,6 +379,9 @@ export function swapAdvice(b: Board, swapped: boolean, today = zParts(nowMs()).d
   const [here, there] = swapped ? [views.d28, views.d27] : [views.d27, views.d28]
   // every model likes the other date while they quarrel about this one: trading removes the gamble
   const safer = here?.agree === 'split' && !!there?.list.every((x) => x.n == null || x.n >= 65)
+  const known = there?.list.filter((x) => x.n != null).length ?? 0
+  /** who says the other date is clear; a model that does not reach that far has no vote */
+  const backers = known === MODELS.length ? 'ทุกโมเดล' : `${known} โมเดลที่ทำนายไปถึงแล้ว`
   const split = !safer && (here?.agree === 'split' || there?.agree === 'split')
-  return { d27, d28, c27, c28, views, safer, split, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
+  return { d27, d28, c27, c28, views, safer, backers, split, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
 }

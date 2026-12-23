@@ -74,7 +74,7 @@ export function verdict(list: Option[], sw?: ReturnType<typeof swapAdvice>): { t
   if (pair && sw?.better) {
     const [now, other] = swapDates(list)
     const nums = `Gornergrat 27 ได้ ${sw.d27} · 28 ได้ ${sw.d28} · Colmar 27 ได้ ${sw.c27} · 28 ได้ ${sw.c28}`
-    if (sw.safer) return { tone: 'warn', title: `วันที่ ${other} ปลอดภัยกว่าสำหรับ Gornergrat`, text: `ทุกโมเดลว่าวันที่ ${other} เปิด แต่วันที่ ${now} ยังขัดกัน · ${nums}`, best: pair }
+    if (sw.safer) return { tone: 'warn', title: `วันที่ ${other} ปลอดภัยกว่าสำหรับ Gornergrat`, text: `${sw.backers}ว่าวันที่ ${other} เปิด แต่วันที่ ${now} ยังขัดกัน · ${nums}`, best: pair }
     if (sw.split) return { tone: 'info', title: 'สลับวันที่ 27 กับ 28 อาจดีกว่า แต่โมเดลยังขัดกัน', text: `${nums} · รอดูคืนวันที่ 26 ก่อนเปลี่ยนตั๋ว`, best: pair }
     return { tone: 'warn', title: 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: nums, best: pair }
   }
