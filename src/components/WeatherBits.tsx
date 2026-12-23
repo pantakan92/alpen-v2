@@ -3,8 +3,9 @@ import { ArrowDown, ArrowLeftRight, ArrowUp, Cloud, CloudFog, CloudLightning, Cl
 import type { Day } from '../data'
 import { FX_PLACES } from '../data/forecast'
 import { daysFor } from '../lib/days'
-import { fxFor, isDaylight, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
+import { basisNow, fxFor, isDaylight, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
 import { FINE_DAYS, isTrend, trendTh } from '../lib/skyplan'
+import { stayFor } from '../lib/stay'
 import { useStore } from '../lib/store'
 import { nowMs } from '../lib/clock'
 import { zParts } from '../lib/time'
@@ -22,6 +23,7 @@ export function SkyIcon({ code, size = 20, className }: { code: number; size?: n
 export function useBoard() {
   const f = useForecast()
   const saver = useStore((s) => s.settings.saver)
+  useStore((s) => s.settings.skyBy)
   useEffect(() => { void loadForecast() }, [saver])
   return f
 }
@@ -42,6 +44,9 @@ export function Move({ t, size = 13, num }: { t: Trend | null; size?: number; nu
   const I = t.by > 0 ? ArrowUp : ArrowDown
   return <span className={cx('num t-tiny inline-flex items-center font-semibold', t.by > 0 ? 'text-ok' : 'text-stop dark:text-[#ff9aa8]')}><I size={size} strokeWidth={2.75} aria-label={t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} />{num && Math.abs(t.by)}</span>
 }
+
+/** The hours the score of a place is made of, as chosen on the forecast sheet. */
+export const slot = (place: string, date: string) => { const st = basisNow() === 'stay' ? stayFor(place, date) : null; return st ? `${st.from}–${st.to}` : '08:00–16:00' }
 
 /** First date whose numbers are only a trend, or null when the whole trip is near enough. */
 export const trendFrom = (dates: string[]) => { const today = zParts(nowMs()).date; return dates.find((d) => isTrend(d, today)) ?? null }
@@ -82,11 +87,11 @@ export function SwapHint({ quiet }: { quiet?: boolean }) {
   if (!a || (!a.better && quiet)) return null
   // an old forecast is no basis for changing tickets
   if (!a.better || Date.now() - board.at > 18 * 3600000) return null
-  const [now, other] = swap ? ['28', '27'] : ['27', '28']
+  const other = swap ? '27' : '28'
   return (
     <button className="block w-full rounded-card border-0 bg-[#0b3a3d] p-4 text-left text-white dark:bg-[#0f464b]" onClick={() => open({ kind: 'swap' })}>
-      <span className="flex items-center gap-2 text-[1.0625rem] font-semibold"><ArrowLeftRight size={20} className="shrink-0 text-[#ff9c84]" /> สลับ Zermatt ไปวันที่ {other} ดีกว่า</span>
-      <span className="t-body mt-1 block text-white/85">ยอดเขาวันที่ {now} ได้ {swap ? a.d28 : a.d27} คะแนน วันที่ {other} ได้ {swap ? a.d27 : a.d28} คะแนน · แตะเพื่อดูผลต่อตั๋วและแผน</span>
+      <span className="flex items-center gap-2 text-[1.0625rem] font-semibold"><ArrowLeftRight size={20} className="shrink-0 text-[#ff9c84]" /> สลับ Zermatt ไปวันที่ {other} {a.split ? 'อาจดีกว่า' : 'ดีกว่า'}</span>
+      <span className="t-body mt-1 block text-white/85">Gornergrat {swap ? a.d28 : a.d27} → {swap ? a.d27 : a.d28} · Colmar {swap ? a.c27 : a.c28} → {swap ? a.c28 : a.c27}{a.split ? ' · แต่โมเดลยังขัดกัน' : ''} · แตะเพื่อดูผลต่อตั๋วและแผน</span>
     </button>
   )
 }
@@ -105,7 +110,7 @@ export function DayWeather({ day }: { day: Day }) {
     <div className="card p-4">
       <div className="flex items-center gap-3">
         <ScoreDot n={score.n} th={score.th} />
-        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{isDaylight(board) && ' · 08–16 น.'}</p></div>
+        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
       </div>
       {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{sky.more}</span></p>}
       {tr && <p className="t-note mt-1 text-mute">{trendTh(tr)}</p>}

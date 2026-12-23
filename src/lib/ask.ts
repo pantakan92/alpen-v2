@@ -15,7 +15,7 @@ import { getState } from './store'
 import { seatFor } from './seat'
 import { latestFor } from './sbb'
 import { currentFix, freshFix, nearestPlace } from './geo'
-import { fxFor, currentBoard, isDaylight, layerWord, rate, swapAdvice, VIEW_PLACE, wmo } from './weather'
+import { fxFor, currentBoard, basisNow, isDaylight, layerWord, rate, swapAdvice, VIEW_PLACE, wmo } from './weather'
 import { FIT_TH as GO_TH, optionsFor, trust, verdict } from './skyplan'
 import { ratesOf } from './money'
 import { fold } from './field'
@@ -75,7 +75,7 @@ export function offlineAnswer(qRaw: string, now: number): string {
   }
   if (has(q, 'สลับ')) {
     const a = swapAdvice(currentBoard(), s.swap23)
-    return a ? `Gornergrat วันที่ 27 ได้ ${a.d27} คะแนน วันที่ 28 ได้ ${a.d28} คะแนน\n${a.sure ? `วันที่ ${a.d28 > a.d27 ? 28 : 27} มีโอกาสเห็น Matterhorn มากกว่า` : 'สองวันใกล้กัน ยังไม่คุ้มสลับ'}\nถ้าสลับ ต้องใช้ตั๋ว TER 27 ธ.ค. 09:21 และนัดแท็กซี่ใหม่ ดูรายละเอียดที่การ์ดสลับวันในหน้าทริป` : 'ยังไม่มีพยากรณ์พอจะเทียบ'
+    return a ? `Gornergrat วันที่ 27 ได้ ${a.d27} วันที่ 28 ได้ ${a.d28}\nColmar วันที่ 27 ได้ ${a.c27} วันที่ 28 ได้ ${a.c28}\nเฉลี่ยสองวัน ลำดับเดิม ${a.plain} ถ้าสลับ ${a.traded}\n${a.split ? 'แต่โมเดลพยากรณ์ยังขัดกัน รอดูคืนวันที่ 26 ก่อน' : a.better ? (s.swap23 ? 'กลับลำดับเดิมน่าจะดีกว่า' : 'สลับน่าจะดีกว่า') : 'ยังไม่คุ้มเปลี่ยน'}\nถ้าสลับ ต้องใช้ตั๋ว TER 27 ธ.ค. 09:21 และนัดแท็กซี่ใหม่ ดูรายละเอียดที่การ์ดสลับวันในหน้าทริป` : 'ยังไม่มีพยากรณ์พอจะเทียบ'
   }
   if (has(q, 'พระอาทิตย์', 'อาทิตย์ตก', 'แสงทอง', 'มืดกี่โมง', 'golden')) return `วันที่ ${target.n}: อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set} มืดราว ${target.sun.dark}\n${target.cameraTip}`
   if (has(q, 'กระเป๋า', 'ล็อกเกอร์', 'locker', 'bag')) {
@@ -218,8 +218,8 @@ function liveContext(now: number): string {
     }
   }
   const board = currentBoard()
-  lines.push(`Forecast (${board.source}, fetched ${new Date(board.at).toISOString().slice(0, 16)}Z; score 0-100, computed by this app from ${isDaylight(board) ? 'the hours 08-16 only' : 'whole-day values'}: open sky for mountains, no rain for towns; not a probability; dates more than 5 days ahead are only a trend): ${days().map((d) => { const f = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date); return f ? `day ${d.n} ${VIEW_PLACE[d.cid ?? d.n]} ${wmo(f.code).th} cloud ${f.cloud}% sun ${f.sun}h ${f.lo}..${f.hi}C score ${rate(VIEW_PLACE[d.cid ?? d.n], f).n}${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date) ? ` (${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date)!.th})` : ''}` : '' }).join('; ')}`)
-  lines.push(`Scores of every place we could go, per date (source Open-Meteo.com): ${days().map((d) => `${d.date}: ${optionsFor(board, d.date, s.swap23).map((o) => `${o.r.name} ${o.s.n} (${o.fit})`).join(', ')}`).join('; ')}. Fit: plan = that day's plan, swap = can be traded inside the app, easy/day/long = reachable from where we sleep, far = not realistic.`)
+  lines.push(`Forecast (${board.source}, fetched ${new Date(board.at).toISOString().slice(0, 16)}Z; score 0-100, computed by this app from ${isDaylight(board) ? basisNow() === 'stay' ? 'the hours we are at each place' : 'the hours 08-16 only' : 'whole-day values'}: open sky for mountains, no rain for towns; not a probability; dates more than 5 days ahead are only a trend): ${days().map((d) => { const f = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date); return f ? `day ${d.n} ${VIEW_PLACE[d.cid ?? d.n]} ${wmo(f.code).th} cloud ${f.cloud}% sun ${f.sun}h ${f.lo}..${f.hi}C score ${rate(VIEW_PLACE[d.cid ?? d.n], f).n}${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date) ? ` (${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date)!.th})` : ''}` : '' }).join('; ')}`)
+  lines.push(`Scores of every place we could go, per date (source Open-Meteo.com): ${days().map((d) => `${d.date}: ${optionsFor(board, d.date, s.swap23).map((o) => `${o.r.name} ${o.s.n} (${o.fit}${o.views ? `, models ${o.views.agree}` : ''})`).join(', ')}`).join('; ')}. Fit: plan = that day's plan, swap = can be traded inside the app, easy/day/long = reachable from where we sleep, far = not realistic. models same/near/split = whether MeteoSwiss, DWD, ECMWF and GFS agree; split means do not change tickets yet.`)
   lines.push(`Zermatt/Colmar days ${s.swap23 ? 'ARE swapped (Colmar 27 Dec, Zermatt 28 Dec)' : 'are in the original order (Zermatt 27 Dec, Colmar 28 Dec); swapping is possible but TER tickets and the taxi must be booked for the new date'}.`)
   lines.push(`Energy mode: ${s.settings.energy}.`)
   const f = currentFix()

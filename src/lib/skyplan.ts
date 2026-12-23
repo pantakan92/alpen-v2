@@ -1,24 +1,28 @@
 import { FRAME, MINUTES, REGIONS, type Region } from '../data/regions'
 import type { DayFx } from '../data/forecast'
+import { nowMs } from './clock'
 import { daysFor } from './days'
-import { fxFor, layerWord, MOVE, rate, swapAdvice, trend, type Board, type Rating, type Trend } from './weather'
+import { timing } from './daylight'
+import { stayHours, stayOf, type Stay } from './stay'
+import { zParts } from './time'
+import { basisNow, fxFor, layerWord, modelViews, MOVE, rate, swapAdvice, swapOpen, trend, type Board, type Rating, type Trend, type Views } from './weather'
 
 /**
  * "Where is the sky good on the 28th?": every place we could go, rated for one date, with what it takes to go there.
  */
 export type Fit = 'plan' | 'swap' | 'easy' | 'day' | 'long' | 'far'
 export const FIT_TH: Record<Fit, string> = { plan: 'แผนของวันนี้', swap: 'สลับวันได้ในแอป', easy: 'ไปกลับสบาย', day: 'ใช้ทั้งวัน', long: 'วันยาว นั่งรถเยอะ', far: 'ไกลเกินไปสำหรับวันนี้' }
-export interface Option { r: Region; f: DayFx; s: Rating; fit: Fit; out: number; /** its own plan day comes before this date */ been: boolean; ride: string; effect: string[]; /** where the cloud lies, in words */ sky: ReturnType<typeof layerWord>; trend: Trend | null }
+export interface Option { r: Region; f: DayFx; s: Rating; fit: Fit; out: number; /** its own plan day comes before this date */ been: boolean; ride: string; effect: string[]; /** where the cloud lies, in words */ sky: ReturnType<typeof layerWord>; trend: Trend | null; /** when we would be there */ stay: Stay | null; /** is that the good part of the day */ timing: string | null; views: Views | null }
 
 const PAIR: Record<string, string> = { '2026-12-27': '2026-12-28', '2026-12-28': '2026-12-27' }
 /** 110 → "1:50 ชม.", short enough to stay on one line */
 const span = (min: number) => { const m = Math.round(min / 5) * 5; return m < 60 ? `${m} นาที` : m % 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} ชม.` : `${m / 60} ชม.` }
 const dm = (date: string) => String(Number(date.slice(8)))
 
-export function fitOf(r: Region, date: string, swap: boolean): Fit {
+export function fitOf(r: Region, date: string, swap: boolean, today = zParts(nowMs()).date): Fit {
   const own = daysFor(swap).find((d) => d.cid === r.cid && r.cid != null)
   if (own?.date === date) return 'plan'
-  if (own && PAIR[date] === own.date && (r.cid === 2 || r.cid === 3)) return 'swap'
+  if (own && swapOpen(today) && PAIR[date] === own.date && (r.cid === 2 || r.cid === 3)) return 'swap'
   const fr = FRAME[date]
   const [a, b] = [MINUTES[fr.from][r.id], MINUTES[fr.to][r.id]]
   if (a == null || b == null || a + b > fr.max) return 'far'
@@ -44,7 +48,8 @@ export function optionsFor(b: Board, date: string, swap: boolean): Option[] {
       if (fr.note && fit !== 'far') effect.push(fr.note)
     }
     if (r.then && fit !== 'plan' && fit !== 'far') effect.push(r.then)
-    return [{ r, f, s: rate(r.fx, f), sky: layerWord(b, r.fx, date), trend: trend(b, r.fx, date), fit, out, been: fit !== 'swap' && !!own && own.date < date, ride: out === 0 ? 'อยู่ที่เดิม ไม่ต้องนั่งรถ' : out < 240 ? `จาก ${fr.from} ราว ${span(out)}` : `จาก ${fr.from} เกิน 4 ชม.`, effect }]
+    const stay = stayOf(r.id, date)
+    return [{ r, f, stay, views: modelViews(b, r.fx, date), timing: stay && basisNow() === 'stay' ? timing(b.hours?.[r.fx]?.[date], stay, stayHours(stay), r.kind === 'town') : null, s: rate(r.fx, f), sky: layerWord(b, r.fx, date), trend: trend(b, r.fx, date), fit, out, been: fit !== 'swap' && !!own && own.date < date, ride: out === 0 ? 'อยู่ที่เดิม ไม่ต้องนั่งรถ' : out < 240 ? `จาก ${fr.from} ราว ${span(out)}` : `จาก ${fr.from} เกิน 4 ชม.`, effect }]
   }).sort((x, y) => Number(x.fit === 'far') - Number(y.fit === 'far') || y.s.n - x.s.n || x.out - y.out)
 }
 
@@ -59,7 +64,7 @@ export function verdict(list: Option[], sw?: ReturnType<typeof swapAdvice>): { t
   if (!plan) return { tone: 'info', title: 'ยังไม่มีพยากรณ์ของวันนี้', text: '' }
   // the Zermatt and Colmar days can trade places: say so first when the mountain is clearly better on the other date
   const pair = list.find((o) => o.fit === 'swap')
-  if (pair && sw?.better) return { tone: 'warn', title: 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: `Gornergrat วันที่ 27 ได้ ${sw.d27} คะแนน วันที่ 28 ได้ ${sw.d28} คะแนน`, best: pair }
+  if (pair && sw?.better) return { tone: sw.split ? 'info' : 'warn', title: sw.split ? 'สลับวันที่ 27 กับ 28 อาจดีกว่า แต่โมเดลยังขัดกัน' : 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: `Gornergrat 27 ได้ ${sw.d27} · 28 ได้ ${sw.d28} · Colmar 27 ได้ ${sw.c27} · 28 ได้ ${sw.c28}${sw.split ? ' · รอดูคืนวันที่ 26 ก่อนเปลี่ยนตั๋ว' : ''}`, best: pair }
   const alt = view && view.s.tone !== 'stop' ? `ถ้าอยากเห็นวิวเขา ดีสุดคือ ${view.r.name} ${view.s.n} คะแนน` : 'ยอดเขาวันนี้ฟ้าปิดเกือบหมดอยู่แล้ว'
   if (plan.s.tone === 'go') return { tone: 'ok', title: `ไป ${plan.r.name} ตามแผนได้`, text: plan.r.kind === 'town' ? `${plan.s.th} เมฆไม่ค่อยมีผลเพราะเที่ยวในเมือง ${alt}` : `${plan.s.th} ${plan.s.n} คะแนน`, best: plan.r.kind === 'town' ? view : undefined }
   if (view && view.s.tone !== 'stop' && view.s.n - plan.s.n >= 15) return { tone: 'warn', title: `${view.r.name} ฟ้าดีกว่าแผนเดิม`, text: `${view.s.n} คะแนน เทียบกับ ${plan.r.name} ${plan.s.n} คะแนน · ${FIT_TH[view.fit]}`, best: view }
@@ -82,6 +87,30 @@ export function trust(date: string, today: string): string {
   return `อีก ${d} วัน เป็นแค่แนวโน้ม ยังไม่ควรเปลี่ยนตั๋วเพราะตัวเลขนี้`
 }
 
+/** How sure we can be: do the models agree, how far off is the date, and how much has the number been jumping. */
+export type Sure = 'high' | 'mid' | 'low'
+export const SURE_TH: Record<Sure, string> = { high: 'ความมั่นใจสูง', mid: 'ความมั่นใจปานกลาง', low: 'ความมั่นใจต่ำ' }
+export function sureness(views: Views | null, date: string, today: string, t: Trend | null): Sure | null {
+  if (!views) return null
+  const d = ahead(date, today)
+  let n = views.agree === 'same' ? 2 : views.agree === 'near' ? 1 : 0
+  if (d > FINE_DAYS) n = 0
+  else if (d > 2) n = Math.min(n, 1)
+  if (t && t.swing >= 25) n--
+  return n >= 2 ? 'high' : n === 1 ? 'mid' : 'low'
+}
+/** "ดีขึ้นต่อเนื่อง 3 รอบ" when the last rounds all moved the same way. */
+export function streak(h: { n: number }[]): string {
+  let k = 0, dir = 0
+  for (let i = h.length - 1; i > 0; i--) {
+    const by = Math.sign(h[i].n - h[i - 1].n)
+    if (!by || (dir && by !== dir)) break
+    dir = by
+    k++
+  }
+  return k >= 2 ? `${dir > 0 ? 'ดีขึ้น' : 'แย่ลง'}ต่อเนื่อง ${k} รอบ` : ''
+}
+
 /** How far each source looks ahead (open-meteo.com/en/docs and meteoswiss.admin.ch, read 22 Dec 2026). */
 export const RANGE: { who: string; days: number; what: string }[] = [
   { who: 'MeteoSwiss สวิส', days: 5, what: 'ละเอียดสุดสำหรับภูเขา' },
@@ -90,7 +119,7 @@ export const RANGE: { who: string; days: number; what: string }[] = [
   { who: 'GFS สหรัฐฯ', days: 16, what: 'ทั้งโลก หยาบกว่า' },
 ]
 
-const when = (at: number) => { const z = new Date(at + 7 * 3600000).toISOString(); return `${Number(z.slice(8, 10))} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(z.slice(5, 7)) - 1]} ${z.slice(11, 16)}` }
+export const when = (at: number) => { const z = new Date(at + 7 * 3600000).toISOString(); return `${Number(z.slice(8, 10))} ${['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][Number(z.slice(5, 7)) - 1]} ${z.slice(11, 16)}` }
 /** "ดีขึ้น 7 จากพยากรณ์ 22 ธ.ค. 22:58", Thai time like every other forecast stamp. */
 export function trendTh(t: Trend | null): string {
   if (!t) return ''

@@ -9,13 +9,14 @@ import { useDays } from '../lib/days'
 import { can } from '../lib/env'
 import { METEO, OPEN_METEO } from '../lib/links'
 import { go } from '../lib/router'
-import { bestPart, LIGHT, type Hour } from '../lib/daylight'
-import { FINE_DAYS, FIT_TH, fitOf, isTrend, optionsFor, RANGE, trendTh, trust, verdict, type Option } from '../lib/skyplan'
-import { useStore } from '../lib/store'
+import { bestPart, hourNo, LIGHT, type Hour } from '../lib/daylight'
+import { FINE_DAYS, FIT_TH, fitOf, isTrend, optionsFor, RANGE, streak, SURE_TH, sureness, trendTh, trust, verdict, when, type Option } from '../lib/skyplan'
+import { stayHours } from '../lib/stay'
+import { setSetting, useStore } from '../lib/store'
 import { zParts } from '../lib/time'
-import { fxFor, isDaylight, loadForecast, MOVE, rate, swapAdvice, trend, wmo, type Board } from '../lib/weather'
+import { AGREE_TH, fxFor, history, hourScore, isDaylight, loadForecast, MODELS, modelViews, MOVE, rate, scoreTone, swapAdvice, swapOpen, trend, wmo, type Basis, type Board, type Views } from '../lib/weather'
 import { cx, Ext, Fold, Note, Row, Sec, Seg, Sheet } from './ui'
-import { FAR_NOTE, fxStamp, Move, ScoreDot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
+import { FAR_NOTE, fxStamp, Move, ScoreDot, slot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
 const dayNo = (date: string) => String(Number(date.slice(8)))
 const DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
@@ -31,17 +32,22 @@ export default function SkySheet({ date: start }: { date?: string }) {
   const [date, setDate] = useState(start ?? (FX_DATES.includes(today) ? today : FX_DATES[0]))
   const [openId, setOpenId] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const basis = useStore((s) => s.settings.skyBy ?? 'stay')
   const reload = () => { setBusy(true); void loadForecast(true).then((b) => { setBusy(false); toast(b.error ?? 'พยากรณ์ล่าสุดแล้ว') }) }
   return (
     <Sheet title="ที่ไหนฟ้าดี" sub={fxStamp(board)} onClose={close} full>
       <div className="space-y-4 pt-1">
         <Seg<'day' | 'grid'> label="มุมมอง" value={mode} onChange={setMode} options={[{ v: 'day', label: 'เลือกวัน' }, { v: 'grid', label: 'ตารางทั้งทริป' }]} />
+        <div>
+          <p className="t-note mb-1.5 text-mute">คิดคะแนนจาก</p>
+          <Seg<Basis> label="คิดคะแนนจาก" value={basis} onChange={(v) => setSetting('skyBy', v)} options={[{ v: 'stay', label: 'เวลาที่เราอยู่จริง' }, { v: 'day', label: 'ทั้งวัน 08–16 น.' }]} />
+        </div>
         {mode === 'day'
           ? <DayPick board={board} date={date} setDate={(d) => { setDate(d); setOpenId(null) }} swap={swap} today={today} openId={openId} setOpenId={setOpenId} />
           : <Grid board={board} swap={swap} today={today} pick={(d, id) => { setDate(d); setOpenId(id); setMode('day') }} />}
         <Source board={board} />
         {can.net && <button className="btn w-full" disabled={busy} onClick={reload}><RefreshCw size={17} className={busy ? 'animate-spin' : ''} /> โหลดใหม่</button>}
-        <button className="btn w-full" onClick={() => open({ kind: 'swap' })}><ArrowLeftRight size={18} /> เทียบก่อนสลับ 27 กับ 28</button>
+        {swapOpen(today) && <button className="btn w-full" onClick={() => open({ kind: 'swap' })}><ArrowLeftRight size={18} /> เทียบก่อนสลับ 27 กับ 28</button>}
       </div>
     </Sheet>
   )
@@ -52,18 +58,20 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
   const v = verdict(list, swapAdvice(board, swap))
   const plan = list.find((o) => o.fit === 'plan')
   const part = plan && bestPart(board.hours?.[plan.r.fx]?.[date], plan.r.kind === 'town')
+  const sure = plan && sureness(plan.views, date, today, plan.trend)
   const near = list.filter((o) => o.fit !== 'far')
   const far = list.filter((o) => o.fit === 'far')
   const day = useDays().find((d) => d.date === date)!
   const plans = PLAN_B.filter((p) => p.applies.includes(day.cid ?? day.n))
-  const row = (o: Option) => <Place key={o.r.id} o={o} date={date} hours={board.hours?.[o.r.fx]?.[date]} on={openId === o.r.id} toggle={() => setOpenId(openId === o.r.id ? null : o.r.id)} />
+  const row = (o: Option) => <Place key={o.r.id} o={o} date={date} today={today} board={board} hours={board.hours?.[o.r.fx]?.[date]} on={openId === o.r.id} toggle={() => setOpenId(openId === o.r.id ? null : o.r.id)} />
   return (
     <>
       <div className="grid grid-cols-7 gap-1" role="group" aria-label="เลือกวันที่">
         {FX_DATES.map((d) => <button key={d} aria-pressed={d === date} onClick={() => setDate(d)} className={cx('flex min-h-14 flex-col items-center justify-center rounded-2xl px-0', isTrend(d, today) ? 'border-[1.5px] border-dashed border-mute/60' : 'border-0', d === date ? 'bg-brand text-white' : 'bg-surface')}><span className={cx('t-tiny', d !== date && 'text-mute')}>{dow(d)}</span><b className="num text-[1.0625rem]">{dayNo(d)}</b></button>)}
       </div>
-      <div aria-live="polite"><Note tone={v.tone} title={v.title}>{v.text}{v.text && <br />}{plan?.sky && <>{plan.sky.th}{part && ` · ${part.th}`}<br /></>}{!plan?.sky && part && <>{part.th}<br /></>}{plan?.trend && <>{trendTh(plan.trend)}<br /></>}<span className="text-mute">{trust(date, today)}</span></Note></div>
-      {!isDaylight(board) && <p className="t-note text-mute">ชุดนี้คิดจากค่าทั้งวันทั้งคืน กดโหลดใหม่ตอนมีเน็ต แล้วคะแนนจะคิดเฉพาะ 08:00–16:00 และแยกชั้นเมฆให้</p>}
+      <div aria-live="polite"><Note tone={v.tone} title={v.title}>{v.text}{v.text && <br />}{plan?.sky && <>{plan.stay?.plan && basisLabel(plan, date)}{plan.sky.th}{` · ${plan.timing ?? part?.th ?? ''}`.replace(/ · $/, '')}<br /></>}{!plan?.sky && plan && (plan.timing ?? part?.th) && <>{basisLabel(plan, date)}{plan.timing ?? part?.th}<br /></>}{plan?.trend && <>{trendTh(plan.trend)}<br /></>}{plan?.views && <>{AGREE_TH[plan.views.agree]}{sure && ` · ${SURE_TH[sure]}`}<br /></>}<span className="text-mute">{trust(date, today)}</span></Note></div>
+      {!!board.missing && <p className="t-note text-mute">รอบนี้โหลดมาไม่ครบ {board.missing} ช่อง ช่องที่ขาดใช้พยากรณ์ชุดก่อน</p>}
+      {!isDaylight(board) && <p className="t-note text-mute">ชุดนี้คิดจากค่าทั้งวันทั้งคืน กดโหลดใหม่ตอนมีเน็ต แล้วคะแนนจะคิดเฉพาะเวลากลางวันและแยกชั้นเมฆให้</p>}
       <Sec title="วิวภูเขา" note={`เรียงจากฟ้าดีสุด ออกจาก ${FRAME[date].from}`} className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'view').map(row)}</div></Sec>
       <Sec title="เดินเมือง" note="เมฆมากก็ไปได้ ดูที่ฝนเป็นหลัก" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'town').map(row)}</div></Sec>
       {plans.length > 0 && list.find((o) => o.fit === 'plan')?.s.tone !== 'go' && <Sec title="แผนสำรองที่จัดไว้แล้ว" className="!mt-5"><div className="card rows">{plans.map((p) => <Row key={p.id} title={p.title} sub={p.when} onClick={() => leave(`planb/${p.id}`)} />)}</div></Sec>}
@@ -72,12 +80,19 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
   )
 }
 
-function Place({ o, date, hours, on, toggle }: { o: Option; date: string; hours?: Hour[]; on: boolean; toggle: () => void }) {
+/** "10:53–13:15 " when the score is for our own time slot. */
+const basisLabel = (o: Option, date: string) => { const t = slot(o.r.fx, date); return t === '08:00–16:00' ? '' : `${t} ` }
+
+function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: string; today: string; board: Board; hours?: Hour[]; on: boolean; toggle: () => void }) {
   const { r, f, s, fit } = o
   const town = r.kind === 'town'
   const best = bestPart(hours, town)
   const d = f.day
   const from = FRAME[date].stop
+  const sure = sureness(o.views, date, today, o.trend)
+  const past = on ? history(board, r.fx, date) : []
+  const mine = o.stay && slot(r.fx, date) !== '08:00–16:00' ? stayHours(o.stay) : null
+  const gust = Math.max(0, ...(hours ?? []).filter((x) => hourNo(x) >= 8 && hourNo(x) < 17).map((x) => x.gust ?? 0))
   return (
     <div>
       <button className="flex w-full items-center gap-3 border-0 bg-transparent px-4 py-3 text-left" aria-expanded={on} onClick={toggle}>
@@ -85,6 +100,7 @@ function Place({ o, date, hours, on, toggle }: { o: Option; date: string; hours?
         <span className="min-w-0 flex-1">
           <span className="t-item block">{r.name}</span>
           <span className="t-note block text-mute">{o.sky?.th ?? s.th} · {fit === 'plan' ? <b className="text-link">{FIT_TH.plan}</b> : fit === 'swap' ? <b className="text-link">{FIT_TH.swap}</b> : o.ride}</span>
+          {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split}</span>}
         </span>
         <span className="flex shrink-0 flex-col items-center"><SkyIcon code={f.code} size={20} className="text-link" /><span className="num t-tiny text-mute">{f.hi}°</span></span>
         <ChevronDown size={18} className={cx('shrink-0 text-mute transition-transform', on && 'rotate-180')} />
@@ -92,10 +108,16 @@ function Place({ o, date, hours, on, toggle }: { o: Option; date: string; hours?
       {on && (
         <div className="rise space-y-3 px-4 pb-4">
           <p className="t-note"><b>{s.th}{o.sky && s.th !== o.sky.th ? ` · ${o.sky.th}` : ''}</b>{o.sky && <span className="block">{o.sky.more}</span>}{o.trend && <span className="block text-mute">{trendTh(o.trend)}</span>}</p>
-          <p className="num t-note">{d ? '08:00–16:00 ' : 'ทั้งวันทั้งคืน '}{wmo(f.code).th} · แดด {f.sun} ชม. · เมฆ {f.cloud}% · โอกาสฝนหรือหิมะ {f.rain}% · ลม {f.wind} กม./ชม.{f.snow ? ` · หิมะใหม่ ${f.snow} ซม.` : ''} · {f.lo}° ถึง {f.hi}°</p>
+          <p className="num t-note">{d ? `${slot(r.fx, date)} ` : 'ทั้งวันทั้งคืน '}{wmo(f.code).th} · แดด {f.sun} ชม. · เมฆ {f.cloud}% · โอกาสฝนหรือหิมะ {f.rain}% · ลม {f.wind} กม./ชม.{f.snow ? ` · หิมะใหม่ ${f.snow} ซม.` : ''} · {f.lo}° ถึง {f.hi}°</p>
           {d?.at != null && d.up != null && <Layers at={d.at} up={d.up} high={d.high} />}
-          {hours && hours.length > 5 && <Hours h={hours} town={town} />}
-          {best && <p className="t-note"><b>{best.th}</b> <span className="text-mute">{town ? 'แท่งสูงคือโอกาสแห้ง' : 'แท่งสูงคือวิวน่าจะเปิด'}</span></p>}
+          {hours && hours.length > 5 && <Hours h={hours} town={town} mine={mine} />}
+          {best && <p className="t-note"><b>{o.timing ?? best.th}</b> <span className="text-mute">{town ? 'แท่งสูงคือโอกาสแห้ง' : 'แท่งสูงคือวิวน่าจะเปิด'}{mine && ` เส้นใต้คือเวลาที่เราอยู่ ${o.stay!.from}–${o.stay!.to}${o.stay!.plan ? '' : ' (ถ้าออกจากที่พัก 07:30)'}`}</span></p>}
+          {gust >= 50 && <p className="t-note font-semibold text-warn">ลมกระโชกถึง {gust} กม./ชม. เช็กก่อนว่ากระเช้าหรือรถไฟเขาเปิด</p>}
+          <div className="divide-y divide-line rounded-2xl bg-surface-2">
+            {o.views && <Fold title={AGREE_TH[o.views.agree]} sub={`เทียบพยากรณ์ 4 เจ้า${sure ? ` · ${SURE_TH[sure]}` : ''}`}><Models v={o.views} town={town} /></Fold>}
+            {hours && hours.some((x) => x.feel != null) && <Fold title="ดูรายชั่วโมง" sub="วิว ลมกระโชก และอุณหภูมิที่รู้สึกจริง"><Table h={hours} fx={r.fx} town={town} mine={mine} /></Fold>}
+            {d && <Fold title="คะแนนเปลี่ยนไปแค่ไหน" sub={streak(past) || (past.length > 1 ? `เก็บไว้ ${past.length} รอบ` : 'เริ่มเก็บรอบแรกแล้ว')}><Past h={past} /></Fold>}
+          </div>
           <ul className="t-note space-y-1.5">
             {fit !== 'plan' && <li className="flex gap-2"><TrainFront size={17} className="mt-0.5 shrink-0 text-link" />{o.ride}{fit !== 'swap' && o.out > 0 ? ` · ${FIT_TH[fit]}` : ''}</li>}
             {o.effect.map((e) => <li key={e} className="flex gap-2"><span className="mx-1.5 mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-link" />{e}</li>)}
@@ -127,13 +149,62 @@ function Layers({ at, up, high }: { at: number; up: number; high?: number }) {
   )
 }
 
-/** The hours the score is made of: tall is an open view (or a dry hour in a town), short is closed. */
-function Hours({ h, town }: { h: Hour[]; town: boolean }) {
-  const list = h.filter((x) => { const n = Number(x.t.slice(0, 2)); return n >= LIGHT.from && n < LIGHT.to })
+/** The hours the score is made of: tall is an open view (or a dry hour in a town), short is closed. Our own hours are underlined. */
+function Hours({ h, town, mine }: { h: Hour[]; town: boolean; mine: number[] | null }) {
+  const [a, b] = [Math.min(LIGHT.from, ...(mine ?? [])), Math.max(LIGHT.to - 1, ...(mine ?? []))]
+  const list = h.filter((x) => hourNo(x) >= a && hourNo(x) <= b)
   const v = (x: Hour) => Math.round((town ? x.pop : x.shut) ?? x.cloud)
   return (
     <div className="grid grid-flow-col gap-1" style={{ gridAutoColumns: '1fr' }} role="img" aria-label={`${town ? 'โอกาสฝน' : 'วิวถูกบัง'}รายชั่วโมง ${list.map((x) => `${x.t} ${v(x)}%`).join(' ')}`}>
-      {list.map((x) => <span key={x.t} className="flex flex-col items-center gap-1"><span className="flex h-12 w-full items-end overflow-hidden rounded-lg bg-surface-2"><span className={cx('block w-full', v(x) > 75 ? 'bg-mute/45' : v(x) > 45 ? 'bg-link/45' : 'bg-link')} style={{ height: `${Math.max(8, 100 - v(x))}%` }} /></span><span className="num t-tiny text-mute">{Number(x.t.slice(0, 2))}</span></span>)}
+      {list.map((x) => <span key={x.t} className="flex min-w-0 flex-col items-center gap-1"><span className="flex h-12 w-full items-end overflow-hidden rounded-lg bg-surface-2"><span className={cx('block w-full', v(x) > 75 ? 'bg-mute/45' : v(x) > 45 ? 'bg-link/45' : 'bg-link')} style={{ height: `${Math.max(8, 100 - v(x))}%` }} /></span>{mine && <span className={cx('h-1 w-full rounded-full', mine.includes(hourNo(x)) && 'bg-glow')} />}<span className={cx('num t-tiny', mine?.includes(hourNo(x)) ? 'font-semibold' : 'text-mute')}>{hourNo(x)}</span></span>)}
+    </div>
+  )
+}
+
+/** The same place and hours as four weather services see it. */
+function Models({ v, town }: { v: Views; town: boolean }) {
+  return (
+    <div className="space-y-2">
+      <dl className="rows">{MODELS.map((m) => { const n = v.list.find((x) => x.id === m.id)!.n; return <div key={m.id} className="flex items-center gap-3 py-2"><dt className="min-w-0 flex-1"><b className="t-note block">{m.name}</b><span className="t-tiny block text-mute">{m.org}</span></dt><dd>{n == null ? <span className="t-note text-mute">ไกลเกินระยะ</span> : <ScoreDot n={n} th={`${m.org} ${n} คะแนน`} />}</dd></div> })}</dl>
+      <p className="t-note text-mute">{v.agree === 'split' ? 'บางเจ้าว่าดี บางเจ้าว่าปิด อย่าเพิ่งเปลี่ยนตั๋วหรือจ่ายเงินที่คืนไม่ได้' : v.agree === 'near' ? 'ทิศทางใกล้กัน แต่ยังไม่ชัด ดูอีกครั้งคืนก่อนไป' : 'ทุกเจ้าไปทางเดียวกัน เชื่อได้มากขึ้น'}</p>
+      <p className="t-tiny text-mute">{town ? 'คิดจากจำนวนชั่วโมงที่ฝนหรือหิมะตก' : 'คิดจากเมฆต่ำ กลาง สูง เพราะข้อมูลสวิสยังไม่แยกตามความสูง'} จึงไม่เท่าคะแนนหลัก สวิสกับเยอรมนีใช้แบบจำลองตระกูลเดียวกัน</p>
+    </div>
+  )
+}
+
+/** Hour by hour: how open the view is, the gusts, and what it feels like on the skin. */
+function Table({ h, fx, town, mine }: { h: Hour[]; fx: string; town: boolean; mine: number[] | null }) {
+  const list = h.filter((x) => hourNo(x) >= 8 && hourNo(x) <= (town ? 19 : 17))
+  const col = 'grid grid-cols-[2.75rem_1.5rem_2.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-2'
+  return (
+    <div role="table" aria-label="พยากรณ์รายชั่วโมง">
+      <div role="row" className={cx(col, 't-tiny px-2 pb-1 text-mute')}><span role="columnheader">เวลา</span><span role="columnheader" aria-label="อากาศ" /><span role="columnheader">{town ? 'เดิน' : 'วิว'}</span><span role="columnheader" className="text-right">ลมกระโชก</span><span role="columnheader" className="text-right">รู้สึก</span></div>
+      {list.map((x) => { const n = hourScore(fx, x); return (
+        <div key={x.t} role="row" className={cx(col, 'num t-note min-h-9 rounded-lg px-2', mine?.includes(hourNo(x)) && 'bg-surface font-semibold')}>
+          <span role="cell">{x.t}</span><span role="cell"><SkyIcon code={x.code} size={18} className="text-link" /></span>
+          <span role="cell" className={cx('rounded-md text-center font-bold', TONE_BG[scoreTone(n)])}>{n}</span>
+          <span role="cell" className={cx('text-right', (x.gust ?? 0) >= 50 && 'font-semibold text-warn')}>{x.gust ?? '–'}</span><span role="cell" className="text-right">{x.feel ?? x.temp}°</span>
+        </div>) })}
+      <p className="t-tiny mt-2 text-mute">ลมกระโชกเป็น กม./ชม.{mine ? ' แถวตัวหนาคือเวลาที่เราอยู่' : ''}</p>
+    </div>
+  )
+}
+
+/** Every forecast round we kept, as a line. */
+function Past({ h }: { h: { at: number; n: number }[] }) {
+  if (h.length < 2) return <p className="t-note text-mute">แอปเก็บคะแนนทุกครั้งที่โหลดห่างกันอย่างน้อย 3 ชั่วโมง กราฟจะขึ้นเมื่อมีสองรอบ</p>
+  const list = h.slice(-12)
+  const x = (i: number) => 14 + (i / (list.length - 1)) * 292
+  const y = (n: number) => 78 - n * 0.62
+  return (
+    <div>
+      <svg viewBox="0 0 320 88" className="w-full" role="img" aria-label={`คะแนนแต่ละรอบ ${list.map((p) => `${when(p.at)} ${p.n}`).join(', ')}`}>
+        {[65, 40].map((n) => <line key={n} x1="0" x2="320" y1={y(n)} y2={y(n)} stroke="var(--line)" strokeDasharray="4 5" />)}
+        <polyline points={list.map((p, i) => `${x(i)},${y(p.n)}`).join(' ')} fill="none" stroke="var(--link)" strokeWidth="2.5" strokeLinejoin="round" />
+        {list.map((p, i) => <circle key={p.at} cx={x(i)} cy={y(p.n)} r={i === list.length - 1 ? 5 : 3.5} fill={i === list.length - 1 ? 'var(--glow)' : 'var(--link)'} />)}
+      </svg>
+      <div className="num t-tiny flex justify-between gap-3 text-mute"><span>{when(list[0].at)}<b className="block text-ink">{list[0].n}</b></span><span className="text-right">{when(list[list.length - 1].at)}<b className="block text-ink">{list[list.length - 1].n}</b></span></div>
+      <p className="t-tiny mt-1 text-mute">เหนือเส้นประบนคือน่าไป ใต้เส้นล่างคือไม่น่าไป เวลาไทย</p>
     </div>
   )
 }
@@ -144,6 +215,7 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
   /** a dashed rule down the table where the fine forecast ends */
   const edge = (i: number) => i === cut && i > 0 && 'relative before:absolute before:-inset-y-0.5 before:-left-[3px] before:border-l-2 before:border-dashed before:border-mute/70 before:content-[""]'
   let moved = false
+  let torn = false
   return (
     <div>
       {(['view', 'town'] as const).map((k) => (
@@ -167,7 +239,9 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
                   const t = trend(board, r.fx, d)
                   const mv = t && Math.abs(t.by) >= MOVE
                   if (mv) moved = true
-                  return <span key={d} className={cx('block', edge(i))}><button onClick={() => pick(d, r.id)} aria-label={`${r.name} วันที่ ${dayNo(d)} ${s.th} ${s.n} คะแนน${mv ? ` ${t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} ${Math.abs(t.by)}` : ''} ${FIT_TH[fit]}${isTrend(d, today) ? ' เป็นแค่แนวโน้ม' : ''}`} className={cx('num flex h-11 w-full flex-col items-center justify-center rounded-xl border-0 p-0 text-[0.875rem] font-bold leading-none', TONE_BG[s.tone], fit === 'plan' && 'ring-[2.5px] ring-ink', fit === 'far' && 'opacity-45')}>{s.n}<Move t={t} size={12} /></button></span>
+                  const split = modelViews(board, r.fx, d)?.agree === 'split'
+                  if (split) torn = true
+                  return <span key={d} className={cx('block', edge(i))}><button onClick={() => pick(d, r.id)} aria-label={`${r.name} วันที่ ${dayNo(d)} ${s.th} ${s.n} คะแนน${mv ? ` ${t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} ${Math.abs(t.by)}` : ''} ${FIT_TH[fit]}${split ? ' โมเดลขัดกัน' : ''}${isTrend(d, today) ? ' เป็นแค่แนวโน้ม' : ''}`} className={cx('num relative flex h-11 w-full flex-col items-center justify-center rounded-xl border-0 p-0 text-[0.875rem] font-bold leading-none', TONE_BG[s.tone], fit === 'plan' && 'ring-[2.5px] ring-ink', fit === 'far' && 'opacity-45')}>{s.n}<Move t={t} size={12} />{split && <span className="absolute right-[3px] top-[3px] h-[7px] w-[7px] rounded-full border-2 border-current" />}</button></span>
                 })}
               </div>
             ))}
@@ -176,6 +250,7 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
       ))}
       <p className="t-note text-mute">กรอบเข้มคือแผนของเรา สีจางคือไกลเกินไปจากที่พักคืนนั้น แตะช่องไหนก็ได้เพื่อดูวิธีไป</p>
       {cut >= 0 && <p className="t-note mt-1.5 text-mute">หลังเส้นประ{cut > 0 ? '' : ' (ทุกวัน)'} {FAR_NOTE} ยังไม่ควรเปลี่ยนตั๋วเพราะตัวเลขนี้</p>}
+      {torn && <p className="t-note mt-1.5 text-mute">วงเล็กมุมขวาบนคือโมเดลขัดกัน แตะเพื่อดูว่าแต่ละเจ้าว่ายังไง</p>}
       <p className="t-note mt-1.5 text-mute">{moved ? 'ลูกศรคือคะแนนขึ้นหรือลงจากพยากรณ์ครั้งก่อน' : 'ถ้าคะแนนขึ้นหรือลงจากพยากรณ์ครั้งก่อน จะมีลูกศรใต้ตัวเลข'}</p>
     </div>
   )
@@ -194,7 +269,8 @@ export function Source({ board }: { board: Board }) {
         <div className="t-note space-y-2">
           <p>Open-Meteo เป็นเว็บรวมพยากรณ์จากกรมอุตุฯ หลายประเทศ รวมทั้ง MeteoSwiss ของสวิสและ DWD ของเยอรมนี แล้วเลือกตัวที่ละเอียดสุดให้แต่ละจุด</p>
           <p>คะแนน 0–100 แอปนี้คิดเอง ไม่ใช่ตัวเลขของกรมอุตุฯ และไม่ใช่เปอร์เซ็นต์โอกาส ตั้งแต่ 65 ขึ้นไปคือน่าไป ต่ำกว่า 40 คือไม่น่าไป</p>
-          <p>คิดเฉพาะ 08:00–16:00 ที่มีแสง ยอดเขาดูเมฆที่ระดับจุดยืนและระดับยอดเขาเป็นหลัก ตามด้วยแดด หิมะที่กำลังตก และลม ส่วนในเมืองดูโอกาสฝน หิมะ ลม และความหนาว</p>
+          <p>เลือกได้ว่าจะคิดจากเวลาที่เราอยู่จริงตามแผน หรือทั้งวัน 08:00–16:00 ที่ที่ไม่อยู่ในแผนวันนั้น คิดจากเวลาที่ไปถึงได้ถ้าออกจากที่พัก 07:30 จนถึง 16:00</p>
+          <p>ยอดเขาดูเมฆที่ระดับจุดยืนและระดับยอดเขาเป็นหลัก ตามด้วยแดด หิมะที่กำลังตก และลม ส่วนในเมืองดูโอกาสฝน หิมะ ลม และความหนาว</p>
           <p>เมฆแต่ละระดับเป็นค่าประมาณจากความชื้น ใช้บอกความเสี่ยงได้ แต่บอกไม่ได้แน่ว่าตอนนี้บนยอดขาวหรือใส</p>
           <p>หมอกและเมฆบนยอดเขาเปลี่ยนได้ในไม่กี่นาที ก่อนจ่ายค่าขึ้นเขาให้ดูกล้องสด</p>
         </div>

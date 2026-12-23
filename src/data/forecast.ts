@@ -2,11 +2,11 @@
 export interface DayFx {
   hi: number; lo: number; code: number; rain: number; wind: number; snow: number; sun: number; cloud: number
   /**
-   * Present when everything except hi and lo was worked out from the hours 08–16 only. Percentages of cloud:
+   * Present when everything except hi and lo was worked out from daylight hours only (08–16, or the hours we are there). Percentages of cloud:
    * `shut` how blocked the view is, `at` where we stand, `up` at the peaks, `low`/`high` the cloud layers;
-   * `wet` and `fog` count hours, `lit` is the share of possible sunshine (0–1).
+   * `wet` and `fog` count hours out of `n`, `lit` is the share of possible sunshine (0–1).
    */
-  day?: { shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number }
+  day?: { n?: number; shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number }
 }
 
 export const FX_SAVED_AT = Date.UTC(2026, 11, 22, 11, 17)

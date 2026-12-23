@@ -22,6 +22,7 @@ import Postcards from '../components/Postcards'
 import Relief from '../components/Relief'
 import Scene from '../components/Scene'
 import SpotFacts from '../components/SpotFacts'
+import SkyBrief from '../components/SkyBrief'
 import StoryCard from '../components/StoryCard'
 import { BriefCard, FirstTime, WindowGuide } from '../components/RideGuide'
 import { fxFor, VIEW_PLACE, rate, wmo } from '../lib/weather'
@@ -81,6 +82,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
           {aboard && !aboard.planB && <BriefCard id={aboard.id} />}
           {aboard && <RideMap day={day} ev={aboard} now={now} />}
           {sum && !pb && <Replanned day={day} sum={sum} />}
+          {fmtClock(now) < '12:00' && fmtClock(now) >= '04:00' && !missed && <SkyBrief day={day} head="สรุปเช้านี้" />}
           {!v.finished && <Quick day={day} v={v} now={now} />}
         </div>
 
@@ -104,6 +106,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
 
         {(evening || v.finished) && <NightList date={day.date} />}
         {evening && day.n < 7 && <Tomorrow day={dayN(day.n + 1)} />}
+        {evening && day.n < 7 && <SkyBrief day={dayN(day.n + 1)} head="ฟ้าพรุ่งนี้" className="mt-3" />}
         {evening && day.n === 1 && <div className="mt-4"><SwapHint /></div>}
         <Care day={day} />
       </div>

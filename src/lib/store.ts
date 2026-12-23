@@ -80,6 +80,8 @@ export interface State {
     aiLocationConsent?: boolean
     /** simplified screen for the mother's phone */
     mom?: boolean
+    /** judge a place by the hours we are there ('stay') or by all daylight ('day') */
+    skyBy?: 'stay' | 'day'
     /** gentle chime with in-app alerts */
     chime?: boolean
   }

@@ -187,6 +187,7 @@ try {
     const K = await load('lib/skyplan'), W = await load('lib/weather'), R = await load('data/regions'), F = await load('data/forecast')
     const { walkById } = await load('data/index'), Q = await load('lib/ask'), { WEBCAMS } = await load('data/places')
     const board = { source: 'bundled', at: 0, fx: F.FX_SAVED }
+    Date.now = () => Date.parse('2026-12-23T03:00:00Z') // the advice depends on today's date
     t('every place can be rated on every date, in both orders of the plan', () => {
       for (const r of R.REGIONS) { assert.ok(F.FX_PLACES[r.fx], r.id); if (r.cam) assert.ok(WEBCAMS.some((c) => c.id === r.cam), r.cam); assert.ok(walkById(r.walk), r.walk) }
       for (const swap of [false, true]) for (const d of daysFor(swap)) {
@@ -256,7 +257,7 @@ try {
       assert.equal(L.skyWord('Mürren', day('Mürren', { ...none, cloud_cover_low: 90, cloud_cover: 90 })), 'low'); assert.ok(W.viewScore(day('Gornergrat', { ...none, cloud_cover_low: 90, cloud_cover: 90 })) > 85)
       const r = raw(); delete r.sunshine_duration; for (const k of Object.keys(r)) if (/low|mid|high|hPa|snowfall/.test(k)) delete r[k]
       const got = W.readForecast([{ daily: { time: [DATE], temperature_2m_max: [1], temperature_2m_min: [-4], sunshine_duration: [27000] }, hourly: r }], ['Bern'])
-      assert.equal(got.fx.Bern[DATE].sun, 7.5); assert.equal(W.isDaylight({ fx: got.fx }), true); assert.ok(!/NaN|null/.test(JSON.stringify(got)))
+      assert.ok(got.fx.Bern[DATE].sun >= 6.8, 'the total of the day is spread over the hours with sun'); assert.equal(W.isDaylight({ fx: got.fx }), true); assert.ok(!/NaN|null/.test(JSON.stringify(got)))
       const cut = raw(); cut.cloud_cover[12] = null; assert.equal(L.daylight('Bern', cut, DATE), null); assert.equal(L.daylight('Bern', raw(), '2027-01-05'), null)
     })
     t('the best part of the day is named', () => {
@@ -267,11 +268,11 @@ try {
     })
     t('arrows compare with a forecast at least three hours older, scored the same way', () => {
       const H = 3600000, b = (at, o) => ({ source: 'live', at, fx: { 'Mürren': { [DATE]: day('Mürren', o) } } }), snap = (at, n) => ({ at, n: { 'Mürren': { [DATE]: n } } })
-      assert.equal(W.trend(b(10 * H), 'Mürren', DATE, []), null); assert.equal(W.trend(b(10 * H), 'Mürren', DATE, [snap(8 * H, 50)]), null, 'too recent')
-      assert.deepEqual(W.trend(b(10 * H), 'Mürren', DATE, [snap(1 * H, 60), snap(5 * H, 90), snap(9 * H, 10)]), { by: 10, since: 5 * H, swing: 40 })
-      assert.equal(W.trend(board, 'Mürren', DATE, [snap(-9 * H, 50)]), null, 'whole-day numbers are not comparable')
+      assert.equal(W.trend(b(10 * H), 'Mürren', DATE, [], 'day'), null); assert.equal(W.trend(b(10 * H), 'Mürren', DATE, [snap(8 * H, 50)], 'day'), null, 'too recent')
+      assert.deepEqual(W.trend(b(10 * H), 'Mürren', DATE, [snap(1 * H, 60), snap(5 * H, 90), snap(9 * H, 10)], 'day'), { by: 10, since: 5 * H, swing: 40 })
+      assert.equal(W.trend(board, 'Mürren', DATE, [snap(-9 * H, 50)], 'day'), null, 'whole-day numbers are not comparable')
       assert.match(K.trendTh({ by: 10, since: Date.UTC(2026, 11, 22, 15, 58), swing: 40 }), /ดีขึ้น 10 จากพยากรณ์ 22 ธ\.ค\. 22:58.*แกว่ง/); assert.match(K.trendTh({ by: -2, since: 0, swing: 2 }), /ใกล้เคียง/); assert.equal(K.trendTh(null), '')
-      let log = []; for (let h = 0; h < 90; h++) log = W.addSnap(log, snap(h * H, h)); assert.equal(log.length, 16); assert.ok(log.every((x, i) => !i || x.at - log[i - 1].at >= 3 * H))
+      let log = []; for (let h = 0; h < 150; h++) log = W.addSnap(log, snap(h * H, h)); assert.equal(log.length, 40); assert.ok(log.every((x, i) => !i || x.at - log[i - 1].at >= 3 * H))
     })
     t('the line between planning and trend sits after five days', () => {
       const from = (today) => F.FX_DATES.find((d) => K.isTrend(d, today)); assert.equal(from('2026-12-22'), '2026-12-28'); assert.equal(from('2026-12-25'), '2026-12-31'); assert.equal(from('2026-12-27'), undefined)
@@ -281,6 +282,78 @@ try {
       const f = (p, d) => F.FX_SAVED[p][d]
       assert.ok(W.viewScore(f('Gornergrat', '2026-12-31')) >= 60, 'white but sunny'); assert.notEqual(f('Kleine Scheidegg', '2027-01-01').code, 45); assert.equal(W.scoreTone(W.viewScore(f('Mürren', '2026-12-31'))), 'stop')
       for (const p of Object.keys(F.FX_SAVED)) for (const d of F.FX_DATES) { const x = f(p, d); if (L.LAYERS[p] && W.scoreTone(W.viewScore(x)) === 'go') assert.ok(x.code < 45, `${p} ${d} code ${x.code} beside a good score`) }
+    })
+    const S = await load('lib/stay'), Store = await load('lib/store'), B = await load('lib/skybrief')
+    /** a board from raw hours: everything clear except what is given per place and date */
+    const boardOf = (over = {}, at = 0) => {
+      const dates = F.FX_DATES, fx = {}, hours = {}
+      for (const p of Object.keys(F.FX_PLACES)) { fx[p] = {}; hours[p] = {}; for (const d of dates) { const r = raw({ apparent_temperature: -6, wind_gusts_10m: 20, ...over[`${p}|${d}`] }); const x = L.daylight(p, r, DATE); fx[p][d] = { hi: 2, lo: -5, ...x.fx }; hours[p][d] = x.hours } }
+      return { source: 'live', at, fx, hours }
+    }
+    t('our own hours come from the plan, or from the earliest arrival', () => {
+      const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
+      is('gornergrat', '2026-12-27', '10:53', '13:15', true); is('gornergrat', '2026-12-28', '10:53', '13:15', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
+      is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-31', '10:10', '13:00', true); is('rigi', '2027-01-01', '10:34', '11:35', true); is('gruyeres', '2026-12-26', '13:20', '15:50', true)
+      is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '12:25', '16:00', false)
+      assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
+      for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, false) === 'plan') assert.equal(x.plan, true, r.id + d) }
+    })
+    t('the two ways of scoring differ exactly when the good hours are not ours', () => {
+      const shut = (from, to) => ({ cloud_cover_700hPa: (h) => (h >= from && h < to ? 95 : 0), cloud_cover_600hPa: (h) => (h >= from && h < to ? 95 : 0), sunshine_duration: (h) => (h > from && h <= to ? 0 : h >= 9 && h <= 16 ? 3600 : 0) })
+      const b = boardOf({ [`Gornergrat|2026-12-27`]: shut(13, 21), [`Gornergrat|2026-12-28`]: shut(11, 13) })
+      const n = (d, basis) => W.rate('Gornergrat', W.fxFor(b, 'Gornergrat', d, basis)).n
+      assert.ok(n('2026-12-27', 'stay') > 95); assert.ok(n('2026-12-27', 'day') < 75, 'afternoon cloud after we have left')
+      assert.ok(n('2026-12-28', 'stay') < 20); assert.ok(n('2026-12-28', 'day') > 65, 'cloud just while we are there')
+      const o = K.optionsFor(b, '2026-12-28', true).find((x) => x.r.id === 'gornergrat'); assert.match(o.timing, /ช่วงดีสุด/); assert.equal(o.sky.id, 'in')
+      assert.match(K.optionsFor(b, '2026-12-27', false).find((x) => x.r.id === 'gornergrat').timing, /ดีแล้ว/)
+      Store.setSetting('skyBy', 'day'); assert.equal(W.basisNow(), 'day'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 8); assert.equal(K.optionsFor(b, '2026-12-28', true)[0].timing, null)
+      Store.setSetting('skyBy', 'stay'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 2)
+      assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][5]) < 40); assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][3]) > 90)
+    })
+    t('models are read alike and compared in words', () => {
+      const rows = (o) => W.readModel([{ hourly: { ...raw(o), precipitation: raw(o).snowfall } }], ['Gornergrat'])
+      const one = { hourly: raw({ cloud_cover_mid: 100, cloud_cover_low: 100, sunshine_duration: 0 }) }; delete one.hourly.temperature_2m; delete one.hourly.cloud_cover; delete one.hourly.precipitation_probability
+      const bad = W.readModel([one], ['Gornergrat']).Gornergrat[DATE], good = rows({}).Gornergrat[DATE]; assert.ok(bad.stay < 20 && bad.day < 20); assert.ok(good.stay > 90)
+      const lowOnly = rows({ cloud_cover_low: 100 }).Gornergrat[DATE]; assert.ok(lowOnly.stay > 90, 'low cloud is below a 3,000 m viewpoint')
+      const wet = W.readModel([{ hourly: { ...raw(), precipitation: Array.from({ length: 24 }, () => 0.5) } }], ['Colmar']).Colmar[DATE], dry = W.readModel([{ hourly: raw() }], ['Colmar']).Colmar[DATE]; assert.ok(wet.stay < 40 && dry.stay > 90)
+      assert.deepEqual(rows({}).Gornergrat['2027-01-01'], undefined, 'past the reach of a model there is no number')
+      const views = (...n) => W.modelViews({ ...board, models: { at: 0, by: Object.fromEntries(W.MODELS.map((m, i) => [m.id, n[i] == null ? {} : { Gornergrat: { [DATE]: { stay: n[i] } } }])) } }, 'Gornergrat', DATE, 'stay')
+      assert.equal(views(90, 80, 70, 95).agree, 'same'); assert.equal(views(82, 76, 54, 28).agree, 'split'); assert.equal(views(82, 50, 45, 60).agree, 'near'); assert.equal(views(null, 70, 60, null).agree, 'same'); assert.equal(views(null, null, 60, null), null); assert.equal(W.modelViews(board, 'Gornergrat', DATE), null)
+      const same = views(90, 90, 90, 90), split = views(90, 10, 90, 90)
+      assert.equal(K.sureness(same, DATE, '2026-12-27', null), 'high'); assert.equal(K.sureness(same, DATE, '2026-12-23', null), 'mid'); assert.equal(K.sureness(same, DATE, '2026-12-20', null), 'low'); assert.equal(K.sureness(split, DATE, '2026-12-27', null), 'low'); assert.equal(K.sureness(same, DATE, '2026-12-27', { by: 0, since: 0, swing: 40 }), 'mid'); assert.equal(K.sureness(null, DATE, '2026-12-27', null), null)
+    })
+    t('a swap has to pay off on both days together', () => {
+      const fog = { cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, sunshine_duration: 0, cloud_cover: 100 }, rain = { precipitation_probability: 95 }
+      const good = W.swapAdvice(boardOf({ 'Gornergrat|2026-12-27': fog }), false); assert.equal(good.better, true); assert.ok(good.traded > good.plain)
+      const costly = W.swapAdvice(boardOf({ 'Gornergrat|2026-12-27': { ...fog, cloud_cover_700hPa: 60, cloud_cover_600hPa: 60, sunshine_duration: 3600 }, 'Colmar|2026-12-27': rain }), false); assert.equal(costly.better, false, 'the summit gains less than Colmar loses')
+      assert.equal(W.swapAdvice(boardOf({ 'Gornergrat|2026-12-27': fog }), true).better, false); assert.equal(W.swapAdvice(boardOf({ 'Gornergrat|2026-12-28': fog }), true).better, true)
+      const b = boardOf({ 'Gornergrat|2026-12-27': fog }); b.models = { at: 0, by: { ch: { Gornergrat: { '2026-12-27': { stay: 10 } } }, us: { Gornergrat: { '2026-12-27': { stay: 90 } } } } }
+      const v = K.verdict(K.optionsFor(b, '2026-12-27', false), W.swapAdvice(b, false)); assert.equal(v.tone, 'info'); assert.match(v.title, /ขัดกัน/); assert.equal(W.swapAdvice(b, false).sure, false)
+    })
+    t('once the 27th has begun nobody is told to swap', () => {
+      const b = boardOf({ 'Gornergrat|2026-12-27': { cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, sunshine_duration: 0 } })
+      assert.equal(W.swapAdvice(b, false, '2026-12-26').better, true); assert.equal(W.swapAdvice(b, false, '2026-12-27').better, false); assert.equal(W.swapAdvice(b, false, '2026-12-28').better, false)
+      const z = R.REGIONS[0]; assert.equal(K.fitOf(z, '2026-12-28', false, '2026-12-26'), 'swap'); assert.notEqual(K.fitOf(z, '2026-12-28', false, '2026-12-28'), 'swap'); assert.equal(K.fitOf(z, '2026-12-27', false, '2026-12-27'), 'plan')
+    })
+    t('history keeps every round for the way of scoring in use', () => {
+      const H = 3600000, b = boardOf({}, 20 * H), g = (at, n, s) => ({ at, n: { 'Mürren': { [DATE]: n } }, ...(s != null && { s: { 'Mürren': { [DATE]: s } } }) })
+      const list = [g(1 * H, 40), g(5 * H, 50, 60), g(10 * H, 70, 80)]
+      assert.deepEqual(W.history(b, 'Mürren', DATE, list, 'day').map((x) => x.n), [40, 50, 70, 100]); assert.deepEqual(W.history(b, 'Mürren', DATE, list, 'stay').map((x) => x.n), [60, 80, 100]); assert.equal(W.trend(b, 'Mürren', DATE, list, 'stay').by, 20)
+      assert.equal(K.streak([{ n: 40 }, { n: 50 }, { n: 70 }, { n: 100 }]), 'ดีขึ้นต่อเนื่อง 3 รอบ'); assert.equal(K.streak([{ n: 90 }, { n: 95 }, { n: 60 }, { n: 20 }]), 'แย่ลงต่อเนื่อง 2 รอบ'); assert.equal(K.streak([{ n: 1 }, { n: 2 }]), ''); assert.equal(K.streak([]), '')
+    })
+    t('a download with holes keeps the older numbers in them', () => {
+      const old = boardOf({}, 1), got = { fx: { Bern: {} }, hours: { Bern: {} } }; W.keepOld(got, old)
+      assert.deepEqual(got.fx.Bern, old.fx.Bern); assert.equal(Object.keys(got.fx).length, 12); assert.ok(got.hours.Colmar[DATE].length > 10)
+    })
+    t('the briefing says something true and complete for every day in both orders', () => {
+      const bad = Object.fromEntries(Object.keys(F.FX_PLACES).flatMap((p) => F.FX_DATES.map((d) => [`${p}|${d}`, { snowfall: 1, weather_code: 73, cloud_cover: 100, cloud_cover_700hPa: 100, cloud_cover_800hPa: 100, cloud_cover_600hPa: 100, cloud_cover_900hPa: 100, precipitation_probability: 95, sunshine_duration: 0, apparent_temperature: -19, wind_gusts_10m: 72 }])))
+      for (const b of [boardOf(), boardOf(bad), board]) for (const swap of [false, true]) for (const d of daysFor(swap)) {
+        const x = B.skyBrief(b, d, swap, '2026-12-25'); assert.ok(x && x.title && x.sky && x.wear && x.photo && x.say, d.date)
+        assert.ok(!/undefined|NaN|null|Infinity/.test(JSON.stringify(x)), JSON.stringify(x)); assert.ok(!/[°–]/.test(x.say))
+      }
+      const calm = B.skyBrief(boardOf(), daysFor(false)[1], false, '2026-12-27'), storm = B.skyBrief(boardOf(bad), daysFor(false)[1], false, '2026-12-27')
+      assert.equal(calm.tone, 'ok'); assert.match(calm.sky, /10:53–13:15/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
+      assert.match(storm.wear, /4 ชั้น.*ลมกระโชกถึง 72.*คุณแม่/); assert.match(storm.photo, /หิมะ/); assert.doesNotMatch(storm.photo, /Riedweg/)
     })
   }
   console.log(`logic: ${n} groups passed`)

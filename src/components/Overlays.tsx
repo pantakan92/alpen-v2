@@ -20,7 +20,7 @@ import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
 import { fxFor, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
 import SkySheet, { Source } from './SkySheet'
-import { fxStamp, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
+import { fxStamp, ScoreDot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
 export default function Overlays() {
   const o = useOverlay()
@@ -239,16 +239,16 @@ function SwapSheet() {
   const now = useNow(300)
   const started = zParts(now).date >= '2026-12-27'
   const cols: [string, string, string][] = [['2026-12-27', 'อา. 27', '27'], ['2026-12-28', 'จ. 28', '28']]
-  const best = a && a.d28 > a.d27 ? '28' : '27'
   return (
     <Sheet title="สลับ Zermatt กับ Colmar" sub={fxStamp(board)} onClose={close} foot={started ? undefined : <button className={cx('btn w-full', on ? '' : 'btn-main')} onClick={() => { setSwap(!on); toast(on ? 'กลับลำดับเดิมแล้ว' : 'สลับแล้ว ทุกหน้าเปลี่ยนตาม'); close() }}><ArrowLeftRight size={18} /> {on ? 'กลับไปลำดับเดิม' : 'สลับวันในแอป'}</button>}>
       <div className="space-y-4 pt-1">
-        {a && <Note tone={a.sure ? 'ok' : 'info'} title={a.sure ? `ขึ้น Gornergrat วันที่ ${best} มีโอกาสเห็น Matterhorn มากกว่าชัดเจน` : 'สองวันใกล้เคียงกัน'}>{a.sure ? 'พยากรณ์ยังเปลี่ยนได้ ดูอีกครั้งก่อนจ่ายเงินที่คืนไม่ได้' : 'ยังไม่คุ้มที่จะสลับ รอดูพยากรณ์วันต่อไป'}</Note>}
+        {a && <Note tone={a.sure && a.better ? 'ok' : 'info'} title={a.split ? 'โมเดลยังขัดกัน รอดูคืนวันที่ 26' : a.better ? `${on ? 'กลับลำดับเดิม' : 'สลับ'}น่าจะดีกว่า` : 'ลำดับนี้ดีอยู่แล้ว'}>{a.better ? 'พยากรณ์ยังเปลี่ยนได้ ดูอีกครั้งก่อนจ่ายเงินที่คืนไม่ได้' : 'คิดรวมสองวันแล้ว ยังไม่คุ้มที่จะเปลี่ยน'}</Note>}
+        {a && <div className="card rows">{([['27 Zermatt · 28 Colmar', a.plain, `Gornergrat ${a.d27} · Colmar ${a.c28}`, !on], ['27 Colmar · 28 Zermatt', a.traded, `Colmar ${a.c27} · Gornergrat ${a.d28}`, on]] as const).map(([t, n, sub, now]) => <div key={t} className="flex items-center gap-3 px-4 py-3"><ScoreDot n={n} th={`เฉลี่ย ${n} คะแนน`} /><span className="min-w-0 flex-1"><span className="t-item block">{t}{now && <span className="t-note font-normal text-mute"> · ตอนนี้</span>}</span><span className="num t-note block text-mute">{sub}</span></span></div>)}</div>}
         <div className="grid grid-cols-[4.5rem_1fr_1fr] gap-2">
           <span />{cols.map(([, l]) => <b key={l} className="t-item text-center">{l}</b>)}
           {(['Gornergrat', 'Colmar'] as const).map((p) => <div key={p} className="contents"><span className="t-note self-center font-semibold">{p}</span>{cols.map(([date]) => { const c = cell(p, date); return <div key={date} className="card flex flex-col items-center gap-1 p-3 text-center">{c && <><SkyIcon code={c.f.code} size={24} className="text-link" /><span className="t-note font-semibold">{wmo(c.f.code).th}</span><span className="num t-tiny text-mute">แดด {c.f.sun} ชม. · {c.f.lo}° ถึง {c.f.hi}°</span><span className={cx('chip mt-0.5', TONE_BG[c.s.tone])}>{c.s.n} คะแนน</span></>}</div> })}</div>)}
         </div>
-        <p className="t-note text-mute">Gornergrat คิดจากฟ้าเปิด Colmar คิดจากฝน เพราะเที่ยวในเมือง</p>
+        <p className="t-note text-mute">ตัวเลขในวงกลมคือค่าเฉลี่ยของสองวัน Gornergrat คิดจากฟ้าเปิด Colmar คิดจากฝน เพราะเที่ยวในเมือง</p>
         <Sec title="อะไรเปลี่ยนบ้าง" className="!mt-6"><div className="card rows">
           <Row title="Zermatt" sub={`รถทุกขบวนเวลาเดิม ออก ${plain[1].leave}`} />
           <Row title="Colmar วันอาทิตย์" sub={`ไม่มี TER 08:51 ใช้ 09:21 ออกจากห้อง ${swapped[1].leave} แทน ${plain[2].leave} ถึง Colmar 10:04`} />
