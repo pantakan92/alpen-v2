@@ -152,8 +152,9 @@ export function Empty({ icon: I, title, text, action }: { icon: LucideIcon; titl
   )
 }
 
-export function Say({ text, lang = 'th-TH', label = 'ฟังเสียง', className }: { text: string; lang?: Lang; label?: string; className?: string }) {
-  const id = useId()
+export function Say({ text, lang = 'th-TH', label = 'ฟังเสียง', className, pid }: { text: string; lang?: Lang; label?: string; className?: string; pid?: string }) {
+  const own = useId()
+  const id = pid ?? own
   const on = usePlaying() === id
   if (!canSpeak()) return null
   return (

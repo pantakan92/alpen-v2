@@ -12,6 +12,7 @@ import { saveFile } from './lib/download'
 import { fmtClock, thDate, zParts } from './lib/time'
 import Overlays from './components/Overlays'
 import ArrivalAgent from './components/ArrivalAgent'
+import { GuideBar } from './components/TownGuide'
 import { cx, img } from './components/ui'
 import Today from './screens/Today'
 import Trip from './screens/Trip'
@@ -31,6 +32,7 @@ const PeaksView = lazy(() => import('./screens/Peaks'))
 const LiveView = lazy(() => import('./screens/Live'))
 const HowToView = lazy(() => import('./screens/HowTo'))
 const FinderView = lazy(() => import('./screens/Finder'))
+const TownsView = lazy(() => import('./screens/Towns'))
 
 const TABS: { id: string; th: string; icon: LucideIcon; match: string[] }[] = [
   { id: 'today', th: 'วันนี้', icon: Mountain, match: ['today'] },
@@ -48,7 +50,7 @@ function Screen({ r: [a, b, c, d, e] }: { r: string[] }) {
   switch (a) {
     case 'trip': case 'journey': return <Trip />
     case 'day': return <DayDetail key={b} n={Number(b) || 1} tab={c} />
-    case 'walk': return <WalkView key={b} id={b ?? ''} />
+    case 'walk': return <WalkView key={`${b}/${c}/${d}`} id={b ?? ''} tab={c} stop={d} />
     case 'planb': return <PlanBPage key={b} id={b ?? ''} />
     case 'map': return <MapScreen />
     case 'settings': return <SettingsView />
@@ -58,6 +60,7 @@ function Screen({ r: [a, b, c, d, e] }: { r: string[] }) {
       if (b === 'pins') return <PinsView key={c} n={c} />
       if (b === 'live') return <LiveView key={`${c}${d}${e}`} from={c} to={d} date={e} />
       if (b === 'howto') return <HowToView />
+      if (b === 'towns') return <TownsView />
       if (b === 'finder') return <FinderView />
       if (b === 'peaks') return <PeaksView key={c} id={c} />
       return TOOLS[b ?? '']?.() ?? <Guide />
@@ -89,6 +92,7 @@ export default function App() {
       <Reminder />
       <Overlays />
       <ArrivalAgent />
+      <GuideBar />
       <Toast />
       <Confirm />
     </div>

@@ -1,4 +1,5 @@
 import type { Stop } from '../data'
+import { STORIES } from '../data/stories'
 
 // One field prompt per original stop, including return stops.
 const prompts: Record<string, string> = {
@@ -40,9 +41,11 @@ const prompts: Record<string, string> = {
   rigi: 'ถ่ายรูปกำหนดขาลงฝั่ง Arth-Goldau|ลองมองแนวเมฆเทียบกับระดับที่ยืนอยู่|ลองเลือกทะเลสาบหนึ่งแห่งแล้วเทียบรูปทรงกับแผนที่|ตรวจปลายทางและเวลาไปสนามบินก่อนขึ้นรถ',
 }
 export const cues = Object.fromEntries(Object.entries(prompts).map(([id, s]) => [id, s.split('|')]))
+/** What is read aloud at a stop: its story first, then the practical note, then what to look at. */
 export function narration(key: string, s: Stop) {
   const [id, index] = key.split(':')
-  return [s.name, s.note, cues[id]?.[+index], s.stay ? 'แผนเผื่อเวลาที่จุดนี้ ' + s.stay + ' นาที' : '']
+  const story = STORIES[key]
+  return [s.name, story && `${story.title}. ${story.t}`, s.note, cues[id]?.[+index], s.stay ? 'แผนเผื่อเวลาที่จุดนี้ ' + s.stay + ' นาที' : '']
     .filter(Boolean)
     .join('. ')
 }

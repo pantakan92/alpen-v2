@@ -1,10 +1,13 @@
+import { MORE } from './stories-more'
+
 /**
  * The tale behind the highlight stops. Only facts found in a published source are told, and the source is on the page.
  * Stops without a source simply have no story. Read 22 Dec 2026.
  */
-export interface Story { title: string; t: string; quick: string; long: string; src: [string, string][] }
+export interface Story { title: string; t: string; quick?: string; long?: string; src: [string, string][] }
 
 export const STORIES: Record<string, Story> = {
+  ...MORE,
   'gruyeres:3': { title: 'คนออกแบบเอเลี่ยนซื้อปราสาท', t: 'H.R. Giger เป็นศิลปินสวิสที่ออกแบบสัตว์ประหลาดในหนัง Alien จนได้ออสการ์ปี 1980 เขาซื้อปราสาทเล็ก St. Germain หลังนี้ในปี 1997 แล้วเปิดเป็นพิพิธภัณฑ์ผลงานตัวเองในปีถัดมา เมืองยุคกลางที่ขายชีสจึงมีบาร์ที่เพดานเป็นกระดูกสันหลังอยู่ด้วย',
     quick: 'ดูประติมากรรมหน้าประตู แล้วชะโงกดูเพดานบาร์ฝั่งตรงข้าม', long: 'เข้าพิพิธภัณฑ์แล้วต่อด้วยเครื่องดื่มในบาร์ งานข้างในมืดและค่อนข้างแรง คุณแม่อาจชอบนั่งรอที่บาร์มากกว่า', src: [['Switzerland Tourism', 'https://myswitzerland.com/en-ch/experiences/hr-giger-museum'], ['PIN–UP', 'https://www.pinupmagazine.org/articles/hr-giger-castle']] },
   'gruyeres:4': { title: 'ปราสาทของเคานต์ที่ล้มละลาย', t: 'ปราสาทสร้างช่วงปี 1270 ถึง 1282 เคานต์คนสุดท้ายชื่อ Michel เป็นหนี้จนล้มละลายในปี 1554 เจ้าหนี้คือเมือง Fribourg กับ Bern จึงแบ่งดินแดนกัน สามร้อยปีต่อมาสองครอบครัวศิลปินซื้อไปทำเป็นบ้านพักของเพื่อนนักวาด ก่อนที่รัฐจะซื้อคืนในปี 1938 และเปิดให้คนเข้าชม',

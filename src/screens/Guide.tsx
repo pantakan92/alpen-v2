@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Banknote, CloudSun, Compass, GraduationCap, Radio, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon, House, Toilet } from 'lucide-react'
+import { Banknote, BookOpen, CloudSun, Compass, GraduationCap, Radio, BookHeart, Camera, Check, ConciergeBell, FileText, Languages, ListChecks, Luggage, MapPin, MountainSnow, Phone, Plane, QrCode, Receipt, Search, Settings, ShieldCheck, ShieldPlus, Smartphone, Sparkles, Ticket, TrainFront, Utensils, type LucideIcon, House, Toilet } from 'lucide-react'
 import { BINGO, FOOD, FUN_FACTS, HOLIDAYS, LAYERS, PHOTO_GUIDE, PHRASES, SAFETY, SIGNS, SOUVENIRS, SPECIAL_EVENTS, SUPERMARKETS } from '../data/reference'
 import { PLAN_B, SKY_RULES, SWAPS } from '../data/planb'
 import { useNow } from '../lib/clock'
@@ -24,6 +24,7 @@ const GROUPS: { t: string; items: Item[] }[] = [
     [Toilet, 'รอบตัวฉัน', 'ห้องน้ำ ที่อุ่น ของกิน ซูเปอร์ ตู้ฝาก เรียงตามระยะ', 'near'],
     [House, 'กลับที่พักเดี๋ยวนี้', 'รอบถัดไป รอบสุดท้าย และกระเป๋าที่ต้องรับ', 'home'],
     [Radio, 'ค้นรถสด', 'รถออกจากสถานีไหนก็ได้ หรือจากที่นี่ไปที่นั่น', 'guide/live'],
+    [BookOpen, 'ไกด์ทุกเมือง', 'เรื่องของแต่ละที่ และสิ่งที่น่าทำ ฟังเป็นเสียงได้', 'guide/towns'],
     [CloudSun, 'ที่ไหนฟ้าดี', 'เลือกวัน แล้วดูว่าควรไปที่ไหน หรือควรสลับไหม', 'sky'],
     [Compass, 'ส่องยอดเขา', 'ยกมือถือขึ้น บอกชื่อและความสูงของยอดตรงหน้า', 'guide/finder'],
     [GraduationCap, 'มือใหม่เริ่มตรงนี้', 'ขึ้นรถไฟ กดกริ่งบัส ฝากกระเป๋า เจอคนตรวจตั๋ว', 'guide/howto'],

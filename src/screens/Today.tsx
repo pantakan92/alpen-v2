@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowRight, Toilet, Check, ChevronRight, Clock3, Footprints, HeartHandshake, Home, Hourglass, House, LifeBuoy, Luggage, Moon, Navigation, Play, QrCode, RotateCcw, ShieldCheck, Shuffle, Sunset, Undo2, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Sparkles, Toilet, Check, ChevronRight, Clock3, Footprints, HeartHandshake, Home, Hourglass, House, LifeBuoy, Luggage, Moon, Navigation, Play, QrCode, RotateCcw, ShieldCheck, Shuffle, Sunset, Undo2, X } from 'lucide-react'
 import type { Day } from '../data'
 import { walkById } from '../data'
 import { AIRPORT_PHRASE, AIRPORT_STEPS, COUNTDOWN, DOCUMENTS, MUSCAT, PACKING } from '../data/reference'
@@ -8,7 +8,7 @@ import { MISSED, PLAN_B } from '../data/planb'
 import { useNow, nowMs } from '../lib/clock'
 import { dayN, nightKey, nightList, rideFor, useDays } from '../lib/days'
 import { baseEvents, FLIGHT_LEGS, HOME_AT, platformBuffer, timedEvents, todayView, travelNow, tripStatus, type TimedEvent, type TodayView, type Travel } from '../lib/engine'
-import { retime } from '../lib/walkPlan'
+import { progress, retime } from '../lib/walkPlan'
 import { lateNow, summarize, type ReplanSummary } from '../lib/replan'
 import type { LiveConn } from '../lib/sbb'
 import { addAdjust, clearAdjust, dismiss, markBoard, markDone, setPlanB, setSetting, toggleCheck, useStore } from '../lib/store'
@@ -25,10 +25,15 @@ import Scene from '../components/Scene'
 import SpotFacts from '../components/SpotFacts'
 import SkyBrief from '../components/SkyBrief'
 import StoryCard from '../components/StoryCard'
+import { GuideSwitch, Listen, TownCard } from '../components/TownGuide'
+import { GUIDE } from '../data/guide'
+import { STORIES } from '../data/stories'
+import { thingsToDo } from '../lib/guideMode'
 import { BriefCard, FirstTime, WindowGuide } from '../components/RideGuide'
 import { fxFor, VIEW_PLACE, rate, wmo } from '../lib/weather'
 import { whereAt } from '../lib/where'
 import { SPOTS } from '../data/spots'
+import { photoFor } from '../data/townPhoto'
 import DepartureBoard, { RideList, Services } from '../components/Board'
 import EventItem, { KIND, Steps } from '../components/EventItem'
 import TopBar from '../components/TopBar'
@@ -61,13 +66,16 @@ function TripDay({ day, now }: { day: Day; now: number }) {
   const dep = v.events.find((e) => e.depart && !v.past.has(e.id) && e.s > now && e !== cur)
   const evening = fmtClock(now) >= '18:00' || fmtClock(now) < '04:00'
   const guidance = s.settings.guidance ?? 'normal'
+  const toEvent = (id: string) => { go(`day/${day.n}`); setTimeout(() => document.getElementById(`ev-${id}`)?.scrollIntoView({ block: 'center' }), 80) }
+  // while we are out in a town, the town comes first; the day's picture and light follow below
+  const visiting = !missed && !v.confirm && !v.finished && !!cur && !cur.depart && !cur.planB && !!cur.walkId && !!GUIDE[cur.walkId]
   const upcoming = v.events.filter((e) => !v.past.has(e.id) && e !== cur && e !== dep).slice(0, 4)
   return (
     <>
       <TopBar title={<>วันที่ {day.n} · {day.title}</>} sub={`${day.dateTh} · ${fmtClock(now)} · ไทย ${bkkClock(now)}`} />
       <div className="mx-auto max-w-2xl px-4">
-        {!aboard && <DayBanner day={day} now={now} />}
-        {!aboard && <DaySky day={day} now={now} className="mt-3" onPick={(id) => { go(`day/${day.n}`); setTimeout(() => document.getElementById(`ev-${id}`)?.scrollIntoView({ block: 'center' }), 80) }} />}
+        {!aboard && !visiting && <DayBanner day={day} now={now} />}
+        {!aboard && !visiting && <DaySky day={day} now={now} className="mt-3" onPick={toEvent} />}
 
         <div className={cx('space-y-4', aboard ? 'mt-1' : 'mt-4')}>
           {day.n === 6 && now > zEpoch(day.date, '21:00') && <NewYear now={now} />}
@@ -76,7 +84,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
             : v.confirm && !aboard ? <Confirm ev={v.confirm} now={now} />
             : aboard ? <><Riding day={day} ev={aboard} now={now} />{!aboard.planB && <WindowGuide ev={aboard} now={now} />}</>
             : v.finished || cur?.kind === 'stay' ? <Tonight day={day} now={now} />
-            : cur && !cur.depart ? <Here day={day} v={v} ev={cur} now={now} /> : null}
+            : cur && !cur.depart ? <><Here day={day} v={v} ev={cur} now={now} />{cur.walkId && GUIDE[cur.walkId] && !cur.planB && <GuideSwitch />}</> : null}
           {!missed && !aboard && dep && v.target?.ev.kind === 'meet' && v.target.ev.s < dep.s && <Meet ev={v.target.ev} now={now} />}
           {!missed && dep && !v.confirm && <Board day={day} ev={dep} now={now} soon={dep.s - now < 90 * MIN} big={!aboard} />}
           {!missed && !aboard && (dep ?? cur) && <FirstTime ev={dep && dep.s - now < 45 * MIN ? dep : cur ?? dep!} />}
@@ -101,6 +109,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
         )}
 
         <Sec title="ฟ้าและแสงวันนี้">
+          {visiting && <div className="mb-3"><DayBanner day={day} now={now} /><DaySky day={day} now={now} className="mt-3" onPick={toEvent} /></div>}
           <DayWeather day={day} />
           <Light day={day} now={now} />
         </Sec>
@@ -184,8 +193,14 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
   const all = walk?.stops.map((s, i) => ({ s, key: `${walk.id}:${i}`, i })) ?? []
   // nobody has checked in yet: go by the clock instead of always pointing at the first stop
   const byClock = [...all].reverse().find((x) => zEpoch(day.date, x.s.at, x.s.at < '04:00') <= now) ?? all[0]
-  const next = all.some((x) => stops[x.key]) ? all.find((x) => !stops[x.key]) : byClock
+  const on = progress(all, stops)
+  const next = on.last >= 0 ? all[on.next] : byClock
+  // the story of the place we are standing at, not of the one we are walking to
+  const at = on.last >= 0 && STORIES[all[on.last].key] ? all[on.last] : undefined
   const K = KIND[ev.kind]
+  const guide = walk && !ev.planB ? GUIDE[walk.id] : undefined
+  // what is still ahead of us on this walk comes first
+  const ideas = guide ? [...guide.do].sort((a, b) => Number((a.stop ?? 99) < (next?.i ?? 0)) - Number((b.stop ?? 99) < (next?.i ?? 0))).slice(0, 2) : []
   const pct = Math.min(100, Math.max(0, ((now - ev.s) / Math.max(1, until - ev.s)) * 100))
   const photo = day.heroes[0]
   return (
@@ -194,32 +209,37 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
       <div className="p-5">
         <p className="t-note flex items-center gap-1.5 text-mute"><span className="now-dot relative h-2 w-2 rounded-full bg-glow" /> ตอนนี้ · {K.th}</p>
         <h2 className="t-title mt-1">{ev.title}</h2>
-        <p className="t-body mt-1 text-mute">{ev.detail}</p>
+        {guide && <p className="t-body mt-1">{guide.hook}</p>}
+        <p className={cx('mt-1 text-mute', guide ? 't-note' : 't-body')}>{ev.detail}</p>
+        {guide && walk && <div className="mt-4 flex gap-2"><Listen id={walk.id} short className="btn-main flex-1" /><button className="btn flex-1" onClick={() => go(`walk/${walk.id}/know`)}><BookOpen size={18} /> รู้จักที่นี่</button></div>}
         <div className="mt-4 flex items-end justify-between gap-3">
           <div><p className="t-note text-mute">{ev.leaveBy ? 'ต้องออกภายใน' : 'ถึงเวลา'}</p><p className="clock text-[2.25rem]">{fmtClock(until)}</p></div>
           <p className={cx('num text-right text-[1.1875rem] font-semibold', left <= 15 && 'text-glow-ink')}>{left < 0 ? `เลยมา ${fmtDur(-left)}` : `เหลือ ${fmtDur(left)}`}</p>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-2"><div className={cx('h-full rounded-full', left <= 15 ? 'bg-glow' : 'bg-link')} style={{ width: `${pct}%` }} /></div>
         {next && walk && (
-          <button className="mt-4 flex w-full items-center gap-3 rounded-2xl border-0 bg-surface-2 p-3 text-left" onClick={() => go(`walk/${walk.id}`)}>
+          <button className="mt-4 flex w-full items-center gap-3 rounded-2xl border-0 bg-surface-2 p-3 text-left" onClick={() => go(`walk/${walk.id}/walk/${next.i}`)}>
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-glow font-bold text-[#2a0a02]">{next.i + 1}</span>
             <span className="min-w-0 flex-1"><span className="num t-tiny block text-mute">จุดที่ {next.i + 1} ตามแผน {next.s.at}</span><span className="t-item block">{next.s.name}</span><span className="t-note line-clamp-2 block text-mute">{next.s.note}</span></span><ChevronRight size={18} className="shrink-0 text-mute" />
           </button>
         )}
+        {at ? <div className="mt-4"><p className="t-note mb-2 text-mute">ตอนนี้อยู่ที่ <b className="font-semibold text-ink">{at.s.name}</b></p><StoryCard k={at.key} /></div> : next && <StoryCard k={next.key} className="mt-4" />}
         {next && <SpotFacts k={next.key} only={['stand', 'hours', 'wc']} className="mt-4" />}
-        {next && <StoryCard k={next.key} className="mt-4" />}
+        {ideas.length > 0 && walk && (
+          <div className="mt-5">
+            <div className="flex items-center justify-between gap-3"><h3 className="t-item">น่าทำที่นี่</h3><button className="btn btn-sm btn-text shrink-0" onClick={() => go(`walk/${walk.id}/act`)}>ทั้งหมด {thingsToDo(walk.id)}<ChevronRight size={16} /></button></div>
+            <ul className="mt-1 space-y-2.5">{ideas.map((a) => <li key={a.t} className="flex gap-3"><Sparkles size={18} className="mt-0.5 shrink-0 text-glow-ink" /><span className="min-w-0 flex-1"><b className="t-item block">{a.t}</b><span className="t-note block text-mute">{a.how}</span></span></li>)}</ul>
+          </div>
+        )}
         <div className="mt-4 flex gap-2">
           <button className="btn btn-main flex-1" onClick={() => { markDone(ev.id); toast('ไปต่อ') }}><Check size={18} /> เสร็จแล้ว ไปต่อ</button>
-          {walk && <button className="btn" onClick={() => go(`walk/${walk.id}`)}><Footprints size={18} /> แผนที่</button>}
+          {walk && <button className="btn" onClick={() => go(`walk/${walk.id}/walk`)}><Footprints size={18} /> แผนที่</button>}
         </div>
       </div>
       {v.target && left < -5 && <p className="t-note bg-warn-bg px-5 py-3">เลยเวลาที่ควรออกแล้ว กด “ช้ากว่าแผน” ด้านล่างให้แอปจัดเวลาที่เหลือใหม่</p>}
     </section>
   )
 }
-
-const PHOTO: Record<string, string> = { gruyeres: 'gruyeres-street', 'bern-night': 'bern-bundeshaus', gornergrat: 'gorner-glacier', riffelberg: 'gornergrat-train', 'zermatt-village-pm': 'zermatt-village', riedweg: 'zermatt-village', 'zermatt-transfer': 'zermatt-village', eguisheim: 'eguisheim-rempart', colmar: 'colmar-petite-venise', kandersteg: 'kandersteg', oeschinensee: 'oeschinensee', blausee: 'blausee', grindelwald: 'eiger-grindelwald', 'kleine-scheidegg': 'kleine-scheidegg', wengen: 'jungfrau', interlaken: 'jungfrau', lauterbrunnen: 'lauterbrunnen', murren: 'murren', allmendhubel: 'murren', 'luzern-nye': 'luzern-kapellbrucke', rigi: 'rigi-sea-of-fog' }
-export const photoFor = (walkId?: string) => (walkId ? PHOTO[walkId] : undefined)
 
 function Confirm({ ev, now }: { ev: TimedEvent; now: number }) {
   return (
@@ -447,6 +467,10 @@ function Before({ now, toGo }: { now: number; toGo: number }) {
 
         <Sec title="เจ็ดวันของเรา" action={<More to="trip">ทั้งทริป</More>} className="!mt-6"><Postcards /></Sec>
         <div className="mt-4 space-y-3"><SwapHint /><WeatherStrip /></div>
+
+        <Sec title="รู้จักแต่ละที่ก่อนไป" note="ฟังไกด์เล่า ดูว่ามีอะไรน่าทำ" action={<More to="guide/towns">ทุกเมือง</More>}>
+          <div className="card rows">{['gruyeres', 'gornergrat', 'colmar'].map((id) => <TownCard key={id} id={id} />)}</div>
+        </Sec>
 
         <Sec title="ต้องทำก่อนบิน" note={open_.length ? `เหลือ ${open_.length} เรื่อง` : 'ครบทุกเรื่องแล้ว'} action={<More to="guide/checklists">เช็กลิสต์</More>}>
           <div className="card rows">

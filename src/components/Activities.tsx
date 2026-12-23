@@ -1,7 +1,7 @@
 import { CalendarCheck, Clock3, MapPin, Phone, Ticket } from 'lucide-react'
 import { ACTIVITIES, ACTIVITIES_CHECKED, FIT_TH, type Activity } from '../data/activities'
 import { gPlace, tel } from '../lib/links'
-import { cx, Ext, Fold } from './ui'
+import { cx, Ext, Fold, Sec } from './ui'
 
 const TONE = { plan: 'bg-ok-bg text-ok', swap: 'bg-warn-bg text-warn', closed: 'bg-surface-2 text-mute' } as const
 
@@ -24,8 +24,16 @@ function Card({ a }: { a: Activity }) {
   )
 }
 
+/** Everything in the town that needs a ticket or a decision, sorted by whether it fits our day. */
 export default function Activities({ id }: { id: string }) {
-  const list = ACTIVITIES[id] ?? []
-  if (!list.length) return null
-  return <><div className="card rows">{list.map((a) => <Card key={a.name} a={a} />)}</div><p className="t-tiny mt-2 text-mute">ตรวจ {ACTIVITIES_CHECKED} · ราคาต่อผู้ใหญ่ ช่วงวันหยุดเปลี่ยนได้ ดูเว็บก่อนจ่าย</p></>
+  const all = ACTIVITIES[id] ?? []
+  const of = (f: Activity['fit']) => all.filter((a) => a.fit === f)
+  if (!all.length) return null
+  return (
+    <>
+      {([['plan', 'เข้ากับแผน', 'แตะเพื่อดูราคา เวลา และการจอง'], ['swap', 'อยากทำ ต้องสลับกับอย่างอื่น', undefined]] as const).map(([f, title, note]) => of(f).length > 0 && <Sec key={f} title={title} note={note}><div className="card rows">{of(f).map((a) => <Card key={a.name} a={a} />)}</div></Sec>)}
+      {of('closed').length > 0 && <div className="card mt-3"><Fold title="ปิดหรือไม่ทันช่วงเรา" sub={of('closed').map((a) => a.name).join(' · ')}><div className="rows -mx-4">{of('closed').map((a) => <Card key={a.name} a={a} />)}</div></Fold></div>}
+      <p className="t-tiny mt-2 text-mute">ตรวจ {ACTIVITIES_CHECKED} · ราคาต่อผู้ใหญ่ ช่วงวันหยุดเปลี่ยนได้ ดูเว็บก่อนจ่าย</p>
+    </>
+  )
 }

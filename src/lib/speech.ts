@@ -16,6 +16,8 @@ if (synth) {
 
 let playing: string | null = null
 let run = 0
+/** Phones stay silent until the page has been touched once. What could not be read is kept, so one tap can start it. */
+let held: { text: string; lang: Lang; id: string } | null = null
 const subs = new Set<() => void>()
 const emit = () => subs.forEach((f) => f())
 
@@ -40,6 +42,8 @@ export function speak(text: string, lang: Lang = 'th-TH', onEnd?: () => void, id
   if (!synth || !text.trim()) return false
   const mine = ++run
   synth.cancel()
+  held = null
+  let begun = false
   const base = lang.slice(0, 2)
   const voice = voices.find((v) => v.lang.replace('_', '-') === lang) ?? voices.find((v) => v.lang.startsWith(base))
   const parts = pieces(text)
@@ -51,6 +55,14 @@ export function speak(text: string, lang: Lang = 'th-TH', onEnd?: () => void, id
     emit()
     onEnd?.()
   }
+  const hold = () => {
+    if (mine !== run || begun) return
+    run++
+    synth.cancel()
+    playing = null
+    held = { text, lang, id }
+    emit()
+  }
   const next = (i: number) => {
     if (mine !== run) return
     if (i >= parts.length) return finish()
@@ -58,22 +70,36 @@ export function speak(text: string, lang: Lang = 'th-TH', onEnd?: () => void, id
     u.lang = lang
     if (voice) u.voice = voice
     u.rate = base === 'th' ? 1 : 0.85
-    u.onend = () => next(i + 1)
-    u.onerror = finish
+    u.onstart = () => { begun = true }
+    u.onend = () => { begun = true; next(i + 1) }
+    u.onerror = (e) => (e.error === 'not-allowed' ? hold() : finish())
     synth.speak(u)
   }
   next(0)
+  setTimeout(hold, 4000)
   return true
 }
 
 export function stopSpeak() {
   run++
   synth?.cancel()
-  if (playing) {
+  if (playing || held) {
     playing = null
+    held = null
     emit()
   }
 }
+
+/** Unlock speech for later: must run inside a touch. Silent, and never cuts what is being read. */
+export function prime() {
+  if (!synth || playing || synth.speaking) return
+  const u = new SpeechSynthesisUtterance(' ')
+  u.volume = 0
+  synth.speak(u)
+}
+export const nowPlaying = () => playing
+export const useHeld = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => held)
+export const playHeld = () => { if (held) speak(held.text, held.lang, undefined, held.id) }
 
 /** id of what is being read right now, so every button can show play or stop correctly. */
 export function usePlaying(): string | null {

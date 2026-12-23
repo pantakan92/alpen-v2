@@ -2,7 +2,7 @@ import { STORIES } from '../data/stories'
 import { SIGHTS } from '../data/sights'
 import { ACTIVITIES, FIT_TH } from '../data/activities'
 import { guideSteps,localGuide,stepKey,questions } from './guideSteps'
-import type { Day } from '../data'
+import { walkById, type Day } from '../data'
 import { days, rideFor, servicesFor } from './days'
 import { capability } from './env'
 import { stayById, FLIGHTS } from '../data/places'
@@ -25,6 +25,9 @@ import { FIT_TH as GO_TH, optionsFor, trust, verdict } from './skyplan'
 import { ratesOf } from './money'
 import { fold } from './field'
 import { SPOTS, SPOTS_CHECKED, spotRich } from '../data/spots'
+import { GUIDE } from '../data/guide'
+import { storiesOf, townIn } from './guideMode'
+import { routeNow } from './router'
 
 const has = (q: string, ...k: string[]) => k.some((w) => q.includes(w))
 
@@ -92,6 +95,29 @@ function homeAnswer(target: Day, today: Day | undefined, now: number): string {
     last && p.goal === 'stay' && !p.walk?.best && `รอบสุดท้าย ${last.depHM} ถึง ${last.arrHM} (${last.line})`,
     p.walk?.best ? 'กดปุ่มด้านล่างเพื่อนำทางเดินกลับ' : `ตารางที่บันทึกไว้ ${LAST_CHECKED} กดปุ่มด้านล่างเพื่อดูรอบจริงตอนนี้`,
   ].filter(Boolean).join('\n')
+}
+
+/** A single sight named in the question. */
+function placeIn(q: string) {
+  const words = fold(q)
+  return days().flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => ({ d, x, k: `${w.id}:${i}`, names: x.name.split(/[·(]/).concat(SPOTS[`${w.id}:${i}`]?.q?.split(',')[0] ?? []).map((n) => fold(n)).filter((n) => /[a-z]{5}/.test(n)) }))))
+    .filter(({ k, names }) => (spotRich(k) || STORIES[k]) && names.some((n) => words.includes(n)))[0]
+}
+const wantsGuide = (q: string) => has(q, 'น่าสนใจ', 'มีอะไร', 'มีไร', 'เล่า', 'รู้จัก', 'ไกด์', 'ประวัติ', 'น่าเที่ยว', 'ดูอะไร', 'ดูไร', 'ดังเรื่อง', 'น่าดู')
+/** The town a question is about: named, else where we are today, else the town page that is open. */
+function townAsked(q: string, target: Day, today: Day | undefined, now: number): string | undefined {
+  const named = townIn(q)
+  if (named) return named
+  if (today && today.n === target.n) { const v = todayView(today, now, getState()); const id = v.current?.walkId ?? v.events.find((e) => e.walkId && !v.past.has(e.id))?.walkId; if (id) return id }
+  const r = routeNow()
+  return r[0] === 'walk' && target.walks.some((w) => w.id === r[1]) ? r[1] : undefined
+}
+function guideAnswer(id: string | undefined, target: Day): string {
+  const w = id ? walkById(id) : undefined
+  const g = id ? GUIDE[id] : undefined
+  if (!w || !g) return `วันที่ ${target.n} ${target.title}\n${target.walks.filter((x) => GUIDE[x.id]).map((x) => `• ${x.title}: ${GUIDE[x.id].hook}`).join('\n')}\nถามชื่อเมืองมาได้เลย หรือเปิดหน้าเมืองแล้วกด “ฟังไกด์เล่า”`
+  const tales = storiesOf(id!)
+  return [`${w.walk.title}: ${g.hook}`, g.talk, `ลองมองหา\n${g.find.map((f) => `• ${f.t}: ${f.why}`).join('\n')}`, `น่าทำ\n${g.do.slice(0, 3).map((a) => `• ${a.t}`).join('\n')}`, tales.length > 0 && `มีเรื่องเล่ารายจุดอีก ${tales.length} เรื่องในหน้าเดินของเมืองนี้`].filter(Boolean).join('\n')
 }
 
 /** Deterministic offline answers drawn straight from the trip plan. `about` is the day the question is about when it names none: the day page that is open. */
@@ -189,9 +215,14 @@ export function offlineAnswer(qRaw: string, now: number, about?: number): string
       ? `วันที่ ${target.n} นั่งฝั่งไหนวิวดี (ซ้าย/ขวา เมื่อหันหน้าไปทางที่รถวิ่ง):\n${tips.map(({ e, t }) => `• ${e.start} ${e.title}: นั่ง${t!.side}${t!.text && t!.text !== `นั่ง${t!.side}` ? ` · ${t!.text}` : ''}`).join('\n')}`
       : `วันที่ ${target.n} ไม่มีขาไหนที่ต้องเลือกฝั่ง นั่งฝั่งไหนก็ได้`
   }
-  if (has(q, 'กิจกรรม', 'ทำอะไรดี', 'เล่นอะไร', 'activity', 'สเก็ต', 'เลื่อนหิมะ', 'จองอะไร')) {
+  const place = placeIn(q)
+  if (wantsGuide(q) && !(place && !place.k.endsWith(':0') && !townIn(q))) return guideAnswer(townAsked(q, target, st.day, now), target)
+  if (has(q, 'กิจกรรม', 'ทำอะไรดี', 'ทำไรดี', 'น่าทำ', 'เล่นอะไร', 'activity', 'สเก็ต', 'เลื่อนหิมะ', 'จองอะไร')) {
+    const id = townAsked(q, target, st.day, now)
+    const w = id ? walkById(id)?.walk : undefined
+    if (w && GUIDE[id!]) return [`ที่ ${w.title} ทำได้เลยระหว่างเดิน\n${GUIDE[id!].do.map((a) => `• ${a.t}: ${a.how}`).join('\n')}`, ACTIVITIES[id!] && `ต้องซื้อตั๋วหรือเลือก\n${ACTIVITIES[id!].map((a) => `• ${a.name} ${a.price} · ${FIT_TH[a.fit]}`).join('\n')}`].filter(Boolean).join('\n')
     const list = target.walks.flatMap((w) => (ACTIVITIES[w.id] ?? []).map((a) => `• ${a.name} (${w.title}) ${a.price} · ${FIT_TH[a.fit]} · ${a.ahead ? 'ต้องจองล่วงหน้า' : 'ไม่ต้องจอง'}`))
-    if (list.length) return `กิจกรรมวันที่ ${target.n}:\n${list.join('\n')}\nเปิดหน้าเดินของเมืองนั้น เพื่อดูวิธีจองและหมุดแผนที่`
+    if (list.length) return `กิจกรรมวันที่ ${target.n}:\n${list.join('\n')}\nเปิดหน้าเมืองแล้วแตะ “กิจกรรม” เพื่อดูวิธีจองและสิ่งที่ทำได้ระหว่างเดิน`
   }
   if (has(q, 'พาส', 'pass', 'ตั๋ว', 'ticket')) {
     return `${PASS.name} (${PASS.valid})\nฟรี: ${PASS.free.slice(0, 6).join(', ')} ฯลฯ\nลด 50%: ${PASS.half.join(', ')}\nลด 25%: ${PASS.quarter.join(', ')}\nไม่รวม: ${PASS.none.join(', ')}\nค่าใช้จ่ายเพิ่มวันที่ ${target.n}: ${target.extra}`
@@ -220,9 +251,6 @@ export function offlineAnswer(qRaw: string, now: number, about?: number): string
   if (has(q, 'ฟองดูว์', 'ราเคล็ตต์', 'อาหารท้องถิ่น', 'เมนู')) {
     return FOOD.map((f) => `• ${f.name} (${f.where}) ${f.price}`).join('\n')
   }
-  const words = fold(q)
-  const place = DAYS.flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => ({ d, x, k: `${w.id}:${i}`, names: x.name.split(/[·(]/).concat(SPOTS[`${w.id}:${i}`]?.q?.split(',')[0] ?? []).map((n) => fold(n)).filter((n) => /[a-z]{5}/.test(n)) }))))
-    .filter(({ k, names }) => (spotRich(k) || STORIES[k]) && names.some((n) => words.includes(n)))[0]
   if (place) {
     const f = SPOTS[place.k] ?? {}
     const story = STORIES[place.k]
@@ -326,7 +354,7 @@ function tripContext(): string {
   }).join('\n')
   const plans = PLAN_B.map((p) => `${p.id} ${p.title} (${p.when}; days ${p.days}): ${p.applies.map(n => 'day ' + n + ' (estimated): ' + planStepsForDay(p, n).map(x => x.join(' ')).join('; ')).join(' | ')}`).join('\n')
   const spots = days().flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => { const f = spotRich(`${w.id}:${i}`); return f ? `day ${d.n} ${x.at} ${x.name}: ${[f.hours, f.fee, f.stand, f.wc, f.step].filter(Boolean).join(' | ')}` : '' }))).filter(Boolean).join('\n')
-  return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nSTORIES (sourced)\n${Object.values(STORIES).map((x) => `${x.title}: ${x.t}`).join('\n')}\n\nTRAIN WINDOWS (side facing forward)\n${SIGHTS.map((x) => `${x.ride} ${x.a}-${x.b} ${x.side}: ${x.name}`).join('; ')}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
+  return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nSTORIES told in the app, by place (full text of the ones that matter now is under NOW)\n${Object.keys(GUIDE).map((id) => `${id}: ${GUIDE[id].hook} | ${storiesOf(id).map((x) => x.story.title).join('; ')}`).join('\n')}\n\nTRAIN WINDOWS (side facing forward)\n${SIGHTS.map((x) => `${x.ride} ${x.a}-${x.b} ${x.side}: ${x.name}`).join('; ')}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
 }
 
 const SYSTEM = `You are ALPEN, a calm, practical Thai-speaking travel companion for a family of three (a son who leads the trip, his partner, and his mother) on a winter trip in Switzerland and Alsace, 26 Dec 2026 – 1 Jan 2027.
@@ -358,6 +386,14 @@ function history(h: ChatMsg[]) {
     .map((m) => ({ role: m.role, content: m.text }))
 }
 
+/** Full stories for the day in hand and for any town the question names, so the rest need not be sent every time. */
+function talesFor(h: ChatMsg[], now: number, about?: number): string {
+  const d = tripStatus(now).day ?? days()[(about ?? 1) - 1]
+  const named = townIn(h.filter((m) => m.role === 'user').at(-1)?.text ?? '')
+  const ids = [...new Set([...(named ? [named] : []), ...d.walks.map((w) => w.id)])]
+  return `\nSTORIES (sourced)\n${ids.map((id) => `${id}: ${GUIDE[id]?.talk ?? ''} ${storiesOf(id).map((x) => `${x.s.name}: ${x.story.t}`).join(' ')}`).join('\n')}`
+}
+
 /** Ask Claude with the user's own API key (browser → api.anthropic.com). Streams text into onText. */
 export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: AskOpts): Promise<AskResult> {
   const { default: Anthropic } = await import('@anthropic-ai/sdk')
@@ -366,7 +402,7 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
   const system = [
     { type: 'text' as const, text: SYSTEM },
     { type: 'text' as const, text: tripContext(), cache_control: { type: 'ephemeral' as const } },
-    { type: 'text' as const, text: `${o.web ? `${WEB_NOTE}\n\n` : ''}NOW\n${liveContext(now, o.about)}` },
+    { type: 'text' as const, text: `${o.web ? `${WEB_NOTE}\n\n` : ''}NOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}` },
   ]
   const tools = [
     {
@@ -422,7 +458,7 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
 
 /** Ask any model through OpenRouter (OpenAI-compatible chat completions, streamed). */
 export async function askOpenRouter(h: ChatMsg[], key: string, model: string, now: number, o: AskOpts): Promise<AskResult> {
-  const sys = `${SYSTEM}${o.web ? `\n${WEB_NOTE}` : ''}\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}`
+  const sys = `${SYSTEM}${o.web ? `\n${WEB_NOTE}` : ''}\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}`
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     signal: o.signal,
@@ -503,7 +539,7 @@ export async function askPreview(h: ChatMsg[], now: number, o: AskOpts): Promise
   if (!sample) throw Object.assign(new Error('unavailable'), { code: 'not_granted' })
   const web = o.web && !!(await sample.limits?.().catch(() => null))?.webSearch
   const turns = history(h)
-  const brief = `${SYSTEM}${web ? `\n${WEB_NOTE}` : ''}\nWrite plain text only: no Markdown headings, tables or bold marks.\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}`
+  const brief = `${SYSTEM}${web ? `\n${WEB_NOTE}` : ''}\nWrite plain text only: no Markdown headings, tables or bold marks.\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}`
   // the conversation must start with the user and carry its own instructions
   const first = turns.findIndex((m) => m.role === 'user')
   const input = turns.slice(Math.max(0, first)).map((m, i) => (i === 0 ? { ...m, content: `${brief}\n\n---\nQuestion: ${m.content}` } : m)) as { role: 'user' | 'assistant'; content: string }[]

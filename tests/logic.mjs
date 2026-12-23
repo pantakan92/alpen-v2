@@ -178,10 +178,35 @@ try {
       assert.equal(W.drift(legs, date, { ...f(46.7548, 7.6296), ts: now - 600000 }, now), null)
     })
     t('stories sit on real stops and name a source; every train and bus has a briefing', () => {
-      assert.ok(Object.keys(STORIES).length >= 23)
-      for (const [k, s] of Object.entries(STORIES)) { const [w, i] = k.split(':'); assert.ok(walkById(w)?.walk.stops[+i], k); assert.ok(s.src.length && s.src.every(([a, u]) => a && new URL(u).pathname.length > 1), `${k} needs a page, not a home page`); assert.ok(s.quick && s.long && s.t.length > 80, k) }
+      assert.ok(Object.keys(STORIES).length >= 70)
+      for (const [k, s] of Object.entries(STORIES)) { const [w, i] = k.split(':'); assert.ok(walkById(w)?.walk.stops[+i], k); assert.ok(s.src.length && s.src.every(([a, u]) => a && new URL(u).pathname.length > 1), `${k} needs a page, not a home page`); assert.ok(!s.quick === !s.long && s.t.length > 80 && s.t.length < 420, k) }
       for (const d of daysFor(false)) for (const e of d.events) { if (rideFor(e.id, false)) assert.ok(BRIEFS[e.id], `brief ${e.id}`); H.lessonsFor(e).forEach((l) => assert.ok(l?.steps.length, e.id)) }
       const ids = daysFor(false).flatMap((d) => d.events.map((e) => e.id)); for (const [id, b] of Object.entries(BRIEFS)) { assert.ok(ids.includes(id), id); if (b.walk) assert.ok(walkById(b.walk), id) }
+    })
+    const { GUIDE } = await load('data/guide'), GM = await load('lib/guideMode'), T = await load('lib/tour'), WP = await load('lib/walkPlan'), PH = await load('data/townPhoto')
+    t('every town has a guide whose pointers lead to real stops', () => {
+      const walks = daysFor(false).flatMap((d) => d.walks)
+      assert.equal(walks.length, 21)
+      for (const w of walks) {
+        const g = GUIDE[w.id]; assert.ok(g, w.id); assert.ok(PH.photoFor(w.id), w.id)
+        assert.ok(g.hook.length > 20 && g.hook.length < 95, `${w.id} hook ${g.hook.length}`); assert.ok(g.talk.length > 120 && g.talk.length < 620, `${w.id} talk ${g.talk.length}`)
+        assert.ok(g.find.length >= 2 && g.do.length >= 1, w.id)
+        for (const x of [...g.find, ...g.do]) assert.ok(x.stop == null || w.stops[x.stop], `${w.id}: ${x.t}`)
+        assert.ok(!/[—;]/.test(JSON.stringify(g)), `${w.id} dash or semicolon`)
+      }
+      assert.equal(Object.keys(GUIDE).length, 21)
+    })
+    t('the guide tells the story, and the town only once', () => {
+      const first = GM.arrivalText('gruyeres:0', { 'gruyeres:0': true }), later = GM.arrivalText('gruyeres:2', { 'gruyeres:0': true, 'gruyeres:2': true })
+      assert.ok(first.includes(GUIDE.gruyeres.talk) && first.includes('Gruerius')); assert.ok(!later.includes(GUIDE.gruyeres.talk) && later.startsWith('ถึง') && later.includes('1755'))
+      assert.ok(T.narration('gruyeres:5', walkById('gruyeres').walk.stops[5]).includes('16:05'), 'practical note stays')
+      assert.deepEqual(GM.guideTitle('guide:stop:gruyeres:2'), { t: 'วันที่น้ำมาถึงเมือง', to: 'walk/gruyeres/walk/2' }); assert.equal(GM.guideTitle('r1'), null)
+      assert.equal(GM.townIn('ที่ เซอร์แมท มีอะไร'), 'zermatt-village-pm'); assert.equal(GM.townIn('Mürren ดียังไง'), 'murren'); assert.equal(GM.townIn('ห้องน้ำ'), undefined)
+    })
+    t('progress follows us past skipped stops, and a loop is not finished at its start', () => {
+      const l = [0, 1, 2, 3, 4, 5].map((i) => ({ key: `x:${i}` })), on = (...k) => Object.fromEntries(k.map((i) => [`x:${i}`, true]))
+      assert.deepEqual(WP.progress(l, {}), { last: -1, next: 0 }); assert.deepEqual(WP.progress(l, on(2)), { last: 2, next: 3 }); assert.deepEqual(WP.progress(l, on(0, 5)), { last: 0, next: 1 })
+      assert.deepEqual(WP.progress(l, on(0, 1, 3, 5)), { last: 5, next: -1 }); assert.deepEqual(WP.progress(l, on(0, 1, 2, 3, 4, 5)), { last: 5, next: -1 })
     })
     t('peak finder points the right way', () => {
       const near = (a, b, tol = 1) => assert.ok(Math.abs(A.delta(a, b)) < tol, `${a} vs ${b}`)

@@ -23,3 +23,15 @@ export function retime(walk: Walk, ev: TimedEvent | undefined): Walk {
   const k = Math.max(0, (ev.e - ev.s) / (o.e - o.s))
   return { ...walk, stops: walk.stops.map((x) => ({ ...x, at: fmtClock(ev.s + (zEpoch(date, x.at, x.at < '04:00') - o.s) * k), stay: k < 1 ? Math.round(x.stay * k) : x.stay })) }
 }
+
+/**
+ * Where we stand on a walk: the furthest stop ticked off, and the one after it. Stops we walked past are treated as skipped.
+ * The last stop is usually the first one again (the bus stop), so on its own it does not mean the walk is over.
+ */
+export function progress(list: { key: string }[], stops: Record<string, boolean>): { last: number; next: number } {
+  const seen = list.map((x) => !!stops[x.key])
+  const end = list.length - 1
+  const early = seen[end] && seen.slice(0, end).filter(Boolean).length * 2 < end
+  const last = (early ? seen.slice(0, end) : seen).lastIndexOf(true)
+  return { last, next: last < end ? last + 1 : -1 }
+}

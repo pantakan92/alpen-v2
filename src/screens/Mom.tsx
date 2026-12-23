@@ -8,7 +8,9 @@ import { tel } from '../lib/links'
 import { setSetting, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
-import { photoFor } from './Today'
+import { photoFor } from '../data/townPhoto'
+import { GUIDE } from '../data/guide'
+import { Listen } from '../components/TownGuide'
 import { Ext, img, Say } from '../components/ui'
 
 /** One screen for the mother's phone: what we are doing, what comes next, and three big buttons. */
@@ -33,6 +35,7 @@ export default function Mom() {
         <img src={img(photoFor(cur?.walkId) ?? day.heroes[0])} alt="" className="h-52 w-full rounded-card object-cover" />
         <p className="mt-5 text-[1.125rem] text-mute">ตอนนี้</p>
         <div className="flex items-start gap-3"><h1 className="flex-1 text-[2rem] font-bold leading-snug">{title}</h1><Say text={`ตอนนี้ ${title}. ${nextLine ? `ต่อไป ${nextLine}` : ''}`} className="!h-14 !w-14" /></div>
+        {cur?.walkId && GUIDE[cur.walkId] && !cur.planB && <><p className="mt-3 text-[1.1875rem] leading-relaxed">{GUIDE[cur.walkId].hook}</p><Listen id={cur.walkId} short className="btn-main mt-4 !min-h-16 w-full text-[1.25rem]" /></>}
         {next && (
           <section className="mt-5 rounded-card bg-[#0b3a3d] p-6 text-white">
             <p className="text-[1.125rem] text-white/85">ต่อไป อีก {fmtDur((next.s - now) / 60000)}</p>

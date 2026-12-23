@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BedDouble, Bus, CableCar, CarTaxiFront, ChevronDown, Clock3, Footprints, HandHelping, Luggage, MapPin, Navigation, Plane, Sunrise, TrainFront, Undo2, Users, type LucideIcon } from 'lucide-react'
+import { BedDouble, BookOpen, Bus, CableCar, CarTaxiFront, ChevronDown, Clock3, Footprints, HandHelping, Luggage, MapPin, Navigation, Plane, Sunrise, TrainFront, Undo2, Users, type LucideIcon } from 'lucide-react'
 import { walkById, type Day, type EventKind } from '../data'
 import { rideFor } from '../lib/days'
 import type { TimedEvent } from '../lib/engine'
@@ -62,7 +62,7 @@ export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: num
       {rail[ev.id] && !cuesKnown(ev.id) && <p className="t-body text-mute">{rail[ev.id]}</p>}
       {!ev.planB && <BriefCard id={ev.id} fold />}
       {walk && (
-        <button className="btn btn-main w-full" onClick={() => go(`walk/${walk.id}`)}><Footprints size={18} /> เปิดเส้นทางเดิน {walk.stops.length} จุด</button>
+        <div className="grid grid-cols-2 gap-2"><button className="btn btn-main" onClick={() => go(`walk/${walk.id}/know`)}><BookOpen size={18} /> รู้จักที่นี่</button><button className="btn" onClick={() => go(`walk/${walk.id}/walk`)}><Footprints size={18} /> เดิน {walk.stops.length} จุด</button></div>
       )}
       <div><p className="t-note font-semibold">ทำตามนี้</p><Steps ev={ev} day={day} /></div>
       {ev.depart && (

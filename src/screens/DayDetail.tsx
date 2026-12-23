@@ -17,7 +17,9 @@ import EventItem from '../components/EventItem'
 import SkyBrief from '../components/SkyBrief'
 import { DayWeather } from '../components/WeatherBits'
 import { CheckRow, cx, img, Note, Page, Pills, Row, Sec, Stat } from '../components/ui'
-import { photoFor } from './Today'
+import { photoFor } from '../data/townPhoto'
+import { GUIDE } from '../data/guide'
+import { TownCard } from '../components/TownGuide'
 
 type Tab = 'plan' | 'walk' | 'eat' | 'photo' | 'care'
 const MONEY: Record<BudgetStatus, { t: string; c: string }> = { paid: { t: 'จ่ายแล้ว', c: 'bg-ok-bg text-ok' }, pass: { t: 'รวมพาส', c: 'bg-ok-bg text-ok' }, onsite: { t: 'จ่ายหน้างาน', c: 'bg-warn-bg text-warn' }, todo: { t: 'ต้องซื้อ', c: 'bg-stop-bg text-stop dark:text-ink' }, optional: { t: 'ไม่บังคับ', c: 'bg-surface-2' } }
@@ -59,9 +61,11 @@ function Plan({ day, now, live, pb }: { day: Day; now: number; live: boolean; pb
   const list = timedEvents(day, s)
   const v = live ? todayView(day, now, s) : null
   const options = PLAN_B.filter((p) => p.applies.includes(day.cid ?? day.n))
+  const towns = day.walks.filter((w) => GUIDE[w.id] && w.id !== 'zermatt-transfer')
   return (
     <>
       <section className="card mt-3 p-5"><h2 className="t-item mb-2">สามอย่างที่ห้ามพลาด</h2><ol className="space-y-3">{day.priorities.map((p, i) => <li key={p.title} className="flex gap-3"><span className="clock w-6 shrink-0 text-[1.375rem] text-glow-ink">{i + 1}</span><span><b className="t-item block">{p.title}</b><span className="t-body text-mute">{p.text}</span></span></li>)}</ol></section>
+      {towns.length > 0 && <Sec title="ไกด์ของวันนี้" note="ฟังเรื่องเมือง และดูว่ามีอะไรน่าทำ"><div className="card rows">{towns.map((w) => <TownCard key={w.id} id={w.id} />)}</div></Sec>}
       {pb && <div className="mt-3"><Note tone="warn" title={`ใช้แผนสำรอง ${PLAN_B.find((p) => p.id === pb)?.title}`} action={<button className="btn btn-sm" onClick={() => setPlanB(day.n, null)}>กลับแผนหลัก</button>} /></div>}
       <Sec title="ลำดับเวลา" note="แตะเพื่อดูสถานีย่อย ชานชาลา และวิธีไป"><ol className="card py-1 pl-2 pr-4">{list.map((e) => <EventItem key={e.id} ev={e} day={day} now={now} state={v ? (v.past.has(e.id) ? 'past' : v.current?.id === e.id ? 'now' : undefined) : undefined} />)}</ol></Sec>
       <Sec title="ฟ้าวันนี้"><SkyBrief day={day} head={`สรุปวันที่ ${day.n}`} className="mb-3" /><DayWeather day={day} /></Sec>
@@ -85,9 +89,9 @@ function Walks({ day }: { day: Day }) {
         const p = walkPlan(w, defaultMode(energy))
         const done = p.list.filter((x) => stops[x.key]).length
         return (
-          <button key={w.id} className="card block w-full overflow-hidden border-0 text-left" onClick={() => go(`walk/${w.id}`)}>
+          <button key={w.id} className="card block w-full overflow-hidden border-0 text-left" onClick={() => go(`walk/${w.id}/walk`)}>
             <img src={img(photoFor(w.id) ?? day.heroes[0])} alt="" loading="lazy" className="h-36 w-full object-cover" />
-            <span className="block p-4"><span className="t-head block">{w.title}</span><span className="t-body block text-mute">{w.subtitle}</span><span className="num t-note mt-2 flex items-center gap-2"><Footprints size={16} className="text-link" /> เริ่ม {w.start} · {p.list.length} จุด · เดิน {p.minutes} นาที{done > 0 && ` · ถึงแล้ว ${done}`}</span></span>
+            <span className="block p-4"><span className="t-head block">{w.title}</span><span className="t-body block text-mute">{GUIDE[w.id]?.hook ?? w.subtitle}</span><span className="num t-note mt-2 flex items-center gap-2"><Footprints size={16} className="text-link" /> เริ่ม {w.start} · {p.list.length} จุด · เดิน {p.minutes} นาที{done > 0 && ` · ถึงแล้ว ${done}`}</span></span>
           </button>
         )
       })}

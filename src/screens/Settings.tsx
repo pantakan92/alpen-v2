@@ -9,7 +9,7 @@ import { fmtClock } from '../lib/time'
 import { chime, notify } from '../lib/notify'
 import { isStandalone } from '../lib/pwa'
 import { shareText } from '../lib/share'
-import { speak } from '../lib/speech'
+import { setGuide } from '../lib/guideMode'
 import { exportData, importData, resetTripProgress, setSetting, useStore, type AiProvider, type Energy, type Theme } from '../lib/store'
 import { confirmAsk, open, toast } from '../lib/bus'
 import { Ext, Fold, Note, Page, Row, Sec, Seg, Toggle } from '../components/ui'
@@ -65,7 +65,7 @@ export default function SettingsView() {
           <div className="p-4"><p className="t-item mb-2">คำแนะนำในหน้าวันนี้</p><Seg<'guided' | 'normal' | 'independent'> label="คำแนะนำ" value={s.guidance ?? 'normal'} onChange={(v) => setSetting('guidance', v)} options={[{ v: 'guided', label: 'ทีละขั้น' }, { v: 'normal', label: 'ปกติ' }, { v: 'independent', label: 'น้อย' }]} /></div>
           <Toggle label="เตือนก่อนรถออก" sub="30 และ 15 นาทีก่อนเวลาออก ขณะเปิดแอป · ถ้าปิดแอปให้ใช้ปฏิทินในหน้าทริป" on={s.notify} onChange={(v) => void alerts(v)} />
           {s.notify && <Toggle label="เสียงเตือน" on={s.chime !== false} onChange={(v) => { setSetting('chime', v); if (v) chime() }} />}
-          {can.geo && <Toggle label="เล่าเรื่องเมื่อถึงจุด" on={s.voice} onChange={(v) => { setSetting('voice', v); if (v && !speak('เปิดเสียงนำเที่ยวแล้ว')) toast('เครื่องนี้ไม่รองรับเสียงอ่าน') }} />}
+          <Toggle label="เปิดไกด์เสียง" sub="ถึงจุดไหน เล่าเรื่องจุดนั้นให้ฟังเอง ต้องเปิดหน้าจอค้างไว้" on={s.voice} onChange={(v) => void setGuide(v)} />
         </div>
       </Sec>
       <Sec title="ข้อมูลของเรา">

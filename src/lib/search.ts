@@ -6,6 +6,8 @@ import { PEAKS, VIEWS } from '../data/peaks'
 import { ACTIVITIES } from '../data/activities'
 import { SPOTS } from '../data/spots'
 import { STORIES } from '../data/stories'
+import { GUIDE } from '../data/guide'
+import { walkById } from '../data'
 import { BRIEFS } from '../data/briefs'
 import { LESSONS } from '../data/howto'
 import { days } from './days'
@@ -27,14 +29,15 @@ function index(): Entry[] {
     add({ title: `วันที่ ${d.n} ${d.title}`, sub: `${d.dow} ${d.dateTh}`, group: 'แผน', to: `day/${d.n}` }, `${d.tagline} ${d.summary}`)
     for (const e of d.events) add({ title: e.title, sub: `วันที่ ${d.n} · ${e.start}`, group: 'แผน', to: `day/${d.n}` }, `${e.detail} ${(e.steps ?? []).join(' ')}`)
     for (const w of d.walks) {
-      add({ title: `เดิน ${w.title}`, sub: `วันที่ ${d.n} · ${w.subtitle}`, group: 'สถานที่', to: `walk/${w.id}` })
-      for (const s of w.stops) add({ title: s.name, sub: `วันที่ ${d.n} · ${s.at} · ${w.title}`, group: 'สถานที่', to: `walk/${w.id}` }, `${s.note} ${Object.values(SPOTS[`${w.id}:${w.stops.indexOf(s)}`] ?? {}).filter((x) => typeof x === 'string').join(' ')}`)
+      add({ title: `เดิน ${w.title}`, sub: `วันที่ ${d.n} · ${w.subtitle}`, group: 'สถานที่', to: `walk/${w.id}` }, `${GUIDE[w.id]?.hook ?? ''} ${GUIDE[w.id]?.talk ?? ''}`)
+      for (const s of w.stops) add({ title: s.name, sub: `วันที่ ${d.n} · ${s.at} · ${w.title}`, group: 'สถานที่', to: `walk/${w.id}/walk/${w.stops.indexOf(s)}` }, `${s.note} ${Object.values(SPOTS[`${w.id}:${w.stops.indexOf(s)}`] ?? {}).filter((x) => typeof x === 'string').join(' ')}`)
     }
-    for (const w of d.walks) for (const a of ACTIVITIES[w.id] ?? []) add({ title: a.name, sub: `วันที่ ${d.n} · ${a.price}`, group: 'กิจกรรม', to: `walk/${w.id}` }, `${a.note} ${a.book} ${a.q}`)
+    for (const w of d.walks) for (const a of ACTIVITIES[w.id] ?? []) add({ title: a.name, sub: `วันที่ ${d.n} · ${a.price}`, group: 'กิจกรรม', to: `walk/${w.id}/act` }, `${a.note} ${a.book} ${a.q}`)
+    for (const w of d.walks) for (const a of GUIDE[w.id]?.do ?? []) add({ title: a.t, sub: `วันที่ ${d.n} · ${w.title}`, group: 'กิจกรรม', to: `walk/${w.id}/act` }, a.how)
     for (const r of d.restaurants) add({ title: r.name, sub: `วันที่ ${d.n} · ${r.price}`, group: 'กิน', to: `day/${d.n}/eat` }, `${r.menu} ร้านอาหาร`)
     for (const p of d.photos) add({ title: p.name, sub: `มุมถ่ายรูปวันที่ ${d.n}`, group: 'ถ่ายรูป', to: `day/${d.n}/photo` }, `${p.shot} ${p.where}`)
   }
-  for (const [k, s] of Object.entries(STORIES)) add({ title: s.title, sub: 'เรื่องเล่าและวิธีเที่ยวจุดนี้', group: 'เรื่องเล่า', to: `walk/${k.split(':')[0]}` }, `${s.t} ${s.quick}`)
+  for (const [k, s] of Object.entries(STORIES)) add({ title: s.title, sub: `เรื่องเล่าที่ ${walkById(k.split(':')[0])?.walk.title ?? ''}`, group: 'เรื่องเล่า', to: `walk/${k.replace(':', '/walk/')}` }, `${s.t} ${s.quick ?? ''}`)
   for (const l of LESSONS) add({ title: l.title, sub: l.when, group: 'มือใหม่', to: 'guide/howto' }, l.steps.flat().join(' ') + l.slip.join(' '))
   for (const [id, b] of Object.entries(BRIEFS)) add({ title: `รู้ก่อนถึง ${b.to}`, sub: b.best, group: 'แผน', to: `day/${all.find((d) => d.events.some((e) => e.id === id))?.n ?? 1}` }, `${b.what} ${b.exit} ${b.slip}`)
   for (const v of VIEWS) for (const p of v.peaks) add({ title: p, sub: `${PEAKS[p][2].toLocaleString()} ม. · มองจาก ${v.name}`, group: 'ยอดเขา', to: `guide/peaks/${v.id}` })

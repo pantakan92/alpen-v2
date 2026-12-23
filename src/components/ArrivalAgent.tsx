@@ -1,11 +1,10 @@
-import {narration} from '../lib/tour'
 import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { walkById, type Stop } from '../data'
 import { useNow } from '../lib/clock'
 import { tripStatus, todayView } from '../lib/engine'
 import { distance, useGeo, type Fix } from '../lib/geo'
 import { getState, setState, useStore } from '../lib/store'
-import { speak } from '../lib/speech'
+import { tellStop } from '../lib/guideMode'
 import { toast } from '../lib/bus'
 
 /* The walk tour on screen (WalkView) takes priority over the one in today's plan. */
@@ -95,8 +94,8 @@ function Watch({ walkId }: { walkId: string }) {
     det.armed = false
     setState((s) => ({ ...s, stops: { ...s.stops, [hit.key]: true } }))
     if ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) navigator.vibrate?.(120)
-    toast(`ถึง ${hit.s.name} แล้ว · เช็กอินให้อัตโนมัติ`)
-    if (voice) speak(narration(hit.key,hit.s))
+    // with the guide on, the bar at the bottom already says where we are
+    if (!voice || !tellStop(hit.key)) toast(`ถึง ${hit.s.name} แล้ว · เช็กอินให้อัตโนมัติ`)
   }, [fix, tick, walkId, visited, voice])
 
   return null

@@ -208,6 +208,8 @@ h1, h2, h3 { text-wrap: balance; }
   .has-hero .hero-top { padding-top: calc(4.25rem + max(env(safe-area-inset-top), 0px)); }
 }
 @keyframes head-solid { from { background: transparent; color: #fff; backdrop-filter: none; } to { background: color-mix(in srgb, var(--bg) 90%, transparent); color: var(--ink); } }
+@keyframes talking { 50% { transform: scaleY(0.55); } }
+@media (prefers-reduced-motion: no-preference) { .talking { animation: talking 0.9s ease-in-out infinite; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
     .page-hero .scene-art { animation: hero-drift linear both; animation-timeline: scroll(root); animation-range: 0 480px; transform-origin: 50% 100%; }
