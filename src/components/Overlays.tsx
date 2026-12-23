@@ -17,7 +17,7 @@ import { search } from '../lib/search'
 import { session } from '../lib/safe'
 import { addAdjust, markBoard, setPlanB, setSetting, setState, setSwap, useStore, type ChatMsg } from '../lib/store'
 import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
-import { fxFor, rate, swapAdvice, wmo } from '../lib/weather'
+import { fxFor, MODELS, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
 import SkySheet, { Source } from './SkySheet'
 import { fxStamp, ScoreDot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
@@ -242,9 +242,14 @@ function SwapSheet() {
   return (
     <Sheet title="สลับ Zermatt กับ Colmar" sub={fxStamp(board)} onClose={close} foot={started ? undefined : <button className={cx('btn w-full', on ? '' : 'btn-main')} onClick={() => { setSwap(!on); toast(on ? 'กลับลำดับเดิมแล้ว' : 'สลับแล้ว ทุกหน้าเปลี่ยนตาม'); close() }}><ArrowLeftRight size={18} /> {on ? 'กลับไปลำดับเดิม' : 'สลับวันในแอป'}</button>}>
       <div className="space-y-4 pt-1">
-        {a && <Note tone={a.sure && a.better ? 'ok' : 'info'} title={a.split ? 'โมเดลยังขัดกัน รอดูคืนวันที่ 26' : a.better ? `${on ? 'กลับลำดับเดิม' : 'สลับ'}น่าจะดีกว่า` : 'ลำดับนี้ดีอยู่แล้ว'}>{a.better ? 'พยากรณ์ยังเปลี่ยนได้ ดูอีกครั้งก่อนจ่ายเงินที่คืนไม่ได้' : 'คิดรวมสองวันแล้ว ยังไม่คุ้มที่จะเปลี่ยน'}</Note>}
+        {a && <Note tone={a.sure && a.better ? 'ok' : 'info'} title={a.better && a.safer ? `วันที่ ${on ? 27 : 28} ปลอดภัยกว่าสำหรับ Gornergrat` : a.split ? 'โมเดลยังขัดกัน รอดูคืนวันที่ 26' : a.better ? `${on ? 'กลับลำดับเดิม' : 'สลับ'}น่าจะดีกว่า` : 'ลำดับนี้ดีอยู่แล้ว'}>{a.better ? 'พยากรณ์ยังเปลี่ยนได้ ดูอีกครั้งก่อนจ่ายเงินที่คืนไม่ได้' : 'คิดรวมสองวันแล้ว ยังไม่คุ้มที่จะเปลี่ยน'}</Note>}
         {a && <div className="card rows">{([['27 Zermatt · 28 Colmar', a.plain, `Gornergrat ${a.d27} · Colmar ${a.c28}`, !on], ['27 Colmar · 28 Zermatt', a.traded, `Colmar ${a.c27} · Gornergrat ${a.d28}`, on]] as const).map(([t, n, sub, now]) => <div key={t} className="flex items-center gap-3 px-4 py-3"><ScoreDot n={n} th={`เฉลี่ย ${n} คะแนน`} /><span className="min-w-0 flex-1"><span className="t-item block">{t}{now && <span className="t-note font-normal text-mute"> · ตอนนี้</span>}</span><span className="num t-note block text-mute">{sub}</span></span></div>)}</div>}
-        <div className="grid grid-cols-[4.5rem_1fr_1fr] gap-2">
+        {a?.views.d27 && a.views.d28 && <div className="card px-4 py-3">
+          <div className="t-note grid grid-cols-[1fr_3rem_3rem] items-center gap-x-3 gap-y-2"><b>วิว Gornergrat แต่ละเจ้า</b><span className="num text-center text-mute">27</span><span className="num text-center text-mute">28</span>
+            {MODELS.map((m) => { const n = [a.views.d27, a.views.d28].map((v) => v!.list.find((x) => x.id === m.id)!.n); return <div key={m.id} className="contents"><span>{m.name} <span className="t-tiny text-mute">{m.org}</span></span>{n.map((x, i) => <span key={i} className="justify-self-center">{x == null ? <span className="text-mute" aria-label="ไกลเกินระยะ">–</span> : <ScoreDot n={x} th={`${m.org} วันที่ ${27 + i} ${x} คะแนน`} />}</span>)}</div> })}
+          </div>
+        </div>}
+        <div className="grid grid-cols-[4.5rem_minmax(0,1fr)_minmax(0,1fr)] gap-2">
           <span />{cols.map(([, l]) => <b key={l} className="t-item text-center">{l}</b>)}
           {(['Gornergrat', 'Colmar'] as const).map((p) => <div key={p} className="contents"><span className="t-note self-center font-semibold">{p}</span>{cols.map(([date]) => { const c = cell(p, date); return <div key={date} className="card flex flex-col items-center gap-1 p-3 text-center">{c && <><SkyIcon code={c.f.code} size={24} className="text-link" /><span className="t-note font-semibold">{wmo(c.f.code).th}</span><span className="num t-tiny text-mute">แดด {c.f.sun} ชม. · {c.f.lo}° ถึง {c.f.hi}°</span><span className={cx('chip mt-0.5', TONE_BG[c.s.tone])}>{c.s.n} คะแนน</span></>}</div> })}</div>)}
         </div>

@@ -12,7 +12,7 @@ import { basisNow, fxFor, layerWord, modelViews, MOVE, rate, swapAdvice, swapOpe
  */
 export type Fit = 'plan' | 'swap' | 'easy' | 'day' | 'long' | 'far'
 export const FIT_TH: Record<Fit, string> = { plan: 'แผนของวันนี้', swap: 'สลับวันได้ในแอป', easy: 'ไปกลับสบาย', day: 'ใช้ทั้งวัน', long: 'วันยาว นั่งรถเยอะ', far: 'ไกลเกินไปสำหรับวันนี้' }
-export interface Option { r: Region; f: DayFx; s: Rating; fit: Fit; out: number; /** its own plan day comes before this date */ been: boolean; ride: string; effect: string[]; /** where the cloud lies, in words */ sky: ReturnType<typeof layerWord>; trend: Trend | null; /** when we would be there */ stay: Stay | null; /** is that the good part of the day */ timing: string | null; views: Views | null }
+export interface Option { r: Region; date: string; f: DayFx; s: Rating; fit: Fit; out: number; /** its own plan day comes before this date */ been: boolean; ride: string; effect: string[]; /** where the cloud lies, in words */ sky: ReturnType<typeof layerWord>; trend: Trend | null; /** when we would be there */ stay: Stay | null; /** is that the good part of the day */ timing: string | null; views: Views | null }
 
 const PAIR: Record<string, string> = { '2026-12-27': '2026-12-28', '2026-12-28': '2026-12-27' }
 /** 110 → "1:50 ชม.", short enough to stay on one line */
@@ -49,8 +49,15 @@ export function optionsFor(b: Board, date: string, swap: boolean): Option[] {
     }
     if (r.then && fit !== 'plan' && fit !== 'far') effect.push(r.then)
     const stay = stayOf(r.id, date)
-    return [{ r, f, stay, views: modelViews(b, r.fx, date), timing: stay && basisNow() === 'stay' ? timing(b.hours?.[r.fx]?.[date], stay, stayHours(stay), r.kind === 'town') : null, s: rate(r.fx, f), sky: layerWord(b, r.fx, date), trend: trend(b, r.fx, date), fit, out, been: fit !== 'swap' && !!own && own.date < date, ride: out === 0 ? 'อยู่ที่เดิม ไม่ต้องนั่งรถ' : out < 240 ? `จาก ${fr.from} ราว ${span(out)}` : `จาก ${fr.from} เกิน 4 ชม.`, effect }]
+    return [{ r, date, f, stay, views: modelViews(b, r.fx, date), timing: stay && basisNow() === 'stay' ? timing(b.hours?.[r.fx]?.[date], stay, stayHours(stay), r.kind === 'town') : null, s: rate(r.fx, f), sky: layerWord(b, r.fx, date), trend: trend(b, r.fx, date), fit, out, been: fit !== 'swap' && !!own && own.date < date, ride: out === 0 ? 'อยู่ที่เดิม ไม่ต้องนั่งรถ' : out < 240 ? `จาก ${fr.from} ราว ${span(out)}` : `จาก ${fr.from} เกิน 4 ชม.`, effect }]
   }).sort((x, y) => Number(x.fit === 'far') - Number(y.fit === 'far') || y.s.n - x.s.n || x.out - y.out)
+}
+
+/** The date the mountain is planned for now, and the one it could move to. */
+function swapDates(list: Option[]): [number, number] {
+  const z = list.find((o) => o.r.id === 'gornergrat')
+  const on27 = (z?.fit === 'plan') === (list[0]?.date === '2026-12-27')
+  return on27 ? [27, 28] : [28, 27]
 }
 
 /** One sentence for the top of the screen: keep the plan, or is somewhere else clearly better? */
@@ -64,7 +71,13 @@ export function verdict(list: Option[], sw?: ReturnType<typeof swapAdvice>): { t
   if (!plan) return { tone: 'info', title: 'ยังไม่มีพยากรณ์ของวันนี้', text: '' }
   // the Zermatt and Colmar days can trade places: say so first when the mountain is clearly better on the other date
   const pair = list.find((o) => o.fit === 'swap')
-  if (pair && sw?.better) return { tone: sw.split ? 'info' : 'warn', title: sw.split ? 'สลับวันที่ 27 กับ 28 อาจดีกว่า แต่โมเดลยังขัดกัน' : 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: `Gornergrat 27 ได้ ${sw.d27} · 28 ได้ ${sw.d28} · Colmar 27 ได้ ${sw.c27} · 28 ได้ ${sw.c28}${sw.split ? ' · รอดูคืนวันที่ 26 ก่อนเปลี่ยนตั๋ว' : ''}`, best: pair }
+  if (pair && sw?.better) {
+    const [now, other] = swapDates(list)
+    const nums = `Gornergrat 27 ได้ ${sw.d27} · 28 ได้ ${sw.d28} · Colmar 27 ได้ ${sw.c27} · 28 ได้ ${sw.c28}`
+    if (sw.safer) return { tone: 'warn', title: `วันที่ ${other} ปลอดภัยกว่าสำหรับ Gornergrat`, text: `ทุกโมเดลว่าวันที่ ${other} เปิด แต่วันที่ ${now} ยังขัดกัน · ${nums}`, best: pair }
+    if (sw.split) return { tone: 'info', title: 'สลับวันที่ 27 กับ 28 อาจดีกว่า แต่โมเดลยังขัดกัน', text: `${nums} · รอดูคืนวันที่ 26 ก่อนเปลี่ยนตั๋ว`, best: pair }
+    return { tone: 'warn', title: 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: nums, best: pair }
+  }
   const alt = view && view.s.tone !== 'stop' ? `ถ้าอยากเห็นวิวเขา ดีสุดคือ ${view.r.name} ${view.s.n} คะแนน` : 'ยอดเขาวันนี้ฟ้าปิดเกือบหมดอยู่แล้ว'
   if (plan.s.tone === 'go') return { tone: 'ok', title: `ไป ${plan.r.name} ตามแผนได้`, text: plan.r.kind === 'town' ? `${plan.s.th} เมฆไม่ค่อยมีผลเพราะเที่ยวในเมือง ${alt}` : `${plan.s.th} ${plan.s.n} คะแนน`, best: plan.r.kind === 'town' ? view : undefined }
   if (view && view.s.tone !== 'stop' && view.s.n - plan.s.n >= 15) return { tone: 'warn', title: `${view.r.name} ฟ้าดีกว่าแผนเดิม`, text: `${view.s.n} คะแนน เทียบกับ ${plan.r.name} ${plan.s.n} คะแนน · ${FIT_TH[view.fit]}`, best: view }

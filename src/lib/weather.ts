@@ -280,6 +280,12 @@ export function modelViews(b: Board, place: string, date: string, basis: Basis =
   const tones = new Set(n.map(scoreTone))
   return { list, spread, agree: tones.has('go') && tones.has('stop') ? 'split' : tones.size === 1 || spread <= 15 ? 'same' : 'near' }
 }
+/** "สวิสและยุโรปว่าเปิด · เยอรมนีว่าปิด": who is on which side when they disagree. */
+export function sides(v: Views, town = false): string {
+  const who = (f: (n: number) => boolean) => v.list.flatMap((x) => (x.n != null && f(x.n) ? [MODELS.find((m) => m.id === x.id)!.name] : [])).join(' ')
+  const [up, mid, down] = [who((n) => scoreTone(n) === 'go'), who((n) => scoreTone(n) === 'wait'), who((n) => scoreTone(n) === 'stop')]
+  return [up && `${up} ว่า${town ? 'แห้ง' : 'เปิด'}`, mid && `${mid} ว่าก้ำกึ่ง`, down && `${down} ว่า${town ? 'เปียก' : 'ปิด'}`].filter(Boolean).join(' · ')
+}
 export const AGREE_TH: Record<Agree, string> = { same: 'ทุกโมเดลเห็นตรงกัน', near: 'โมเดลเห็นต่างกันบ้าง', split: 'โมเดลขัดกัน' }
 
 /* ------------------------------------------------------------------ better or worse than last time */
@@ -369,6 +375,10 @@ export function swapAdvice(b: Board, swapped: boolean, today = zParts(nowMs()).d
   const [plain, traded] = [d27 + c28, d28 + c27]
   const gain = swapped ? plain - traded : traded - plain
   const up = swapped ? d27 - d28 : d28 - d27
-  const split = [modelViews(b, 'Gornergrat', A), modelViews(b, 'Gornergrat', B)].some((v) => v?.agree === 'split')
-  return { d27, d28, c27, c28, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, split, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
+  const views = { d27: modelViews(b, 'Gornergrat', A), d28: modelViews(b, 'Gornergrat', B) }
+  const [here, there] = swapped ? [views.d28, views.d27] : [views.d27, views.d28]
+  // every model likes the other date while they quarrel about this one: trading removes the gamble
+  const safer = here?.agree === 'split' && !!there?.list.every((x) => x.n == null || x.n >= 65)
+  const split = !safer && (here?.agree === 'split' || there?.agree === 'split')
+  return { d27, d28, c27, c28, views, safer, split, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
 }

@@ -14,7 +14,7 @@ import { FINE_DAYS, FIT_TH, fitOf, isTrend, optionsFor, RANGE, streak, SURE_TH, 
 import { stayHours } from '../lib/stay'
 import { setSetting, useStore } from '../lib/store'
 import { zParts } from '../lib/time'
-import { AGREE_TH, fxFor, history, hourScore, isDaylight, loadForecast, MODELS, modelViews, MOVE, rate, scoreTone, swapAdvice, swapOpen, trend, wmo, type Basis, type Board, type Views } from '../lib/weather'
+import { AGREE_TH, fxFor, history, hourScore, isDaylight, loadForecast, MODELS, modelViews, MOVE, rate, scoreTone, sides, swapAdvice, swapOpen, trend, wmo, type Basis, type Board, type Views } from '../lib/weather'
 import { cx, Ext, Fold, Note, Row, Sec, Seg, Sheet } from './ui'
 import { FAR_NOTE, fxStamp, Move, ScoreDot, slot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
@@ -69,7 +69,7 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
       <div className="grid grid-cols-7 gap-1" role="group" aria-label="เลือกวันที่">
         {FX_DATES.map((d) => <button key={d} aria-pressed={d === date} onClick={() => setDate(d)} className={cx('flex min-h-14 flex-col items-center justify-center rounded-2xl px-0', isTrend(d, today) ? 'border-[1.5px] border-dashed border-mute/60' : 'border-0', d === date ? 'bg-brand text-white' : 'bg-surface')}><span className={cx('t-tiny', d !== date && 'text-mute')}>{dow(d)}</span><b className="num text-[1.0625rem]">{dayNo(d)}</b></button>)}
       </div>
-      <div aria-live="polite"><Note tone={v.tone} title={v.title}>{v.text}{v.text && <br />}{plan?.sky && <>{plan.stay?.plan && basisLabel(plan, date)}{plan.sky.th}{` · ${plan.timing ?? part?.th ?? ''}`.replace(/ · $/, '')}<br /></>}{!plan?.sky && plan && (plan.timing ?? part?.th) && <>{basisLabel(plan, date)}{plan.timing ?? part?.th}<br /></>}{plan?.trend && <>{trendTh(plan.trend)}<br /></>}{plan?.views && <>{AGREE_TH[plan.views.agree]}{sure && ` · ${SURE_TH[sure]}`}<br /></>}<span className="text-mute">{trust(date, today)}</span></Note></div>
+      <div aria-live="polite"><Note tone={v.tone} title={v.title}>{v.text}{v.text && <br />}{plan?.sky && <>{plan.stay?.plan && basisLabel(plan, date)}{plan.sky.th}{` · ${plan.timing ?? part?.th ?? ''}`.replace(/ · $/, '')}<br /></>}{!plan?.sky && plan && (plan.timing ?? part?.th) && <>{basisLabel(plan, date)}{plan.timing ?? part?.th}<br /></>}{plan?.trend && <>{trendTh(plan.trend)}<br /></>}{plan?.views && <>{plan.views.agree === 'split' ? sides(plan.views, plan.r.kind === 'town') : AGREE_TH[plan.views.agree]}{sure && ` · ${SURE_TH[sure]}`}<br /></>}<span className="text-mute">{trust(date, today)}</span></Note></div>
       {!!board.missing && <p className="t-note text-mute">รอบนี้โหลดมาไม่ครบ {board.missing} ช่อง ช่องที่ขาดใช้พยากรณ์ชุดก่อน</p>}
       {!isDaylight(board) && <p className="t-note text-mute">ชุดนี้คิดจากค่าทั้งวันทั้งคืน กดโหลดใหม่ตอนมีเน็ต แล้วคะแนนจะคิดเฉพาะเวลากลางวันและแยกชั้นเมฆให้</p>}
       <Sec title="วิวภูเขา" note={`เรียงจากฟ้าดีสุด ออกจาก ${FRAME[date].from}`} className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'view').map(row)}</div></Sec>
@@ -100,7 +100,7 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
         <span className="min-w-0 flex-1">
           <span className="t-item block">{r.name}</span>
           <span className="t-note block text-mute">{o.sky?.th ?? s.th} · {fit === 'plan' ? <b className="text-link">{FIT_TH.plan}</b> : fit === 'swap' ? <b className="text-link">{FIT_TH.swap}</b> : o.ride}</span>
-          {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split}</span>}
+          {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split} <span className="num">{Math.min(...o.views.list.flatMap((x) => x.n ?? []))}–{Math.max(...o.views.list.flatMap((x) => x.n ?? []))}</span></span>}
         </span>
         <span className="flex shrink-0 flex-col items-center"><SkyIcon code={f.code} size={20} className="text-link" /><span className="num t-tiny text-mute">{f.hi}°</span></span>
         <ChevronDown size={18} className={cx('shrink-0 text-mute transition-transform', on && 'rotate-180')} />
@@ -166,7 +166,7 @@ function Models({ v, town }: { v: Views; town: boolean }) {
   return (
     <div className="space-y-2">
       <dl className="rows">{MODELS.map((m) => { const n = v.list.find((x) => x.id === m.id)!.n; return <div key={m.id} className="flex items-center gap-3 py-2"><dt className="min-w-0 flex-1"><b className="t-note block">{m.name}</b><span className="t-tiny block text-mute">{m.org}</span></dt><dd>{n == null ? <span className="t-note text-mute">ไกลเกินระยะ</span> : <ScoreDot n={n} th={`${m.org} ${n} คะแนน`} />}</dd></div> })}</dl>
-      <p className="t-note text-mute">{v.agree === 'split' ? 'บางเจ้าว่าดี บางเจ้าว่าปิด อย่าเพิ่งเปลี่ยนตั๋วหรือจ่ายเงินที่คืนไม่ได้' : v.agree === 'near' ? 'ทิศทางใกล้กัน แต่ยังไม่ชัด ดูอีกครั้งคืนก่อนไป' : 'ทุกเจ้าไปทางเดียวกัน เชื่อได้มากขึ้น'}</p>
+      <p className="t-note text-mute">{v.agree === 'split' ? `${sides(v, town)} อย่าเพิ่งเปลี่ยนตั๋วหรือจ่ายเงินที่คืนไม่ได้` : v.agree === 'near' ? 'ทิศทางใกล้กัน แต่ยังไม่ชัด ดูอีกครั้งคืนก่อนไป' : 'ทุกเจ้าไปทางเดียวกัน เชื่อได้มากขึ้น'}</p>
       <p className="t-tiny text-mute">{town ? 'คิดจากจำนวนชั่วโมงที่ฝนหรือหิมะตก' : 'คิดจากเมฆต่ำ กลาง สูง เพราะข้อมูลสวิสยังไม่แยกตามความสูง'} จึงไม่เท่าคะแนนหลัก สวิสกับเยอรมนีใช้แบบจำลองตระกูลเดียวกัน</p>
     </div>
   )

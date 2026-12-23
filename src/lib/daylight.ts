@@ -82,12 +82,15 @@ export function hoursOf(place: string, raw: Raw, date: string, flat = false): Ho
     else s = cloud
     // a fog code in an hour of sunshine is mist somewhere in the grid square, not a white-out
     const fog = isFog(code) && (shine ?? 0) < 1800
-    const wet = isWet(code) || (fall ?? 0) >= 0.1 || (mm ?? 0) >= 0.1
+    const drawn = isWet(code) || (fall ?? 0) >= 0.1 || (mm ?? 0) >= 0.1
+    // the code and the amount come from one run; the chance comes from dozens. A run that paints snow others do not see counts for less
+    const wet = drawn && (pop == null || pop >= 30)
     if (fog) s = 100
     if (wet) s = Math.max(s, 85)
+    else if (drawn) s = Math.max(s, 55)
     const r = Math.round
     out.push({
-      t: `${String(h).padStart(2, '0')}:00`, temp: r(temp), code, cloud: r(cloud), wind: r(wind), shut: r(s),
+      t: `${String(h).padStart(2, '0')}:00`, temp: r(temp), code: drawn && !wet ? 3 : code, cloud: r(cloud), wind: r(wind), shut: r(s),
       ...(pop != null && { pop: r(pop) }), ...(known && { at: fog ? 100 : r(here), up: r(mean(peaks)) }), ...(lo != null && { low: r(lo) }), ...(hi != null && { high: r(hi) }),
       ...(shine != null && { sun: r(shine / 60) }), ...(fall ? { snow: r(fall * 10) / 10 } : {}), ...(gust != null && { gust: r(gust) }), ...(feel != null && { feel: r(feel) }),
       ...(fog && { fog }), ...(wet && { wet }),
@@ -158,7 +161,7 @@ export function skyWord(place: string, d?: DayFx, valley?: DayFx): SkyWord | nul
 }
 
 /** The best three hours in the light, for a view (least blocked) or a town (least chance of rain). */
-export function bestPart(hours: Hour[] | undefined, town: boolean): { from: string; to: string; v: number; th: string } | null {
+export function bestPart(hours: Hour[] | undefined, town: boolean): { from: string; to: string; v: number; flat: boolean; th: string } | null {
   const val = (x: Hour) => (town ? x.pop : x.shut ?? x.cloud)
   const h = (hours ?? []).filter((x) => { const n = Number(x.t.slice(0, 2)); return n >= LIGHT.from && n < LIGHT.to && fin(val(x)) })
   const runs = h.slice(0, -2).map((x, i) => ({ from: x.t, end: Number(h[i + 2].t.slice(0, 2)) + 1, v: mean([h[i], h[i + 1], h[i + 2]].map((y) => val(y)!)) }))
@@ -171,13 +174,14 @@ export function bestPart(hours: Hour[] | undefined, town: boolean): { from: stri
   const th = flat
     ? v >= 70 ? (town ? 'เสี่ยงเปียกทั้งวัน' : 'ปิดทั้งวัน ไม่มีช่วงที่เปิดชัด') : v <= 25 ? (town ? 'แห้งทั้งวัน' : 'เปิดทั้งวัน') : 'พอ ๆ กันทั้งวัน'
     : v >= 70 ? (town ? `เสี่ยงเปียกทั้งวัน น้อยสุดช่วง ${from}–${to}` : `ปิดเกือบทั้งวัน เปิดสุดช่วง ${from}–${to}`) : `${part} ช่วง ${from}–${to}`
-  return { from, to, v, th }
+  return { from, to, v, flat, th }
 }
 
 /** Is our time slot the good one, or does the best window fall before or after it? Null when there is nothing to choose. */
 export function timing(hours: Hour[] | undefined, stay: { from: string; to: string } | null, want: number[], town: boolean): string | null {
   const best = bestPart(hours, town)
-  if (!best || !stay) return null
+  // a day that is the same throughout has no good part to praise
+  if (!best || !stay || best.flat) return null
   const val = (x: Hour) => (town ? x.pop : x.shut ?? x.cloud)
   const ours = (hours ?? []).filter((x) => want.includes(hourNo(x))).map(val).filter(fin)
   if (!ours.length || best.v >= 70) return null

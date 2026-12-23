@@ -2,7 +2,7 @@ import type { Day } from '../data'
 import { FRAME, REGIONS } from '../data/regions'
 import { hourNo } from './daylight'
 import { optionsFor, SURE_TH, sureness, trust, verdict } from './skyplan'
-import { AGREE_TH, swapAdvice, type Board } from './weather'
+import { AGREE_TH, sides, swapAdvice, type Board } from './weather'
 
 /**
  * The day in half a minute: go as planned or not, what the sky will do while we are there, what to wear, what to photograph.
@@ -50,7 +50,7 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const sure = sureness(plan.views, day.date, today, plan.trend)
   const time = plan.stay?.plan ? `${plan.stay.from}–${plan.stay.to} ` : ''
   const sky = `${time}${plan.r.name} ${plan.sky?.th ?? plan.s.th} ${plan.s.n} คะแนน${plan.timing ? ` ${plan.timing}` : ''}`
-  const trusty = plan.views ? `${AGREE_TH[plan.views.agree]}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
+  const trusty = plan.views ? `${plan.views.agree === 'split' ? sides(plan.views, town) : AGREE_TH[plan.views.agree]}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
   const wear = `${cold ? `หนาวสุดรู้สึกเหมือน ${feel}° ที่ ${cold.p} ` : `ต่ำสุด ${feel}° `}${wearFor(feel, wet, gust)}`
   const photo = photoFor(plan.sky?.id, town, wet, f.day?.lit ?? Math.min(1, f.sun / 7.5), pink)
   const note = [trusty, trust(day.date, today)].filter(Boolean).join(' · ')
