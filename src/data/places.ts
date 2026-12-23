@@ -138,7 +138,7 @@ export const STATIONS: Station[] = [
     steps: [
       'ลงทางลอดใต้ชานชาลา',
       'ดูจอหาขบวน Matterhorn Gotthard Bahn ปลายทาง Zermatt',
-      'มีเวลาเปลี่ยน 32 นาที',
+      'ขาไปมีเวลาเปลี่ยน 5 นาที ไปชานชาลา 3 เลย ไม่ทัน 08:09 ก็รอ 08:36 ที่เดิม',
     ],
     signs: ['Zermatt', 'MGB'],
     note: 'ขากลับเปลี่ยนขบวนไป Bern ตามจอ',

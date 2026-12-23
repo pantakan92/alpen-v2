@@ -151,7 +151,7 @@ export function SightList({ ev }: { ev: TimedEvent }) {
   return (
     <div>
       <p className="t-note flex items-center gap-1.5 font-semibold"><Eye size={16} className="text-link" /> มองนอกหน้าต่าง</p>
-      <ul className="mt-1 space-y-1">{all.map((c) => <li key={c.name} className="t-note flex items-baseline gap-2.5"><span className="num w-10 shrink-0 text-mute">{fmtClock(c.t)}</span><b className="w-14 shrink-0">{c.side}</b><span>{c.name}</span></li>)}</ul>
+      <ul className="mt-1 space-y-1">{all.map((c) => <li key={c.name} className="t-note flex items-baseline gap-2.5"><span className="num w-10 shrink-0 text-mute">{fmtClock(c.t)}</span><b className="w-14 shrink-0">{c.side}</b><span className="min-w-0 [overflow-wrap:anywhere]">{c.name}</span></li>)}</ul>
     </div>
   )
 }

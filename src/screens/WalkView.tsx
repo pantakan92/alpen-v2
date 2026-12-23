@@ -6,7 +6,7 @@ import { WALK_MAP } from '../data/maps'
 import { SPOTS } from '../data/spots'
 import { useNow } from '../lib/clock'
 import { useDays } from '../lib/days'
-import { tripStatus } from '../lib/engine'
+import { timedEvents, tripStatus } from '../lib/engine'
 import { can } from '../lib/env'
 import { previews } from '../lib/field'
 import { distance, enableGps, fmtDist, freshFix, useGeo, walkMinutes } from '../lib/geo'
@@ -20,7 +20,7 @@ import { compass, sunPos } from '../lib/sun'
 import { cues, narration } from '../lib/tour'
 import { zEpoch } from '../lib/time'
 import { toast } from '../lib/bus'
-import { defaultMode, walkPlan, type Mode } from '../lib/walkPlan'
+import { defaultMode, retime, walkPlan, type Mode } from '../lib/walkPlan'
 import { setFocusWalk } from '../components/ArrivalAgent'
 import Activities from '../components/Activities'
 import LeafMap, { type Line, type Pin } from '../components/LeafMap'
@@ -36,8 +36,14 @@ const PEAK_AT: Record<string, string> = { gornergrat: 'gornergrat', riffelberg: 
 const IMP: Record<Importance, string> = { must: 'ห้ามพลาด', should: 'ควรไป', optional: 'ถ้ามีเวลา' }
 
 export default function WalkView({ id }: { id: string }) {
-  const found = walkById(id)
+  const planned = walkById(id)
   const days = useDays()
+  const planB = useStore((s) => s.planB)
+  const adjust = useStore((s) => s.adjust)
+  const found = useMemo(() => {
+    const d = days.find((x) => x.cid === planned?.day.n)
+    return planned && d ? { ...planned, walk: retime(planned.walk, timedEvents(d, { planB, adjust }).find((e) => e.walkId === id)) } : planned
+  }, [planned?.walk, days, planB, adjust, id]) // eslint-disable-line react-hooks/exhaustive-deps
   const energy = useStore((s) => s.settings.energy)
   const stops = useStore((s) => s.stops)
   const gps = useStore((s) => s.settings.gps)

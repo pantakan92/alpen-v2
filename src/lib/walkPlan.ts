@@ -1,5 +1,7 @@
 import type { Walk } from '../data'
 import type { Energy } from './store'
+import type { TimedEvent } from './engine'
+import { fmtClock, zEpoch, zParts } from './time'
 
 export type Mode = 'express' | 'classic' | 'explorer' | 'easy'
 export const defaultMode = (energy: Energy): Mode =>
@@ -11,4 +13,13 @@ export function walkPlan(walk: Walk, mode: Mode) {
       || (mode === 'classic' && s.imp === 'should')
       || (mode === 'easy' && /พัก|อุ่น|ห้องน้ำ/.test(s.name)))
   return { list, minutes: list.reduce((a, x) => a + (x.s.liftUrl ? 0 : x.s.walk), 0) }
+}
+
+/** When the visit starts later or gets shorter than planned, the times of its stops move and shrink with it. */
+export function retime(walk: Walk, ev: TimedEvent | undefined): Walk {
+  const o = ev?.shift?.orig
+  if (!ev || !o || (o.s === ev.s && o.e === ev.e) || o.e <= o.s) return walk
+  const date = zParts(o.s).date
+  const k = Math.max(0, (ev.e - ev.s) / (o.e - o.s))
+  return { ...walk, stops: walk.stops.map((x) => ({ ...x, at: fmtClock(ev.s + (zEpoch(date, x.at, x.at < '04:00') - o.s) * k), stay: k < 1 ? Math.round(x.stay * k) : x.stay })) }
 }

@@ -108,6 +108,14 @@ export interface TodayView {
   notStarted: boolean
 }
 
+/** Minutes to be on the platform before a departure. A change shorter than that has no spare time: go straight across. */
+export function platformBuffer(ev: TimedEvent, events: TimedEvent[]): { min: number; change?: number } {
+  const i = events.findIndex((e) => e.id === ev.id)
+  const before = events[i - 1]
+  const change = before && ev.kind === 'train' && before.kind === 'train' ? Math.round((ev.s - before.e) / 60000) : Infinity
+  return change <= 8 ? { min: 1, change } : { min: 5 }
+}
+
 export function todayView(day: Day, now: number, st: Pick<State, 'done' | 'board' | 'planB'> & Partial<Pick<State, 'adjust'>>): TodayView {
   const events = timedEvents(day, st)
   const past = new Set<string>()
@@ -135,7 +143,7 @@ export function todayView(day: Day, now: number, st: Pick<State, 'done' | 'board
     const la = zEpoch(day.date, current.leaveBy)
     target = { ev: fixed ?? current, leaveAt: la, label: 'ต้องออกจากที่นี่ภายใน' }
   } else if (fixed) {
-    const buffer = fixed.kind === 'meet' ? 0 : 5 * 60000
+    const buffer = fixed.kind === 'meet' ? 0 : platformBuffer(fixed, events).min * 60000
     target = { ev: fixed, leaveAt: fixed.s - buffer, label: fixed.kind === 'meet' ? 'ไปถึงจุดนัดภายใน' : 'ไปถึงชานชาลาภายใน' }
   }
   const doneCount = events.filter((e) => past.has(e.id)).length

@@ -47,7 +47,22 @@ try {
     const day = daysFor(false)[1]
     const evs = E.timedEvents(day, { planB: {}, adjust: { 2: [{ from: 'd2-t2', at: 0, mode: 'late', delay: 10 }] } })
     const e = evs.find((x) => x.id === 'd2-t2')
-    assert.equal(e.start, '09:09'); assert.equal(e.shift.known, true); assert.equal(e.shift.est, undefined)
+    assert.equal(e.start, '08:36'); assert.equal(e.shift.known, true); assert.equal(e.shift.est, undefined)
+  })
+  const WP = await load('lib/walkPlan')
+  t('missing the 5-minute change at Visp gives back the calmer plan and leaves the afternoon alone', () => {
+    const day = daysFor(false)[1], at = (evs, id) => { const x = evs.find((y) => y.id === id); return `${x.start}${x.end ? '–' + x.end : ''}` }
+    const plan = E.timedEvents(day, { planB: {} }), after = ['d2-t4', 'd2-riffelberg', 'd2-t5', 'd2-village', 'd2-riedweg', 'd2-t6']
+    assert.equal(at(plan, 'd2-t2'), '08:09–09:14'); assert.equal(at(plan, 'd2-t3'), '09:36–10:05'); assert.equal(at(plan, 'd2-gornergrat'), '10:05–12:05')
+    const visp = zEpoch(day.date, '08:36'), next = E.timedEvents(day, { planB: {}, adjust: { 2: [{ from: 'd2-t2', at: 0, mode: 'dep', depAt: visp, arrAt: zEpoch(day.date, '09:47') }] } })
+    assert.equal(at(next, 'd2-t2'), '08:36–09:47'); assert.equal(at(next, 'd2-t3'), '10:24–10:53'); assert.equal(at(next, 'd2-gornergrat'), '10:53–12:05')
+    for (const id of after) assert.equal(at(next, id), at(plan, id), id)
+    const walk = day.walks.find((w) => w.id === 'gornergrat'), ats = (evs) => WP.retime(walk, evs.find((e) => e.id === 'd2-gornergrat')).stops.map((x) => x.at)
+    assert.deepEqual(ats(plan), ['10:05', '10:15', '10:45', '11:10', '11:55']); assert.equal(WP.retime(walk, plan.find((e) => e.id === 'd2-gornergrat')), walk)
+    assert.deepEqual(ats(next), ['10:53', '10:59', '11:17', '11:32', '11:59'])
+    // the IC being late does the same by itself, a few minutes do not
+    const ic = (delay) => E.timedEvents(day, { planB: {}, adjust: { 2: [{ from: 'd2-t1', at: 0, mode: 'extend', delay }] } })
+    assert.equal(at(ic(2), 'd2-t2'), '08:09–09:14'); assert.equal(at(ic(9), 'd2-t2'), '08:36–09:47'); assert.equal(at(ic(9), 'd2-gornergrat'), '10:53–12:05'); assert.equal(at(ic(9), 'd2-t4'), at(plan, 'd2-t4'))
   })
   t('the way there and back', () => {
     const at = (iso) => E.travelNow(Date.parse(iso))
@@ -82,9 +97,9 @@ try {
   t('search', () => { for (const q of ['Matterhorn', 'ล็อกเกอร์', 'murren', 'Gleis', 'ตกรถ', 'แสงทอง', 'วีซ่า', '144']) assert(search(q).length, q); assert.equal(search('zzzz').length, 0); assert.equal(search('  ').length, 0) })
   const { offlineAnswer } = await load('lib/ask')
   t('offline answers', () => {
-    const now = zEpoch('2026-12-27', '08:10')
+    const now = zEpoch('2026-12-27', '08:07')
     const a = (q, at = now) => offlineAnswer(q, at)
-    assert.match(a('รถคันต่อไปกี่โมง'), /08:36[\s\S]*ชานชาลา 3[\s\S]*09:09/)
+    assert.match(a('รถคันต่อไปกี่โมง'), /08:09[\s\S]*ชานชาลา 3[\s\S]*08:36/)
     assert.match(a('ที่พักวันที่ 1 ม.ค.'), /วันที่|ibis|1 ม\.ค\./)
     assert.match(a('ร้านอาหารวันที่ 28'), /วันที่ 3/)
     assert.match(a('ร้านอาหารวันที่ 28 ธ.ค.'), /วันที่ 3/)
@@ -297,23 +312,23 @@ try {
     }
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
-      is('gornergrat', '2026-12-27', '10:53', '13:15', true); is('gornergrat', '2026-12-28', '10:53', '13:15', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
+      is('gornergrat', '2026-12-27', '10:05', '13:15', true); is('gornergrat', '2026-12-28', '10:05', '13:15', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
       is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-31', '10:10', '13:00', true); is('rigi', '2027-01-01', '10:34', '11:35', true); is('gruyeres', '2026-12-26', '13:20', '15:50', true)
       is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '12:25', '16:00', false)
-      assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
+      assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, false) === 'plan') assert.equal(x.plan, true, r.id + d) }
     })
     t('the two ways of scoring differ exactly when the good hours are not ours', () => {
       const shut = (from, to) => ({ cloud_cover_700hPa: (h) => (h >= from && h < to ? 95 : 0), cloud_cover_600hPa: (h) => (h >= from && h < to ? 95 : 0), sunshine_duration: (h) => (h > from && h <= to ? 0 : h >= 9 && h <= 16 ? 3600 : 0) })
-      const b = boardOf({ [`Gornergrat|2026-12-27`]: shut(13, 21), [`Gornergrat|2026-12-28`]: shut(11, 13) })
+      const b = boardOf({ [`Gornergrat|2026-12-27`]: shut(13, 21), [`Gornergrat|2026-12-28`]: shut(10, 13) })
       const n = (d, basis) => W.rate('Gornergrat', W.fxFor(b, 'Gornergrat', d, basis)).n
       assert.ok(n('2026-12-27', 'stay') > 95); assert.ok(n('2026-12-27', 'day') < 75, 'afternoon cloud after we have left')
       assert.ok(n('2026-12-28', 'stay') < 20); assert.ok(n('2026-12-28', 'day') > 65, 'cloud just while we are there')
       const o = K.optionsFor(b, '2026-12-28', true).find((x) => x.r.id === 'gornergrat'); assert.match(o.timing, /ช่วงดีสุด/); assert.equal(o.sky.id, 'in')
       assert.match(K.optionsFor(b, '2026-12-27', false).find((x) => x.r.id === 'gornergrat').timing, /ดีแล้ว/)
       Store.setSetting('skyBy', 'day'); assert.equal(W.basisNow(), 'day'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 8); assert.equal(K.optionsFor(b, '2026-12-28', true)[0].timing, null)
-      Store.setSetting('skyBy', 'stay'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 2)
-      assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][5]) < 40); assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][3]) > 90)
+      Store.setSetting('skyBy', 'stay'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 3)
+      assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][5]) < 40); assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][2]) > 90)
     })
     t('models are read alike and compared in words', () => {
       const rows = (o) => W.readModel([{ hourly: { ...raw(o), precipitation: raw(o).snowfall } }], ['Gornergrat'])
@@ -363,7 +378,7 @@ try {
         assert.ok(!/undefined|NaN|null|Infinity/.test(JSON.stringify(x)), JSON.stringify(x)); assert.ok(!/[°–]/.test(x.say))
       }
       const calm = B.skyBrief(boardOf(), daysFor(false)[1], false, '2026-12-27'), storm = B.skyBrief(boardOf(bad), daysFor(false)[1], false, '2026-12-27')
-      assert.equal(calm.tone, 'ok'); assert.match(calm.sky, /10:53–13:15/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
+      assert.equal(calm.tone, 'ok'); assert.match(calm.sky, /10:05–13:15/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
       assert.match(storm.wear, /4 ชั้น.*ลมกระโชกถึง 72.*คุณแม่/); assert.match(storm.photo, /หิมะ/); assert.doesNotMatch(storm.photo, /Riedweg/)
     })
   }

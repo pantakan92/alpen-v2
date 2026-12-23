@@ -7,7 +7,8 @@ import { stayById } from '../data/places'
 import { MISSED, PLAN_B } from '../data/planb'
 import { useNow, nowMs } from '../lib/clock'
 import { dayN, nightKey, nightList, rideFor, useDays } from '../lib/days'
-import { baseEvents, FLIGHT_LEGS, HOME_AT, todayView, travelNow, tripStatus, type TimedEvent, type TodayView, type Travel } from '../lib/engine'
+import { baseEvents, FLIGHT_LEGS, HOME_AT, platformBuffer, timedEvents, todayView, travelNow, tripStatus, type TimedEvent, type TodayView, type Travel } from '../lib/engine'
+import { retime } from '../lib/walkPlan'
 import { lateNow, summarize, type ReplanSummary } from '../lib/replan'
 import type { LiveConn } from '../lib/sbb'
 import { addAdjust, clearAdjust, dismiss, markBoard, markDone, setPlanB, setSetting, toggleCheck, useStore } from '../lib/store'
@@ -133,15 +134,18 @@ function Board({ day, ev, now, soon, big }: { day: Day; ev: TimedEvent; now: num
   const relaxed = useStore((s) => s.settings.energy === 'relax')
   const at = placeCoord(ev.from)
   const m = at && freshFix(fix) ? distance(fix, at) : null
-  const walk = m != null && m > 60 && m < 5000 ? walkMinutes(m, relaxed) : null
-  const buffer = walk != null ? (walk + 5) * MIN : 5 * MIN
+  const st = useStore((s) => s)
+  const plat = platformBuffer(ev, timedEvents(day, st))
+  // still on the train before: the distance to the station is not a walk
+  const walk = plat.change == null && m != null && m > 60 && m < 5000 ? walkMinutes(m, relaxed) : null
+  const buffer = (plat.min + (walk ?? 0)) * MIN
   if (!big) return (
     <button className="card flex w-full items-center gap-4 border-0 p-4 text-left" onClick={() => go(`day/${day.n}`)}>
       <span className="clock text-[1.75rem]">{ev.start}</span><span className="min-w-0 flex-1"><span className="t-tiny block text-mute">คันต่อไป</span><span className="t-item block">{ev.title}</span></span><ChevronRight size={18} className="text-mute" />
     </button>
   )
   return (
-    <DepartureBoard day={day} ev={ev} now={now} leaveAt={ev.s - buffer} label={walk != null ? `ออกเดินภายใน (${fmtDist(m!)} · เดิน ${walk} นาที)` : ev.kind === 'taxi' ? 'พร้อมที่จุดรับ' : ev.kind === 'bus' ? 'ถึงป้ายรถภายใน' : ev.kind === 'lift' ? 'ถึงสถานีกระเช้าภายใน' : 'ถึงชานชาลาภายใน'} live={soon}>
+    <DepartureBoard day={day} ev={ev} now={now} leaveAt={ev.s - buffer} label={walk != null ? `ออกเดินภายใน (${fmtDist(m!)} · เดิน ${walk} นาที)` : ev.kind === 'taxi' ? 'พร้อมที่จุดรับ' : ev.kind === 'bus' ? 'ถึงป้ายรถภายใน' : ev.kind === 'lift' ? 'ถึงสถานีกระเช้าภายใน' : plat.change != null ? `เปลี่ยนรถ ${plat.change} นาที ขึ้นรถให้ทันภายใน` : 'ถึงชานชาลาภายใน'} live={soon}>
       <div className="flex flex-wrap gap-2 pt-1">
         {at && <Ext href={gWalk(at)} className="btn btn-sm bg-white text-[#0b3a3d]"><Navigation size={16} /> นำทาง</Ext>}
         <button className="btn btn-sm bg-white/15 text-white" onClick={() => { markBoard(ev.id, 'boarded'); toast('เดินทางปลอดภัย') }}><Check size={16} /> ขึ้นแล้ว</button>
@@ -173,7 +177,8 @@ function Meet({ ev, now }: { ev: TimedEvent; now: number }) {
 /** We are somewhere: how long can we stay, and what is next here. */
 function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now: number }) {
   const stops = useStore((s) => s.stops)
-  const walk = ev.walkId ? walkById(ev.walkId)?.walk : undefined
+  const found = ev.walkId ? walkById(ev.walkId)?.walk : undefined
+  const walk = found && retime(found, ev)
   const until = ev.leaveBy ? zEpoch(day.date, ev.leaveBy, ev.leaveBy < '04:00') : ev.e
   const left = (until - now) / MIN
   const all = walk?.stops.map((s, i) => ({ s, key: `${walk.id}:${i}`, i })) ?? []
