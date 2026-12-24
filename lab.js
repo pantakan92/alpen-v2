@@ -12,18 +12,25 @@ const jobs={
 const PR='https://previous-runs-api.open-meteo.com/v1/forecast',HF='https://historical-forecast-api.open-meteo.com/v1/forecast',FC='https://api.open-meteo.com/v1/forecast';
 const get=async(u)=>{const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(r.status+' '+(j.reason||''));return j};
 const count=(a)=>a?a.filter(x=>x!=null).length+'/'+a.length:'none';
+const pool=async(xs,n,f)=>{const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<xs.length){const k=i++;try{out[k]=await f(xs[k])}catch(e){out[k]='ERR '+String(e.message).slice(0,90)}}}));return out};
 Object.assign(jobs,{
   async probe(){
-    const ll='latitude=45.9844&longitude=7.7858&elevation=3129&start_date=2026-12-10&end_date=2026-12-12&timezone=UTC';
-    for(const m of ['meteoswiss_icon_seamless','meteoswiss_icon_ch1','meteoswiss_icon_ch2','icon_seamless','icon_d2','icon_eu','ecmwf_ifs025','ecmwf_ifs','ecmwf_aifs025_single','gfs_seamless','meteofrance_seamless','ukmo_seamless','best_match']){
-      const v=['cloud_cover','cloud_cover_low','cloud_cover_mid','sunshine_duration','relative_humidity_2m','weather_code','cloud_cover_700hPa','relative_humidity_700hPa','geopotential_height_700hPa'];const res=[];
-      for(const [n,base] of [['PR',PR],['HF',HF]]){for(const x of v){try{const name=base===PR?x+'_previous_day2':x;const j=await get(`${base}?${ll}&models=${m}&hourly=${name}`);res.push(n+':'+x+'='+count(j.hourly[name]))}catch(e){res.push(n+':'+x+'=ERR '+String(e.message).slice(0,60))}}}
-      say(m,res.join(' ; '))}
+    const ll='latitude=45.9844&longitude=7.7858&elevation=3129&start_date=2026-12-10&end_date=2026-12-11&timezone=UTC';
+    const xs=[];
+    for(const m of ['icon_seamless','icon_d2','icon_eu','ecmwf_ifs025','ecmwf_ifs','gfs_seamless','meteofrance_seamless','ukmo_seamless','best_match']){
+      for(const v of ['cloud_cover_previous_day2,relative_humidity_2m_previous_day2','cloud_cover_low_previous_day2,cloud_cover_mid_previous_day2,sunshine_duration_previous_day2','cloud_cover_700hPa_previous_day2','relative_humidity_700hPa_previous_day2','geopotential_height_700hPa_previous_day2'])xs.push(['PR',PR,m,v]);
+      xs.push(['HF',HF,m,'cloud_cover_low,cloud_cover_mid,sunshine_duration,cloud_cover_1000hPa,cloud_cover_950hPa,cloud_cover_925hPa,cloud_cover_900hPa,cloud_cover_850hPa,cloud_cover_800hPa,cloud_cover_700hPa,cloud_cover_600hPa,geopotential_height_850hPa,geopotential_height_700hPa']);
+    }
+    const r=await pool(xs,6,async([n,b,m,v])=>{const j=await get(`${b}?${ll}&models=${m}&hourly=${v}`);return Object.keys(j.hourly).slice(1).map(k=>k+'='+count(j.hourly[k])).join(' ')});
+    xs.forEach((x,i)=>say(x[0],x[2],r[i].startsWith('ERR')?x[3]+' '+r[i]:r[i]));
   },
-  async probe2(){ // live forecast: levels, cloud base, ensemble
+  async probe2(){
     const ll='latitude=45.9844&longitude=7.7858&elevation=3129&start_date=2026-12-26&end_date=2027-01-01&timezone=UTC';
-    for(const m of ['meteoswiss_icon_seamless','icon_seamless','icon_d2','icon_eu','ecmwf_ifs025','gfs_seamless','meteofrance_seamless','ukmo_seamless','best_match'])for(const x of ['cloud_base','convective_cloud_base','cloud_cover_850hPa','cloud_cover_925hPa','cloud_cover_900hPa','cloud_cover_800hPa','cloud_cover_750hPa','geopotential_height_850hPa','relative_humidity_850hPa','visibility','freezing_level_height']){try{const j=await get(`${FC}?${ll}&models=${m}&hourly=${x}`);const a=j.hourly[x];say(m,x,count(a),(a||[]).slice(30,42).join(','))}catch(e){say(m,x,'ERR',String(e.message).slice(0,90))}}
-    for(const m of ['meteoswiss_icon_ch2_ensemble','meteoswiss_icon_ch2','icon_d2','icon_eu','ecmwf_ifs025','ecmwf_ifs025_ensemble'])for(const x of ['cloud_cover','cloud_cover_low','cloud_cover_700hPa','sunshine_duration']){try{const j=await get(`https://ensemble-api.open-meteo.com/v1/ensemble?${ll}&models=${m}&hourly=${x}`);const k=Object.keys(j.hourly);say('ENS',m,x,k.length-1,'members',count(j.hourly[k[1]]))}catch(e){say('ENS',m,x,'ERR',String(e.message).slice(0,110))}}
+    const xs=[];
+    for(const m of ['meteoswiss_icon_seamless','icon_seamless','icon_d2','icon_eu','ecmwf_ifs025','gfs_seamless','meteofrance_seamless','best_match'])xs.push([FC,m,'cloud_base,cloud_cover_1000hPa,cloud_cover_975hPa,cloud_cover_950hPa,cloud_cover_925hPa,cloud_cover_900hPa,cloud_cover_850hPa,cloud_cover_800hPa,cloud_cover_750hPa,cloud_cover_700hPa,cloud_cover_650hPa,cloud_cover_600hPa,cloud_cover_500hPa,geopotential_height_925hPa,geopotential_height_850hPa,geopotential_height_700hPa,visibility,freezing_level_height']);
+    for(const m of ['meteoswiss_icon_ch2_ensemble','meteoswiss_icon_ch2','icon_d2','icon_eu','ecmwf_ifs025'])for(const v of ['cloud_cover','cloud_cover_low','cloud_cover_700hPa','sunshine_duration'])xs.push(['https://ensemble-api.open-meteo.com/v1/ensemble',m,v]);
+    const r=await pool(xs,6,async([b,m,v])=>{const j=await get(`${b}?${ll}&models=${m}&hourly=${v}`);const k=Object.keys(j.hourly).slice(1);return v.includes(',')?k.map(x=>x+'='+count(j.hourly[x])).join(' '):v+' members '+k.length+' '+count(j.hourly[k[0]])});
+    xs.forEach((x,i)=>say(x[1],r[i].startsWith('ERR')?x[2]+' '+r[i]:r[i]));
   },
 });
 (async()=>{const q=location.hash.slice(1).split(',');try{for(const j of q)await jobs[j]();say('DONE')}catch(e){say('FAIL',String(e&&e.stack||e))}})();
