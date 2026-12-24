@@ -5,6 +5,7 @@ import { FX_PLACES } from '../data/forecast'
 import { daysFor } from '../lib/days'
 import { basisNow, fxFor, isDaylight, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
 import { FINE_DAYS, isTrend, trendTh } from '../lib/skyplan'
+import { climbLine, climbOf } from '../lib/heights'
 import { stayFor } from '../lib/stay'
 import { useStore } from '../lib/store'
 import { nowMs } from '../lib/clock'
@@ -106,13 +107,14 @@ export function DayWeather({ day }: { day: Day }) {
   const score = rate(place, main)
   const sky = layerWord(board, place, day.date)
   const tr = trend(board, place, day.date)
+  const climb = climbOf(board, place, day.date, zParts(nowMs()).date)
   return (
     <div className="card p-4">
       <div className="flex items-center gap-3">
         <ScoreDot n={score.n} th={score.th} />
         <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
       </div>
-      {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{sky.more}</span></p>}
+      {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{climb ? climbLine(climb) : sky.more}</span></p>}
       {tr && <p className="t-note mt-1 text-mute">{trendTh(tr)}</p>}
       <dl className="rows mt-3">
         {places.map((p) => {

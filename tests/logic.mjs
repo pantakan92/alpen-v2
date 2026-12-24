@@ -79,7 +79,7 @@ try {
     const clear = { hi: 0, lo: -5, code: 0, rain: 0, wind: 10, snow: 0, sun: 8, cloud: 5 }
     assert(W.viewScore(clear) > 90); assert(W.viewScore({ ...clear, sun: 0, cloud: 95, snow: 10 }) < 10)
     const day = (sun, cloud) => ({ ...clear, sun, cloud }); const bd = { source: 'live', at: 0, fx: { Gornergrat: { '2026-12-27': day(0, 90), '2026-12-28': day(8, 10) } } }
-    const a = W.swapAdvice(bd, false); const b = W.swapAdvice(bd, true); console.log(W.swapAdvice(W.currentBoard(), false))
+    const a = W.swapAdvice(bd, false); const b = W.swapAdvice(bd, true);
     assert.equal(a.better, true); assert.equal(b.better, false); assert.equal(a.gain, -b.gain)
   })
   const M = await load('lib/money')
@@ -400,6 +400,91 @@ try {
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, false) === 'plan') assert.equal(x.plan, true, r.id + d) }
     })
+    const Hx = await load('lib/heights'), HD = await load('data/heights'), Sk = await load('data/skill'), St = await load('lib/stations'), { DAYS: ALLDAYS } = await load('data/index'), PLC = await load('data/places')
+    t('cloud is read at the true height, not at the nearest level', () => {
+      const cl = { 925: 100, 900: 100, 850: 100, 800: 0, 700: 0, 600: 0 }, hi = { 925: 780, 900: 1010, 850: 1500, 800: 2000, 700: 3050, 600: 4250 }
+      const at = (m) => L.cloudAt(m, (l) => cl[l], (l) => hi[l])
+      assert.equal(at(800), 100); assert.equal(at(1750), 50); assert.equal(at(2061), 0); assert.equal(at(300), 100); assert.equal(at(4478), 0)
+      assert.equal(L.cloudAt(2000, (l) => (l === 700 ? 5 : undefined), () => undefined), null, 'one level is not enough')
+      assert.equal(Math.round(L.cloudAt(1705, (l) => ({ 850: 0, 800: 100 })[l], () => undefined)), 50, 'usual heights stand in')
+      assert.ok(L.sight(3089, 4478).every((z) => z > 3089 && z <= 4478)); assert.equal(L.damp(100), 100); assert.equal(L.damp(60), 0)
+    })
+    t('the figure for standing in cloud follows what the stations saw', () => {
+      let last = -1; for (let n = 0; n <= 100; n += 5) { const p = L.cloudChance(n); assert.ok(p >= last && p % 5 === 0 && p <= 90, String(n)); last = p }
+      assert.ok(L.cloudChance(10) <= 5); assert.ok(L.cloudChance(80) >= 80); assert.ok(L.cloudChance(0, 5) > L.cloudChance(0)); assert.ok(L.cloudChance(100, 5) < L.cloudChance(100))
+    })
+    /** one service: 24 hours of one date */
+    const svc = (o = {}) => raw({ relative_humidity_2m: 40, precipitation: 0, cloud_cover: 0, sunshine_duration: 3600, ...Object.fromEntries(L.LEVELS.map((l) => [`cloud_cover_${l}hPa`, 0])), ...o })
+    const HT = { 925: 780, 900: 1010, 850: 1500, 800: 2000, 700: 3050, 600: 4250 }
+    const mainOf = (o = {}) => svc({ ...Object.fromEntries(Object.entries(HT).map(([l, m]) => [`geopotential_height_${l}hPa`, m])), ...o })
+    const gray = { cloud_cover: 100, sunshine_duration: 0, relative_humidity_2m: 98 }
+    t('the services are weighed by their record, and the ones that do not reach that far are left out', () => {
+      const all = (o) => ({ ch: svc(o), de: svc(o), eu: svc(o), us: svc(o) })
+      for (const ahead of [0, 1, 2, 3, 4, 6]) { assert.ok(L.openShare(all(), DATE, 11, ahead) >= 85, 'clear ' + ahead); assert.ok(L.openShare(all(gray), DATE, 11, ahead) <= 8, 'grey ' + ahead) }
+      for (const m of ['ch', 'de', 'eu', 'us']) { assert.ok(L.openShare(all(), DATE, 11, 2, m) >= 75, m); assert.ok(L.openShare(all(gray), DATE, 11, 2, m) <= 10, m) }
+      assert.ok(L.openShare({ ch: svc(gray), de: svc(), eu: svc() }, DATE, 11, 0) < L.openShare({ ch: svc(), de: svc(gray), eu: svc(gray) }, DATE, 11, 0), 'on the day the Swiss sunshine counts most')
+      assert.ok(L.openShare({ de: svc(), eu: svc() }, DATE, 11, 5) > 80); assert.ok(L.openShare({ eu: svc() }, DATE, 11, 5) > 75); assert.equal(L.openShare({ us: svc() }, DATE, 11, 2), null, 'the weakest one never decides alone'); assert.equal(L.openShare({}, DATE, 11, 2), null)
+      assert.equal(L.openShare(all(), '2027-01-01', 11, 2), null)
+      for (const set of Sk.MIX) for (const [, x] of set.by) { const top = x.b + Object.values(x.w).reduce((a, w) => a + w, 0); assert.ok(top > 0.8 && top < 1.12, JSON.stringify(set.need) + top); for (const k of Object.keys(x.w)) assert.ok(set.need.includes(k.split('.')[0])) }
+    })
+    t('the same place, three heights: the valley can be white while the terrace is in the sun', () => {
+      const base = (o) => L.hoursOf('Mürren', mainOf(o), DATE)
+      const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 0 }
+      const dry = { ch: svc(sea), de: svc(sea), eu: svc(sea), us: svc(sea) }, wet = { ch: svc({ ...sea, relative_humidity_2m: 100 }) }
+      const h = L.blend('Mürren', base(sea), DATE, { main: mainOf(sea), ...dry }, 2, { lauterbrunnen: wet, allmendhubel: dry, murren: dry })
+      const noon = h.find((x) => x.t === '11:00'), [allm, mur, lau] = noon.r
+      assert.ok(allm < 10 && mur < 10, `${allm} ${mur}`); assert.ok(lau > 90, String(lau)); assert.ok(noon.at < 10 && noon.up < 10 && noon.open > 80); assert.equal(noon.z.length, L.GRID.length); assert.ok(noon.z[0] > 90 && noon.z[4] < 10)
+      // a lid at 1,900 m: the village sees out below it, the terrace is in it
+      const lid = { cloud_cover_800hPa: 100, cloud_cover_850hPa: 0, cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, cloud_cover: 100, sunshine_duration: 0 }, damp = { ...lid, relative_humidity_2m: 99 }, ok = { ...lid, relative_humidity_2m: 70 }
+      const four = (o) => ({ ch: svc(o), de: svc(o), eu: svc(o), us: svc(o) })
+      const k = L.blend('Mürren', base(lid), DATE, { main: mainOf(lid), ...four(ok) }, 2, { allmendhubel: four(damp), murren: four(ok), lauterbrunnen: four(ok) }).find((x) => x.t === '11:00')
+      assert.ok(k.r[0] > 80 && k.r[1] < 45 && k.r[2] < 20, k.r.join()); assert.ok(k.up > 90); assert.ok(W.viewScore({ hi: 0, lo: 0, ...L.condense([{ ...k, open: 90 }], [11]) }) <= 64, 'sun without summits is not a view')
+      assert.ok(W.viewScore({ hi: 0, lo: 0, ...L.condense([{ ...k, open: 90, at: 80 }], [11]) }) <= 39)
+      // snow that only one of four services sees does not count
+      const one = L.blend('Mürren', L.hoursOf('Mürren', mainOf({ weather_code: 73, snowfall: 1, precipitation: 1, precipitation_probability: 80 }), DATE), DATE, { main: mainOf(), ...four({}), de: svc({ precipitation: 1 }) }, 2).find((x) => x.t === '11:00')
+      assert.ok(!one.wet && one.code < 45 && one.shut < 20); const most = L.blend('Mürren', base({}), DATE, { main: mainOf(), ...four({ precipitation: 1 }) }, 2).find((x) => x.t === '11:00'); assert.ok(most.wet && most.code === 73 && most.shut >= 85)
+      // a town keeps its hours and only learns about the sun
+      const town = L.blend('Colmar', L.hoursOf('Colmar', mainOf(), DATE), DATE, { main: mainOf(), ...four({}) }, 2); assert.ok(town[4].open > 80); assert.equal(town[4].z, undefined)
+    })
+    t('cloud high above the summits takes the sun, not the view', () => {
+      const four = (o) => ({ ch: svc(o), de: svc(o), eu: svc(o), us: svc(o) }), veil = { cloud_cover: 100, sunshine_duration: 0, weather_code: 3 }
+      const score = (o, only) => W.viewScore({ hi: 0, lo: 0, wind: 10, ...L.condense(L.blend('Gornergrat', L.hoursOf('Gornergrat', mainOf(o), DATE), DATE, { main: mainOf(o), ...four(o) }, 2, {}, only), [10, 11, 12]) })
+      const wrapped = { ...veil, ...Object.fromEntries(L.LEVELS.map((l) => [`cloud_cover_${l}hPa`, 100])) }
+      const [high, shut, clear] = [score(veil), score(wrapped), score({})]
+      assert.ok(high >= 40 && high <= 64, 'worth a trip, never a promise: ' + high); assert.ok(shut < 20, String(shut)); assert.ok(clear >= 90, String(clear))
+      for (const m of ['ch', 'de', 'eu', 'us']) assert.ok(score({}, m) > score(veil, m) && score(veil, m) > score(wrapped, m), m)
+      const fx = { hi: 0, lo: 0, wind: 10, ...L.condense(L.blend('Gornergrat', L.hoursOf('Gornergrat', mainOf(veil), DATE), DATE, { main: mainOf(veil), ...four(veil) }, 2), [10, 11, 12]) }; assert.equal(L.skyWord('Gornergrat', fx), 'high')
+    })
+    t('every stop is judged at the time we are there', () => {
+      const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 20 }, D31 = '2026-12-31'
+      const sh = (r) => ({ ...r, time: r.time.map((x) => x.replace(DATE, D31)) }), s4 = (o) => sh(svc(o))
+      const daily = { time: [D31], temperature_2m_max: [1], temperature_2m_min: [-4] }
+      const names = Object.keys(F.FX_PLACES), pts = [...names, ...HD.RUNGS.map((g) => g.id)]
+      const model = (o, val) => Object.fromEntries(pts.map((p) => [p, s4({ ...o, ...(p === 'lauterbrunnen' ? { relative_humidity_2m: 100 } : {}), ...val })]))
+      const others = { ch: model(sea), de: model(sea), eu: model(sea), us: model(sea) }
+      const got = W.readForecast(names.map(() => ({ daily, hourly: sh(mainOf(sea)) })), names, others, '2026-12-29')
+      const b = { source: 'live', at: 0, v: 5, ...got }, c = Hx.climbOf(b, 'Mürren', D31, '2026-12-29')
+      assert.deepEqual(c.steps.map((x) => x.g.id), ['allmendhubel', 'murren', 'lauterbrunnen']); assert.equal(c.steps[2].time, '08:26–09:40'); assert.ok(c.steps[0].p <= 10 && c.steps[2].p >= 60, c.steps.map((x) => x.p).join()); assert.match(Hx.climbLine(c), /^ข้างล่างหมอก ข้างบนโปร่ง Allmendhubel กับ Mürren/)
+      assert.equal(Hx.climbOf({ ...b, hours: undefined }, 'Mürren', D31, D31), null); assert.equal(Hx.climbOf(b, 'Colmar', D31, D31), null)
+      assert.ok(W.viewScore(got.fx['Mürren'][D31]) >= 65); assert.ok(!/NaN|null,null/.test(JSON.stringify(got.fx)))
+      assert.deepEqual(Hx.hoursIn('10:55', '13:00'), [11, 12]); assert.deepEqual(Hx.hoursIn('12:34', '13:15'), [12, 13]); assert.deepEqual(Hx.hoursIn('10:15', '10:20'), [10])
+      const evs = ALLDAYS.flatMap((d) => d.events.map((e) => e.id)); for (const g of HD.RUNGS) assert.ok(evs.includes(g.ev), g.ev)
+      for (const [p, lad] of Object.entries(HD.LADDER)) { assert.ok(F.FX_PLACES[p] && L.LAYERS[p], p); assert.ok(lad.top.m > lad.stand); assert.deepEqual([...lad.rungs].sort((x, y) => y.m - x.m), lad.rungs, p + ' highest first') }
+      for (const r of R.REGIONS) { for (const s of HD.STATIONS_OF[r.id] ?? []) assert.ok(HD.STATIONS[s], s); assert.ok(r.cams?.length, r.id + ' has a camera') }
+    })
+    t('a mountain station tells cloud from dry air, also in the cold', () => {
+      const head = 'station_abbr;reference_timestamp;tre200s0;ure200s0;fu3010z1;sre000z0', st = HD.STATIONS.gor
+      const r = St.parseNow(st, [head, 'GOR;24.12.2026 10:00;-5.8;78;41.4;10', 'GOR;24.12.2026 10:10;-5.9;77;40;9', 'GOR;24.12.2026 10:20;;;;'].join('\n'))
+      assert.equal(r.at, Date.UTC(2026, 11, 24, 10, 10)); assert.equal(r.sunHour, 19); assert.equal(St.nowOf(r), 'sun')
+      assert.equal(St.nowOf({ ...r, sun: 0 }), 'clear'); assert.equal(St.nowOf({ ...r, sun: 0, rh: 100 }), 'cloud'); assert.equal(St.nowOf({ ...r, sun: 0, temp: -15, rh: 85 }), 'cloud', 'ice cloud reads below 90%'); assert.equal(St.nowOf({ ...r, sun: 0, temp: 2, rh: 85 }), 'clear')
+      assert.equal(St.nowOf({ ...r, st: HD.STATIONS.int, sun: 0, temp: 3, rh: 98 }), 'maybe', 'damp valley air is not always fog'); assert.equal(St.parseNow(st, 'nonsense'), null); assert.equal(St.parseNow(st, head), null)
+    })
+    t('every camera link is https, and heights are known where we stand', () => {
+      const P = PLC, ids = new Set(P.WEBCAMS.map((w) => w.id)); assert.equal(ids.size, P.WEBCAMS.length)
+      for (const w of P.WEBCAMS) { assert.match(w.url, /^https:\/\//); if (w.tag) assert.match(w.tag, /^[a-z]+$/) }
+      for (const d of ALLDAYS) for (const c of d.webcams) assert.ok(ids.has(c), c); for (const r of R.REGIONS) for (const c of r.cams ?? []) assert.ok(ids.has(c), c)
+      assert.ok(ids.has('lauterbrunnen'))
+    })
     t('the two ways of scoring differ exactly when the good hours are not ours', () => {
       const shut = (from, to) => ({ cloud_cover_700hPa: (h) => (h >= from && h < to ? 95 : 0), cloud_cover_600hPa: (h) => (h >= from && h < to ? 95 : 0), sunshine_duration: (h) => (h > from && h <= to ? 0 : h >= 9 && h <= 16 ? 3600 : 0) })
       const b = boardOf({ [`Gornergrat|2026-12-27`]: shut(13, 21), [`Gornergrat|2026-12-28`]: shut(10, 13) })
@@ -420,7 +505,7 @@ try {
       const wet = W.readModel([{ hourly: { ...raw(), precipitation_probability: undefined, precipitation: Array.from({ length: 24 }, () => 0.5) } }], ['Colmar']).Colmar[DATE], dry = W.readModel([{ hourly: raw() }], ['Colmar']).Colmar[DATE]; assert.ok(wet.stay < 40 && dry.stay > 90)
       assert.deepEqual(rows({}).Gornergrat['2027-01-01'], undefined, 'past the reach of a model there is no number')
       const views = (...n) => W.modelViews({ ...board, models: { at: 0, by: Object.fromEntries(W.MODELS.map((m, i) => [m.id, n[i] == null ? {} : { Gornergrat: { [DATE]: { stay: n[i] } } }])) } }, 'Gornergrat', DATE, 'stay')
-      assert.equal(views(90, 80, 70, 95).agree, 'same'); assert.equal(views(82, 76, 54, 28).agree, 'split'); assert.equal(views(82, 50, 45, 60).agree, 'near'); assert.equal(views(null, 70, 60, null).agree, 'same'); assert.equal(views(null, null, 60, null), null); assert.equal(W.modelViews(board, 'Gornergrat', DATE), null)
+      assert.equal(views(90, 80, 70, 95).agree, 'same'); assert.equal(views(82, 76, 54, 28).agree, 'near', 'the American model has no vote on a summit'); assert.equal(views(90, 88, 85, 5).agree, 'same'); assert.deepEqual(views(90, 88, 85, 5).range, [85, 90]); assert.equal(views(82, 76, 28, 54).agree, 'split'); assert.equal(views(82, 50, 45, 60).agree, 'near'); assert.equal(views(null, 70, 60, null).agree, 'same'); assert.equal(views(null, null, 60, null), null); assert.equal(views(null, null, 60, 80).agree, 'one'); assert.equal(K.sureness(views(null, null, 90, 80), DATE, '2026-12-27', null), 'low'); assert.equal(W.modelViews(board, 'Gornergrat', DATE), null)
       const same = views(90, 90, 90, 90), split = views(90, 10, 90, 90)
       assert.equal(K.sureness(same, DATE, '2026-12-27', null), 'high'); assert.equal(K.sureness(same, DATE, '2026-12-23', null), 'mid'); assert.equal(K.sureness(same, DATE, '2026-12-20', null), 'low'); assert.equal(K.sureness(split, DATE, '2026-12-27', null), 'low'); assert.equal(K.sureness(same, DATE, '2026-12-27', { by: 0, since: 0, swing: 40 }), 'mid'); assert.equal(K.sureness(null, DATE, '2026-12-27', null), null)
     })
@@ -429,13 +514,13 @@ try {
       const good = W.swapAdvice(boardOf({ 'Gornergrat|2026-12-27': fog }), false); assert.equal(good.better, true); assert.ok(good.traded > good.plain)
       const costly = W.swapAdvice(boardOf({ 'Gornergrat|2026-12-27': { ...fog, cloud_cover_700hPa: 60, cloud_cover_600hPa: 60, sunshine_duration: 3600 }, 'Colmar|2026-12-27': rain }), false); assert.equal(costly.better, false, 'the summit gains less than Colmar loses')
       assert.equal(W.swapAdvice(boardOf({ 'Gornergrat|2026-12-27': fog }), true).better, false); assert.equal(W.swapAdvice(boardOf({ 'Gornergrat|2026-12-28': fog }), true).better, true)
-      const b = boardOf({ 'Gornergrat|2026-12-27': fog }); b.models = { at: 0, by: { ch: { Gornergrat: { '2026-12-27': { stay: 10 } } }, us: { Gornergrat: { '2026-12-27': { stay: 90 } } } } }
+      const b = boardOf({ 'Gornergrat|2026-12-27': fog }); b.models = { at: 0, by: { ch: { Gornergrat: { '2026-12-27': { stay: 10 } } }, eu: { Gornergrat: { '2026-12-27': { stay: 90 } } } } }
       const both = (n27, n28) => ({ ...boardOf({ 'Gornergrat|2026-12-27': fog }), models: { at: 0, by: Object.fromEntries(W.MODELS.map((m, i) => [m.id, { Gornergrat: { '2026-12-27': { stay: n27[i] }, '2026-12-28': { stay: n28[i] } } }])) } })
       const safe = both([95, 10, 87, 30], [92, 90, 88, 75]), sa = W.swapAdvice(safe, false), sv = K.verdict(K.optionsFor(safe, '2026-12-27', false), sa)
       assert.equal(sa.safer, true); assert.equal(sa.split, false); assert.match(sv.title, /วันที่ 28 ปลอดภัยกว่า/); assert.match(sv.text, /วันที่ 28 เปิด แต่วันที่ 27 ยังขัดกัน/); assert.match(K.verdict(K.optionsFor(safe, '2026-12-28', false), sa).title, /วันที่ 28 ปลอดภัยกว่า/)
-      assert.match(sv.text, /^ทุกโมเดลว่า/); const three = both([95, 10, 87, 30], [null, 100, 98, 97]); assert.match(K.verdict(K.optionsFor(three, '2026-12-27', false), W.swapAdvice(three, false)).text, /^3 โมเดลที่ทำนายไปถึงแล้วว่าวันที่ 28 เปิด/)
+      assert.match(sv.text, /^ทุกโมเดลว่า/); const three = both([95, 10, 87, 30], [null, 100, 98, 97]); assert.match(K.verdict(K.optionsFor(three, '2026-12-27', false), W.swapAdvice(three, false)).text, /^2 โมเดลที่ทำนายไปถึงแล้วว่าวันที่ 28 เปิด/)
       assert.equal(W.swapAdvice(both([95, 10, 87, 30], [92, 20, 88, 75]), false).safer, false)
-      assert.equal(W.sides(W.modelViews(safe, 'Gornergrat', '2026-12-27')), 'สวิส ยุโรป ว่าเปิด · เยอรมนี สหรัฐฯ ว่าปิด')
+      assert.equal(W.sides(W.modelViews(safe, 'Gornergrat', '2026-12-27')), 'สวิส ยุโรป ว่าเปิด · เยอรมนี ว่าปิด')
       const v = K.verdict(K.optionsFor(b, '2026-12-27', false), W.swapAdvice(b, false)); assert.equal(v.tone, 'info'); assert.match(v.title, /ขัดกัน/); assert.equal(W.swapAdvice(b, false).sure, false)
     })
     t('once the 27th has begun nobody is told to swap', () => {

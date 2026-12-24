@@ -280,3 +280,9 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 @media (prefers-reduced-motion: no-preference) { .gliding { transition: transform 0.3s ease-out; } .cone { transition: transform 0.2s linear; } }
 
 @media print { nav, .no-print { display: none !important; } }
+
+/* the slice through the sky on the forecast sheet: clear blue in both themes, because white means cloud */
+.sky-cut { background: linear-gradient(#5f9fc4, #a9d0e2 75%, #cfe3e6); }
+/* soft edges, drawn a little larger so the blur does not thin out at the frame */
+.sky-cut-clouds { filter: blur(7px); transform: scale(1.07, 1.05); }
+.dark .sky-cut { background: linear-gradient(#3f7ea3, #7fb0c8 75%, #a7c4cb); }

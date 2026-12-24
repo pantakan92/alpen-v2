@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react'
 import type { Day } from '../data'
 import { FX_DATES, FX_PLACES, FX_SAVED, FX_SAVED_AT, type DayFx } from '../data/forecast'
-import { canShine, condense, hourNo, hoursOf, LAYERS, LEVELS, LIGHT_HOURS, SKY_TH, skyWord, type Hour, type Raw } from './daylight'
+import { LADDER, RUNGS } from '../data/heights'
+import type { ModelId } from '../data/skill'
+import { blend, canShine, condense, hourNo, hoursOf, LAYERS, LEVELS, LIGHT_HOURS, SKY_TH, skyWord, type Hour, type Raw, type Raws } from './daylight'
 import { nowMs } from './clock'
 import { can } from './env'
 import { local } from './safe'
@@ -21,6 +23,8 @@ export interface Board {
   hours?: Record<string, Record<string, Hour[]>>
   /** the same places scored from each weather model on its own */
   models?: Models
+  /** which way of scoring made these numbers */
+  v?: number
   /** places and dates the last download did not bring; older numbers stand in */
   missing?: number
   error?: string
@@ -30,9 +34,13 @@ export type Basis = 'stay' | 'day'
 export const basisNow = (): Basis => getState().settings.skyBy ?? 'stay'
 export type Sky = 'sun' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm'
 
-const KEY = 'alpen:fx4'
-/** scores of earlier downloads, to tell whether a day is getting better or worse */
-const LOG = 'alpen:fxlog'
+const KEY = 'alpen:fx5'
+/** downloads of the versions before this one: scored differently, but newer than what came with the app */
+const OLD = ['alpen:fx4', 'alpen:fx3', 'alpen:fx2']
+/** scores of earlier downloads, to tell whether a day is getting better or worse. Scores made the old way are not comparable. */
+const LOG = 'alpen:fxlog5'
+/** all models weighed by last winter's record, cloud at the true height of each stop */
+const VERSION = 5
 const TTL = 60 * 60 * 1000
 const bundled: Board = { source: 'bundled', at: FX_SAVED_AT, fx: FX_SAVED }
 
@@ -50,12 +58,21 @@ export function wmo(code: number): { th: string; icon: Sky } {
 }
 
 /**
- * How likely a mountain view is, 0–100.
- * With daylight hours: cloud at our height and at the peaks decides, sunshine helps, thin high cloud hardly matters.
+ * How open a mountain view should be, 0–100.
+ * With all models at hand: the share of our time there that the sun should shine, which last winter's measurements bear out,
+ * plus something back when the cloud lies above the summits, plus a lid when it wraps them or us.
+ * With one model and daylight hours: cloud at our height and at the peaks decides, sunshine helps, thin high cloud hardly matters.
  * With whole-day numbers only: sunshine proves the cloud was thin or came at night, so it softens the cloud.
  */
 export function viewScore(d: DayFx): number {
   const gust = Math.max(0, d.wind - 35) * 0.8
+  if (d.day?.open != null) {
+    // high cloud gives points back, but only the sun itself lifts a day to green: that is the part last winter's measurements vouch for
+    const seen = d.day.open >= 65 ? d.day.open + (d.day.veil ?? 0) : Math.min(64, d.day.open + (d.day.veil ?? 0))
+    // sun on the terrace is no view when the summits are wrapped, and nobody sees anything from inside a cloud
+    const cap = (d.day.at ?? 0) >= 70 ? 39 : (d.day.up ?? 0) >= 75 ? 64 : 100
+    return Math.round(Math.max(0, Math.min(100, cap, seen - gust)))
+  }
   const lit = d.day ? d.day.lit ?? 1 - d.day.shut / 100 : Math.min(1, (d.sun || 0) / 7.5)
   const s = d.day
     ? 100 - d.day.shut * 0.65 - (1 - lit) * 25 - (d.day.high ?? 0) * 0.1 - gust
@@ -86,8 +103,7 @@ export const VIEW_PLACE: Record<number, string> = { 1: 'Gruyères', 2: 'Gornergr
 
 let board: Board = (() => {
   try {
-    // fx3 and fx2 are downloads of the versions before this one: still newer than what came with the app
-    const b = JSON.parse(local.get(KEY) ?? local.get('alpen:fx3') ?? local.get('alpen:fx2') ?? 'null') as Board | null
+    const b = JSON.parse([KEY, ...OLD].map((k) => local.get(k)).find(Boolean) ?? 'null') as Board | null
     // a download scored by daylight is worth more than the plain numbers in the app, unless it is a day older; places it does not know come from the app
     return b?.fx?.Bern && b.at > bundled.at - (Object.values(b.fx.Bern).some((f) => f.day) ? 86_400_000 : 0) ? { ...b, source: 'saved', fx: { ...bundled.fx, ...b.fx } } : bundled
   } catch {
@@ -108,19 +124,29 @@ interface OM {
 export const isDaylight = (b: Board) => !!b.fx.Bern && Object.values(b.fx.Bern).some((f) => f.day)
 
 /** Downloads of earlier versions lack the hourly detail that the time-of-visit score needs, or the towns kept in reserve. */
-const detailed = (b: Board) => isDaylight(b) && Object.keys(FX_PLACES).every((p) => Object.values(b.fx[p] ?? {}).some((f) => f.day)) && !!b.hours?.Bern && Object.values(b.hours.Bern).some((h) => h.some((x) => x.sun != null))
+const detailed = (b: Board) => b.v === VERSION && isDaylight(b) && Object.keys(FX_PLACES).every((p) => Object.values(b.fx[p] ?? {}).some((f) => f.day)) && !!b.hours?.Bern && Object.values(b.hours.Bern).some((h) => h.some((x) => x.sun != null))
 
 const BASE = ['temperature_2m', 'weather_code', 'cloud_cover', 'wind_speed_10m']
 const RAIN = ['precipitation_probability', 'snowfall']
 /** Best first. If the service ever refuses a name, the next shorter list still gives a forecast. */
 const ASK = [
+  [...BASE, ...RAIN, 'sunshine_duration', 'relative_humidity_2m', 'wind_gusts_10m', 'apparent_temperature', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', ...LEVELS.flatMap((l) => [`cloud_cover_${l}hPa`, `geopotential_height_${l}hPa`])],
   [...BASE, ...RAIN, 'sunshine_duration', 'wind_gusts_10m', 'apparent_temperature', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', ...LEVELS.map((l) => `cloud_cover_${l}hPa`)],
   [...BASE, ...RAIN, 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high'],
   [...BASE, 'precipitation_probability'],
 ]
 
+/** The points asked of every single model: all forecast places, and the stops that lie at another height. */
+const EXTRA = RUNGS.filter((g) => !Object.values(FX_PLACES).some(([a, b]) => Math.abs(a - g.lat) < 0.003 && Math.abs(b - g.lng) < 0.003))
+const SPOTS: [id: string, lat: number, lng: number, m: number][] = [...Object.entries(FX_PLACES).map(([n, [a, b, m]]) => [n, a, b, m] as [string, number, number, number]), ...EXTRA.map((g) => [g.id, g.lat, g.lng, g.m] as [string, number, number, number])]
+/** a stop that is itself a forecast place goes by that name */
+const spotKey = (id: string) => { const g = RUNGS.find((x) => x.id === id)!; return Object.entries(FX_PLACES).find(([, [a, b]]) => Math.abs(a - g.lat) < 0.003 && Math.abs(b - g.lng) < 0.003)?.[0] ?? id }
+/** model → point → its hours */
+export type Others = Partial<Record<ModelId, Record<string, Raw>>>
+const daysAhead = (date: string, today: string) => Math.max(0, Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000))
+
 /** Turn the answer of the service into days and hours of light. */
-export function readForecast(rows: OM[], names: string[]): Pick<Board, 'fx' | 'hours'> {
+export function readForecast(rows: OM[], names: string[], others: Others = {}, today = zParts(nowMs()).date): Pick<Board, 'fx' | 'hours'> {
   const fx: Board['fx'] = {}
   const hours: NonNullable<Board['hours']> = {}
   rows.forEach((r, i) => {
@@ -130,11 +156,16 @@ export function readForecast(rows: OM[], names: string[]): Pick<Board, 'fx' | 'h
     r.daily.time.forEach((date, k) => {
       const [hi, lo] = [r.daily.temperature_2m_max[k], r.daily.temperature_2m_min[k]]
       if (!Number.isFinite(hi) || !Number.isFinite(lo) || hi == null || lo == null) return
-      const list = hoursOf(name, r.hourly, date)
+      let list = hoursOf(name, r.hourly, date)
       // no hourly sunshine: spread the day's total over the hours that can have sun
       if (list.length && list.every((x) => x.sun == null)) {
         const share = Math.min(1, (r.daily.sunshine_duration?.[k] ?? 0) / 27000)
         list.forEach((x) => { x.sun = Math.round(canShine(hourNo(x)) * share * 60) })
+      }
+      if (Object.keys(others).length) {
+        const of = (id: string): Raws => Object.fromEntries(MODELS.flatMap((m) => (others[m.id]?.[id] ? [[m.id, others[m.id]![id]]] : [])))
+        const spots = Object.fromEntries((LADDER[name]?.rungs ?? []).map((g) => [g.id, of(spotKey(g.id))]))
+        list = blend(name, list, date, { main: r.hourly, ...of(name) }, daysAhead(date, today), spots)
       }
       const got = condense(list, LIGHT_HOURS)
       if (!got) return
@@ -164,6 +195,8 @@ export async function loadForecast(force = false): Promise<Board> {
     + `&timezone=Europe%2FZurich&start_date=${FX_DATES[0]}&end_date=${FX_DATES[FX_DATES.length - 1]}`
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 15_000)
+  // every model on its own, at the same time: the score is made of all of them
+  const models = askModels()
   try {
     let res!: Response
     for (const vars of ASK) {
@@ -173,12 +206,14 @@ export async function loadForecast(force = false): Promise<Board> {
     if (!res.ok) throw new Error(res.status === 429 ? 'limit' : `HTTP ${res.status}`)
     const rows = (await res.json()) as OM[]
     if (!Array.isArray(rows) || rows.length !== names.length) throw new Error('format')
-    const got = readForecast(rows, names)
+    const others = await models
+    const got = readForecast(rows, names, others)
     const total = names.length * FX_DATES.length
     const missing = total - names.reduce((n, p) => n + Object.keys(got.fx[p] ?? {}).length, 0)
     if (missing > total / 2) throw new Error('empty')
     if (missing) keepOld(got, board)
-    board = { source: 'live', at: Date.now(), ...got, ...(missing && { missing }), ...(board.models && { models: board.models }) }
+    const by = Object.fromEntries(MODELS.flatMap((m) => (others[m.id] ? [[m.id, readModel(SCORED.flatMap((p) => (others[m.id]![p] ? [{ hourly: others[m.id]![p] }] : [])), SCORED, m.id, undefined, (p) => ({ main: rows[names.indexOf(p)].hourly, ...Object.fromEntries(MODELS.flatMap((q) => (others[q.id]?.[p] ? [[q.id, others[q.id]![p]]] : []))) }))]] : [])))
+    board = { source: 'live', v: VERSION, at: Date.now(), ...got, ...(missing && { missing }), ...(Object.keys(by).length ? { models: { at: Date.now(), by } } : board.models && { models: board.models }) }
     save()
     remember(board)
   } catch (e) {
@@ -189,11 +224,9 @@ export async function loadForecast(force = false): Promise<Board> {
     loading = false
     emit()
   }
-  // the comparison is an extra: the forecast is already on screen while it loads
-  if (board.source === 'live' && !board.error) await loadModels(force)
   return board
 }
-const save = () => { local.set(KEY, JSON.stringify(board)); local.del('alpen:fx3'); local.del('alpen:fx2') }
+const save = () => { local.set(KEY, JSON.stringify(board)); [...OLD, 'alpen:fxlog'].forEach((k) => local.del(k)) }
 
 /** Fill what a partial download did not bring with the numbers we had. */
 export function keepOld(got: Pick<Board, 'fx' | 'hours'>, old: Board) {
@@ -206,7 +239,7 @@ export function keepOld(got: Pick<Board, 'fx' | 'hours'>, old: Board) {
 }
 
 /* ------------------------------------------------------------------ what each model says on its own */
-export type ModelId = 'ch' | 'de' | 'eu' | 'us'
+export type { ModelId }
 export interface Models { at: number; /** model → forecast point → date → score by the hours we are there and by all daylight */ by: Partial<Record<ModelId, Record<string, Record<string, { stay?: number; day?: number }>>>> }
 export const MODELS: { id: ModelId; name: string; org: string; ask: string[] }[] = [
   { id: 'ch', name: 'สวิส', org: 'MeteoSwiss ICON-CH', ask: ['meteoswiss_icon_seamless'] },
@@ -214,7 +247,9 @@ export const MODELS: { id: ModelId; name: string; org: string; ask: string[] }[]
   { id: 'eu', name: 'ยุโรป', org: 'ECMWF IFS', ask: ['ecmwf_ifs025', 'ecmwf_ifs'] },
   { id: 'us', name: 'สหรัฐฯ', org: 'NOAA GFS', ask: ['gfs_seamless'] },
 ]
-const MODEL_VARS = ['weather_code', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'wind_speed_10m', 'precipitation', 'snowfall', 'sunshine_duration']
+const MODEL_VARS = ['weather_code', 'cloud_cover', 'cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high', 'relative_humidity_2m', 'wind_speed_10m', 'precipitation', 'snowfall', 'sunshine_duration']
+/** the Swiss model does not publish cloud by level */
+const LEVEL_VARS = LEVELS.map((l) => `cloud_cover_${l}hPa`)
 
 /** One model's score for some hours. All models are judged by the same three cloud layers, and towns by how many hours are wet. */
 export function modelScore(place: string, hours: Hour[], want: number[]): number | undefined {
@@ -223,13 +258,14 @@ export function modelScore(place: string, hours: Hour[], want: number[]): number
   const wet = c.day.wet / (c.day.n ?? want.length)
   return rate(place, { hi: 5, lo: 0, ...c, rain: wet ? Math.round(40 + 55 * wet) : 5 }).n
 }
-export function readModel(rows: { hourly: Raw }[], names: string[]) {
+export function readModel(rows: { hourly: Raw }[], names: string[], id?: ModelId, today = zParts(nowMs()).date, all?: (place: string) => Raws) {
   const out: Record<string, Record<string, { stay?: number; day?: number }>> = {}
   rows.forEach((r, i) => {
     const p = names[i]
     out[p] = {}
     for (const date of FX_DATES) {
-      const h = hoursOf(p, r.hourly, date, true)
+      const flat = hoursOf(p, r.hourly, date, true)
+      const h = id ? blend(p, flat, date, all?.(p) ?? { [id]: r.hourly }, daysAhead(date, today), {}, id) : flat
       const st = stayFor(p, date)
       const day = modelScore(p, h, LIGHT_HOURS)
       const stay = st ? modelScore(p, h, stayHours(st)) : day
@@ -239,28 +275,26 @@ export function readModel(rows: { hourly: Raw }[], names: string[]) {
   return out
 }
 const SCORED = Object.keys(FX_PLACES).filter((p) => p !== 'Zermatt' && p !== 'Grindelwald')
-async function loadModels(force: boolean) {
-  if (!force && board.models && Date.now() - board.models.at < TTL) return
-  const col = (i: 0 | 1 | 2) => SCORED.map((n) => FX_PLACES[n][i]).join(',')
+/** Every model on its own for all our points. A model that does not answer in time is left out. */
+async function askModels(): Promise<Others> {
+  const col = (i: 1 | 2 | 3) => SPOTS.map((x) => x[i]).join(',')
   const ctrl = new AbortController()
-  const timer = setTimeout(() => ctrl.abort(), 20_000)
+  const timer = setTimeout(() => ctrl.abort(), 14_000)
   const one = async (m: (typeof MODELS)[number]) => {
+    const vars = m.id === 'ch' ? MODEL_VARS : [...MODEL_VARS, ...LEVEL_VARS]
     for (const name of m.ask) {
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${col(0)}&longitude=${col(1)}&elevation=${col(2)}&hourly=${MODEL_VARS.join(',')}&models=${name}&timezone=Europe%2FZurich&start_date=${FX_DATES[0]}&end_date=${FX_DATES[FX_DATES.length - 1]}`, { signal: ctrl.signal })
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${col(1)}&longitude=${col(2)}&elevation=${col(3)}&hourly=${vars.join(',')}&models=${name}&timezone=Europe%2FZurich&start_date=${FX_DATES[0]}&end_date=${FX_DATES[FX_DATES.length - 1]}`, { signal: ctrl.signal })
       if (res.status === 400) continue
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const rows = (await res.json()) as { hourly: Raw }[]
-      if (!Array.isArray(rows) || rows.length !== SCORED.length) throw new Error('format')
-      return [m.id, readModel(rows, SCORED)] as const
+      if (!Array.isArray(rows) || rows.length !== SPOTS.length) throw new Error('format')
+      return [m.id, Object.fromEntries(rows.map((r, i) => [SPOTS[i][0], r.hourly]))] as const
     }
     throw new Error('name')
   }
   const got = (await Promise.allSettled(MODELS.map(one))).flatMap((x) => (x.status === 'fulfilled' ? [x.value] : []))
   clearTimeout(timer)
-  if (!got.length) return
-  board = { ...board, models: { at: Date.now(), by: Object.fromEntries(got) } }
-  save()
-  emit()
+  return Object.fromEntries(got)
 }
 
 /** A single hour on the same 0–100 scale as the day. */
@@ -269,25 +303,26 @@ export function hourScore(place: string, x: Hour): number {
   return rate(place, { hi: x.temp, lo: x.temp, ...c }).n
 }
 
-export type Agree = 'same' | 'near' | 'split'
-export interface Views { list: { id: ModelId; n: number | null }[]; agree: Agree; spread: number }
+export type Agree = 'same' | 'near' | 'split' | 'one'
+export interface Views { list: { id: ModelId; n: number | null; /** counts when we say they agree or not */ vote: boolean }[]; agree: Agree; spread: number; range: [number, number] }
 /** Do the models tell the same story for this place and date? Null until at least two of them reach that far. */
 export function modelViews(b: Board, place: string, date: string, basis: Basis = basisNow()): Views | null {
   if (!b.models) return null
-  const list = MODELS.map((m) => ({ id: m.id, n: b.models!.by[m.id]?.[place]?.[date]?.[basis] ?? null }))
-  const n = list.flatMap((x) => (x.n == null ? [] : [x.n]))
-  if (n.length < 2) return null
+  // over the Alps the American model was right about sun little more often than a coin: shown, not counted. Rain is another matter
+  const list = MODELS.map((m) => ({ id: m.id, n: b.models!.by[m.id]?.[place]?.[date]?.[basis] ?? null, vote: m.id !== 'us' || TOWN.has(place) }))
+  const n = list.flatMap((x) => (x.n == null || !x.vote ? [] : [x.n]))
+  if (!n.length || list.filter((x) => x.n != null).length < 2) return null
   const spread = Math.max(...n) - Math.min(...n)
   const tones = new Set(n.map(scoreTone))
-  return { list, spread, agree: tones.has('go') && tones.has('stop') ? 'split' : tones.size === 1 || spread <= 15 ? 'same' : 'near' }
+  return { list, spread, range: [Math.min(...n), Math.max(...n)], agree: n.length < 2 ? 'one' : tones.has('go') && tones.has('stop') ? 'split' : tones.size === 1 || spread <= 15 ? 'same' : 'near' }
 }
 /** "สวิสและยุโรปว่าเปิด · เยอรมนีว่าปิด": who is on which side when they disagree. */
 export function sides(v: Views, town = false): string {
-  const who = (f: (n: number) => boolean) => v.list.flatMap((x) => (x.n != null && f(x.n) ? [MODELS.find((m) => m.id === x.id)!.name] : [])).join(' ')
+  const who = (f: (n: number) => boolean) => v.list.flatMap((x) => (x.n != null && x.vote && f(x.n) ? [MODELS.find((m) => m.id === x.id)!.name] : [])).join(' ')
   const [up, mid, down] = [who((n) => scoreTone(n) === 'go'), who((n) => scoreTone(n) === 'wait'), who((n) => scoreTone(n) === 'stop')]
   return [up && `${up} ว่า${town ? 'แห้ง' : 'เปิด'}`, mid && `${mid} ว่าก้ำกึ่ง`, down && `${down} ว่า${town ? 'เปียก' : 'ปิด'}`].filter(Boolean).join(' · ')
 }
-export const AGREE_TH: Record<Agree, string> = { same: 'ทุกโมเดลเห็นตรงกัน', near: 'โมเดลเห็นต่างกันบ้าง', split: 'โมเดลขัดกัน' }
+export const AGREE_TH: Record<Agree, string> = { same: 'ทุกโมเดลเห็นตรงกัน', near: 'โมเดลเห็นต่างกันบ้าง', split: 'โมเดลขัดกัน', one: 'มีเจ้าเดียวที่ไปถึงวันนี้' }
 
 /* ------------------------------------------------------------------ better or worse than last time */
 /** `n` = score by all daylight, `s` = by the hours we are there */
@@ -379,10 +414,10 @@ export function swapAdvice(b: Board, swapped: boolean, today = zParts(nowMs()).d
   const views = { d27: modelViews(b, 'Gornergrat', A), d28: modelViews(b, 'Gornergrat', B) }
   const [here, there] = swapped ? [views.d28, views.d27] : [views.d27, views.d28]
   // every model likes the other date while they quarrel about this one: trading removes the gamble
-  const safer = here?.agree === 'split' && !!there?.list.every((x) => x.n == null || x.n >= 65)
-  const known = there?.list.filter((x) => x.n != null).length ?? 0
+  const safer = here?.agree === 'split' && !!there?.list.every((x) => x.n == null || !x.vote || x.n >= 65)
+  const known = there?.list.filter((x) => x.n != null && x.vote).length ?? 0
   /** who says the other date is clear; a model that does not reach that far has no vote */
-  const backers = known === MODELS.length ? 'ทุกโมเดล' : `${known} โมเดลที่ทำนายไปถึงแล้ว`
+  const backers = known >= 3 ? 'ทุกโมเดล' : `${known} โมเดลที่ทำนายไปถึงแล้ว`
   const split = !safer && (here?.agree === 'split' || there?.agree === 'split')
   return { d27, d28, c27, c28, views, safer, backers, split, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
 }

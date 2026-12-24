@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CircleStop, CloudFog, CloudRain, Clock3, Globe, House, Loader2, MapPinned,  OctagonX, Phone, Play, Search as SearchIcon, SendHorizontal, Snowflake, TrainFront, Trash2, BatteryLow, Video, HeartHandshake, Luggage, Sofa, Toilet, UtensilsCrossed, Users, type LucideIcon } from 'lucide-react'
 import type { Day } from '../data'
 import { stayById, WEBCAMS } from '../data/places'
+import { REGIONS } from '../data/regions'
 import { NO_LOCKER, OFF_PLAN, PLAN_B, SKY_RULES, WHAT_IF, type OffPlanId } from '../data/planb'
 import { EMBASSIES, EMERGENCY, FAMILY_CARD, MEDICAL_PHRASES } from '../data/reference'
 import { close, open, toast, useOverlay, confirmAsk, type Overlay } from '../lib/bus'
@@ -22,6 +23,7 @@ import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
 import { fxFor, MODELS, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
 import SkySheet, { Source } from './SkySheet'
+import { LiveHeights, stationsNear } from './Heights'
 import { HomeSheet, NearSheet } from './Here'
 import { WayMap } from './Onward'
 import { fxStamp, ScoreDot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
@@ -36,7 +38,7 @@ function One({ o }: { o: NonNullable<Overlay> }) {
     case 'sos': return <Sheet title="ขอความช่วยเหลือ" onClose={close} full><Sos /></Sheet>
     case 'family': return <Family />
     case 'show': return <Show text={o.text} title={o.title} />
-    case 'webcams': return <Sheet title="กล้องสดบนเขา" sub="ดูหลังฟ้าสว่าง ราว 08:15" onClose={close}><Webcams ids={o.ids} /></Sheet>
+    case 'webcams': return <Sheet title="กล้องสด" sub="ฟ้าสว่างราว 08:15 เวลาสวิส ดูเวลาบนภาพด้วย" onClose={close}><Webcams ids={o.ids} /></Sheet>
     case 'offplan': return <OffPlan first={o.why} />
     case 'near': return <NearSheet what={o.what} day={o.day} />
     case 'home': return <HomeSheet day={o.day} />
@@ -100,13 +102,23 @@ function Show({ text, title }: { text: string; title?: string }) {
 
 /* ------------------------------------------------------------------ webcams */
 function Webcams({ ids }: { ids: string[] }) {
-  const list = ids.length ? WEBCAMS.filter((w) => ids.includes(w.id)) : WEBCAMS
-  const rest = WEBCAMS.filter((w) => !list.includes(w))
+  const pick = ids.length ? WEBCAMS.filter((w) => ids.includes(w.id)) : WEBCAMS
+  // highest first: a white picture below and a clear one above means go up
+  const list = ids.length ? [...pick].sort((a, b) => (b.m ?? 0) - (a.m ?? 0)) : pick
+  const rest = WEBCAMS.filter((w) => !pick.includes(w))
+  const near = stationsNear(REGIONS.filter((r) => r.cams?.some((c) => ids.includes(c))).map((r) => r.id))
+  const row = (w: (typeof WEBCAMS)[number]) => <Row key={w.id} icon={Video} title={<>{w.name}{w.m && <span className="num t-note font-normal text-mute"> {w.m.toLocaleString('en-US')} ม.</span>}</>} sub={datesNow(w.use)} href={w.url} />
+  const tags = list.filter((w) => w.tag)
   return (
     <div className="space-y-3 pt-1">
-      <div className="card rows">{list.map((w) => <Row key={w.id} icon={Video} title={w.name} sub={datesNow(w.use)} href={w.url} />)}</div>
+      <LiveHeights ids={near.length ? near : ['jun', 'gor', 'pil', 'int', 'ber']} />
+      <div className="card rows">{list.map(row)}</div>
       <Sec title="อ่านภาพแล้วทำอะไร" className="!mt-6"><div className="card rows">{SKY_RULES.map((r) => <div key={r.sky} className="flex items-center gap-3 px-4 py-2.5"><span className={cx('h-3 w-3 shrink-0 rounded-full', r.tone === 'go' ? 'bg-ok' : r.tone === 'wait' ? 'bg-warn' : 'bg-stop')} /><span className="t-body flex-1">{r.sky}</span><b className="t-body text-right">{r.action}</b></div>)}</div></Sec>
-      {rest.length > 0 && <div className="card"><Fold title="กล้องที่อื่น"><div className="rows -mx-4">{rest.map((w) => <Row key={w.id} title={w.name} sub={datesNow(w.use)} href={w.url} />)}</div></Fold></div>}
+      {tags.length > 0 && <div className="card"><Fold title="รูปจากคนที่ไป ใน Instagram" sub="ถ้าไม่ล็อกอินจะเห็นแต่คลิปดัง">
+        <div className="flex flex-wrap gap-2">{tags.map((w) => <Ext key={w.id} href={`https://www.instagram.com/explore/tags/${w.tag}/`} className="btn btn-sm">#{w.tag}</Ext>)}</div>
+        <p className="t-note mt-3 text-mute">คนมักลงรูปช้ากว่าวันที่ถ่าย และ Instagram ดันคลิปดังขึ้นก่อน ใช้ดูมุมถ่ายได้ แต่ถ้าอยากรู้ว่าตอนนี้ฟ้าเป็นยังไงให้ดูกล้องสด</p>
+      </Fold></div>}
+      {rest.length > 0 && <div className="card"><Fold title="กล้องที่อื่น"><div className="rows -mx-4">{rest.map(row)}</div></Fold></div>}
     </div>
   )
 }

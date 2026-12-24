@@ -1,4 +1,6 @@
 import type { DayFx } from '../data/forecast'
+import { LADDER } from '../data/heights'
+import { CHANCE, MIX, type ModelId } from '../data/skill'
 
 /**
  * From 24 hourly rows to the part of the day that matters: 08:00–16:00, when there is light to see by.
@@ -24,7 +26,17 @@ export interface Hour {
   /** strongest gust, km/h, and what the air feels like, °C */
   gust?: number; feel?: number
   fog?: boolean; wet?: boolean
+  /** share of this hour the sun should shine on us, %, from all models weighed by how well they did last winter; can run a little past 0 and 100 */
+  open?: number
+  /** points given back when the cloud that takes the sun lies above the summits */
+  veil?: number
+  /** likelihood figure for standing in cloud, 0–100, at each of our stops of that day (same order as LADDER[place].rungs) */
+  r?: (number | null)[]
+  /** cloud at the heights of GRID, % */
+  z?: number[]
 }
+/** Heights of the cloud cross-section, m. */
+export const GRID = [600, 1000, 1400, 1800, 2200, 2600, 3000, 3400, 3800, 4200]
 
 /**
  * Which pressure level is where we stand, and which are the peaks we look at.
@@ -41,12 +53,42 @@ export const LAYERS: Record<string, { at: number; up: number[]; valley?: string 
   'Mürren': { at: 800, up: [700, 600], valley: 'Interlaken' },
   'Rigi Kulm': { at: 800, up: [700], valley: 'Luzern' },
 }
-export const LEVELS = [900, 850, 800, 700, 600]
+export const LEVELS = [925, 900, 850, 800, 700, 600]
+/** How high each level lies on an ordinary day, m; the forecast sends the real height with it. */
+const USUAL: Record<number, number> = { 925: 760, 900: 990, 850: 1460, 800: 1950, 700: 3010, 600: 4200 }
 
 const fin = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x)
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN)
 const isFog = (code: number) => code === 45 || code === 48
 const isWet = (code: number) => code >= 51
+
+const clamp = (x: number, a = 0, b = 100) => Math.max(a, Math.min(b, x))
+/**
+ * Cloud at a true height. Pressure levels move up and down with the weather and sit up to 350 m away from our viewpoints,
+ * so the value is read between the two levels around the place. Null when fewer than two levels are known.
+ */
+export function cloudAt(m: number, cloud: (level: number) => number | undefined, height: (level: number) => number | undefined): number | null {
+  const pts = LEVELS.flatMap((l) => { const c = cloud(l); return c == null ? [] : [[height(l) ?? USUAL[l], c]] }).sort((a, b) => a[0] - b[0])
+  if (pts.length < 2) return null
+  if (m <= pts[0][0]) return pts[0][1]
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]]
+    if (m <= b[0]) return a[1] + ((b[1] - a[1]) * (m - a[0])) / (b[0] - a[0])
+  }
+  return pts[pts.length - 1][1]
+}
+/** Heights between us and the summit: a view is only as open as what lies on the way. */
+export const sight = (stand: number, top: number) => { const out: number[] = []; for (let z = stand + 250; z <= top; z += 400) out.push(z); return out.length ? out : [top] }
+/** Humidity as a sign of cloud: air at 75% is well clear, saturated air is the cloud itself. */
+export const damp = (rh: number) => clamp((rh - 75) * 4)
+/** The figure for "standing in cloud" as days out of 100, read off last winter's record; far dates are pulled towards an ordinary winter day. */
+export function cloudChance(n: number, ahead = 0): number {
+  const i = Math.max(1, CHANCE.findIndex(([x]) => x >= n))
+  const [[a, p], [b, q]] = [CHANCE[i - 1], CHANCE[i]]
+  const really = p + ((q - p) * (clamp(n) - a)) / (b - a)
+  const pull = ahead >= 4 ? 0.35 : ahead >= 2 ? 0.15 : 0
+  return Math.round((really * (1 - pull) + 20 * pull) / 5) * 5
+}
 
 export const hourNo = (x: Hour) => Number(x.t.slice(0, 2))
 /** Share of each hour in which a clear late-December sun is strong enough to count as sunshine. */
@@ -55,11 +97,7 @@ export const canShine = (h: number) => SHINE[h] ?? 0
 
 /** The hours 07–20 of one place on one date. `flat` judges the view by low/mid/high cloud only, so different models can be compared alike. */
 export function hoursOf(place: string, raw: Raw, date: string, flat = false): Hour[] {
-  const idx = new Map(raw.time.map((t, i) => [t, i]))
-  const get = (k: string, h: number): number | undefined => {
-    const v = raw[k]?.[idx.get(`${date}T${String(h).padStart(2, '0')}:00`) ?? -1]
-    return fin(v) ? v : undefined
-  }
+  const get = reader(raw, date)
   const layer = LAYERS[place]
   const out: Hour[] = []
   for (let h = 7; h <= 20; h++) {
@@ -72,8 +110,11 @@ export function hoursOf(place: string, raw: Raw, date: string, flat = false): Ho
     // sums and chances are stamped at the end of their hour, so the hour that starts at 8 is filed under 9
     const [fall, pop, shine, gust, mm] = [get('snowfall', h + 1), get('precipitation_probability', h + 1), get('sunshine_duration', h + 1), get('wind_gusts_10m', h + 1), get('precipitation', h + 1)]
     const feel = get('apparent_temperature', h)
-    const here = flat || !layer ? undefined : get(`cloud_cover_${layer.at}hPa`, h)
-    const peaks = flat || !layer ? [] : layer.up.map((l) => get(`cloud_cover_${l}hPa`, h)).filter(fin)
+    const lad = LADDER[place]
+    // with the heights of the levels cloud is read at our true height, otherwise at the nearest level
+    const real = !flat && lad && raw.geopotential_height_850hPa ? (m: number) => cloudAt(m, (l) => get(`cloud_cover_${l}hPa`, h), (l) => get(`geopotential_height_${l}hPa`, h)) ?? undefined : null
+    const here = flat || !layer ? undefined : real ? real(lad.stand) : get(`cloud_cover_${layer.at}hPa`, h)
+    const peaks = flat || !layer ? [] : (real ? sight(lad.stand, lad.top.m).map(real) : layer.up.map((l) => get(`cloud_cover_${l}hPa`, h))).filter(fin)
     const known = here != null && peaks.length > 0
     let s: number
     if (known) s = Math.max(here, mean(peaks))
@@ -99,6 +140,88 @@ export function hoursOf(place: string, raw: Raw, date: string, flat = false): Ho
   return out
 }
 
+/** What several weather services send for the same place; `main` is the mix Open-Meteo picks itself. */
+export type Raws = Partial<Record<ModelId, Raw>> & { main?: Raw }
+/** One value of one service. Sunshine and rain are stamped at the end of their hour. */
+const places = new WeakMap<string[], Map<string, number>>()
+const indexOf = (time: string[]) => { let m = places.get(time); if (!m) places.set(time, (m = new Map(time.map((t, i) => [t, i])))); return m }
+const reader = (raw: Raw, date: string) => {
+  const idx = indexOf(raw.time)
+  return (k: string, h: number): number | undefined => { const v = raw[k]?.[idx.get(`${date}T${String(h).padStart(2, '0')}:00`) ?? -1]; return fin(v) ? v : undefined }
+}
+/** c, s and h of data/skill.ts for one hour, or undefined when the service does not reach that far */
+function signs(raw: Raw | undefined, date: string) {
+  if (!raw) return () => undefined
+  const get = reader(raw, date)
+  return (k: string, h: number): number | undefined => {
+    if (k === 's') { const v = get('sunshine_duration', h + 1); return v == null ? undefined : clamp(v / 3600, 0, 1) }
+    const [a, b] = [get(k === 'c' ? 'cloud_cover' : 'relative_humidity_2m', h), get(k === 'c' ? 'cloud_cover' : 'relative_humidity_2m', h + 1)]
+    const v = a != null && b != null ? (a + b) / 2 : a
+    return v == null ? undefined : k === 'c' ? 1 - v / 100 : clamp((100 - v) / 30, 0, 1)
+  }
+}
+/** Sunshine to expect in one hour, %, from the services that reach that far. `ahead` = days from today. Null when none does. */
+export function openShare(raws: Raws, date: string, h: number, ahead: number, only?: ModelId): number | null {
+  const of = (m: ModelId) => signs(raws[m], date)
+  for (const set of MIX) {
+    if (only ? set.need.length > 1 || set.need[0] !== only : set.need.length === 1 && set.need[0] === 'us') continue
+    const mix = [...set.by].reverse().find(([from]) => ahead >= from)?.[1] ?? set.by[0][1]
+    let sum = mix.b
+    let ok = true
+    for (const [key, w] of Object.entries(mix.w)) {
+      const [m, k] = key.split('.')
+      const v = of(m as ModelId)(k, h)
+      if (v == null) { ok = false; break }
+      sum += w * v
+    }
+    if (ok) return Math.round(sum * 100)
+  }
+  return null
+}
+/**
+ * Put the services together for a viewpoint: sunshine weighed by last winter's record, and cloud at the true height of every stop.
+ * `spots` holds the same services for our other stops of the day, by rung id.
+ */
+export function blend(place: string, hours: Hour[], date: string, raws: Raws, ahead: number, spots: Record<string, Raws> = {}, only?: ModelId): Hour[] {
+  const lad = LADDER[place]
+  // one service on its own keeps to its own numbers; the Swiss one has no cloud by level, so it borrows that of the others
+  const pick = (ids: ModelId[]) => (only && ids.includes(only) ? [only] : ids).flatMap((m) => (raws[m] ? [reader(raws[m]!, date)] : []))
+  const levels = pick(['de', 'eu', 'us'])
+  const main = raws.main && reader(raws.main, date)
+  const wet = pick(['ch', 'de', 'eu', 'us'])
+  const rh = (r: Raws, h: number) => { if (only) return r[only] && reader(r[only]!, date)('relative_humidity_2m', h); const v = (['ch', 'de', 'eu'] as const).map((m) => r[m] && reader(r[m]!, date)('relative_humidity_2m', h)); return v[0] ?? (v[1] != null && v[2] != null ? (v[1] + v[2]) / 2 : v[1] ?? v[2]) }
+  return hours.map((x) => {
+    const h = hourNo(x)
+    const open = openShare(raws, date, h, ahead, only)
+    const out: Hour = { ...x, ...(open != null && { open }) }
+    if (!lad) return out
+    const lev = (m: number) => { const v = levels.map((g) => cloudAt(m, (l) => g(`cloud_cover_${l}hPa`, h), (l) => main?.(`geopotential_height_${l}hPa`, h))).filter(fin); return v.length ? mean(v) : null }
+    /** in cloud at this height? levels alone miss shallow valley fog, humidity alone misses thin layers aloft */
+    const inside = (m: number, r: Raws) => { const [a, d] = [lev(m), rh(r, h)]; const b = d == null ? null : damp(d); return a != null && b != null ? (m < 1100 ? a * 0.3 + b * 0.7 : (a + b) / 2) : m < 1100 ? b : a }
+    const at = inside(lad.stand, raws)
+    const peaks = sight(lad.stand, lad.top.m).map(lev).filter(fin)
+    if (at == null || !peaks.length) return out
+    const up = mean(peaks)
+    const votes = wet.map((g) => g('precipitation', h + 1)).filter(fin)
+    // most services must see snow or rain in this hour, unless too few of them reach that far
+    const falls = votes.length >= (only ? 1 : 2) ? votes.filter((v) => v >= 0.1).length / votes.length >= 0.5 : !!x.wet
+    const shut = Math.max(at, up, falls ? 85 : 0)
+    // high cloud takes the sun, not the view. The further ahead, the less we know about its height
+    const veil = open == null || falls ? 0 : Math.round((100 - clamp(open)) * 0.35 * Math.max(0, (60 - Math.max(at, up)) / 60) * (ahead <= 3 ? 1 : ahead === 4 ? 0.6 : 0.3))
+    const rungs = lad.rungs.map((g) => { const v = g.m === lad.stand ? at : inside(g.m, spots[g.id] ?? {}); return v == null ? null : Math.round(v) })
+    const fix = lad.rungs.flatMap((g, i) => { const a = lev(g.m); return a != null && rungs[i] != null ? [[g.m, rungs[i]! - a]] : [] }).sort((a, b) => a[0] - b[0])
+    // the drawing must agree with the stops: carry the difference at each stop to the heights around it
+    const near = (m: number) => { if (!fix.length) return 0; if (m <= fix[0][0]) return fix[0][1]; for (let i = 1; i < fix.length; i++) if (m <= fix[i][0]) return fix[i - 1][1] + ((fix[i][1] - fix[i - 1][1]) * (m - fix[i - 1][0])) / (fix[i][0] - fix[i - 1][0]); const [top, d] = fix[fix.length - 1]; return d * Math.max(0, 1 - (m - top) / 800) }
+    const z = GRID.map((m) => Math.round(clamp((lev(m) ?? 0) + near(m))))
+    const { wet: _w, fog: _f, ...rest } = out
+    // the picture must tell the same story: no snow symbol when the others see none, no fog symbol in clear air
+    const code = falls ? (isWet(x.code) ? x.code : x.temp <= 1 ? 73 : 61) : isWet(x.code) || (isFog(x.code) && at < 60) ? 3 : x.code
+    return { ...rest, code, ...(x.fog && at >= 60 && { fog: true }), at: Math.round(at), up: Math.round(up), shut: Math.round(shut), z, ...(veil && { veil }), ...(rungs.length && { r: rungs }), ...(falls && { wet: true }) }
+  })
+}
+/** How closed an hour is: for a view the sun we do not expect, for a town the chance of getting wet. */
+export const closed = (x: Hour, town: boolean): number | undefined => (town ? x.pop : x.open != null ? clamp(100 - x.open) : x.shut ?? x.cloud)
+
 /** Boil some hours down to one set of numbers. Null when any of the wanted hours is missing. */
 export function condense(hours: Hour[], want: number[]): Omit<DayFx, 'hi' | 'lo'> | null {
   const h = hours.filter((x) => want.includes(hourNo(x)))
@@ -107,9 +230,10 @@ export function condense(hours: Hour[], want: number[]): Omit<DayFx, 'hi' | 'lo'
   const every = (k: 'at' | 'up' | 'low' | 'high' | 'sun') => (h.every((x) => x[k] != null) ? h.map((x) => x[k]!) : null)
   const avg = (k: 'at' | 'up' | 'low' | 'high') => { const v = every(k); return v ? Math.round(mean(v)) : undefined }
   const cloud = Math.round(mean(h.map((x) => x.cloud)))
+  const open = h.every((x) => x.open != null) ? Math.round(clamp(mean(h.map((x) => x.open!)))) : undefined
   const sun = every('sun')?.reduce((a, b) => a + b, 0)
   const could = want.reduce((a, x) => a + canShine(x), 0) * 60
-  const lit = sun != null && could >= 20 ? Math.min(1, sun / could) : undefined
+  const lit = open != null ? open / 100 : sun != null && could >= 20 ? Math.min(1, sun / could) : undefined
   const wet = h.filter((x) => x.wet)
   const fog = h.filter((x) => x.fog).length
   const codes = wet.map((x) => (isWet(x.code) ? x.code : 73))
@@ -118,8 +242,8 @@ export function condense(hours: Hour[], want: number[]): Omit<DayFx, 'hi' | 'lo'
   const [at, up, low, high] = [avg('at'), avg('up'), avg('low'), avg('high')]
   return {
     code, cloud, snow: Math.round(h.reduce((a, x) => a + (x.snow ?? 0), 0)), wind: Math.max(...h.map((x) => x.wind)),
-    rain: Math.max(0, ...h.map((x) => x.pop ?? 0)), sun: sun == null ? 0 : Math.round(sun / 6) / 10,
-    day: { n, shut: Math.round(mean(h.map((x) => x.shut ?? x.cloud))), wet: wet.length, fog, ...(lit != null && { lit: Math.round(lit * 100) / 100 }), ...(at != null && up != null && { at, up }), ...(low != null && { low }), ...(high != null && { high }) },
+    rain: Math.max(0, ...h.map((x) => x.pop ?? 0)), sun: open != null ? Math.round((open * could) / 600) / 10 : sun == null ? 0 : Math.round(sun / 6) / 10,
+    day: { n, shut: Math.round(mean(h.map((x) => x.shut ?? x.cloud))), wet: wet.length, fog, ...(lit != null && { lit: Math.round(lit * 100) / 100 }), ...(at != null && up != null && { at, up }), ...(low != null && { low }), ...(high != null && { high }), ...(open != null && { open, ...(h.some((x) => x.veil) && { veil: Math.round(mean(h.map((x) => x.veil ?? 0))) }) }) },
   }
 }
 export const LIGHT_HOURS = Array.from({ length: LIGHT.to - LIGHT.from }, (_, i) => LIGHT.from + i)
@@ -131,15 +255,16 @@ export function daylight(place: string, raw: Raw, date: string): { fx: Omit<DayF
   return fx && { fx, hours }
 }
 
-export type SkyWord = 'snow' | 'in' | 'peaks' | 'below' | 'high' | 'clear' | 'low' | 'mixed'
+export type SkyWord = 'snow' | 'in' | 'peaks' | 'below' | 'high' | 'clear' | 'low' | 'mixed' | 'dull'
 export const SKY_TH: Record<SkyWord, { th: string; more: string }> = {
   snow: { th: 'หิมะหรือฝนบังวิว', more: 'มีหิมะหรือฝนตกอย่างน้อยครึ่งหนึ่งของช่วงนี้ มองได้ไม่ไกล' },
   in: { th: 'เสี่ยงอยู่ในเมฆ', more: 'เมฆอยู่ระดับเดียวกับจุดชมวิว อาจขาวโพลนรอบตัว' },
   peaks: { th: 'เมฆอาจบังยอด', more: 'จุดที่ยืนน่าจะโปร่ง แต่เมฆอยู่ระดับเดียวกับยอดเขาที่จะดู' },
   below: { th: 'หมอกข้างล่าง ข้างบนอาจใส', more: 'ในหุบเขามีเมฆต่ำหรือหมอก แต่ระดับยอดเขาโปร่ง อาจได้เห็นทะเลหมอก อย่าเพิ่งยกเลิกเพราะข้างล่างขาว' },
-  high: { th: 'เมฆสูง ยังเห็นยอด', more: 'ฟ้าขาวจากเมฆบางชั้นบน แต่ไม่บังยอดเขา' },
+  high: { th: 'เมฆสูง ยังเห็นยอด', more: 'เมฆอยู่เหนือยอดเขา ฟ้าอาจขาวและแดดอ่อน แต่ไม่บังยอด' },
   clear: { th: 'ฟ้าน่าจะเปิด', more: 'ทั้งจุดชมวิวและยอดเขามีเมฆน้อย' },
   low: { th: 'เมฆต่ำ อาจบังวิว', more: 'มีเมฆชั้นล่างมาก บอกไม่ได้ว่าอยู่ใต้หรือคลุมจุดชมวิว ให้ดูกล้องสด' },
+  dull: { th: 'ฟ้าครึ้ม แดดแทบไม่ออก', more: 'จุดที่ยืนน่าจะไม่ได้อยู่ในเมฆ แต่มีเมฆปิดอยู่เหนือหัว' },
   mixed: { th: 'เมฆเป็นช่วง', more: 'เปิดบ้างปิดบ้าง เผื่อเวลารอบนยอด' },
 }
 
@@ -149,20 +274,21 @@ export function skyWord(place: string, d?: DayFx, valley?: DayFx): SkyWord | nul
   if (!x || !LAYERS[place]) return null
   const half = (x.n ?? 8) / 2
   if (x.wet >= half) return 'snow'
-  if (x.fog >= half || (x.at != null && x.at >= 60)) return 'in'
+  if ((x.fog >= half && (x.open ?? 0) < 50) || (x.at != null && x.at >= 60)) return 'in'
   if (x.up != null && x.up >= 60) return 'peaks'
   const open = x.at != null && x.up != null ? x.at < 40 && x.up < 40 : false
   const v = valley?.day
   if (open && v && (v.fog >= (v.n ?? 8) * 0.35 || (v.low ?? 0) >= 60) && (x.lit ?? 0) >= 0.4) return 'below'
   if (x.at == null && place !== 'Gornergrat' && (x.low ?? 0) >= 60) return 'low'
-  if (x.shut < 45 && (x.high ?? 0) >= 60) return 'high'
+  if (x.shut < 45 && (x.high ?? 0) >= 60 && (x.open ?? 50) < 70) return 'high'
+  if (x.open != null) return x.open >= 70 ? 'clear' : x.open < 25 ? (Math.max(x.at ?? 100, x.up ?? 100) < 40 ? 'high' : 'dull') : 'mixed'
   if (x.shut < 30) return 'clear'
   return 'mixed'
 }
 
 /** The best three hours in the light, for a view (least blocked) or a town (least chance of rain). */
 export function bestPart(hours: Hour[] | undefined, town: boolean): { from: string; to: string; v: number; flat: boolean; th: string } | null {
-  const val = (x: Hour) => (town ? x.pop : x.shut ?? x.cloud)
+  const val = (x: Hour) => closed(x, town)
   const h = (hours ?? []).filter((x) => { const n = Number(x.t.slice(0, 2)); return n >= LIGHT.from && n < LIGHT.to && fin(val(x)) })
   const runs = h.slice(0, -2).map((x, i) => ({ from: x.t, end: Number(h[i + 2].t.slice(0, 2)) + 1, v: mean([h[i], h[i + 1], h[i + 2]].map((y) => val(y)!)) }))
   if (!runs.length) return null
@@ -182,7 +308,7 @@ export function timing(hours: Hour[] | undefined, stay: { from: string; to: stri
   const best = bestPart(hours, town)
   // a day that is the same throughout has no good part to praise
   if (!best || !stay || best.flat) return null
-  const val = (x: Hour) => (town ? x.pop : x.shut ?? x.cloud)
+  const val = (x: Hour) => closed(x, town)
   const ours = (hours ?? []).filter((x) => want.includes(hourNo(x))).map(val).filter(fin)
   if (!ours.length || best.v >= 70) return null
   if (mean(ours) <= best.v + 12) return 'เวลาที่เราอยู่เป็นช่วงที่ดีแล้ว'

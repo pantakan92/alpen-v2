@@ -103,13 +103,15 @@ export function trust(date: string, today: string): string {
 /** How sure we can be: do the models agree, how far off is the date, and how much has the number been jumping. */
 export type Sure = 'high' | 'mid' | 'low'
 export const SURE_TH: Record<Sure, string> = { high: 'ความมั่นใจสูง', mid: 'ความมั่นใจปานกลาง', low: 'ความมั่นใจต่ำ' }
-export function sureness(views: Views | null, date: string, today: string, t: Trend | null): Sure | null {
+/** `score` of a viewpoint: last winter a number between 40 and 64 was right about as often as a coin. */
+export function sureness(views: Views | null, date: string, today: string, t: Trend | null, score?: number): Sure | null {
   if (!views) return null
   const d = ahead(date, today)
   let n = views.agree === 'same' ? 2 : views.agree === 'near' ? 1 : 0
   if (d > FINE_DAYS) n = 0
   else if (d > 2) n = Math.min(n, 1)
   if (t && t.swing >= 25) n--
+  if (score != null && score >= 40 && score < 65) n = Math.min(n, 0)
   return n >= 2 ? 'high' : n === 1 ? 'mid' : 'low'
 }
 /** "ดีขึ้นต่อเนื่อง 3 รอบ" when the last rounds all moved the same way. */

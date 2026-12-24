@@ -22,25 +22,26 @@ export interface Region {
   /** what the Swiss Travel Pass does on the way and at the gate */
   pass: PassKind
   passNote: string
-  cam?: string
+  /** cameras to look at, by webcam id */
+  cams?: string[]
   /** what is still ahead after the station */
   then?: string
 }
 export const REGIONS: Region[] = [
-  { id: 'gornergrat', name: 'Zermatt · Gornergrat', fx: 'Gornergrat', kind: 'view', stop: 'Zermatt', cid: 2, walk: 'gornergrat', cam: 'gornergrat', pass: PLACE_PASS['gornergrat'].k, passNote: PLACE_PASS['gornergrat'].t },
-  { id: 'oeschinen', name: 'Oeschinensee · Blausee', fx: 'Oeschinensee', kind: 'view', stop: 'Kandersteg', cid: 4, walk: 'oeschinensee', cam: 'oeschinensee', then: 'ถึง Kandersteg แล้วยังต้องต่อกระเช้าและเดินไปทะเลสาบ', pass: PLACE_PASS['oeschinensee'].k, passNote: PLACE_PASS['oeschinensee'].t },
-  { id: 'jungfrau', name: 'Grindelwald · Kleine Scheidegg', fx: 'Kleine Scheidegg', kind: 'view', stop: 'Kleine Scheidegg', cid: 5, walk: 'kleine-scheidegg', cam: 'kleine-scheidegg', pass: PLACE_PASS['kleine-scheidegg'].k, passNote: PLACE_PASS['kleine-scheidegg'].t },
-  { id: 'murren', name: 'Lauterbrunnen · Mürren', fx: 'Mürren', kind: 'view', stop: 'Mürren BLM', cid: 6, walk: 'murren', cam: 'murren', pass: PLACE_PASS['murren'].k, passNote: PLACE_PASS['murren'].t },
-  { id: 'rigi', name: 'Rigi', fx: 'Rigi Kulm', kind: 'view', stop: 'Rigi Kulm', cid: 7, walk: 'rigi', cam: 'rigi', pass: PLACE_PASS['rigi'].k, passNote: PLACE_PASS['rigi'].t },
-  { id: 'gruyeres', name: 'Gruyères', fx: 'Gruyères', kind: 'view', stop: 'Gruyères, ville', cid: 1, walk: 'gruyeres', pass: PLACE_PASS['gruyeres'].k, passNote: PLACE_PASS['gruyeres'].t },
-  { id: 'colmar', name: 'Colmar · Eguisheim', fx: 'Colmar', kind: 'town', stop: 'Colmar', cid: 3, walk: 'colmar', then: 'พาสสวิสใช้ช่วง Basel ถึง Colmar ไม่ได้ ต้องซื้อตั๋ว TER', pass: PLACE_PASS['colmar'].k, passNote: PLACE_PASS['colmar'].t },
-  { id: 'bern', name: 'เมืองเก่า Bern', fx: 'Bern', kind: 'town', stop: 'Bern', walk: 'bern-night', cam: 'bern', pass: PLACE_PASS['bern-night'].k, passNote: PLACE_PASS['bern-night'].t },
-  { id: 'interlaken', name: 'Interlaken', fx: 'Interlaken', kind: 'town', stop: 'Interlaken Ost', walk: 'interlaken', pass: PLACE_PASS['interlaken'].k, passNote: PLACE_PASS['interlaken'].t },
-  { id: 'luzern', name: 'Luzern', fx: 'Luzern', kind: 'town', stop: 'Luzern', walk: 'luzern-nye', pass: PLACE_PASS['luzern-nye'].k, passNote: PLACE_PASS['luzern-nye'].t },
-  { id: 'thun', name: 'Thun', fx: 'Thun', kind: 'town', stop: 'Thun', spare: 'B1', pass: 'free', passNote: 'รถไฟ และปราสาท Schloss Thun' },
-  { id: 'spiez', name: 'Spiez', fx: 'Spiez', kind: 'town', stop: 'Spiez', spare: 'B1', pass: 'free', passNote: 'รถไฟ เดินริมทะเลสาบไม่ต้องใช้ตั๋ว' },
-  { id: 'iseltwald', name: 'Iseltwald', fx: 'Iseltwald', kind: 'town', stop: 'Iseltwald, Dorfplatz', spare: 'B2', pass: 'free', passNote: 'บัส 103 จาก Interlaken Ost · ท่าเรือจ่ายเองราว CHF 5', then: 'ต่อบัส 103 จาก Interlaken Ost' },
-  { id: 'brienz', name: 'Brienz', fx: 'Brienz', kind: 'town', stop: 'Brienz', spare: 'B2', pass: 'free', passNote: 'รถไฟเลียบทะเลสาบ' },
+  { id: 'gornergrat', name: 'Zermatt · Gornergrat', fx: 'Gornergrat', kind: 'view', stop: 'Zermatt', cams: ['gornergrat', 'riffelberg'], cid: 2, walk: 'gornergrat', pass: PLACE_PASS['gornergrat'].k, passNote: PLACE_PASS['gornergrat'].t },
+  { id: 'oeschinen', name: 'Oeschinensee · Blausee', fx: 'Oeschinensee', kind: 'view', stop: 'Kandersteg', cams: ['oeschinensee', 'oeschinensee-lake'], cid: 4, walk: 'oeschinensee', then: 'ถึง Kandersteg แล้วยังต้องต่อกระเช้าและเดินไปทะเลสาบ', pass: PLACE_PASS['oeschinensee'].k, passNote: PLACE_PASS['oeschinensee'].t },
+  { id: 'jungfrau', name: 'Grindelwald · Kleine Scheidegg', fx: 'Kleine Scheidegg', kind: 'view', stop: 'Kleine Scheidegg', cams: ['jungfraujoch', 'kleine-scheidegg', 'wengen', 'grindelwald', 'lauterbrunnen'], cid: 5, walk: 'kleine-scheidegg', pass: PLACE_PASS['kleine-scheidegg'].k, passNote: PLACE_PASS['kleine-scheidegg'].t },
+  { id: 'murren', name: 'Lauterbrunnen · Mürren', fx: 'Mürren', kind: 'view', stop: 'Mürren BLM', cams: ['jungfraujoch', 'allmendhubel', 'murren', 'lauterbrunnen'], cid: 6, walk: 'murren', pass: PLACE_PASS['murren'].k, passNote: PLACE_PASS['murren'].t },
+  { id: 'rigi', name: 'Rigi', fx: 'Rigi Kulm', kind: 'view', stop: 'Rigi Kulm', cams: ['rigi', 'luzern'], cid: 7, walk: 'rigi', pass: PLACE_PASS['rigi'].k, passNote: PLACE_PASS['rigi'].t },
+  { id: 'gruyeres', name: 'Gruyères', fx: 'Gruyères', kind: 'view', stop: 'Gruyères, ville', cams: ['gruyeres'], cid: 1, walk: 'gruyeres', pass: PLACE_PASS['gruyeres'].k, passNote: PLACE_PASS['gruyeres'].t },
+  { id: 'colmar', name: 'Colmar · Eguisheim', fx: 'Colmar', kind: 'town', stop: 'Colmar', cams: ['colmar'], cid: 3, walk: 'colmar', then: 'พาสสวิสใช้ช่วง Basel ถึง Colmar ไม่ได้ ต้องซื้อตั๋ว TER', pass: PLACE_PASS['colmar'].k, passNote: PLACE_PASS['colmar'].t },
+  { id: 'bern', name: 'เมืองเก่า Bern', fx: 'Bern', kind: 'town', stop: 'Bern', cams: ['bern'], walk: 'bern-night', pass: PLACE_PASS['bern-night'].k, passNote: PLACE_PASS['bern-night'].t },
+  { id: 'interlaken', name: 'Interlaken', fx: 'Interlaken', kind: 'town', stop: 'Interlaken Ost', cams: ['interlaken'], walk: 'interlaken', pass: PLACE_PASS['interlaken'].k, passNote: PLACE_PASS['interlaken'].t },
+  { id: 'luzern', name: 'Luzern', fx: 'Luzern', kind: 'town', stop: 'Luzern', cams: ['luzern'], walk: 'luzern-nye', pass: PLACE_PASS['luzern-nye'].k, passNote: PLACE_PASS['luzern-nye'].t },
+  { id: 'thun', name: 'Thun', fx: 'Thun', kind: 'town', stop: 'Thun', cams: ['lakes'], spare: 'B1', pass: 'free', passNote: 'รถไฟ และปราสาท Schloss Thun' },
+  { id: 'spiez', name: 'Spiez', fx: 'Spiez', kind: 'town', stop: 'Spiez', cams: ['lakes'], spare: 'B1', pass: 'free', passNote: 'รถไฟ เดินริมทะเลสาบไม่ต้องใช้ตั๋ว' },
+  { id: 'iseltwald', name: 'Iseltwald', fx: 'Iseltwald', kind: 'town', stop: 'Iseltwald, Dorfplatz', cams: ['lakes'], spare: 'B2', pass: 'free', passNote: 'บัส 103 จาก Interlaken Ost · ท่าเรือจ่ายเองราว CHF 5', then: 'ต่อบัส 103 จาก Interlaken Ost' },
+  { id: 'brienz', name: 'Brienz', fx: 'Brienz', kind: 'town', stop: 'Brienz', cams: ['lakes'], spare: 'B2', pass: 'free', passNote: 'รถไฟเลียบทะเลสาบ' },
 ]
 
 type Base = 'Bern' | 'Interlaken' | 'Luzern' | 'สนามบิน Zürich'

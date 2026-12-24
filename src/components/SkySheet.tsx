@@ -9,7 +9,11 @@ import { useDays } from '../lib/days'
 import { can } from '../lib/env'
 import { METEO, OPEN_METEO } from '../lib/links'
 import { go } from '../lib/router'
-import { bestPart, hourNo, LIGHT, type Hour } from '../lib/daylight'
+import { bestPart, closed, hourNo, LIGHT, type Hour } from '../lib/daylight'
+import { climbOf } from '../lib/heights'
+import { HIT, WORTH } from '../data/skill'
+import { STATIONS_OF } from '../data/heights'
+import { Heights, LiveHeights } from './Heights'
 import { FINE_DAYS, FIT_TH, fitOf, isTrend, optionsFor, RANGE, streak, SURE_TH, sureness, trendTh, trust, verdict, when, type Option } from '../lib/skyplan'
 import { stayHours } from '../lib/stay'
 import { setSetting, useStore } from '../lib/store'
@@ -59,7 +63,7 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
   const v = verdict(list, swapAdvice(board, swap))
   const plan = list.find((o) => o.fit === 'plan')
   const part = plan && bestPart(board.hours?.[plan.r.fx]?.[date], plan.r.kind === 'town')
-  const sure = plan && sureness(plan.views, date, today, plan.trend)
+  const sure = plan && sureness(plan.views, date, today, plan.trend, plan.r.kind === 'view' ? plan.s.n : undefined)
   const near = list.filter((o) => o.fit !== 'far')
   const far = list.filter((o) => o.fit === 'far')
   const day = useDays().find((d) => d.date === date)!
@@ -91,8 +95,9 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
   const best = bestPart(hours, town)
   const d = f.day
   const from = FRAME[date].stop
-  const sure = sureness(o.views, date, today, o.trend)
+  const sure = sureness(o.views, date, today, o.trend, town ? undefined : s.n)
   const past = on ? history(board, r.fx, date) : []
+  const climb = on ? climbOf(board, r.fx, date, today) : null
   const mine = o.stay && slot(r.fx, date) !== '08:00–16:00' ? stayHours(o.stay) : null
   const gust = Math.max(0, ...(hours ?? []).filter((x) => hourNo(x) >= 8 && hourNo(x) < 17).map((x) => x.gust ?? 0))
   return (
@@ -103,21 +108,22 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
           <span className="t-item block">{r.name}</span>
           <span className="t-note block text-mute">{o.sky?.th ?? s.th} · {fit === 'plan' ? <b className="text-link">{FIT_TH.plan}</b> : fit === 'swap' ? <b className="text-link">{FIT_TH.swap}</b> : o.ride}</span>
           <PassTag k={r.pass} className="mt-1" />
-          {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split} <span className="num">{Math.min(...o.views.list.flatMap((x) => x.n ?? []))}–{Math.max(...o.views.list.flatMap((x) => x.n ?? []))}</span></span>}
+          {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split} <span className="num">{o.views.range.join('–')}</span></span>}
         </span>
         <span className="flex shrink-0 flex-col items-center"><SkyIcon code={f.code} size={20} className="text-link" /><span className="num t-tiny text-mute">{f.hi}°</span></span>
         <ChevronDown size={18} className={cx('shrink-0 text-mute transition-transform', on && 'rotate-180')} />
       </button>
       {on && (
         <div className="rise space-y-3 px-4 pb-4">
-          <p className="t-note"><b>{s.th}{o.sky && s.th !== o.sky.th ? ` · ${o.sky.th}` : ''}</b>{o.sky && <span className="block">{o.sky.more}</span>}{o.trend && <span className="block text-mute">{trendTh(o.trend)}</span>}</p>
-          <p className="num t-note">{d ? `${slot(r.fx, date)} ` : 'ทั้งวันทั้งคืน '}{wmo(f.code).th} · แดด {f.sun} ชม. · เมฆ {f.cloud}% · โอกาสฝนหรือหิมะ {f.rain}% · ลม {f.wind} กม./ชม.{f.snow ? ` · หิมะใหม่ ${f.snow} ซม.` : ''} · {f.lo}° ถึง {f.hi}°</p>
-          {d?.at != null && d.up != null && <Layers at={d.at} up={d.up} high={d.high} />}
+          <p className="t-note"><b>{s.th}{o.sky && s.th !== o.sky.th ? ` · ${o.sky.th}` : ''}</b>{o.sky && !climb && <span className="block">{o.sky.more}</span>}{o.trend && <span className="block text-mute">{trendTh(o.trend)}</span>}</p>
+          <p className="num t-note">{d ? `${slot(r.fx, date)} ` : 'ทั้งวันทั้งคืน '}{wmo(f.code).th} · {d?.open != null ? <>แดดน่าจะออก <b>{d.open}%</b> ของเวลา</> : <>แดด {f.sun} ชม. · เมฆ {f.cloud}%</>} · โอกาสฝนหรือหิมะ {f.rain}% · ลม {f.wind} กม./ชม.{f.snow ? ` · หิมะใหม่ ${f.snow} ซม.` : ''} · {f.lo}° ถึง {f.hi}°</p>
+          {on && date === today && STATIONS_OF[r.id] && <LiveHeights ids={STATIONS_OF[r.id]} className="!bg-surface-2" />}
+          {climb ? <Heights c={climb} date={date} /> : d?.at != null && d.up != null && <Layers at={d.at} up={d.up} high={d.high} />}
           {hours && hours.length > 5 && <Hours h={hours} town={town} mine={mine} />}
-          {best && <p className="t-note"><b>{o.timing ?? best.th}</b> <span className="text-mute">{town ? 'แท่งสูงคือโอกาสแห้ง' : 'แท่งสูงคือวิวน่าจะเปิด'}{mine && ` เส้นใต้คือเวลาที่เราอยู่ ${o.stay!.from}–${o.stay!.to}${o.stay!.plan ? '' : ' (ถ้าออกจากที่พัก 07:30)'}`}</span></p>}
+          {best && <p className="t-note"><b>{o.timing ?? best.th}</b> <span className="text-mute">{town ? 'แท่งสูงคือโอกาสแห้ง' : 'แท่งสูงคือแดดน่าจะออก'}{mine && ` เส้นใต้คือเวลาที่เราอยู่ ${o.stay!.from}–${o.stay!.to}${o.stay!.plan ? '' : ' (ถ้าออกจากที่พัก 07:30)'}`}</span></p>}
           {gust >= 50 && <p className="t-note font-semibold text-warn">ลมกระโชกถึง {gust} กม./ชม. เช็กก่อนว่ากระเช้าหรือรถไฟเขาเปิด</p>}
           <div className="divide-y divide-line rounded-2xl bg-surface-2">
-            {o.views && <Fold title={AGREE_TH[o.views.agree]} sub={`เทียบพยากรณ์ 4 เจ้า${sure ? ` · ${SURE_TH[sure]}` : ''}`}><Models v={o.views} town={town} /></Fold>}
+            {o.views && <Fold title={AGREE_TH[o.views.agree]} sub={`เทียบพยากรณ์ ${o.views.agree === 'one' ? 'ยังไม่ได้' : '4 เจ้า'}${sure ? ` · ${SURE_TH[sure]}` : ''}`}><Models v={o.views} town={town} /></Fold>}
             {hours && hours.some((x) => x.feel != null) && <Fold title="ดูรายชั่วโมง" sub="วิว ลมกระโชก และอุณหภูมิที่รู้สึกจริง"><Table h={hours} fx={r.fx} town={town} mine={mine} /></Fold>}
             {d && <Fold title="คะแนนเปลี่ยนไปแค่ไหน" sub={streak(past) || (past.length > 1 ? `เก็บไว้ ${past.length} รอบ` : 'เริ่มเก็บรอบแรกแล้ว')}><Past h={past} /></Fold>}
           </div>
@@ -131,7 +137,7 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
             {fit !== 'plan' && fit !== 'swap' && o.out > 0 && <button className="btn btn-main btn-sm" onClick={() => leave(`guide/live/${encodeURIComponent(from)}/${encodeURIComponent(r.stop)}/${date}`)}><TrainFront size={16} /> ดูรอบรถ</button>}
             {r.walk && <button className="btn btn-sm" onClick={() => leave(`walk/${r.walk}`)}><Footprints size={16} /> ที่นั่นทำอะไร</button>}
             {r.spare && <button className="btn btn-sm" onClick={() => leave(`planb/${r.spare}`)}><LifeBuoy size={16} /> แผนสำรองที่จัดไว้</button>}
-            {r.cam && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: [r.cam!] })}><Video size={16} /> กล้องสด</button>}
+            {r.cams && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: r.cams! })}><Video size={16} /> กล้องสด</button>}
           </div>
         </div>
       )}
@@ -158,7 +164,7 @@ function Layers({ at, up, high }: { at: number; up: number; high?: number }) {
 function Hours({ h, town, mine }: { h: Hour[]; town: boolean; mine: number[] | null }) {
   const [a, b] = [Math.min(LIGHT.from, ...(mine ?? [])), Math.max(LIGHT.to - 1, ...(mine ?? []))]
   const list = h.filter((x) => hourNo(x) >= a && hourNo(x) <= b)
-  const v = (x: Hour) => Math.round((town ? x.pop : x.shut) ?? x.cloud)
+  const v = (x: Hour) => Math.round(closed(x, town) ?? x.cloud)
   return (
     <div className="grid grid-flow-col gap-1" style={{ gridAutoColumns: '1fr' }} role="img" aria-label={`${town ? 'โอกาสฝน' : 'วิวถูกบัง'}รายชั่วโมง ${list.map((x) => `${x.t} ${v(x)}%`).join(' ')}`}>
       {list.map((x) => <span key={x.t} className="flex min-w-0 flex-col items-center gap-1"><span className="flex h-12 w-full items-end overflow-hidden rounded-lg bg-surface-2"><span className={cx('block w-full', v(x) > 75 ? 'bg-mute/45' : v(x) > 45 ? 'bg-link/45' : 'bg-link')} style={{ height: `${Math.max(8, 100 - v(x))}%` }} /></span>{mine && <span className={cx('h-1 w-full rounded-full', mine.includes(hourNo(x)) && 'bg-glow')} />}<span className={cx('num t-tiny', mine?.includes(hourNo(x)) ? 'font-semibold' : 'text-mute')}>{hourNo(x)}</span></span>)}
@@ -170,9 +176,9 @@ function Hours({ h, town, mine }: { h: Hour[]; town: boolean; mine: number[] | n
 function Models({ v, town }: { v: Views; town: boolean }) {
   return (
     <div className="space-y-2">
-      <dl className="rows">{MODELS.map((m) => { const n = v.list.find((x) => x.id === m.id)!.n; return <div key={m.id} className="flex items-center gap-3 py-2"><dt className="min-w-0 flex-1"><b className="t-note block">{m.name}</b><span className="t-tiny block text-mute">{m.org}</span></dt><dd>{n == null ? <span className="t-note text-mute">ไกลเกินระยะ</span> : <ScoreDot n={n} th={`${m.org} ${n} คะแนน`} />}</dd></div> })}</dl>
-      <p className="t-note text-mute">{v.agree === 'split' ? `${sides(v, town)} อย่าเพิ่งเปลี่ยนตั๋วหรือจ่ายเงินที่คืนไม่ได้` : v.agree === 'near' ? 'ทิศทางใกล้กัน แต่ยังไม่ชัด ดูอีกครั้งคืนก่อนไป' : 'ทุกเจ้าไปทางเดียวกัน เชื่อได้มากขึ้น'}</p>
-      <p className="t-tiny text-mute">{town ? 'คิดจากจำนวนชั่วโมงที่ฝนหรือหิมะตก' : 'คิดจากเมฆต่ำ กลาง สูง เพราะข้อมูลสวิสยังไม่แยกตามความสูง'} จึงไม่เท่าคะแนนหลัก สวิสกับเยอรมนีใช้แบบจำลองตระกูลเดียวกัน</p>
+      <dl className="rows">{MODELS.map((m) => { const n = v.list.find((x) => x.id === m.id)!.n; return <div key={m.id} className="flex items-center gap-3 py-2"><dt className="min-w-0 flex-1"><b className="t-note block">{m.name}</b><span className="t-tiny block text-mute">{m.org}{!v.list.find((x) => x.id === m.id)!.vote && ' · ดูไว้เทียบ ไม่นับ'}</span></dt><dd>{n == null ? <span className="t-note text-mute">ไกลเกินระยะ</span> : <ScoreDot n={n} th={`${m.org} ${n} คะแนน`} />}</dd></div> })}</dl>
+      <p className="t-note text-mute">{v.agree === 'one' ? 'เจ้าอื่นที่แม่นในแถบนี้ยังทำนายไม่ถึงวันนี้ เทียบกันไม่ได้ ใช้ดูแนวโน้มเท่านั้น' : v.agree === 'split' ? `${sides(v, town)} อย่าเพิ่งเปลี่ยนตั๋วหรือจ่ายเงินที่คืนไม่ได้` : v.agree === 'near' ? 'ทิศทางใกล้กัน แต่ยังไม่ชัด ดูอีกครั้งคืนก่อนไป' : 'ทุกเจ้าไปทางเดียวกัน เชื่อได้มากขึ้น'}</p>
+      <p className="t-tiny text-mute">{town ? 'คิดจากจำนวนชั่วโมงที่ฝนหรือหิมะตก จึงไม่เท่าคะแนนหลัก' : 'แต่ละเจ้าปรับเทียบกับแดดที่วัดได้จริงแล้ว คะแนนหลักรวมสวิส เยอรมนี ยุโรปตามความแม่น สหรัฐฯ แม่นน้อยสุดในแถบนี้จึงไม่นับ'}</p>
     </div>
   )
 }
@@ -274,18 +280,23 @@ export function Source({ board }: { board: Board }) {
       <div className="border-t border-line"><Ext href={METEO} className="flex w-full items-center gap-3 px-4 py-3"><span className="min-w-0 flex-1"><span className="t-note block text-mute">เช็กซ้ำกับกรมอุตุฯ สวิส</span><span className="t-item block text-link">MeteoSwiss.admin.ch</span></span><ExternalLink size={18} className="shrink-0 text-mute" /></Ext></div>
       <div className="border-t border-line"><Fold title="ตัวเลขนี้เชื่อได้แค่ไหน">
         <div className="t-note space-y-2">
-          <p>Open-Meteo เป็นเว็บรวมพยากรณ์จากกรมอุตุฯ หลายประเทศ รวมทั้ง MeteoSwiss ของสวิสและ DWD ของเยอรมนี แล้วเลือกตัวที่ละเอียดสุดให้แต่ละจุด</p>
-          <p>คะแนน 0–100 แอปนี้คิดเอง ไม่ใช่ตัวเลขของกรมอุตุฯ และไม่ใช่เปอร์เซ็นต์โอกาส ตั้งแต่ 65 ขึ้นไปคือน่าไป ต่ำกว่า 40 คือไม่น่าไป</p>
+          <p>คะแนนยอดเขาเริ่มจากแดดน่าจะออกกี่เปอร์เซ็นต์ของเวลาที่เราอยู่ แอปรวมพยากรณ์ของสวิส เยอรมนี และยุโรป โดยให้น้ำหนักตามที่แต่ละเจ้าทายถูกจริงฤดูหนาวที่แล้วและเดือนนี้</p>
+          <p>ถ้าเมฆอยู่สูงเหนือยอด ฟ้าขาวแต่ยังเห็นเขา คะแนนได้เพิ่ม แต่ไม่ทำให้ขึ้นสีเขียวจากเหตุนี้อย่างเดียว ถ้าเมฆบังจุดที่ยืนหรือทางมองไปยอด คะแนนถูกกดลงแม้มีแดด</p>
+          <p>เทียบกับแดดที่ MeteoSwiss วัดได้ 9 สถานี 85 วัน ทายถูกว่าฟ้าเปิดหรือปิดกี่วันใน 100 (เดิมคือใช้เยอรมนีเจ้าเดียว)</p>
+          <dl className="rows">{HIT.map((x) => <div key={x.days} className="flex items-baseline gap-3 py-1.5"><dt className="flex-1">ล่วงหน้า {x.days}</dt><dd className="num"><b>{x.now}</b> <span className="text-mute">เดิม {x.old}</span></dd></div>)}</dl>
+          <p>เปอร์เซ็นต์แดดที่แอปคาด แล้วแดดออกจริงเกินครึ่งเวลากี่วันใน 100 นับจาก 6 สถานีบนเขา ล่วงหน้า 1–3 วัน</p>
+          <dl className="rows">{WORTH.map((x) => <div key={x.score} className="flex items-baseline gap-3 py-1.5"><dt className="num flex-1">{x.score}</dt><dd className="num"><b>{x.open}</b></dd></div>)}</dl>
+          <p>ตัวเลขสูงมากหรือต่ำมากจึงเชื่อได้ ส่วน 40–64 คือโยนเหรียญ ต้องรอดูกล้องสด</p>
           <p>เลือกได้ว่าจะคิดจากเวลาที่เราอยู่จริงตามแผน หรือทั้งวัน 08:00–16:00 ที่ที่ไม่อยู่ในแผนวันนั้น คิดจากเวลาที่ไปถึงได้ถ้าออกจากที่พัก 07:30 จนถึง 16:00</p>
-          <p>ยอดเขาดูเมฆที่ระดับจุดยืนและระดับยอดเขาเป็นหลัก ตามด้วยแดด หิมะที่กำลังตก และลม ส่วนในเมืองดูโอกาสฝน หิมะ ลม และความหนาว</p>
-          <p>เมฆแต่ละระดับเป็นค่าประมาณจากความชื้น ใช้บอกความเสี่ยงได้ แต่บอกไม่ได้แน่ว่าตอนนี้บนยอดขาวหรือใส</p>
+          <p>ความเสี่ยงอยู่ในเมฆคิดที่ความสูงจริงของแต่ละจุด จากเมฆรายระดับความสูงของสามเจ้า และความชื้นของแบบจำลองสวิส</p>
+          <p>ในเมืองคะแนนดูโอกาสฝน หิมะ ลม และความหนาว ไม่ได้ดูแดด</p>
           <p>หมอกและเมฆบนยอดเขาเปลี่ยนได้ในไม่กี่นาที ก่อนจ่ายค่าขึ้นเขาให้ดูกล้องสด</p>
         </div>
       </Fold></div>
       <div className="border-t border-line"><Fold title="แต่ละแหล่งทำนายได้ไกลกี่วัน">
         <div className="t-note space-y-2">
           <dl className="rows">{RANGE.map((x) => <div key={x.who} className="flex items-baseline gap-3 py-2"><dt className="min-w-0 flex-1"><b className="block">{x.who}</b><span className="text-mute">{x.what}</span></dt><dd className="num text-right"><b className="block">{x.days} วัน</b><span className="text-mute">{x.days >= 15 ? 'ครบทั้งทริป' : `ถึงราว ${until(board.at, x.days)}`}</span></dd></div>)}</dl>
-          <p>Open-Meteo ใช้ตัวละเอียดก่อน พอเกินระยะก็ต่อด้วยตัวที่หยาบกว่า วันที่ไกลเกิน {FINE_DAYS} วันจึงเป็นแค่แนวโน้ม แอปไม่รู้ว่าช่องไหนใช้ตัวไหน</p>
+          <p>วันที่แบบจำลองสวิสยังไปไม่ถึง แอปใช้เยอรมนีกับยุโรปแทน วันที่ไกลเกิน {FINE_DAYS} วันจึงเป็นแค่แนวโน้ม</p>
           <p>เว็บและแอป MeteoSwiss เองแสดงล่วงหน้า 8 วัน</p>
         </div>
       </Fold></div>

@@ -272,7 +272,7 @@ export const DAY1: Day = {
     perPerson: 'CHF 52–80',
     thb: '2,054–3,160 ฿',
   },
-  webcams: ['bern'],
+  webcams: ['bern', 'gruyeres'],
 }
 
 const ZERMATT_STN = { lat: 46.02413, lng: 7.74807 }
@@ -647,7 +647,7 @@ export const DAY2: Day = {
     thb: '4,384–5,570 ฿',
   },
   showThis: 'Return tickets to Gornergrat, please. We have Swiss Travel Passes. Can we stop at Riffelberg on the way down?',
-  webcams: ['gornergrat'],
+  webcams: ['gornergrat', 'riffelberg'],
 }
 
 const COLMAR_GARE = { lat: 48.07266, lng: 7.3465 }
@@ -929,7 +929,7 @@ export const DAY3: Day = {
     perPerson: 'CHF 79–102',
     thb: '3,122–4,041 ฿',
   },
-  webcams: ['meteoswiss'],
+  webcams: ['colmar', 'meteoswiss'],
 }
 
 const KANDERSTEG_STN = { lat: 46.49556, lng: 7.67149 }
@@ -1273,5 +1273,5 @@ export const DAY4: Day = {
     thb: '7,702–8,808 ฿',
   },
   showThis: 'Return gondola tickets, please. Is the winter walking trail from the top station to the lake open today?',
-  webcams: ['oeschinensee'],
+  webcams: ['oeschinensee', 'oeschinensee-lake', 'interlaken'],
 }

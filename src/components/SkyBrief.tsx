@@ -26,7 +26,7 @@ export default function SkyBrief({ day, head, className }: { day: Day; head: str
       </dl>
       <div className="flex flex-wrap gap-2 px-4">
         <button className="btn btn-sm" onClick={() => open({ kind: 'fx', date: day.date })}>ดูละเอียด</button>
-        {b.cam && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: [b.cam!] })}><Video size={16} /> กล้องสด</button>}
+        {b.cams && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: b.cams! })}><Video size={16} /> กล้องสด</button>}
       </div>
       <p className="t-tiny px-4 pb-4 pt-3 text-mute">{b.note} · {fxStamp(board)}</p>
     </section>

@@ -8,7 +8,7 @@ import { AGREE_TH, sides, swapAdvice, type Board } from './weather'
  * The day in half a minute: go as planned or not, what the sky will do while we are there, what to wear, what to photograph.
  * Every sentence is picked by rules from the forecast numbers; nothing is written by an AI.
  */
-export interface Brief { tone: 'ok' | 'info' | 'warn'; title: string; sky: string; wear: string; photo: string; note: string; say: string; cam?: string }
+export interface Brief { tone: 'ok' | 'info' | 'warn'; title: string; sky: string; wear: string; photo: string; note: string; say: string; cams?: string[] }
 
 export function wearFor(feel: number, wet: boolean, gust: number): string {
   const layers = feel <= -18 ? 'หนาวจัด ใส่ 4 ชั้น หมวก ถุงมือหนา และปิดหน้า' : feel <= -10 ? 'ใส่ 3–4 ชั้น หมวก ถุงมือหนา ผ้าบัฟ' : feel <= -3 ? 'ใส่ 3 ชั้น หมวก ถุงมือ' : feel <= 5 ? 'ใส่ 2–3 ชั้น ชั้นนอกกันลม' : 'ชั้นในกับแจ็กเก็ตกันลมก็พอ'
@@ -47,12 +47,12 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const wet = f.rain >= 50 || out.some((o) => o.x.wet)
   const late = (b.hours?.[region.fx]?.[day.date] ?? []).filter((x) => [15, 16].includes(hourNo(x)))
   const pink = region.id === 'gornergrat' && late.length === 2 && late.every((x) => (x.shut ?? 100) < 40)
-  const sure = sureness(plan.views, day.date, today, plan.trend)
+  const sure = sureness(plan.views, day.date, today, plan.trend, town ? undefined : plan.s.n)
   const time = plan.stay?.plan ? `${plan.stay.from}–${plan.stay.to} ` : ''
   const sky = `${time}${plan.r.name} ${plan.sky?.th ?? plan.s.th} ${plan.s.n} คะแนน${plan.timing ? ` ${plan.timing}` : ''}`
   const trusty = plan.views ? `${plan.views.agree === 'split' ? sides(plan.views, town) : AGREE_TH[plan.views.agree]}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
   const wear = `${cold ? `หนาวสุดรู้สึกเหมือน ${feel}° ที่ ${cold.p} ` : `ต่ำสุด ${feel}° `}${wearFor(feel, wet, gust)}`
   const photo = photoFor(plan.sky?.id, town, wet, f.day?.lit ?? Math.min(1, f.sun / 7.5), pink)
   const note = [trusty, trust(day.date, today)].filter(Boolean).join(' · ')
-  return { tone: v.tone, title: v.title, sky, wear, photo, note, cam: region.cam, say: [v.title, sky, trusty, `การแต่งตัว ${wear}`, `ถ่ายรูป ${photo}`].filter(Boolean).join('. ').replace(/–/g, ' ถึง ').replace(/°/g, ' องศา').replace(/mm/g, ' มิล') }
+  return { tone: v.tone, title: v.title, sky, wear, photo, note, cams: region.cams, say: [v.title, sky, trusty, `การแต่งตัว ${wear}`, `ถ่ายรูป ${photo}`].filter(Boolean).join('. ').replace(/–/g, ' ถึง ').replace(/°/g, ' องศา').replace(/mm/g, ' มิล') }
 }

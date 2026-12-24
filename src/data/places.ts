@@ -289,16 +289,35 @@ export interface Webcam {
   name: string
   use: string
   url: string
+  /** height of the camera, m: cloud can close one height and leave the next one clear */
+  m?: number
+  /** tag that finds the place on Instagram */
+  tag?: string
 }
 
+/**
+ * Every link was opened on 24 Dec 2026 around 06:45 Swiss time. All showed a picture taken within the hour, except the ones that rest
+ * at night (Allmendhubel, Oeschinensee gondola: 16:40 the day before) and the hotel camera at the lake, offline since 21 Dec.
+ */
 export const WEBCAMS: Webcam[] = [
-  { id: 'gornergrat', name: 'Gornergrat', use: 'วันที่ 2 · เห็นยอด Matterhorn ไหม', url: 'https://gornergrat.roundshot.com/' },
-  { id: 'oeschinensee', name: 'Oeschinensee', use: 'วันที่ 4 · ทะเลสาบและทางเดิน', url: 'https://oeschinensee.roundshot.com/berghotel' },
-  { id: 'kleine-scheidegg', name: 'Kleine Scheidegg', use: 'วันที่ 5 · สามยอดเขา', url: 'https://webcams.jungfrau.ch/lauberhorn/' },
-  { id: 'murren', name: 'Mürren', use: 'วันที่ 6 · วิวจากหมู่บ้าน', url: 'https://schilthorn.roundshot.com/muerren/' },
-  { id: 'allmendhubel', name: 'Allmendhubel', use: 'วันที่ 6 · คุ้มขึ้นรถรางไหม', url: 'https://schilthorn.roundshot.com/allmendhubel/' },
-  { id: 'rigi', name: 'Rigi', use: 'วันที่ 7 · อยู่เหนือทะเลหมอกไหม', url: 'https://rigi.roundshot.com/' },
-  { id: 'bern', name: 'Bern (Gurten)', use: 'วันที่ 1–3 · ภาพรวมเมือง', url: 'https://bern.roundshot.com/' },
+  { id: 'gruyeres', name: 'Gruyères', m: 830, use: 'วันที่ 1 · เมืองเก่าและ Moléson', url: 'https://lagruyere.roundshot.com/', tag: 'gruyeres' },
+  { id: 'bern', name: 'Bern (Gurten)', m: 858, use: 'วันที่ 1–3 · ภาพรวมเมือง', url: 'https://bern.roundshot.com/', tag: 'bern' },
+  { id: 'gornergrat', name: 'Gornergrat', m: 3089, use: 'วันที่ 2 · เห็นยอด Matterhorn ไหม', url: 'https://gornergrat.roundshot.com/', tag: 'gornergrat' },
+  { id: 'riffelberg', name: 'Riffelberg', m: 2582, use: 'วันที่ 2 · ลานหิมะกลางเขา', url: 'https://zbag.roundshot.com/riffelberg/', tag: 'riffelberg' },
+  { id: 'colmar', name: 'ฟ้าเหนือ Colmar', m: 194, use: 'วันที่ 3 · กล้องสนามบิน ดูได้แค่ฟ้ากับหมอก', url: 'https://webcams.windy.com/webcams/public/embed/player/1793899116/day', tag: 'colmar' },
+  { id: 'oeschinensee', name: 'Oeschinensee สถานีกระเช้าบน', m: 1678, use: 'วันที่ 4 · จุดเริ่มเดินลงทะเลสาบ ถ่ายเฉพาะกลางวัน', url: 'https://oeschinensee.roundshot.com/rodelbahn-sommer/', tag: 'oeschinensee' },
+  { id: 'oeschinensee-lake', name: 'Oeschinensee ริมทะเลสาบ', m: 1598, use: 'วันที่ 4 · ดับตั้งแต่ 21 ธ.ค. ดูวันที่บนภาพก่อนเชื่อ', url: 'https://oeschinensee.roundshot.com/berghotel/' },
+  { id: 'jungfraujoch', name: 'Jungfraujoch', m: 3454, use: 'วันที่ 5–6 · ระดับยอดเขาพ้นเมฆไหม', url: 'https://jungfrau.roundshot.com/top-of-europe-jungfraujoch/', tag: 'jungfraujoch' },
+  { id: 'kleine-scheidegg', name: 'Kleine Scheidegg', m: 2061, use: 'วันที่ 5 · สามยอดเขา', url: 'https://webcams.jungfrau.ch/lauberhorn/', tag: 'kleinescheidegg' },
+  { id: 'wengen', name: 'Wengen', m: 1274, use: 'วันที่ 5 · หมู่บ้านกลางเขา', url: 'https://wengen-tourismus.roundshot.com/talstation/', tag: 'wengen' },
+  { id: 'grindelwald', name: 'Grindelwald', m: 943, use: 'วันที่ 5 · เห็นผา Eiger ไหม', url: 'https://jungfrau.roundshot.com/grindelwald-terminal/', tag: 'grindelwald' },
+  { id: 'allmendhubel', name: 'Allmendhubel', m: 1907, use: 'วันที่ 6 · คุ้มขึ้นรถรางไหม ถ่ายเฉพาะกลางวัน', url: 'https://schilthorn.roundshot.com/allmendhubel/', tag: 'allmendhubel' },
+  { id: 'murren', name: 'Mürren', m: 1638, use: 'วันที่ 6 · วิวจากหมู่บ้าน', url: 'https://schilthorn.roundshot.com/muerren/', tag: 'murren' },
+  { id: 'lauterbrunnen', name: 'Lauterbrunnen', m: 796, use: 'วันที่ 5–6 · หุบเขาและน้ำตก Staubbach', url: 'https://avisec.com/feed/lauterbrunnen', tag: 'lauterbrunnen' },
+  { id: 'interlaken', name: 'Interlaken (Harder Kulm)', m: 1322, use: 'วันที่ 4–6 · เมืองและทะเลสาบสองฝั่ง', url: 'https://jungfrau.roundshot.com/interlaken-harderkulm/', tag: 'interlaken' },
+  { id: 'rigi', name: 'Rigi', m: 1797, use: 'วันที่ 7 · อยู่เหนือทะเลหมอกไหม', url: 'https://rigi.roundshot.com/', tag: 'rigi' },
+  { id: 'luzern', name: 'Luzern', m: 436, use: 'วันที่ 6–7 · สะพานไม้และทะเลสาบ', url: 'https://luzerntourismus.roundshot.com/', tag: 'luzern' },
+  { id: 'lakes', name: 'รวมกล้องทะเลสาบ Thun และ Brienz', use: 'เมืองสำรอง Thun Spiez Iseltwald Brienz', url: 'https://www.interlaken.swiss/en/webcam' },
   { id: 'meteoswiss', name: 'MeteoSwiss', use: 'พยากรณ์ทางการของสวิส', url: 'https://www.meteoswiss.admin.ch/' },
 ]
 

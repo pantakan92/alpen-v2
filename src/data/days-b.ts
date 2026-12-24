@@ -326,7 +326,7 @@ export const DAY5: Day = {
     thb: '4,029–5,807 ฿',
   },
   showThis: "We're going to Wengen via Kleine Scheidegg, with a stop there for lunch. Which tickets do we need with our Swiss Travel Passes?",
-  webcams: ['kleine-scheidegg'],
+  webcams: ['jungfraujoch', 'kleine-scheidegg', 'wengen', 'grindelwald', 'lauterbrunnen'],
 }
 
 export const DAY6: Day = {
@@ -678,7 +678,7 @@ export const DAY6: Day = {
     thb: '5,175–9,836 ฿',
   },
   showThis: 'Return tickets to Allmendhubel, please. Can we use our Swiss Travel Pass discount? When is the next ride down?',
-  webcams: ['murren', 'allmendhubel'],
+  webcams: ['jungfraujoch', 'allmendhubel', 'murren', 'lauterbrunnen'],
 }
 
 export const DAY7: Day = {
@@ -897,5 +897,5 @@ export const DAY7: Day = {
     perPerson: 'CHF 37–65',
     thb: '1,462–2,568 ฿',
   },
-  webcams: ['rigi'],
+  webcams: ['rigi', 'luzern'],
 }

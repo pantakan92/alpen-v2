@@ -4,9 +4,10 @@ export interface DayFx {
   /**
    * Present when everything except hi and lo was worked out from daylight hours only (08–16, or the hours we are there). Percentages of cloud:
    * `shut` how blocked the view is, `at` where we stand, `up` at the peaks, `low`/`high` the cloud layers;
+   * `open` the share of possible sunshine all models together expect, after weighing them by last winter's record;
    * `wet` and `fog` count hours out of `n`, `lit` is the share of possible sunshine (0–1).
    */
-  day?: { n?: number; shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number }
+  day?: { n?: number; shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number; open?: number; veil?: number }
 }
 
 export const FX_SAVED_AT = Date.UTC(2026, 11, 24, 2, 11)
