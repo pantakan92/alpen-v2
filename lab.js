@@ -174,4 +174,22 @@ Object.assign(jobs,{
     for(const l of [1,2,3]){const rows=[];for(const s of names.slice(0,6))for(const d of days){const y=obs(s,d);const x=sets['ch.h+de+eu'].map(k=>feat(k,s,d,l));if(y==null||x.some(v=>v==null))continue;rows.push({x,y,f:fold(d)})}const p=[],y=[];for(let f=0;f<4;f++){const tr=rows.filter(r=>r.f!==f);const w=fit(tr.map(r=>r.x),tr.map(r=>r.y));rows.filter(r=>r.f===f).forEach(r=>{p.push(clamp(pred(w,r.x),0,1));y.push(r.y)})}say('mountains lead',l,[[0,.2],[.2,.4],[.4,.6],[.6,.8],[.8,1.01]].map(([a,b])=>{const q=y.filter((v,i)=>p[i]>=a&&p[i]<b);return `${a}-${b}: n${q.length} mean${f2(avg(q))} open${f2(q.filter(v=>v>=.5).length/q.length)}`}).join(' | '))}
   },
 });
+
+Object.assign(jobs,{
+  async bt6(){T=T||await truth();await loadHF();const hi=['gor','jun','pil','mls','zer','abo'],lo=['int','ber','luz','plf'];const names=[...hi,...lo];const H=[9,10,11,12,13,14];const M3=['icon_seamless','ecmwf_ifs025','gfs_seamless'];
+    const lev=(m,s,t,h)=>{const x=store[m][s].get(t);return x?at(x,h,lvsOf[m]):null};
+    const band=(ms,s,t)=>{const h=ST[s][2],tp=TOPS[s]??2500;const hs=[];for(let z=h+250;z<=tp;z+=400)hs.push(z);return avg(ms.map(m=>avg(hs.map(z=>lev(m,s,t,z)))))};
+    const top={};for(const s of names){top[s]={};for(const h of H)top[s][h]=Math.max(...[...T[s]].filter(([t])=>+t.slice(11,13)===h&&store.ch[s].has(t)).map(x=>x[1].sun??0))}
+    const days=[...new Set([...store.ch.gor.keys()].map(t=>t.slice(0,10)))];const K={ch:'ch',de:'icon_seamless',eu:'ecmwf_ifs025',us:'gfs_seamless'};
+    const one=(k,s,t)=>{if(k==='lev')return 1-avg(M3.map(m=>lev(m,s,t,ST[s][2])))/100;if(k==='lev2')return 1-avg(['icon_seamless','ecmwf_ifs025'].map(m=>lev(m,s,t,ST[s][2])))/100;if(k==='band')return 1-band(M3,s,t)/100;if(k==='band2')return 1-band(['icon_seamless','ecmwf_ifs025'],s,t)/100;if(k==='fix')return 1-store.icon_seamless[s].get(t)['cloud_cover_'+FIX[s]+'hPa']/100;const [m,v]=k.split('.');const x=store[K[m]][s].get(t);if(!x)return null;return v==='c'?1-x.cloud_cover/100:v==='s'?x.sunshine_duration/3600:v==='l'?1-x.cloud_cover_low/100:clamp((100-x.relative_humidity_2m)/30,0,1)};
+    const fold=d=>d<'2026-01-22'?0:d<'2026-02-13'?1:d<'2026-12-03'?2:3;
+    const data=(keys,ns)=>{const rows=[];for(const s of ns)for(const d of days){let y=0,b=0,ok=true;const x=keys.map(()=>[]);for(const h of H){if(top[s][h]<20)continue;const t=`${d}T${String(h).padStart(2,'0')}:00`;const v=T[s].get(t)?.sun;if(v==null){ok=false;break}y+=v;b+=top[s][h];keys.forEach((k,i)=>{const q=one(k,s,t);if(q==null||Number.isNaN(q))ok=false;x[i].push(q)})}if(ok&&b)rows.push({x:x.map(avg),y:y/b,f:fold(d)})}return rows};
+    const cv=(rows)=>{const p=[],y=[];for(let f=0;f<4;f++){const tr=rows.filter(r=>r.f!==f);const w=fit(tr.map(r=>r.x),tr.map(r=>r.y));rows.filter(r=>r.f===f).forEach(r=>{p.push(clamp(pred(w,r.x),0,1));y.push(r.y)})}const hit=p.filter((v,i)=>(v>=.5)===(y[i]>=.5)).length/p.length;return `${f2(cor(p,y))}/${f2(p.reduce((a,v,i)=>a+Math.abs(v-y[i]),0)/p.length)}/${(100*hit).toFixed(0)}`};
+    const B=['ch.c','ch.s','ch.h','de.c','de.s','eu.c','eu.s'];
+    const sets={'de.s only':['de.s'],'fix+de.s (old)':['fix','de.s'],'lev+de.s':['lev','de.s'],'ch.s':['ch.s'],'ch.s,h':['ch.s','ch.h'],base:B,'base+eu.h':[...B,'eu.h'],'base+lev':[...B,'lev'],'base+lev+band':[...B,'lev','band'],'base+lev2+band2':[...B,'lev2','band2'],'base+band':[...B,'band'],'small: ch.s,h de.s eu.s lev band':['ch.s','ch.h','de.s','eu.s','lev','band'],'no ch: de eu lev band':['de.c','de.s','de.h','eu.c','eu.s','eu.h','lev','band'],'no ch no lev':['de.c','de.s','de.h','eu.c','eu.s','eu.h']};
+    say('HF cv corr/MAE/hit: mountains | low');for(const n in sets)say(n.padEnd(34),cv(data(sets[n],hi)),' | ',cv(data(sets[n],lo)));
+    for(const n of ['base+lev+band','small: ch.s,h de.s eu.s lev band','no ch: de eu lev band']){const r=data(sets[n],hi);say('w',n,sets[n].join(' '),fit(r.map(q=>q.x),r.map(q=>q.y)).map(f2).join(' '))}
+    // in-cloud hourly logistic by bins is in bt3
+  },
+});
 (async()=>{const q=location.hash.slice(1).split(',');try{for(const j of q)await jobs[j]();say('DONE')}catch(e){say('FAIL',String(e&&e.stack||e))}})();
