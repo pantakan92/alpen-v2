@@ -1,0 +1,1632 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ALPEN//Swiss Winter Trip//TH
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:ALPEN · สวิส 26.12–01.01
+X-WR-TIMEZONE:Europe/Zurich
+BEGIN:VEVENT
+UID:d1-arrive@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T070000Z
+DTEND:20261226T083000Z
+SUMMARY:✈️ ถึง Zürich Airport
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nตม. (ครั้
+ งแรกสแกนนิ้ว + ถ่ายหน้า) · รั
+ บกระเป๋า · ซื้อเสบียงที่ Coop\n
+ 1. ตามป้าย Arrivals ผ่าน ตม. (EES ครั้
+ งแรกสแกนนิ้ว + ถ่ายหน้า) แล้
+ วรับกระเป๋า\n2. ออกศุลกากร ต
+ ามป้ายรูปรถไฟ / Bahn ไปสถานี Züri
+ ch Flughafen ในอาคาร\n3. ซื้อน้ำและแ
+ ซนด์วิชที่ Coop ก่อนลงชานชาล
+ า (ร้านในเมืองปิด)
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T084600Z
+DTEND:20261226T095800Z
+SUMMARY:🚆 Zürich Flughafen → Bern
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nIC ~72 นาที 
+ ขึ้นตู้เลข 2 ไม่ต้องจองที่
+ นั่ง\n1. ดูจอ Abfahrt หาขบวนที่มี Be
+ rn ในรายชื่อสถานี จำเลข Gleis\n2. 
+ ขึ้นตู้เลข 2 นั่งที่ไหนก็ไ
+ ด้ที่ไม่มีป้ายจอง\n3. บางรอบ
+ เปลี่ยนที่ Zürich HB ดูเวลาจริง
+ ในแอป SBB\nถ้าพลาด: พลาดรอบนี้
+ มีทุก 30 นาที ค้นรอบใหม่จากส
+ นามบินได้เลย\nเวลาตามแผน · 
+ เช็กเวลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Zürich Flughafen
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:46 🚆 Zürich Flughafen → Bern · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:46 🚆 Zürich Flughafen → Bern · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-bags@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T100000Z
+DTEND:20261226T103000Z
+SUMMARY:ฝากกระเป๋าที่สถานี Bern
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nตู้ล็อก
+ เกอร์ (~CHF 6–12) ถ่ายรูปเลขตู้แ
+ ละใบเสร็จ\n1. ตามป้าย Schliessfächer เ
+ ลือกตู้ใหญ่ อ่านราคาและเว
+ ลาบนตู้\n2. ถ่ายรูปเลขตู้ + ใบ
+ เสร็จ/รหัส หรือทักโฮสต์ว่า
+ วางกระเป๋าก่อนเวลาได้ไหม
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T103900Z
+DTEND:20261226T121900Z
+SUMMARY:🚆 Bern → Bulle → Gruyères
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nRE ลง Bulle · 12
+ :50 S50 ลง Gruyères (gare) · 13:16 บัส 260 ขึ้นเน
+ ิน\n1. ขึ้น RE ไปลง Bulle (ขบวนวิ่งต
+ ่อ Broc แต่เราลง Bulle)\n2. 12:50 เปลี่ย
+ นเป็น S50 ทาง Montbovon ลงสถานี Gruyères\n3
+ . 13:16 บัส 260 หน้าสถานี ลงป้าย Gruy
+ ères\, ville บนเนิน\n4. ช่วงต่อรถสั้
+ น ยืนใกล้ประตูตอนใกล้ถึง ถ
+ ้าพลาดเปิด SBB หาขบวนถัดไป\nถ
+ ้าพลาด: เปิด SBB หาขบวนถัดไปจ
+ ากสถานีที่อยู่ · ถึง Bern หลัง 
+ 11:30 พิจารณาตัด Gruyères\nเวลาตามแ
+ ผน · เช็กเวลาจริงในแอป ALPEN หร
+ ือ SBB
+LOCATION:Bern
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:11:39 🚆 Bern → Bulle → Gruyères · อีก 30 นา
+ ที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:11:39 🚆 Bern → Bulle → Gruyères · อีก 10 นา
+ ที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-gruyeres@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T122000Z
+DTEND:20261226T145000Z
+SUMMARY:เที่ยว Gruyères
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nRue du Bourg → ล
+ านหน้าปราสาท · ฟองดูว์ + เมอ
+ แรงก์
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-meet@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T150500Z
+DTEND:20261226T152000Z
+SUMMARY:📍 นัดทุกคนที่ป้าย Gruyères\, vill
+ e
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nบัส 260 ออ
+ ก 16:20 → ต่อบัส 263 หน้าสถานี 16:28 →
+  Bulle → Romont → Bern
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:16:05 📍 นัดทุกคนที่ป้าย Gruyè
+ res\, ville · อีก 15 นาที
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T152000Z
+DTEND:20261226T165600Z
+SUMMARY:🚌 Gruyères → Bern
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nบัส 260 → บ
+ ัส 263 → RE 3 → IR 15 · ต่อรถ 3 ครั้ง ที
+ ่สั้นสุดคือ Bulle ดูลำดับรถใน
+ รายละเอียด\n1. นัดทุกคน 16:05 ที
+ ่ป้ายบนเนิน\n2. บัส 260 ลงสถานี 
+ Gruyères แล้วต่อรถไฟผ่าน Bulle ตามร
+ อบจริงใน SBB\nถ้าพลาด: ดูรอบถั
+ ดไปใน SBB · เดินลงสถานี Gruyères ~15 น
+ าทีได้\nเวลาตามแผน · เช็กเว
+ ลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Gruyères\, ville
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:16:20 🚌 Gruyères → Bern · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:16:20 🚌 Gruyères → Bern · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-bern@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T170000Z
+DTEND:20261226T193000Z
+SUMMARY:Bern เมืองเก่ายามค่ำ
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nรับกระเ
+ ป๋า → เช็กอิน → วนเมืองเก่า
+ จากที่พัก → มื้อเย็น → กลับ
+ ที่พัก\n1. รับกระเป๋าจากตู้ 
+ เดินไป Aarbergergasse 26 เช็กอินเองด้
+ วย smart lock\n2. ใส่เสื้ออุ่น แล้วอ
+ อกเดินเมืองเก่าจากที่พัก
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d1-sleep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261226T193000Z
+DTEND:20261226T203000Z
+SUMMARY:กลับที่พัก · พักผ่อน
+DESCRIPTION:วันที่ 1 · Bern & Gruyères\nพรุ่งนี
+ ้ตื่น 05:30 · ตั้งปลุก ชาร์จแบต
+ กล้องและพาวเวอร์แบงก์ · 18:00 
+ ดูพยากรณ์ Zermatt vs Colmar
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-prep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T050000Z
+DTEND:20261227T054500Z
+SUMMARY:ดูพยากรณ์ · กินเช้า · ไปส
+ ถานี
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nถึงสถ
+ านี Bern ก่อนรถออก 15 นาที\n1. เดิ
+ น 5 นาที ถึงก่อนรถออก 15 นาที
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T060700Z
+DTEND:20261227T070400Z
+SUMMARY:🚆 Bern → Visp
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nIC ปลาย
+ ทาง Brig ลอดอุโมงค์ Lötschberg\n1. เลือ
+ กขบวนที่มี Visp ในรายชื่อสถา
+ นี ปลายทางมักเป็น Brig\n2. ถึง Visp 
+ 08:04 มีเวลาเปลี่ยนรถ 5 นาที เก
+ ็บของแล้วไปยืนรอหน้าประต
+ ูก่อนถึง\nถ้าพลาด: ขึ้น EC 07:34 ถ
+ ึง Visp 08:31 ยังต่อ 08:36 ทัน (เวลาเป
+ ลี่ยน 5 นาที) · ช้ากว่านั้นใช
+ ้ 08:07 แล้วตัด Riedweg\nเวลาตามแผน ·
+  เช็กเวลาจริงในแอป ALPEN หรือ SB
+ B
+LOCATION:Bern
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:07 🚆 Bern → Visp · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:07 🚆 Bern → Visp · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T070900Z
+DTEND:20261227T081400Z
+SUMMARY:🚆 Visp → Zermatt
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nรถไฟแ
+ ดง MGB (รวมในพาส) · เปลี่ยนรถ 5 น
+ าที ไม่ทันก็ขึ้น 08:36 ไม่ต้อง
+ วิ่ง\n1. ลงรถแล้วไปชานชาลา 3 ท
+ ันที ดูจอหาปลายทาง Zermatt ยังไ
+ ม่ต้องแวะซื้อของ\n2. ถ้า 08:09 อ
+ อกไปแล้ว รอ 08:36 ชานชาลา 3 แล้ว
+ กด “ไม่ทัน” ในแอป แผนจะเลื
+ ่อนให้เอง\n3. นั่งสุดสายราว 65
+  นาที (รวมในพาส)\nถ้าพลาด: ขึ้
+ น 08:36 ถึง Zermatt 09:47 แล้วขึ้นเขารอ
+ บ 10:24 ถึงยอด 10:53 ช่วงบ่ายเหมือ
+ นเดิม\nเวลาตามแผน · เช็กเวล
+ าจริงในแอป ALPEN หรือ SBB
+LOCATION:Visp
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:09 🚆 Visp → Zermatt · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:09 🚆 Visp → Zermatt · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-ticket@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T081400Z
+DTEND:20261227T083600Z
+SUMMARY:ไปขึ้นรถไฟ Gornergrat Bahn
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nสถานี G
+ GB อยู่ฝั่งตรงข้าม ยื่นพาส ข
+ อแวะ Riffelberg ตอนลง · ดูกล้องบนจ
+ อก่อนจ่าย\n1. ออกจากสถานี Zermatt 
+ มองหาสถานี Gornergrat Bahn ฝั่งตรงข้
+ าม (เดินประมาณ 3 นาที)\n2. ดูภาพ
+ จาก Webcam บนยอดที่จอก่อนซื้อต
+ ั๋ว\n3. แสดง Swiss Travel Pass ซื้อไป-กลั
+ บ (~CHF 51/คน) และขอแวะ Riffelberg ขาลง\n4. 
+ เลือกนั่งฝั่งขวาตามทิศทา
+ งรถวิ่ง
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T083600Z
+DTEND:20261227T090500Z
+SUMMARY:🚆 Zermatt → Gornergrat
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nนั่งข
+ วาตามทิศรถ · มีรถขึ้นทุก 24 น
+ าที คิวตั๋วยาวก็รอรอบถัดไ
+ ป\n1. นั่งสุดสายก่อน เก็บ Riffelberg
+  ไว้ขาลง\n2. รอบ 09:36 ถึงยอด 10:05 รอ
+ บถัดไป 10:00 และ 10:24\nถ้าพลาด: รถข
+ ึ้นเขามีราวทุก 24 นาที ขึ้นร
+ อบถัดไปแล้วลดเวลาบนยอด\nเว
+ ลาตามแผน · เช็กเวลาจริงในแ
+ อป ALPEN หรือ SBB
+LOCATION:Zermatt
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:36 🚆 Zermatt → Gornergrat · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:36 🚆 Zermatt → Gornergrat · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-gornergrat@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T090500Z
+DTEND:20261227T110500Z
+SUMMARY:Gornergrat 3\,089 ม.
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nถ่ายร
+ ูปก่อน แล้วอุ่นตัวใน Kulmhotel · 
+ หนาวหรือครบแล้วลงก่อนได้ 1
+ 1:07 11:31 11:55
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-t4@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T111900Z
+DTEND:20261227T113400Z
+SUMMARY:🚆 Gornergrat → Riffelberg
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nใช้ตั
+ ๋วเดิม ตรวจป้ายว่าจอด Riffelberg\n
+ 1. ใช้ตั๋วเดิม ตรวจป้ายว่าจ
+ อด Riffelberg\n2. ถ้าขึ้นไปถึงหลัง 11:
+ 00 ให้ลงรอบ 12:43 → Riffelberg 12:58 แล้วลง
+ รอบ 13:46\nถ้าพลาด: รอบถัดไป 12:43 →
+  Riffelberg 12:58 แล้วลงรอบ 13:46\nเวลาตาม
+ แผน · เช็กเวลาจริงในแอป ALPEN ห
+ รือ SBB
+LOCATION:Gornergrat
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:12:19 🚆 Gornergrat → Riffelberg · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:12:19 🚆 Gornergrat → Riffelberg · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-riffelberg@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T113400Z
+DTEND:20261227T121500Z
+SUMMARY:Riffelberg
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nถ่ายร
+ ถไฟแดงตัด Matterhorn รถผ่านราวทุ
+ ก 24 นาที
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-t5@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T122200Z
+DTEND:20261227T125100Z
+SUMMARY:🚆 Riffelberg → Zermatt
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nขาลงน
+ ั่งฝั่งซ้าย\n1. รถลงราวทุก 24 
+ นาที ถ้าพลาดรอบ ตัดเวลาเดิ
+ นในหมู่บ้านแทน\nถ้าพลาด: สำ
+ รอง 13:46 แล้วลดเวลาในหมู่บ้า
+ น\nเวลาตามแผน · เช็กเวลาจริ
+ งในแอป ALPEN หรือ SBB
+LOCATION:Riffelberg
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:22 🚆 Riffelberg → Zermatt · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:22 🚆 Riffelberg → Zermatt · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-village@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T125500Z
+DTEND:20261227T143000Z
+SUMMARY:หมู่บ้าน Zermatt
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nBahnhofstrasse ·
+  บ้านไม้ Hinterdorf · สะพาน Kirchbrücke · ม
+ ื้อกลางวันเร็ว
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-riedweg@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T143000Z
+DTEND:20261227T155500Z
+SUMMARY:Riedweg · ยอดเขาสีชมพู
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nเดินข
+ ึ้นเนิน ~35 นาที · alpenglow ราว 16:30–16:4
+ 5 · ทางลื่นให้อยู่ที่สะพาน
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-meet@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T164500Z
+DTEND:20261227T170300Z
+SUMMARY:📍 นัดทุกคนหน้าสถานี Zermatt
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nสถานี
+ หลัก (ไม่ใช่ฝั่ง Gornergrat)
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:17:45 📍 นัดทุกคนหน้าสถานี 
+ Zermatt · อีก 15 นาที
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-t6@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T170300Z
+DTEND:20261227T192500Z
+SUMMARY:🚆 Zermatt → Visp → Bern
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nเปลี่
+ ยนขบวนที่ Visp ตามจอ แล้วเดิน
+ กลับที่พัก 5 นาที\n1. เข้าสถาน
+ ีหลัก Zermatt (ไม่ใช่ฝั่ง Gornergrat)\n2. 
+ ที่ Visp เปลี่ยนขบวนไป Bern ตามจ
+ อ แล้วเดินกลับที่พัก 5 นาที\
+ nถ้าพลาด: Zermatt–Visp มีทุก 30 นาที · 
+ อาจถึง Bern ช้าลง 30–60 นาที\nเวลา
+ ตามแผน · เช็กเวลาจริงในแอป 
+ ALPEN หรือ SBB
+LOCATION:Zermatt
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:18:03 🚆 Zermatt → Visp → Bern · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:18:03 🚆 Zermatt → Visp → Bern · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d2-sleep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261227T193000Z
+DTEND:20261227T203000Z
+SUMMARY:กลับที่พัก · เตรียมข้ามป
+ ระเทศ
+DESCRIPTION:วันที่ 2 · Zermatt & Gornergrat\nยืนยั
+ นแท็กซี่ Eguisheim (ไป 10:15 กลับ 13:00) · 
+ เตรียมพาสปอร์ต + ยูโร · เปิด 
+ QR ตั๋ว TER ออฟไลน์
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-prep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T054500Z
+DTEND:20261228T060000Z
+SUMMARY:ออกจากที่พัก
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nพาสปอร
+ ์ต · พาส · ตั๋ว TER · เงินยูโร\n1. 
+ พกพาสปอร์ต ตั๋ว TER และยูโร ช
+ ่วงในสวิสใช้พาส
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T060400Z
+DTEND:20261228T070000Z
+SUMMARY:🚆 Bern → Basel SBB
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nช่วงใน
+ สวิสใช้พาส\nถ้าพลาด: Bern → Basel ม
+ ีทุก 30 นาที · ถ้าไม่ทัน TER 08:51 ถ
+ ามเจ้าหน้าที่ SNCF และโทรบอก
+ แท็กซี่\nเวลาตามแผน · เช็กเ
+ วลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Bern
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:04 🚆 Bern → Basel SBB · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:04 🚆 Bern → Basel SBB · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T075100Z
+DTEND:20261228T083400Z
+SUMMARY:🚆 Basel SBB → Colmar · TER
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nโซน SNCF ช
+ านชาลา 30–35 เดิน ~10 นาที · อาจต
+ รวจพาสปอร์ต\n1. ในสถานี Basel ตา
+ มป้าย France / SNCF ไปโซนชานชาลาฝร
+ ั่งเศส เผื่อเดิน 10 นาที\n2. บน
+ จอฝรั่งเศส Basel อาจเขียน Bâle ดู
+ เลข TER กับช่อง Voie\n3. ต้องมีตั๋
+ ว TER แยก พาสสวิสใช้ไม่ได้\nถ้
+ าพลาด: TER ถัดไป 09:21 ถึง 10:04 ยังทั
+ นแท็กซี่ 10:15 · หลังจากนั้นไม
+ ่มีขบวนตรงจนถึง 11:21 · ถามเจ้
+ าหน้าที่ว่าตั๋วเดิมใช้ได
+ ้ไหม\nเวลาตามแผน · เช็กเวลา
+ จริงในแอป ALPEN หรือ SBB
+LOCATION:Basel SBB
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:51 🚆 Basel SBB → Colmar · TER · อีก 30 นา
+ ที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:51 🚆 Basel SBB → Colmar · TER · อีก 10 นา
+ ที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-wait@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T083400Z
+DTEND:20261228T091500Z
+SUMMARY:รอที่สถานี Colmar
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nเข้าห้
+ องน้ำ กาแฟ · ถ้ายังไม่ได้นั
+ ดแท็กซี่ ขอรับ 09:50 จะได้เวลา
+ เผื่อเพิ่ม
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-taxi1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T091500Z
+DTEND:20261228T093000Z
+SUMMARY:🚕 Colmar → Eguisheim
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nแท็กซี
+ ่ที่นัดไว้ ~15 นาที ตกลงราคา
+ ก่อนขึ้น\n1. นัดคนขับหน้าสถา
+ นี Colmar ตกลงราคาก่อนขึ้น\n2. ขอ
+ ลงที่ Grand-Rue นัดรับกลับ 13:00 ส่ง
+ หมุดจุดนัดให้ทุกคน\nเวลาตา
+ มแผน · เช็กเวลาจริงในแอป ALPEN 
+ หรือ SBB
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:10:15 🚕 Colmar → Eguisheim · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:10:15 🚕 Colmar → Eguisheim · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-eguisheim@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T093000Z
+DTEND:20261228T115000Z
+SUMMARY:Eguisheim
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nLe Pigeonnier · 
+ วงแหวน Rue du Rempart · Place du Château · มื้อก
+ ลางวัน
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-taxi2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T120000Z
+DTEND:20261228T122000Z
+SUMMARY:🚕 Eguisheim → Colmar
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nลงใกล้ 
+ Pont Saint-Pierre ฝั่ง Petite Venise\n1. ขอให้ส่ง
+ ใกล้ Pont Saint-Pierre ฝั่ง Petite Venise เริ่ม
+ เดินจากคลองเลย\nเวลาตามแผน
+  · เช็กเวลาจริงในแอป ALPEN หรือ
+  SBB
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:00 🚕 Eguisheim → Colmar · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:00 🚕 Eguisheim → Colmar · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-colmar@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T122000Z
+DTEND:20261228T174000Z
+SUMMARY:Colmar สามช่วง A · B · C
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nคลอง → 
+ เมืองเก่า + ตลาดคริสต์มาส → 
+ ไฟคลอง 16:45–17:30 → มื้อเย็น
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-meet@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T180500Z
+DTEND:20261228T182300Z
+SUMMARY:📍 นัดในโถงสถานี Colmar ใต้จอ
+  Départs
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nดูเลข TER
+  และ Voie\n1. เดินผ่านสวน Champ de Mars ตา
+ มป้าย Gare (~22 นาทีจากร้าน Schwendi)
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:19:05 📍 นัดในโถงสถานี Colmar ใ
+ ต้จอ Départs · อีก 15 นาที
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T182300Z
+DTEND:20261228T202600Z
+SUMMARY:🚆 Colmar → Basel → Bern
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nเปลี่ย
+ นที่ Basel 22 นาที · ช่วงสวิสใช้พ
+ าส\n1. ที่ Basel เดินจากโซนฝรั่ง
+ เศสกลับโถงหลัก (22 นาที) ขึ้น
+ ขบวนที่จอด Bern\n2. TER ล่าช้า ให้
+ หาขบวนถัดไปในแอป SBB รถไป Bern ม
+ ีทุกครึ่งชั่วโมง\nถ้าพลาด: 
+ ถามเจ้าหน้าที่ SNCF ว่าตั๋วใ
+ ช้รอบถัดไปได้ไหม · Basel → Bern ทุ
+ ก 30 นาที\nเวลาตามแผน · เช็กเว
+ ลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Colmar
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:19:23 🚆 Colmar → Basel → Bern · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:19:23 🚆 Colmar → Basel → Bern · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d3-sleep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261228T203000Z
+DTEND:20261228T213000Z
+SUMMARY:กลับที่พัก · แพ็กกระเป๋า
+DESCRIPTION:วันที่ 3 · Eguisheim & Colmar\nเช็กเอ
+ าต์พรุ่งนี้ก่อน 11:00 · เช็กทา
+ งเดินหิมะ Oeschinensee ที่เปิดจริง
+  · เตรียมบัตร/เหรียญตู้ Spiez
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-checkout@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T063500Z
+DTEND:20261229T064500Z
+SUMMARY:เช็กเอาต์ Airbnb
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nลากกร
+ ะเป๋าไปสถานี 5 นาที\n1. ล็อกปร
+ ะตูตามคำแนะนำในแอป เดิน 5 น
+ าทีถึงสถานี
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T070400Z
+DTEND:20261229T073400Z
+SUMMARY:🚆 Bern → Spiez
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nนั่งซ
+ ้ายหลัง Thun เห็นทะเลสาบ\nถ้าพ
+ ลาด: รถไป Spiez มีบ่อย แต่ Spiez → Kande
+ rsteg มีทุกชั่วโมง ถ้าช้าให้ต
+ ัด Blausee\nเวลาตามแผน · เช็กเวลา
+ จริงในแอป ALPEN หรือ SBB
+LOCATION:Bern
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:04 🚆 Bern → Spiez · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:04 🚆 Bern → Spiez · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-bags@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T073400Z
+DTEND:20261229T081200Z
+SUMMARY:ฝากกระเป๋าที่ Spiez
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nตามป้
+ าย Schliessfächer มีเวลา 38 นาที\n1. ลง Spiez
+  08:34 ตามป้าย Schliessfächer หาตู้ใบให
+ ญ่\n2. ถ่ายรูปเลขตู้ · ตู้เต็
+ มให้ถือไปฝาก Happy Inn ก่อน แล้ว
+ เลือกเที่ยวทะเลสาบเดียว
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T081200Z
+DTEND:20261229T084100Z
+SUMMARY:🚆 Spiez → Kandersteg
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nเลือก
+ ขบวนที่จอด Kandersteg (บางขบวนลอด
+ อุโมงค์ไป Visp ไม่จอด)\n1. เลือก
+ ขบวนที่มี Kandersteg ในรายชื่อสถ
+ านี\nถ้าพลาด: มีทุกชั่วโมง →
+  ตัด Blausee\nเวลาตามแผน · เช็กเว
+ ลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Spiez
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:12 🚆 Spiez → Kandersteg · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:12 🚆 Spiez → Kandersteg · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-kandersteg@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T084100Z
+DTEND:20261229T091500Z
+SUMMARY:เดินไปสถานีกระเช้า
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nซื้อเ
+ สบียงในหมู่บ้าน · 15–20 นาทีท
+ างเรียบ\n1. ซื้อเสบียงแล้วเด
+ ิน 15–20 นาที (ทางเรียบ)\n2. กระเช
+ ้าขึ้น 8–10 นาที (พาสลด 50%) แล้ว
+ เดินตามป้ายชมพู Winterwanderweg
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-lift@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T091500Z
+DTEND:20261229T100000Z
+SUMMARY:🚡 กระเช้า + เดินทางหิมะ
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nขึ้น 8
+ –10 นาที แล้วเดินทาง C ตามป้า
+ ยชมพู ~25–35 นาที
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-lake@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T100000Z
+DTEND:20261229T120000Z
+SUMMARY:Oeschinensee
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nทะเลส
+ าบใต้หน้าผา · ร้านริมทะเลส
+ าบ self-service 09:30–16:00
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-down@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T120000Z
+DTEND:20261229T133000Z
+SUMMARY:เดินกลับ + กระเช้าลง
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nถ้าช้
+ ากว่าแผน ตัด Blausee แล้วไป Spiez เล
+ ย
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-meet@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T134000Z
+DTEND:20261229T135800Z
+SUMMARY:📍 นัดที่ป้ายบัสหน้าสถา
+ นี Kandersteg
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nบัส 230 
+ ทิศ Frutigen 14:58
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:14:40 📍 นัดที่ป้ายบัสหน้า
+ สถานี Kandersteg · อีก 15 นาที
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-bus1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T135800Z
+DTEND:20261229T140800Z
+SUMMARY:🚌 Kandersteg → Blausee · บัส 230
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nลงป้า
+ ย Blausee BE\n1. รอที่ป้ายหน้าสถานี 
+ Kandersteg ทิศ Frutigen ลงป้าย Blausee BE\nถ้าพ
+ ลาด: บัสชั่วโมงละเที่ยว ดู
+ รอบถัดไปใน SBB\nเวลาตามแผน · เ
+ ช็กเวลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Kandersteg
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:14:58 🚌 Kandersteg → Blausee · บัส 230 · อีก
+  30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:14:58 🚌 Kandersteg → Blausee · บัส 230 · อีก
+  10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-blausee@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T140800Z
+DTEND:20261229T165000Z
+SUMMARY:Blausee
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nถ่ายส
+ ีน้ำก่อนมืด · 16:00 ทางเดินไฟพ
+ ันดวงเปิด
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-bus2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T170800Z
+DTEND:20261229T174400Z
+SUMMARY:🚌 Blausee → Frutigen → Spiez
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nบัส 230 
+ ต่อรถไฟ · รับกระเป๋าให้ครบ\
+ n1. ขึ้นที่ป้ายเดิมที่ลงรถ (
+ สายนี้วิ่งไปทาง Frutigen อยู่แล
+ ้ว)\n2. ลงสถานี Frutigen ต่อรถไฟไป Spi
+ ez รับกระเป๋าให้ครบทุกใบ\nถ้
+ าพลาด: ชั่วโมงละเที่ยว รอบ
+ ถัดไปราว 19:08 · แล้วรับกระเป๋
+ าที่ Spiez\nเวลาตามแผน · เช็กเว
+ ลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Blausee
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:18:08 🚌 Blausee → Frutigen → Spiez · อีก 30 น
+ าที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:18:08 🚌 Blausee → Frutigen → Spiez · อีก 10 น
+ าที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T180600Z
+DTEND:20261229T182100Z
+SUMMARY:🚆 Spiez → Interlaken West
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nมีเวล
+ ารับกระเป๋า 22 นาที · เช็กอิน
+ ได้ถึง 23:00\n1. ลง Interlaken West (ป้ายแรก
+ ของ Interlaken)\n2. เดินราว 8 นาทีถึง Ha
+ ppy Inn เช็กอินได้ถึง 23:00\nถ้าพลา
+ ด: รอบถัดไป ~19:35 (ทุก ~30 นาที) · Happy
+  Inn เช็กอินได้ถึง 23:00\nเวลาตาม
+ แผน · เช็กเวลาจริงในแอป ALPEN ห
+ รือ SBB
+LOCATION:Spiez
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:19:06 🚆 Spiez → Interlaken West · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:19:06 🚆 Spiez → Interlaken West · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d4-checkin@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261229T183000Z
+DTEND:20261229T193000Z
+SUMMARY:เช็กอิน Happy Inn Lodge
+DESCRIPTION:วันที่ 4 · Oeschinensee & Blausee\nจ่าย CH
+ F 358 ทั้งห้อง (ไม่รับ Amex) · ตรวจ
+ เส้นทาง + พยากรณ์ Kleine Scheidegg · เล
+ ือกแผน 30 ธ.ค.: ภูเขา หรือ B2 / B5
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-out@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T063500Z
+DTEND:20261230T064500Z
+SUMMARY:เดินไปสถานี Interlaken West
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nราว 8 นาที ไปชานชาลา 1 · อยาก
+ เผื่อเวลาเปลี่ยนรถ ออกให้
+ ทันรอบ 07:23
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-t0@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T065300Z
+DTEND:20261230T065900Z
+SUMMARY:🚆 Interlaken West → Interlaken Ost
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nนั่ง 6 นาที แล้วมีเวลา 5 นาท
+ ีไปต่อรถที่ชานชาลา 2B\n1. ขึ้น
+  IC 61 ที่ชานชาลา 1 ยืนใกล้ประต
+ ูไว้ ไม่ต้องหาที่นั่ง\n2. ลง O
+ st แล้วตามป้ายไปชานชาลา 2B ขบ
+ วน Grindelwald\nถ้าพลาด: รอบ 08:22 ต่อ Grind
+ elwald 08:34 ได้ · หรือเดิน Höheweg ไป Ost ร
+ าว 25 นาที\nเวลาตามแผน · เช็กเ
+ วลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Interlaken West
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:53 🚆 Interlaken West → Interlaken Ost · อีก 30 
+ นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:53 🚆 Interlaken West → Interlaken Ost · อีก 10 
+ นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T070400Z
+DTEND:20261230T074000Z
+SUMMARY:🚆 Interlaken Ost → Grindelwald
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nขึ้นตู้ที่เขียน Grindelwald · นั่
+ งขวา\n1. ดูป้ายข้างตู้: ขึ้นต
+ ู้ที่เขียน Grindelwald (อีกส่วนไป La
+ uterbrunnen)\n2. ขบวนแยกกันที่ Zweilütschinen 
+ ห้ามย้ายตู้หลังออกจาก Ost\nถ
+ ้าพลาด: รถไป Grindelwald มีทุก 30 นาท
+ ี ลดเวลาในหมู่บ้าน\nเวลาตา
+ มแผน · เช็กเวลาจริงในแอป ALPEN 
+ หรือ SBB
+LOCATION:Interlaken Ost
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:04 🚆 Interlaken Ost → Grindelwald · อีก 30 น
+ าที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:04 🚆 Interlaken Ost → Grindelwald · อีก 10 น
+ าที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-grindelwald@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T074000Z
+DTEND:20261230T092500Z
+SUMMARY:Grindelwald
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nหน้าผาเหนือ Eiger · Dorfstrasse · กาแฟ
+  · ซื้อตั๋ว WAB ถึง Wengen (ลด 25%)
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T094500Z
+DTEND:20261230T101700Z
+SUMMARY:🚆 Grindelwald → Kleine Scheidegg
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nรถไฟ WAB สีเขียวเหลือง · ซื้
+ อตั๋วถึง Wengen ทีเดียว\n1. ซื้อต
+ ั๋ว Grindelwald → Kleine Scheidegg → Wengen ลด 25% ด้ว
+ ยพาส\n2. ขึ้นจากชานชาลาฝั่ง WA
+ B ในสถานีเดียวกัน\nถ้าพลาด: WA
+ B มีราวทุก 30 นาที ลดเวลาบน Kleine
+  Scheidegg\nเวลาตามแผน · เช็กเวลาจ
+ ริงในแอป ALPEN หรือ SBB
+LOCATION:Grindelwald
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:10:45 🚆 Grindelwald → Kleine Scheidegg · อีก 30 น
+ าที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:10:45 🚆 Grindelwald → Kleine Scheidegg · อีก 10 น
+ าที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-ks@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T101700Z
+DTEND:20261230T120500Z
+SUMMARY:Kleine Scheidegg 2\,061 ม.
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nลานหน้าสามยอดเขา · มื้อกล
+ างวันร้านในสถานี
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T121400Z
+DTEND:20261230T123800Z
+SUMMARY:🚆 Kleine Scheidegg → Wengen
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nขบวนไป Lauterbrunnen · นั่งซ้าย\nถ้
+ าพลาด: รอบถัดไปราว 30 นาที ลด
+ เวลาใน Wengen\nเวลาตามแผน · เช็ก
+ เวลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Kleine Scheidegg
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:14 🚆 Kleine Scheidegg → Wengen · อีก 30 นา
+ ที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:14 🚆 Kleine Scheidegg → Wengen · อีก 10 นา
+ ที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-wengen@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T123800Z
+DTEND:20261230T142500Z
+SUMMARY:Wengen
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nหมู่บ้านปลอดรถ · จุดชมวิว
+ โบสถ์ · คาเฟ่
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-t4@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T144100Z
+DTEND:20261230T152400Z
+SUMMARY:🚆 Wengen → Lauterbrunnen → Interlaken Ost
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nเปลี่ยนที่ Lauterbrunnen 7 นาที\nถ้า
+ พลาด: สำรอง 16:31 → ถึง Ost 16:54\nเวลา
+ ตามแผน · เช็กเวลาจริงในแอป 
+ ALPEN หรือ SBB
+LOCATION:Wengen
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:15:41 🚆 Wengen → Lauterbrunnen → Interlaken Ost · อ
+ ีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:15:41 🚆 Wengen → Lauterbrunnen → Interlaken Ost · อ
+ ีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-evening@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T153000Z
+DTEND:20261230T174500Z
+SUMMARY:Interlaken ยามเย็น
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nSchloss · Höhematte · Höheweg มื้อเย็น · Magic Pa
+ rk ลานสเก็ต 15:00–22:00 (CHF 11 + เช่ารอง
+ เท้า 9)
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5-sleep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261230T180000Z
+DTEND:20261230T190000Z
+SUMMARY:กลับ Happy Inn · แพ็กกระเป๋า
+DESCRIPTION:วันที่ 5 · Grindelwald · Kleine Scheidegg · Weng
+ en\nพรุ่งนี้ออกจากที่พัก 07:10 ใ
+ ห้ทันรถ 07:23 ไป Ost เพื่อฝากกระ
+ เป๋า · ตรวจการจองมื้อเย็น NYE
+  ที่ Luzern
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-checkout@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T061000Z
+DTEND:20261231T062000Z
+SUMMARY:เช็กเอาต์ เดินไป Interlaken West
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ คืนกุญแจ ตรวจของในห้อง ลาก
+ กระเป๋าไปสถานีราว 8 นาที\n1. ค
+ ืนกุญแจและตรวจใต้เตียงกั
+ บปลั๊กไฟ\n2. ออกจาก Happy Inn 07:10 เดิ
+ นไปชานชาลา 1 ของ Interlaken West
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-t0@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T062300Z
+DTEND:20261231T062800Z
+SUMMARY:🚆 Interlaken West → Interlaken Ost
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ อย่ารอ 07:53 เพราะจะเหลือเวลา
+ ฝากกระเป๋าแค่ 5 นาที\n1. ขึ้น IC
+  61 ที่ชานชาลา 1 วางกระเป๋าใก
+ ล้ประตู นั่งแค่ 5 นาที\n2. ลง Ost 
+ แล้วตามป้าย Schliessfächer\nถ้าพลาด: 
+ บัส 103 หน้าสถานี 07:27 ถึง Ost 07:46 ยั
+ งฝากกระเป๋าทัน\nเวลาตามแผน
+  · เช็กเวลาจริงในแอป ALPEN หรือ
+  SBB
+LOCATION:Interlaken West
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:23 🚆 Interlaken West → Interlaken Ost · อีก 30 
+ นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:07:23 🚆 Interlaken West → Interlaken Ost · อีก 10 
+ นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-lock@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T062800Z
+DTEND:20261231T065000Z
+SUMMARY:ฝากกระเป๋าที่ Interlaken Ost
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ ตู้ใบใหญ่ ถ่ายรูปเลขตู้แล
+ ะใบเสร็จ\n1. ฝากกระเป๋าตู้ให
+ ญ่ที่ Ost ถ่ายรูปเลขตู้ + ใบเส
+ ร็จ\n2. ตู้เต็ม: กลับไปฝาก Happy Inn
+  แล้วต้องกลับมา West ก่อน 14:30
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T070400Z
+DTEND:20261231T072600Z
+SUMMARY:🚆 Interlaken Ost → Lauterbrunnen
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ ขึ้นตู้ที่เขียน Lauterbrunnen · นั่
+ งขวา\n1. ขึ้นตู้ที่เขียน Lauterbrunn
+ en (อีกส่วนไป Grindelwald แยกที่ Zweilütsch
+ inen)\nถ้าพลาด: มีทุก 30 นาที ลดเว
+ ลาเดินใน Lauterbrunnen\nเวลาตามแผน · 
+ เช็กเวลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Interlaken Ost
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:04 🚆 Interlaken Ost → Lauterbrunnen · อีก 30 น
+ าที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:04 🚆 Interlaken Ost → Lauterbrunnen · อีก 10 น
+ าที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-lauterbrunnen@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T072600Z
+DTEND:20261231T084000Z
+SUMMARY:Lauterbrunnen
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\nDo
+ rfstrasse · โบสถ์ + น้ำตก Staubbach · กลับ
+ กระเช้า BLM
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-blm@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T085100Z
+DTEND:20261231T090900Z
+SUMMARY:🚡 กระเช้า → Grütschalp → รถไฟ Mürren
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ กระเช้า BLM ตรงข้ามสถานี แล้
+ วต่อรถไฟเลียบหน้าผา · นั่ง
+ ซ้าย\n1. กระเช้า BLM อยู่ตรงข้า
+ มสถานี Lauterbrunnen (รวมในพาส)\n2. ที่ 
+ Grütschalp เดินไปขึ้นรถไฟเล็กไป M
+ ürren นั่งซ้าย\nถ้าพลาด: กระเช้
+ าออกทุก 15 นาที (10:06 · 10:21 · 10:36)\nเวล
+ าตามแผน · เช็กเวลาจริงในแอ
+ ป ALPEN หรือ SBB
+LOCATION:Lauterbrunnen
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:51 🚡 กระเช้า → Grütschalp → รถไ
+ ฟ Mürren · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:51 🚡 กระเช้า → Grütschalp → รถไ
+ ฟ Mürren · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-murren@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T091000Z
+DTEND:20261231T095000Z
+SUMMARY:Mürren
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ หมู่บ้านปลอดรถริมหน้าผา · S
+ portzentrum · คาเฟ่
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-allmendhubel@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T095500Z
+DTEND:20261231T120000Z
+SUMMARY:Allmendhubel
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ รถราง funicular ขึ้น ~4 นาที (ลด 50%) · ล
+ านชมวิว · กลางวัน Panorama Restaurant
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-meet@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T124000Z
+DTEND:20261231T125800Z
+SUMMARY:📍 นัดที่สถานี BLM Mürren
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ สถานีรถไฟฝั่ง Grütschalp (ไม่ใช่ Sc
+ hilthornbahn อีกฝั่งหมู่บ้าน)
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:40 📍 นัดที่สถานี BLM Mürren · อ
+ ีก 15 นาที
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T125800Z
+DTEND:20261231T135400Z
+SUMMARY:🚆 Mürren → Lauterbrunnen → Interlaken Ost
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ รถไฟ + กระเช้าลง แล้วรถไฟเข
+ ้า Ost\nถ้าพลาด: รอบถัดไป 14:28 (ยั
+ งรับกระเป๋าทันก่อน 15:50)\nเวล
+ าตามแผน · เช็กเวลาจริงในแอ
+ ป ALPEN หรือ SBB
+LOCATION:Mürren
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:58 🚆 Mürren → Lauterbrunnen → Interlaken Ost · อ
+ ีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:13:58 🚆 Mürren → Lauterbrunnen → Interlaken Ost · อ
+ ีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-bags@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T135400Z
+DTEND:20261231T145000Z
+SUMMARY:รับกระเป๋า · ห้องน้ำ · ซื
+ ้อของกิน
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ ร้านปิดเร็ววันนี้ ซื้อของ
+ กินในสถานี Ost
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T150400Z
+DTEND:20261231T165500Z
+SUMMARY:🚆 Interlaken Ost → Luzern
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\nLu
+ zern–Interlaken Express ผ่านช่องเขา Brünig · น
+ ั่งขวาช่วงทะเลสาบ Brienz\n1. ขบว
+ นตรงไม่ต้องเปลี่ยน ~1 ชม. 50 น
+ าที\n2. วางกระเป๋าใหญ่ไว้ชั้
+ นวางท้ายตู้\nถ้าพลาด: สำรอง 
+ 17:04 → ถึง 18:55 · โทรแจ้งร้านอาหา
+ รว่าจะช้า\nเวลาตามแผน · เช็
+ กเวลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Interlaken Ost
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:16:04 🚆 Interlaken Ost → Luzern · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:16:04 🚆 Interlaken Ost → Luzern · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-nye@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T170000Z
+DTEND:20261231T231500Z
+SUMMARY:Luzern คืนส่งท้ายปี
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ เช็กอิน ibis budget Hotel Luzern City (Kellerstrasse 6 · 
+ เดินจากสถานี) → มื้อเย็นที
+ ่จองไว้ → Kapellbrücke → ริมทะเลสาบ
+  → Europaplatz → ระฆังเที่ยงคืน\n1. เช
+ ็กอิน ibis budget Hotel Luzern City วางกระเป๋
+ า (จ่าย CHF 172.90 ที่โรงแรม)\n2. กลับ
+ เข้าเมือง ตรงเวลาจองมื้อเ
+ ย็น Restaurant Des Alpes\n3. หลังเที่ยงคืน
+ กลับที่พักด้วยกัน ตรวจรถร
+ อบดึกใน SBB
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d6-sleep@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20261231T233000Z
+DTEND:20270101T003000Z
+SUMMARY:กลับ ibis · Es guets Neus!
+DESCRIPTION:วันที่ 6 · Lauterbrunnen · Mürren → Luzern\n
+ พรุ่งนี้วันกลับบ้าน · ตื่น 
+ ~06:45 · เช็ก WY154 online check-in
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-checkout@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T063000Z
+DTEND:20270101T072500Z
+SUMMARY:เช็กเอาต์ + ฝากกระเป๋าสถ
+ านี Luzern
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nตู
+ ้ล็อกเกอร์ในสถานี ถ่ายรูป
+ เลขตู้
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-t1@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T073900Z
+DTEND:20270101T081100Z
+SUMMARY:🚆 Luzern → Arth-Goldau
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nมี
+ เวลา 44 นาทีกินเช้าที่ Arth-Goldau\n
+ ถ้าพลาด: รอบถัดไปราวทุก 30 น
+ าที · ถ้าขึ้น Rigi หลัง 10:30 พิจาร
+ ณาข้าม\nเวลาตามแผน · เช็กเว
+ ลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Luzern
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:39 🚆 Luzern → Arth-Goldau · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:08:39 🚆 Luzern → Arth-Goldau · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-t2@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T085500Z
+DTEND:20270101T093400Z
+SUMMARY:🚆 Arth-Goldau → Rigi Kulm
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nรถ
+ ไฟฟันเฟืองสีฟ้า (รวมในพาส)\n
+ 1. ชานชาลา Rigi Bahn อยู่ชั้นบนของ
+ สถานี Arth-Goldau\nถ้าพลาด: รอบถัดไ
+ ปราวทุกชั่วโมง → ลดเวลาบนย
+ อด หรืออยู่ Luzern\nเวลาตามแผน · 
+ เช็กเวลาจริงในแอป ALPEN หรือ SBB
+LOCATION:Arth-Goldau
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:55 🚆 Arth-Goldau → Rigi Kulm · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:09:55 🚆 Arth-Goldau → Rigi Kulm · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-rigi@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T093400Z
+DTEND:20270101T103500Z
+SUMMARY:Rigi Kulm 1\,797 ม.
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nเด
+ ินขึ้นจุดชมวิว ~8 นาที · ทะเล
+ หมอก 360°
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-t3@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T104800Z
+DTEND:20270101T113500Z
+SUMMARY:🚆 Rigi Kulm → Arth-Goldau
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nตร
+ วจป้ายปลายทาง Arth-Goldau ก่อนขึ้
+ น\nถ้าพลาด: สำรอง 12:48 → 13:35 แล้ว
+ ไปสนามบินให้ถึงราว 16:10\nเวลา
+ ตามแผน · เช็กเวลาจริงในแอป 
+ ALPEN หรือ SBB
+LOCATION:Rigi Kulm
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:11:48 🚆 Rigi Kulm → Arth-Goldau · อีก 30 นาท
+ ี
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:11:48 🚆 Rigi Kulm → Arth-Goldau · อีก 10 นาท
+ ี
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-t4@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T114900Z
+DTEND:20270101T122100Z
+SUMMARY:🚆 Arth-Goldau → Luzern
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nรั
+ บกระเป๋าจากตู้\nเวลาตามแผน
+  · เช็กเวลาจริงในแอป ALPEN หรือ
+  SBB
+LOCATION:Arth-Goldau
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:12:49 🚆 Arth-Goldau → Luzern · อีก 30 นาที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:12:49 🚆 Arth-Goldau → Luzern · อีก 10 นาที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-t5@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T130900Z
+DTEND:20270101T142100Z
+SUMMARY:🚆 Luzern → Zürich Flughafen
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nเป
+ ้าหมายถึงสนามบินก่อน 16:30\nถ้
+ าพลาด: มีราวทุก 30 นาที ออกจา
+ ก Luzern ไม่เกิน ~16:10\nเวลาตามแผน ·
+  เช็กเวลาจริงในแอป ALPEN หรือ SB
+ B
+LOCATION:Luzern
+TRANSP:OPAQUE
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:14:09 🚆 Luzern → Zürich Flughafen · อีก 30 นา
+ ที
+TRIGGER:-PT30M
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:14:09 🚆 Luzern → Zürich Flughafen · อีก 10 นา
+ ที
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-airport@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T142100Z
+DTEND:20270101T163500Z
+SUMMARY:⏰ สนามบิน · เช็กอิน → ศุลก
+ ากรตามประเภทสัมภาระ → ประต
+ ูขึ้นเครื่อง
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nแจ
+ ้งสายการบินเรื่อง VAT ก่อนส่
+ งกระเป๋า · ยึดกำหนดเช็กอิน
+ จริงของสายการบิน\n1. เช็กอิน
+  WY154 ถ้าของขอคืน VAT อยู่ในกระ
+ เป๋าโหลด ให้แจ้งเจ้าหน้าท
+ ี่ก่อนปล่อยกระเป๋า ตรวจป้
+ ายปลายทาง BKK\n2. เฉพาะของในกร
+ ะเป๋าโหลด นำกระเป๋าพร้อมใ
+ บเสร็จและเอกสารไปศุลกากร C
+ heck-in 1 เขตสาธารณะ ให้เจ้าหน้า
+ ที่รับกระเป๋าไปจัดการ แล้
+ วผ่านจุดตรวจความปลอดภัย\n3. 
+ เฉพาะของถือขึ้นเครื่อง ผ่
+ านจุดตรวจความปลอดภัยแล้ว
+ นำของและเอกสารไปศุลกากรฝ
+ ั่งผู้โดยสาร\n4. หลังรับตราศ
+ ุลกากร ติดต่อผู้คืนเงินตา
+ มเอกสาร ตรวจจอเที่ยวบินแล
+ ะไปประตูขึ้นเครื่องให้ทั
+ น
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:15:21 ⏰ สนามบิน · เช็กอิน → 
+ ศุลกากรตามประเภทสัมภาระ → 
+ ประตูขึ้นเครื่อง · อีก 15 นาท
+ ี
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:d7-flight@alpen-trip
+DTSTAMP:20261224T051251Z
+DTSTART:20270101T193500Z
+DTEND:20270101T203500Z
+SUMMARY:✈️ WY154 Zürich → Muscat
+DESCRIPTION:วันที่ 7 · Rigi Kulm → Zürich Airport\nถึ
+ ง Muscat 05:50 · พัก 16 ชม. 10 นาที · WY817 22:00 
+ → BKK 06:45 (3 ม.ค.)
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
