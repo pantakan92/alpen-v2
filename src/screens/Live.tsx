@@ -11,7 +11,7 @@ import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
 import { cx, Empty, Page, Plate, Seg } from '../components/ui'
 import { Delay, TripRow } from '../components/Trips'
 
-const COMMON = ['Interlaken Ost', 'Interlaken West', 'Bern', 'Luzern', 'Lauterbrunnen', 'Grindelwald', 'Wengen', 'Mürren BLM', 'Zermatt', 'Visp', 'Spiez', 'Kandersteg', 'Blausee BE', 'Gimmelwald', 'Basel SBB', 'Colmar', 'Iseltwald, Dorfplatz', 'Rigi Kulm', 'Zürich Flughafen', 'Zürich HB', 'Thun', 'Brienz', 'Iseltwald, Dorfplatz']
+const COMMON = ['Interlaken Ost', 'Interlaken West', 'Bern', 'Luzern', 'Lauterbrunnen', 'Grindelwald', 'Wengen', 'Mürren BLM', 'Zermatt', 'Visp', 'Spiez', 'Kandersteg', 'Blausee BE', 'Gimmelwald', 'Basel SBB', 'Colmar', 'Iseltwald, Dorfplatz', 'Beatenberg, Station', 'Zürich Flughafen', 'Zürich HB', 'Thun', 'Brienz', 'Iseltwald, Dorfplatz']
 const ICON = { train: TrainFront, bus: Bus, boat: Ship, lift: CableCar }
 
 /** One stop name with suggestions as you type. */

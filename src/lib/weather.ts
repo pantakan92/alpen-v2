@@ -3,7 +3,7 @@ import type { Day } from '../data'
 import { FX_DATES, FX_PLACES, FX_SAVED, FX_SAVED_AT, type DayFx } from '../data/forecast'
 import { LADDER, RUNGS } from '../data/heights'
 import type { ModelId } from '../data/skill'
-import { blend, canShine, condense, hourNo, hoursOf, LAYERS, LEVELS, LIGHT_HOURS, SKY_TH, skyWord, type Hour, type Raw, type Raws } from './daylight'
+import { blend, canShine, condense, hourNo, hoursOf, LAYERS, LEVELS, LIGHT_HOURS, really, SKY_TH, skyWord, type Hour, type Raw, type Raws } from './daylight'
 import { nowMs } from './clock'
 import { can } from './env'
 import { local } from './safe'
@@ -27,6 +27,8 @@ export interface Board {
   v?: number
   /** places and dates the last download did not bring; older numbers stand in */
   missing?: number
+  /** weather services that did not answer in the download these numbers come from */
+  lost?: ModelId[]
   error?: string
 }
 /** 'stay' = the hours we are there, 'day' = all daylight 08–16 */
@@ -34,13 +36,13 @@ export type Basis = 'stay' | 'day'
 export const basisNow = (): Basis => getState().settings.skyBy ?? 'stay'
 export type Sky = 'sun' | 'partly' | 'cloud' | 'fog' | 'rain' | 'snow' | 'storm'
 
-const KEY = 'alpen:fx5'
+const KEY = 'alpen:fx6'
 /** downloads of the versions before this one: scored differently, but newer than what came with the app */
-const OLD = ['alpen:fx4', 'alpen:fx3', 'alpen:fx2']
+const OLD = ['alpen:fx5', 'alpen:fx4', 'alpen:fx3', 'alpen:fx2']
 /** scores of earlier downloads, to tell whether a day is getting better or worse. Scores made the old way are not comparable. */
-const LOG = 'alpen:fxlog5'
-/** all models weighed by last winter's record, cloud at the true height of each stop */
-const VERSION = 5
+const LOG = 'alpen:fxlog6'
+/** all models weighed by last winter's record, cloud at the true height of each stop, no steps in the score, and how far one can see */
+export const VERSION = 6
 const TTL = 60 * 60 * 1000
 const bundled: Board = { source: 'bundled', at: FX_SAVED_AT, fx: FX_SAVED }
 
@@ -67,11 +69,14 @@ export function wmo(code: number): { th: string; icon: Sky } {
 export function viewScore(d: DayFx): number {
   const gust = Math.max(0, d.wind - 35) * 0.8
   if (d.day?.open != null) {
+    // Every limit below is a slope, not a step: a point more or less in the forecast must not move the score by a whole colour.
+    const { open, veil = 0, at = 0, up = 0, see = 100 } = d.day
     // high cloud gives points back, but only the sun itself lifts a day to green: that is the part last winter's measurements vouch for
-    const seen = d.day.open >= 65 ? d.day.open + (d.day.veil ?? 0) : Math.min(64, d.day.open + (d.day.veil ?? 0))
-    // sun on the terrace is no view when the summits are wrapped, and nobody sees anything from inside a cloud
-    const cap = (d.day.at ?? 0) >= 70 ? 39 : (d.day.up ?? 0) >= 75 ? 64 : 100
-    return Math.round(Math.max(0, Math.min(100, cap, seen - gust)))
+    const green = open <= 64 ? 64 : 64 + (open - 64) * 2.2
+    // nobody sees anything from inside a cloud, sun on the terrace is no view when the summits are wrapped, nor when falling snow hides them
+    const inside = 110 - really(at)
+    const peaks = up <= 55 ? 100 : up <= 80 ? 100 - (up - 55) * 1.44 : 64 - (up - 80) * 0.45
+    return Math.round(Math.max(0, Math.min(100, inside, peaks, 25 + see * 0.75, Math.min(open + veil, green) - gust)))
   }
   const lit = d.day ? d.day.lit ?? 1 - d.day.shut / 100 : Math.min(1, (d.sun || 0) / 7.5)
   const s = d.day
@@ -179,7 +184,7 @@ export function readForecast(rows: OM[], names: string[], others: Others = {}, t
 export async function loadForecast(force = false): Promise<Board> {
   if (loading || !can.net || getState().settings.saver) return board
   // a download made before daylight scores existed is due for a new one straight away
-  if (!force && board.source !== 'bundled' && detailed(board) && Date.now() - board.at < TTL) return board
+  if (!force && board.source !== 'bundled' && detailed(board) && Date.now() - board.at < (board.lost?.length ? 10 * 60_000 : TTL)) return board
   if (navigator.onLine === false) {
     board = { ...board, error: 'ออฟไลน์' }
     emit()
@@ -206,16 +211,26 @@ export async function loadForecast(force = false): Promise<Board> {
     if (!res.ok) throw new Error(res.status === 429 ? 'limit' : `HTTP ${res.status}`)
     const rows = (await res.json()) as OM[]
     if (!Array.isArray(rows) || rows.length !== names.length) throw new Error('format')
-    const others = await models
+    let others = await models
+    let lost = NEED.filter((m) => !others[m])
+    if (lost.length) {
+      others = { ...others, ...(await askModels(MODELS.filter((m) => lost.includes(m.id)))) }
+      lost = NEED.filter((m) => !others[m])
+    }
+    // numbers made without one of the main services are not comparable with the ones on screen: keep a good recent set instead
+    if (keepsOld(board, lost, Date.now())) {
+      board = { ...board, error: `รอบนี้ข้อมูลจาก${lost.map(nameOf).join('และ')}โหลดไม่มา ใช้คะแนนชุดเดิมที่ครบไว้ก่อน` }
+      return board
+    }
     const got = readForecast(rows, names, others)
     const total = names.length * FX_DATES.length
     const missing = total - names.reduce((n, p) => n + Object.keys(got.fx[p] ?? {}).length, 0)
     if (missing > total / 2) throw new Error('empty')
     if (missing) keepOld(got, board)
     const by = Object.fromEntries(MODELS.flatMap((m) => (others[m.id] ? [[m.id, readModel(SCORED.flatMap((p) => (others[m.id]![p] ? [{ hourly: others[m.id]![p] }] : [])), SCORED, m.id, undefined, (p) => ({ main: rows[names.indexOf(p)].hourly, ...Object.fromEntries(MODELS.flatMap((q) => (others[q.id]?.[p] ? [[q.id, others[q.id]![p]]] : []))) }))]] : [])))
-    board = { source: 'live', v: VERSION, at: Date.now(), ...got, ...(missing && { missing }), ...(Object.keys(by).length ? { models: { at: Date.now(), by } } : board.models && { models: board.models }) }
+    board = { source: 'live', v: VERSION, at: Date.now(), ...got, ...(missing && { missing }), ...(lost.length && { lost }), ...(Object.keys(by).length ? { models: { at: Date.now(), by } } : board.models && { models: board.models }) }
     save()
-    remember(board)
+    if (!lost.length) remember(board)
   } catch (e) {
     // the free service counts requests per connection: a shared Wi-Fi can use up its share for the day
     board = { ...board, error: (e as Error)?.message === 'limit' ? 'เน็ตนี้ขอพยากรณ์ครบโควตาแล้ว ลองสลับ Wi-Fi กับเน็ตมือถือ' : 'โหลดพยากรณ์ใหม่ไม่สำเร็จ' }
@@ -226,7 +241,13 @@ export async function loadForecast(force = false): Promise<Board> {
   }
   return board
 }
-const save = () => { local.set(KEY, JSON.stringify(board)); [...OLD, 'alpen:fxlog'].forEach((k) => local.del(k)) }
+const save = () => { local.set(KEY, JSON.stringify(board)); [...OLD, 'alpen:fxlog', 'alpen:fxlog5'].forEach((k) => local.del(k)) }
+
+/** The score is made of these three; the American model is only shown beside them. */
+const NEED: ModelId[] = ['ch', 'de', 'eu']
+export const nameOf = (id: ModelId) => MODELS.find((m) => m.id === id)!.name
+/** Is the set on screen complete, made the same way and not too old to stand in for a download that lacks a main service? */
+export const keepsOld = (b: Board, lost: ModelId[], now: number) => lost.length > 0 && b.source !== 'bundled' && b.v === VERSION && !b.lost?.length && now - b.at < 18 * 3600_000
 
 /** Fill what a partial download did not bring with the numbers we had. */
 export function keepOld(got: Pick<Board, 'fx' | 'hours'>, old: Board) {
@@ -276,14 +297,15 @@ export function readModel(rows: { hourly: Raw }[], names: string[], id?: ModelId
 }
 const SCORED = Object.keys(FX_PLACES).filter((p) => p !== 'Zermatt' && p !== 'Grindelwald')
 /** Every model on its own for all our points. A model that does not answer in time is left out. */
-async function askModels(): Promise<Others> {
+async function askModels(list = MODELS): Promise<Others> {
   const col = (i: 1 | 2 | 3) => SPOTS.map((x) => x[i]).join(',')
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 14_000)
   const one = async (m: (typeof MODELS)[number]) => {
+    // only the American model still publishes visibility over the Alps; if it ever stops, ask again without
     const vars = m.id === 'ch' ? MODEL_VARS : [...MODEL_VARS, ...LEVEL_VARS]
-    for (const name of m.ask) {
-      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${col(1)}&longitude=${col(2)}&elevation=${col(3)}&hourly=${vars.join(',')}&models=${name}&timezone=Europe%2FZurich&start_date=${FX_DATES[0]}&end_date=${FX_DATES[FX_DATES.length - 1]}`, { signal: ctrl.signal })
+    for (const [name, vars_] of m.ask.flatMap((n) => (m.id === 'us' ? [[n, [...vars, 'visibility']], [n, vars]] : [[n, vars]]) as [string, string[]][])) {
+      const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${col(1)}&longitude=${col(2)}&elevation=${col(3)}&hourly=${vars_.join(',')}&models=${name}&timezone=Europe%2FZurich&start_date=${FX_DATES[0]}&end_date=${FX_DATES[FX_DATES.length - 1]}`, { signal: ctrl.signal })
       if (res.status === 400) continue
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const rows = (await res.json()) as { hourly: Raw }[]
@@ -292,7 +314,7 @@ async function askModels(): Promise<Others> {
     }
     throw new Error('name')
   }
-  const got = (await Promise.allSettled(MODELS.map(one))).flatMap((x) => (x.status === 'fulfilled' ? [x.value] : []))
+  const got = (await Promise.allSettled(list.map(one))).flatMap((x) => (x.status === 'fulfilled' ? [x.value] : []))
   clearTimeout(timer)
   return Object.fromEntries(got)
 }

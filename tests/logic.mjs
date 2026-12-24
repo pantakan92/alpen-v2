@@ -456,6 +456,48 @@ try {
       for (const m of ['ch', 'de', 'eu', 'us']) assert.ok(score({}, m) > score(veil, m) && score(veil, m) > score(wrapped, m), m)
       const fx = { hi: 0, lo: 0, wind: 10, ...L.condense(L.blend('Gornergrat', L.hoursOf('Gornergrat', mainOf(veil), DATE), DATE, { main: mainOf(veil), ...four(veil) }, 2), [10, 11, 12]) }; assert.equal(L.skyWord('Gornergrat', fx), 'high')
     })
+    const Vz = await load('lib/visibility'), Pk = await load('data/peaks'), Gg = await load('lib/geo')
+    t('how far one can see: snow, haze and rain, and whether the summit is within reach', () => {
+      const r = (o) => Vz.reach({ rh: 50, mm: 0, snow: false, m: 2000, ...o })
+      assert.equal(r(), Vz.FAR); assert.ok(r({ rh: 98 }) < 25 && r({ rh: 98 }) > 5); assert.ok(r({ rh: 97, m: 500 }) < 8); assert.ok(r({ rh: 60, m: 500 }) >= 20)
+      const snow = [0.1, 0.3, 1, 2, 4].map((mm) => r({ mm, snow: true })); assert.ok(snow[0] < 8 && snow[0] > 3, String(snow)); assert.ok(snow[2] >= 0.8 && snow[2] <= 1.3, String(snow)); assert.ok(snow[4] < 0.5, String(snow))
+      snow.forEach((v, i) => i && assert.ok(v < snow[i - 1])); assert.ok(r({ mm: 1 }) > 5 * r({ mm: 1, snow: true }), 'a millimetre of rain hides far less than a millimetre of snow')
+      for (let h = 1; h <= 100; h++) assert.ok(r({ rh: h }) <= r({ rh: h - 1 }))
+      for (const [p, x] of Object.entries(Vz.LOOK)) { const [a, b] = F.FX_PLACES[p], [c, d] = Pk.PEAKS[x.name]; assert.ok(Math.abs(Gg.distance({ lat: a, lng: b }, { lat: c, lng: d }) / 1000 - x.km) < 0.6, p) }
+      assert.equal(Vz.shows(5, 5), 0); assert.equal(Vz.shows(12, 5), 100); assert.equal(Vz.shows(60, 24), 100); for (const v of [0.1, 0.6, 2, 7, 20, 60]) { assert.ok(Vz.farTh(v)); assert.ok(Vz.farShort(v)) }
+      const four = (o) => ({ ch: svc(o), de: svc(o), eu: svc(o), us: svc({ ...o, visibility: 24140 }) })
+      const day = (o) => { const h = L.blend('Gornergrat', L.hoursOf('Gornergrat', mainOf(o), DATE), DATE, { main: mainOf(o), ...four(o) }, 2); return { hi: 0, lo: 0, wind: 10, ...L.condense(h, [10, 11, 12]) } }
+      const fine = day({}), snowy = day({ precipitation: 1, snowfall: 1, weather_code: 73, relative_humidity_2m: 92 })
+      assert.equal(fine.day.vis, Vz.FAR); assert.equal(fine.day.see, 100); assert.equal(fine.day.us, 24.1); assert.ok(snowy.day.vis < 1.3 && snowy.day.see === 0)
+      assert.ok(W.viewScore({ ...fine, day: { ...fine.day, see: 0 } }) <= 25, 'sun means nothing when snow hides the summit'); assert.equal(W.viewScore({ ...fine, day: { ...fine.day, see: undefined } }), W.viewScore(fine), 'never lifts a score, and old numbers still work')
+      const town = L.condense(L.blend('Colmar', L.hoursOf('Colmar', mainOf(), DATE), DATE, { main: mainOf(), ...four({}) }, 2), [10, 11, 12]).day; assert.ok(town.vis > 10); assert.equal(town.see, undefined)
+    })
+    t('the score has no steps: one point of forecast never moves it by a colour', () => {
+      const base = { open: 90, veil: 0, at: 0, up: 0, see: 100 }, sc = (o) => W.viewScore({ hi: 0, lo: 0, wind: 10, day: { ...base, ...o } })
+      for (const v of [0, 8, 15, 25]) for (let i = 1; i <= 100; i++) assert.ok(Math.abs(sc({ open: i, veil: v }) - sc({ open: i - 1, veil: v })) <= 3, `open ${i} veil ${v}`)
+      for (const k of ['at', 'up', 'see']) for (const open of [50, 75, 100]) for (let i = 1; i <= 100; i++) assert.ok(Math.abs(sc({ [k]: i, open }) - sc({ [k]: i - 1, open })) <= 3, `${k} ${i}`)
+      // the old limits still hold where they were set
+      assert.equal(sc({ at: 70, open: 100 }), 39); assert.ok(sc({ up: 80, open: 100 }) <= 64); assert.ok(sc({ open: 64, veil: 30 }) <= 64); assert.equal(sc({ open: 65 }), 65)
+      for (let i = 1; i <= 100; i++) { assert.ok(sc({ open: i }) >= sc({ open: i - 1 })); assert.ok(sc({ at: i }) <= sc({ at: i - 1 })) }
+    })
+    {
+      // the service, with one model or another not answering
+      const all = (o) => { const parts = F.FX_DATES.map((d) => { const r = o(); return { ...r, time: r.time.map((x) => x.replace(DATE, d)) } }); return Object.fromEntries(Object.keys(parts[0]).map((k) => [k, parts.flatMap((p) => p[k])])) }
+      const hourly = all(() => mainOf()), daily = { time: F.FX_DATES, temperature_2m_max: F.FX_DATES.map(() => 1), temperature_2m_min: F.FX_DATES.map(() => -4) }
+      const real = globalThis.fetch, asked = []; let down = {}
+      globalThis.fetch = async (u) => { const q = new URL(u).searchParams, m = q.get('models') ?? 'main', k = m.startsWith('meteoswiss') ? 'ch' : m.startsWith('icon') || m.startsWith('dwd') ? 'de' : m.startsWith('ecmwf') ? 'eu' : m === 'main' ? 'main' : 'us'; asked.push([k, q.get('hourly')]); if (down[k]-- > 0) throw new Error('lost'); return new Response(JSON.stringify(q.get('latitude').split(',').map(() => ({ daily, hourly })))) }
+      const first = await W.loadForecast(true), calls1 = asked.map((x) => x[0]).sort().join()
+      down = { de: 1 }; asked.length = 0; const again = await W.loadForecast(true), calls2 = asked.map((x) => x[0])
+      down = { de: 9 }; const kept = await W.loadForecast(true), before = again.at
+      const bare = { ...again, lost: undefined }
+      globalThis.fetch = real
+      t('a weather service that does not answer never changes the score in silence', () => {
+        assert.equal(calls1, 'ch,de,eu,main,us'); assert.equal(first.source, 'live'); assert.equal(first.v, W.VERSION); assert.ok(!first.lost && !first.error); assert.deepEqual(Object.keys(first.models.by).sort(), ['ch', 'de', 'eu', 'us'])
+        assert.equal(calls2.filter((x) => x === 'de').length, 2, 'asked once more'); assert.equal(calls2.filter((x) => x === 'eu').length, 1); assert.ok(!again.lost)
+        assert.equal(kept.at, before, 'the complete set stays'); assert.match(kept.error, /เยอรมนี/)
+        assert.equal(W.keepsOld(bare, ['de'], before + 3600_000), true); assert.equal(W.keepsOld(bare, [], before), false); assert.equal(W.keepsOld(bare, ['de'], before + 20 * 3600_000), false); assert.equal(W.keepsOld({ ...bare, v: 5 }, ['de'], before), false); assert.equal(W.keepsOld({ ...bare, lost: ['ch'] }, ['de'], before), false)
+      })
+    }
     t('every stop is judged at the time we are there', () => {
       const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 20 }, D31 = '2026-12-31'
       const sh = (r) => ({ ...r, time: r.time.map((x) => x.replace(DATE, D31)) }), s4 = (o) => sh(svc(o))

@@ -1,6 +1,7 @@
 import type { DayFx } from '../data/forecast'
 import { LADDER } from '../data/heights'
 import { CHANCE, MIX, type ModelId } from '../data/skill'
+import { LOOK, reach, shows } from './visibility'
 
 /**
  * From 24 hourly rows to the part of the day that matters: 08:00–16:00, when there is light to see by.
@@ -32,6 +33,8 @@ export interface Hour {
   veil?: number
   /** likelihood figure for standing in cloud, 0–100, at each of our stops of that day (same order as LADDER[place].rungs) */
   r?: (number | null)[]
+  /** how far one can see outside the clouds, km; how well the summit shows at that distance, 0–100; what the American model says itself, km */
+  vis?: number; see?: number; us?: number
   /** cloud at the heights of GRID, % */
   z?: number[]
 }
@@ -81,12 +84,14 @@ export const sight = (stand: number, top: number) => { const out: number[] = [];
 /** Humidity as a sign of cloud: air at 75% is well clear, saturated air is the cloud itself. */
 export const damp = (rh: number) => clamp((rh - 75) * 4)
 /** The figure for "standing in cloud" as days out of 100, read off last winter's record; far dates are pulled towards an ordinary winter day. */
-export function cloudChance(n: number, ahead = 0): number {
-  const i = Math.max(1, CHANCE.findIndex(([x]) => x >= n))
+export function really(n: number): number {
+  const i = Math.max(1, CHANCE.findIndex(([x]) => x >= clamp(n)))
   const [[a, p], [b, q]] = [CHANCE[i - 1], CHANCE[i]]
-  const really = p + ((q - p) * (clamp(n) - a)) / (b - a)
+  return p + ((q - p) * (clamp(n) - a)) / (b - a)
+}
+export function cloudChance(n: number, ahead = 0): number {
   const pull = ahead >= 4 ? 0.35 : ahead >= 2 ? 0.15 : 0
-  return Math.round((really * (1 - pull) + 20 * pull) / 5) * 5
+  return Math.round((really(n) * (1 - pull) + 20 * pull) / 5) * 5
 }
 
 export const hourNo = (x: Hour) => Number(x.t.slice(0, 2))
@@ -192,7 +197,16 @@ export function blend(place: string, hours: Hour[], date: string, raws: Raws, ah
   return hours.map((x) => {
     const h = hourNo(x)
     const open = openShare(raws, date, h, ahead, only)
-    const out: Hour = { ...x, ...(open != null && { open }) }
+    const votes = wet.map((g) => g('precipitation', h + 1)).filter(fin)
+    // most services must see snow or rain in this hour, unless too few of them reach that far
+    const falls = votes.length >= (only ? 1 : 2) ? votes.filter((v) => v >= 0.1).length / votes.length >= 0.5 : !!x.wet
+    const air = rh(raws, h)
+    const seen = votes.filter((v) => v >= 0.1)
+    const far = air == null ? null : reach({ rh: air, mm: falls ? (seen.length ? mean(seen) : 0.5) : 0, snow: x.temp <= 1, m: lad?.stand ?? 500 })
+    const vis = far == null ? null : x.fog && !lad ? Math.min(far, 0.5) : far
+    const look = LOOK[place]
+    const usa = raws.us && reader(raws.us, date)('visibility', h)
+    const out: Hour = { ...x, ...(open != null && { open }), ...(vis != null && { vis }), ...(vis != null && look && { see: shows(vis, look.km) }), ...(usa != null && { us: Math.round(usa / 100) / 10 }) }
     if (!lad) return out
     const lev = (m: number) => { const v = levels.map((g) => cloudAt(m, (l) => g(`cloud_cover_${l}hPa`, h), (l) => main?.(`geopotential_height_${l}hPa`, h))).filter(fin); return v.length ? mean(v) : null }
     /** in cloud at this height? levels alone miss shallow valley fog, humidity alone misses thin layers aloft */
@@ -201,9 +215,6 @@ export function blend(place: string, hours: Hour[], date: string, raws: Raws, ah
     const peaks = sight(lad.stand, lad.top.m).map(lev).filter(fin)
     if (at == null || !peaks.length) return out
     const up = mean(peaks)
-    const votes = wet.map((g) => g('precipitation', h + 1)).filter(fin)
-    // most services must see snow or rain in this hour, unless too few of them reach that far
-    const falls = votes.length >= (only ? 1 : 2) ? votes.filter((v) => v >= 0.1).length / votes.length >= 0.5 : !!x.wet
     const shut = Math.max(at, up, falls ? 85 : 0)
     // high cloud takes the sun, not the view. The further ahead, the less we know about its height
     const veil = open == null || falls ? 0 : Math.round((100 - clamp(open)) * 0.35 * Math.max(0, (60 - Math.max(at, up)) / 60) * (ahead <= 3 ? 1 : ahead === 4 ? 0.6 : 0.3))
@@ -239,10 +250,13 @@ export function condense(hours: Hour[], want: number[]): Omit<DayFx, 'hi' | 'lo'
   const often = [...codes].sort((a, b) => codes.filter((x) => x === b).length - codes.filter((x) => x === a).length || b - a)[0]
   const code = wet.length >= Math.max(1, Math.round(n / 4)) ? often : fog >= n / 2 ? 45 : cloud < 25 && (lit ?? 1) > 0.7 ? 0 : cloud < 70 || (lit ?? 0) >= 0.4 ? 2 : 3
   const [at, up, low, high] = [avg('at'), avg('up'), avg('low'), avg('high')]
+  const mid = (k: 'vis' | 'us') => { const v = h.flatMap((x) => (x[k] != null ? [x[k]!] : [])).sort((a, b) => a - b); return v.length === n ? v[Math.floor(n / 2)] : undefined }
+  const [vis, us] = [mid('vis'), mid('us')]
+  const see = h.every((x) => x.see != null) ? Math.round(mean(h.map((x) => x.see!))) : undefined
   return {
     code, cloud, snow: Math.round(h.reduce((a, x) => a + (x.snow ?? 0), 0)), wind: Math.max(...h.map((x) => x.wind)),
     rain: Math.max(0, ...h.map((x) => x.pop ?? 0)), sun: open != null ? Math.round((open * could) / 600) / 10 : sun == null ? 0 : Math.round(sun / 6) / 10,
-    day: { n, shut: Math.round(mean(h.map((x) => x.shut ?? x.cloud))), wet: wet.length, fog, ...(lit != null && { lit: Math.round(lit * 100) / 100 }), ...(at != null && up != null && { at, up }), ...(low != null && { low }), ...(high != null && { high }), ...(open != null && { open, ...(h.some((x) => x.veil) && { veil: Math.round(mean(h.map((x) => x.veil ?? 0))) }) }) },
+    day: { n, shut: Math.round(mean(h.map((x) => x.shut ?? x.cloud))), wet: wet.length, fog, ...(lit != null && { lit: Math.round(lit * 100) / 100 }), ...(at != null && up != null && { at, up }), ...(low != null && { low }), ...(high != null && { high }), ...(vis != null && { vis }), ...(see != null && { see }), ...(us != null && { us }), ...(open != null && { open, ...(h.some((x) => x.veil) && { veil: Math.round(mean(h.map((x) => x.veil ?? 0))) }) }) },
   }
 }
 export const LIGHT_HOURS = Array.from({ length: LIGHT.to - LIGHT.from }, (_, i) => LIGHT.from + i)

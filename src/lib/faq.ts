@@ -107,7 +107,7 @@ export function faq(q: string, now: number, target: Day, today: Day | undefined,
     const list = day.photos.slice(0, 4)
     if (list.length) return { text: lines(`# ${list[0].name}`, `${list[0].where} · ${list[0].shot} · ${list[0].lens}`, ...list.slice(1).map((p) => `• ${p.name}: ${p.where} (${p.time})`)), acts: [{ t: 'ดูมุมถ่ายทั้งหมด', to: `day/${day.n}/photo` }], used: ['มุมถ่ายในแผน'] }
   }
-  if (!has(q, 'ที่ไหน', 'ที่อื่น', 'ทำไง', 'แผนสำรอง') && /หมอก|เมฆ|วิว|เห็น|ฟ้าเปิด|ฟ้าปิด|ข้างบน|บนยอด/.test(q) && asks(q)) {
+  if (!has(q, 'ที่ไหน', 'ที่อื่น', 'ทำไง', 'แผนสำรอง') && /หมอก|เมฆ|วิว|เห็น|ทัศนวิสัย|visibility|ฟ้าเปิด|ฟ้าปิด|ข้างบน|บนยอด/.test(q) && asks(q)) {
     const r = dated || !reg ? regionOf(day) : reg
     const a = r && skyAt(day.date, r.id, now)
     if (a) return today && today.n === day.n && has(q, 'ตอนนี้') ? { ...a, text: a.text.replace('\n', '\nนี่คือพยากรณ์ อยากรู้ตอนนี้จริง ๆ ให้ดูกล้องสด\n') } : a

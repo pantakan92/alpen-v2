@@ -9,6 +9,7 @@ import { fmtClock, zParts } from './time'
 import { days } from './days'
 import { currentBoard } from './weather'
 import { optionsFor, sureness, SURE_TH, trust } from './skyplan'
+import { farTh, LOOK, showsTh } from './visibility'
 
 export const regionOf = (day: Day) => REGIONS.find((r) => r.cid === (day.cid ?? day.n))
 const camsOf = (id: string) => REGIONS.find((r) => r.id === id)?.cams ?? []
@@ -26,6 +27,7 @@ export function skyAt(date: string, regionId: string, now: number): Reply | null
       `# ${o.s.th} ${o.s.n} คะแนน`,
       `${o.r.name} ${d?.dateTh ?? ''}${o.stay?.plan ? ` ช่วง ${o.stay.from}–${o.stay.to}` : ''}${c || o.sky ? `: ${c ? climbLine(c) : o.sky!.th}` : ''}`,
       ...(c?.steps ?? []).map((x) => `@ ${x.g.m.toLocaleString()} ม. | ${x.g.name} ${chanceTh(x.p)} เสี่ยงอยู่ในเมฆ ${x.p}%`),
+      o.f.day?.vis != null && `เห็นไกล${farTh(o.f.day.vis)}ถ้าไม่ได้อยู่ในเมฆ${LOOK[o.r.fx] && o.f.day.see != null ? ` ${LOOK[o.r.fx].name} ห่าง ${Math.round(LOOK[o.r.fx].km)} กม. ${showsTh(o.f.day.see)}` : ''}`,
       [sure && SURE_TH[sure], trust(date, today)].filter(Boolean).join(' · '),
       '> วันไหนฟ้าดีสุดในทริป', town ? '> ใส่เสื้อกี่ชั้นดี' : '> ถ้าฟ้าปิดทำไงดี',
     ].filter(Boolean).join('\n'),

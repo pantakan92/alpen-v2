@@ -221,7 +221,7 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
   const photo = day.heroes[0]
   return (
     <section className="card overflow-hidden">
-      {ev.kind === 'visit' && photo && !ev.planB && !(day.n === 6 && now > zEpoch(day.date, '21:00')) && <img src={img((next && SPOTS[next.key]?.photo) ?? photoFor(ev.walkId) ?? photo)} alt="" className="par h-40 w-full object-cover" />}
+      {ev.kind === 'visit' && photo && !ev.planB && !(day.n === 6 && now > zEpoch(day.date, '21:00')) && <img src={img((next && SPOTS[next.key]?.photo) ?? photoFor(ev.walkId ?? ev.id) ?? photo)} alt="" className="par h-40 w-full object-cover" />}
       <div className="p-5">
         <p className="t-note flex items-center gap-1.5 text-mute"><span className="now-dot relative h-2 w-2 rounded-full bg-glow" /> ตอนนี้ · {K.th}</p>
         <h2 className="t-title mt-1">{ev.title}</h2>
