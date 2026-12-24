@@ -18,6 +18,8 @@ export interface Fix {
   ts: number
   /** metres above the sea, when the phone knows */
   alt?: number
+  /** the way we are moving, degrees from north; only while walking */
+  course?: number
 }
 
 export type GeoError = 'denied' | 'unavailable' | 'unsupported' | null
@@ -25,6 +27,9 @@ export type GeoError = 'denied' | 'unavailable' | 'unsupported' | null
 let fix: Fix | null = null
 let error: GeoError = null
 let users = 0
+/** screens that need every step (the follow map); they win over battery saving */
+let keen = 0
+let watchedKeen = false
 let watchId: number | null = null
 let timer: number | undefined
 const listeners = new Set<() => void>()
@@ -36,7 +41,7 @@ function emit() {
 }
 
 function onPos(p: GeolocationPosition) {
-  fix = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now(), ...(p.coords.altitude != null ? { alt: p.coords.altitude } : {}) }
+  fix = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, ts: Date.now(), ...(p.coords.altitude != null ? { alt: p.coords.altitude } : {}), ...(p.coords.heading != null && Number.isFinite(p.coords.heading) && (p.coords.speed ?? 0) > 0.6 ? { course: p.coords.heading } : {}) }
   error = null
   emit()
 }
@@ -63,7 +68,7 @@ function sync() {
     return
   }
   if (!want) return stop()
-  if (saver) {
+  if (saver && !keen) {
     if (watchId != null) stop()
     if (timer == null) {
       const once = () => navigator.geolocation.getCurrentPosition(onPos, onErr, { enableHighAccuracy: false, maximumAge: 60_000, timeout: 20_000 })
@@ -71,8 +76,8 @@ function sync() {
       timer = window.setInterval(once, 60_000)
     }
   } else {
-    if (timer != null) stop()
-    if (watchId == null) watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 10_000, timeout: 30_000 })
+    if (timer != null || (watchId != null && watchedKeen !== keen > 0)) stop()
+    if (watchId == null) { watchedKeen = keen > 0; watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: keen ? 1_000 : 10_000, timeout: 30_000 }) }
   }
 }
 
@@ -90,6 +95,13 @@ function subscribe(l: () => void) {
     users--
     sync()
   }
+}
+
+/** Ask for every step until the returned function is called. */
+export function keenGps(): () => void {
+  keen++
+  sync()
+  return () => { keen--; sync() }
 }
 
 /** The latest position (null until the first fix) while the GPS setting is on. */

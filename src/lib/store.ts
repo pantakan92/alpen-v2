@@ -90,6 +90,8 @@ export interface State {
     mom?: boolean
     /** judge a place by the hours we are there ('stay') or by all daylight ('day') */
     skyBy?: 'stay' | 'day'
+    /** show the maps as aerial photographs */
+    sat?: boolean
     /** gentle chime with in-app alerts */
     chime?: boolean
   }

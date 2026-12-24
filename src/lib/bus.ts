@@ -34,6 +34,11 @@ export function toast(text: string) {
     }
   }, 2600)
 }
+export function hush() {
+  if (!toastMsg) return
+  toastMsg = null
+  tsubs.forEach((f) => f())
+}
 export function useToast() {
   return useSyncExternalStore(
     (f) => {

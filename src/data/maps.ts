@@ -1,5 +1,5 @@
 /** Offline base maps shipped with the app: captured at build time and warped to Web Mercator.
- *  bounds = [[south, west], [north, east]]. Swiss sheets © swisstopo, Alsace sheets © OpenStreetMap contributors (ODbL). */
+ *  bounds = [[south, west], [north, east]]. Swiss sheets © swisstopo, Alsace sheets © IGN (Plan IGN). */
 export interface OfflineMap { file: string; bounds: [[number, number], [number, number]]; credit: string }
 
 export const MAPS: Record<string, OfflineMap> = {
@@ -19,9 +19,15 @@ export const MAPS: Record<string, OfflineMap> = {
   murren: { file: 'murren', bounds: [[46.558887, 7.882401], [46.567081, 7.901272]], credit: 'swisstopo' },
   luzern: { file: 'luzern', bounds: [[47.046249, 8.298491], [47.054367, 8.31747]], credit: 'swisstopo' },
   rigi: { file: 'rigi', bounds: [[47.051945, 8.474793], [47.060036, 8.493745]], credit: 'swisstopo' },
-  colmar: { file: 'colmar', bounds: [[48.071639, 7.345962], [48.079281, 7.359866]], credit: 'OpenStreetMap contributors' },
-  eguisheim: { file: 'eguisheim', bounds: [[48.041289, 7.303306], [48.043993, 7.310494]], credit: 'OpenStreetMap contributors' },
+  colmar: { file: 'colmar', bounds: [[48.070996, 7.343854], [48.079903, 7.361946]], credit: 'IGN' },
+  eguisheim: { file: 'eguisheim', bounds: [[48.040992, 7.302121], [48.044288, 7.311679]], credit: 'IGN' },
 }
+
+/** What is drawn on top when there is a connection: IGN in Alsace, the Swiss OpenStreetMap style in villages and towns
+ *  (its houses are pale, so the route stands out), and swisstopo where the ground matters more than the streets. */
+export type Base = 'ign' | 'town' | 'alps'
+const ALPS = ['gornergrat', 'riffelberg', 'oeschinensee', 'scheidegg', 'rigi']
+export const baseOf = (sheet?: string): Base => (sheet === 'colmar' || sheet === 'eguisheim' ? 'ign' : !sheet || ALPS.includes(sheet) ? 'alps' : 'town')
 
 export const OVERVIEW: OfflineMap = { file: 'overview', bounds: [[45.86, 6.935], [48.26, 8.735]], credit: 'swisstopo' }
 

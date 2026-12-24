@@ -24,6 +24,9 @@ import { defaultMode, progress, retime, walkPlan, type Mode } from '../lib/walkP
 import { setFocusWalk } from '../components/ArrivalAgent'
 import Activities from '../components/Activities'
 import LeafMap, { type Line, type Pin } from '../components/LeafMap'
+import Follow from '../components/Follow'
+import { useAwake } from '../lib/awake'
+import { askCompass, useHeading } from '../lib/heading'
 import SpotFacts from '../components/SpotFacts'
 import StoryCard from '../components/StoryCard'
 import { GuideSwitch, Know, TinyList } from '../components/TownGuide'
@@ -62,9 +65,10 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   const shown = (m: Mode, k: string | null) => !k || !planned || walkPlan(planned.walk, m).list.some((x) => x.key === k)
   const [mode, setMode] = useState<Mode>(() => { const m = defaultMode(energy); return shown(m, want) ? m : 'explorer' })
   // meet the town first; once we have started ticking off stops, open on the walk itself
-  const [tab, setTab] = useState<Tab>(() => (start === 'walk' || start === 'act' || start === 'know' ? start : planned && Object.keys(getState().stops).some((k) => k.startsWith(`${id}:`)) ? 'walk' : 'know'))
+  const [tab, setTab] = useState<Tab>(() => (start === 'go' ? 'walk' : start === 'walk' || start === 'act' || start === 'know' ? start : planned && Object.keys(getState().stops).some((k) => k.startsWith(`${id}:`)) ? 'walk' : 'know'))
   const [picked, setPicked] = useState<{ key: string; at: number } | null>(want ? { key: want, at: 0 } : null)
 
+  const [follow, setFollow] = useState(start === 'go')
   const [focus, setFocus] = useState<{ lat: number; lng: number } | null>(null)
   const [sun, setSun] = useState(false)
   const now = useNow(60)
@@ -85,6 +89,9 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   const day = days.find((d) => d.cid === found?.day.n)
   const live = !!day && tripStatus(now).day?.n === day.n
   const next = at >= 0 ? list[at] : undefined
+  const watching = tab === 'walk' && gps && live
+  useAwake(watching && !follow)
+  const heading = useHeading(watching && !follow)
   const sunMs = day && next ? (live ? now : zEpoch(day.date, next.s.at, next.s.at < '04:00')) : 0
   const sp = next && sunMs ? sunPos(sunMs, next.s.lat, next.s.lng) : null
   const rays = useMemo<[number, number, number, string][] | undefined>(() => (sun && sp && sp.alt > -1 && next ? [[next.s.lat, next.s.lng, sp.az, '#ff9d2e']] : undefined), [sun, sp?.az, sp?.alt, next?.key])
@@ -94,11 +101,15 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   const done = list.length - list.filter((x) => !stops[x.key]).length
   const me = fix && Date.now() - fix.ts < 300_000 ? fix : null
   const reset = () => setState((s) => { const st = { ...s.stops }; list.forEach((x) => delete st[x.key]); return { ...s, stops: st } })
+  const stopPlay = () => setPlay(false)
   const pick = (t: Tab) => { setTab(t); setPlay(false); setPicked(null); window.scrollTo({ top: 0 }) }
   const openStop = (i: number) => { const key = `${walk.id}:${i}`; if (!shown(mode, key)) setMode('explorer'); setTab('walk'); setPicked({ key, at: Date.now() }) }
   const guide = GUIDE[walk.id]
+  // the compass question must be asked inside the tap itself
+  const startFollow = async () => { stopPlay(); void askCompass(); setFollow(true); if (!gps && can.geo) await enableGps((v) => setSetting('gps', v)) }
   return (
     <Page title={walk.title} sub={`วันที่ ${day.n} · ${walk.subtitle}`} fallback={`day/${day.n}--walk`}>
+      {follow && <Follow walk={walk} list={list} legs={legs} pins={pins} at={at} last={last} relaxed={mode === 'easy'} onClose={() => setFollow(false)} />}
       <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 bg-bg/95 px-4 pb-2 pt-1 backdrop-blur"><Seg<Tab> label="มุมมอง" value={tab} onChange={pick} options={[{ v: 'know', label: 'รู้จักที่นี่' }, { v: 'walk', label: 'เดิน' }, { v: 'act', label: 'กิจกรรม' }]} /></div>
       {tab === 'know' && <Know id={walk.id} onStop={openStop} onMore={() => pick('act')} onStart={() => pick('walk')} />}
       {tab === 'act' && (
@@ -110,7 +121,8 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
       )}
       {tab === 'walk' && (
         <>
-          <LeafMap pins={pins} lines={lines} drive={drive} sheets={[WALK_MAP[walk.id]]} fitKey={`${walk.id}:${mode}:${play ? 1 : 0}`} focus={focus} me={me} rays={rays} className="mt-1 h-[34dvh] min-h-60 w-full rounded-card" />
+          <LeafMap pins={pins} lines={lines} drive={drive} sheets={[WALK_MAP[walk.id]]} fitKey={`${walk.id}:${mode}:${play ? 1 : 0}`} focus={focus} me={me} heading={heading ?? me?.course} rays={rays} className="mt-1 h-[34dvh] min-h-60 w-full rounded-card" />
+          {!play && next && <button className="btn btn-main mt-3 w-full" onClick={() => void startFollow()}><LocateFixed size={18} /> เดินตามแผนที่เต็มจอ</button>}
           {play && <WalkPlayer walk={walk} list={list} legs={legs} drive={drive} onEnd={() => setPlay(false)} />}
           {!play && last >= 0 && STORIES[list[last].key] && <section className="card mt-3 p-4"><p className="t-note text-mute">ตอนนี้อยู่ที่</p><h2 className="t-head mb-3">{list[last].s.name}</h2><StoryCard k={list[last].key} /></section>}
           {play ? null : next ? <NextStop n={at + 1} total={list.length} x={next} leg={at > 0 ? legs[at - 1] : undefined} live={live} gps={gps} fix={fix} relaxed={mode === 'easy'} onFocus={() => setFocus({ lat: next.s.lat, lng: next.s.lng })} /> : <div className="mt-4 rounded-card bg-ok-bg p-5 text-center"><p className="t-head">{done === list.length ? 'ครบทุกจุดแล้ว' : 'ถึงจุดสุดท้ายแล้ว'}</p><button className="btn btn-sm mt-3" onClick={() => back(`day/${day.n}`)}>กลับไปแผนวันนี้</button></div>}

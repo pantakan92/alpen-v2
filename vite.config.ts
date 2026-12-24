@@ -66,9 +66,9 @@ export default defineConfig({
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
-            urlPattern: /^https:\/\/(tile\.openstreetmap\.org|wmts\.geo\.admin\.ch)\/.*/,
+            urlPattern: /^https:\/\/(tile\.openstreetmap\.org|tile\.osm\.ch|data\.geopf\.fr|wmts\.geo\.admin\.ch)\/.*/,
             handler: 'CacheFirst',
-            options: { cacheName: 'tiles', expiration: { maxEntries: 3000, maxAgeSeconds: 60 * 60 * 24 * 30 }, cacheableResponse: { statuses: [0, 200] } },
+            options: { cacheName: 'tiles', expiration: { maxEntries: 2000, maxAgeSeconds: 60 * 60 * 24 * 30, purgeOnQuotaError: true }, cacheableResponse: { statuses: [0, 200] } },
           },
         ],
       },

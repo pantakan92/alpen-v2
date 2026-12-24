@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { ArrowRight, BookOpen, Sparkles, Toilet, Check, ChevronRight, Clock3, Footprints, HeartHandshake, Home, Hourglass, House, LifeBuoy, Luggage, Moon, Navigation, Play, QrCode, RotateCcw, ShieldCheck, Shuffle, Sunset, Undo2, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Sparkles, Toilet, Check, ChevronRight, Clock3, LocateFixed, HeartHandshake, Home, Hourglass, House, LifeBuoy, Luggage, Moon, Navigation, Play, QrCode, RotateCcw, ShieldCheck, Shuffle, Sunset, Undo2, X } from 'lucide-react'
 import type { Day } from '../data'
 import { walkById } from '../data'
 import { AIRPORT_PHRASE, AIRPORT_STEPS, COUNTDOWN, DOCUMENTS, MUSCAT, PACKING } from '../data/reference'
@@ -11,12 +11,14 @@ import { baseEvents, FLIGHT_LEGS, HOME_AT, platformBuffer, timedEvents, todayVie
 import { progress, retime } from '../lib/walkPlan'
 import { lateNow, summarize, type ReplanSummary } from '../lib/replan'
 import type { LiveConn } from '../lib/sbb'
-import { addAdjust, clearAdjust, dismiss, markBoard, markDone, setPlanB, setSetting, toggleCheck, useStore } from '../lib/store'
+import { addAdjust, clearAdjust, dismiss, getState, markBoard, markDone, setPlanB, setSetting, toggleCheck, useStore } from '../lib/store'
 import { crossing } from '../lib/sun'
 import { bkkClock, daysBetween, fmtClock, fmtDur, thDate, zEpoch, zParts } from '../lib/time'
 import { gWalk } from '../lib/links'
-import { distance, fmtDist, freshFix, placeCoord, useGeoWhen, walkMinutes } from '../lib/geo'
+import { distance, enableGps, fmtDist, freshFix, placeCoord, useGeoWhen, walkMinutes } from '../lib/geo'
 import { go } from '../lib/router'
+import { can } from '../lib/env'
+import { askCompass } from '../lib/heading'
 import { open, toast } from '../lib/bus'
 import DaySky from '../components/DaySky'
 import Postcards from '../components/Postcards'
@@ -233,7 +235,7 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
         )}
         <div className="mt-4 flex gap-2">
           <button className="btn btn-main flex-1" onClick={() => { markDone(ev.id); toast('ไปต่อ') }}><Check size={18} /> เสร็จแล้ว ไปต่อ</button>
-          {walk && <button className="btn" onClick={() => go(`walk/${walk.id}/walk`)}><Footprints size={18} /> แผนที่</button>}
+          {walk && <button className="btn" onClick={() => { void askCompass(); if (!getState().settings.gps && can.geo) void enableGps((x) => setSetting('gps', x)); go(`walk/${walk.id}/go`) }}><LocateFixed size={18} /> เดินตาม</button>}
         </div>
       </div>
       {v.target && left < -5 && <p className="t-note bg-warn-bg px-5 py-3">เลยเวลาที่ควรออกแล้ว กด “ช้ากว่าแผน” ด้านล่างให้แอปจัดเวลาที่เหลือใหม่</p>}

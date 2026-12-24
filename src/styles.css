@@ -254,6 +254,7 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 @keyframes drift { from { transform: translateX(-26px); } to { transform: translateX(26px); } }
 
 /* ---------- leaflet ---------- */
+.leaflet-container .leaflet-bottom { bottom: var(--sheet, 0); }
 .leaflet-container { background: #e6ebec; font-family: var(--font-sans); outline-offset: -3px; }
 .leaflet-control-attribution { font-size: 0.6875rem !important; background: rgb(255 255 255 / 0.82) !important; color: #334 !important; padding: 0.0625rem 0.375rem !important; }
 .leaflet-control-attribution a { color: #334 !important; }
@@ -269,6 +270,9 @@ input[type='range']::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .walker i { width: 16px; height: 16px; border-radius: 50%; background: #ff6b4a; border: 3px solid #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 0.45); }
 .flow { stroke-dasharray: 2 14; animation: flow 0.9s linear infinite; }
 @keyframes flow { to { stroke-dashoffset: -16; } }
-.me { width: 100%; height: 100%; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 0.4); }
+.me { position: absolute; inset: 0; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 0.4); }
+.me.old { background: #7d9092; }
+.cone { position: absolute; left: 50%; bottom: 50%; width: 72px; height: 72px; margin-left: -36px; transform-origin: 50% 100%; opacity: 0; background: radial-gradient(circle at 50% 100%, rgb(26 115 232 / 0.75), rgb(26 115 232 / 0) 72%); clip-path: polygon(50% 100%, 5% 0, 95% 0); }
+@media (prefers-reduced-motion: no-preference) { .gliding { transition: transform 0.3s ease-out; } .cone { transition: transform 0.2s linear; } }
 
 @media print { nav, .no-print { display: none !important; } }

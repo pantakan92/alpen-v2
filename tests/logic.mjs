@@ -203,6 +203,30 @@ try {
       assert.deepEqual(GM.guideTitle('guide:stop:gruyeres:2'), { t: 'วันที่น้ำมาถึงเมือง', to: 'walk/gruyeres/walk/2' }); assert.equal(GM.guideTitle('r1'), null)
       assert.equal(GM.townIn('ที่ เซอร์แมท มีอะไร'), 'zermatt-village-pm'); assert.equal(GM.townIn('Mürren ดียังไง'), 'murren'); assert.equal(GM.townIn('ห้องน้ำ'), undefined)
     })
+    const FO = await load('lib/follow'), HD = await load('lib/heading'), PA = await load('lib/path'), MP = await load('data/maps')
+    t('the follow map knows where we are on the line, and when we are off it', () => {
+      const w = walkById('colmar').walk, all = WP.walkPlan(w, 'explorer').list, legs = PA.legsOf(w, all), stops = all.map((x) => x.s)
+      for (const [k, l] of legs.entries()) {
+        const mid = PA.along(l.pts, 0.5), me = { lat: mid[0], lng: mid[1], acc: 8 }, c = FO.cut(l.pts, me), full = FO.cut(l.pts, { lat: l.pts[0][0], lng: l.pts[0][1] })
+        assert.ok(c.off < 1, `leg ${k} off ${c.off}`); assert.ok(c.m <= full.m + 1, `leg ${k}`); assert.equal(FO.where(legs, stops, me).is, 'on')
+      }
+      const l = legs[3], m = PA.along(l.pts, 0.5), half = FO.cut(l.pts, { lat: m[0], lng: m[1] }).m, full = FO.cut(l.pts, { lat: l.pts[0][0], lng: l.pts[0][1] }).m
+      assert.ok(Math.abs(half - full / 2) < full * 0.12, `${half} of ${full}`)
+      const far = FO.where(legs, stops, { lat: 13.75, lng: 100.5, acc: 10 }); assert.equal(far.is, 'far'); assert.ok(far.m > 8e6)
+      const lost = { lat: 48.0795, lng: 7.3525, acc: 10 }, o = FO.where(legs, stops, lost); assert.equal(o.is, 'off'); assert.ok(o.m > 45)
+      assert.equal(FO.where(legs, stops, { ...lost, acc: 90 }).is, 'on', 'a vague position never raises the alarm')
+      assert.equal(FO.where(legs, stops, { lat: stops[4].lat + 0.0004, lng: stops[4].lng + 0.0004, acc: 10 }).is, 'on', 'a shop beside a stop')
+    })
+    t('directions are said from where the phone points', () => {
+      assert.ok(Math.abs(FO.bearing({ lat: 47, lng: 8 }, { lat: 48, lng: 8 })) < 0.1); assert.ok(Math.abs(FO.bearing({ lat: 47, lng: 8 }, { lat: 47, lng: 8.01 }) - 90) < 0.1)
+      assert.deepEqual([FO.side(10, 0), FO.side(90, 0), FO.side(270, 0), FO.side(180, 0), FO.side(350, 80), FO.side(90, null)], ['ข้างหน้า', 'ทางขวา', 'ทางซ้าย', 'ข้างหลัง', 'ทางซ้าย', 'ทางทิศตะวันออก'])
+      for (const [a, b, g] of [[0, 0, 0], [0, 45, 0], [0, 85, 0]]) assert.ok(Math.min(HD.pointing(a, b, g), 360 - HD.pointing(a, b, g)) < 1, `${b}`)
+      for (const b of [0, 30, 60, 88]) assert.ok(Math.abs(HD.pointing(270, b, 0) - 90) < 1, `east at ${b}`)
+    })
+    t('each place has the map that suits it', () => {
+      assert.equal(MP.baseOf('colmar'), 'ign'); assert.equal(MP.baseOf('bern'), 'town'); assert.equal(MP.baseOf('oeschinensee'), 'alps'); assert.equal(MP.baseOf(undefined), 'alps')
+      for (const d of daysFor(false)) for (const w of d.walks) { const m = MP.MAPS[MP.WALK_MAP[w.id]], [[s0, w0], [n0, e0]] = m.bounds; for (const s of w.stops) assert.ok(s.lat > s0 && s.lat < n0 && s.lng > w0 && s.lng < e0, `${w.id} ${s.name} is on the saved map`) }
+    })
     t('progress follows us past skipped stops, and a loop is not finished at its start', () => {
       const l = [0, 1, 2, 3, 4, 5].map((i) => ({ key: `x:${i}` })), on = (...k) => Object.fromEntries(k.map((i) => [`x:${i}`, true]))
       assert.deepEqual(WP.progress(l, {}), { last: -1, next: 0 }); assert.deepEqual(WP.progress(l, on(2)), { last: 2, next: 3 }); assert.deepEqual(WP.progress(l, on(0, 5)), { last: 0, next: 1 })

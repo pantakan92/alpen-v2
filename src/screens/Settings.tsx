@@ -80,7 +80,7 @@ export default function SettingsView() {
       </Sec>
       {!isPreview && !isStandalone() && <div className="mt-6"><Note title="ติดตั้งบนหน้าจอหลัก">iPhone: ปุ่มแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม · Android: เมนูสามจุด แล้วเลือกติดตั้งแอป</Note></div>}
       <Sec title="เกี่ยวกับข้อมูล"><div className="card rows">
-        <Fold title="แหล่งข้อมูล"><p className="t-body">ตารางรถตรวจกับ transport.opendata.ch เมื่อ {TIMETABLE_CHECKED} · พยากรณ์จาก Open-Meteo · แผนที่สวิส © swisstopo · แผนที่ Alsace © OpenStreetMap contributors · เวลาและราคาอื่นมาจากคู่มือทริป ตรวจกับหน้างานเสมอ</p></Fold>
+        <Fold title="แหล่งข้อมูล"><p className="t-body">ตารางรถตรวจกับ transport.opendata.ch เมื่อ {TIMETABLE_CHECKED} · พยากรณ์จาก Open-Meteo · แผนที่บนเขาและภาพดาวเทียมสวิส © swisstopo · แผนที่เมืองสวิสและทางเดิน © OpenStreetMap contributors · แผนที่และภาพดาวเทียม Alsace © IGN · เวลาและราคาอื่นมาจากคู่มือทริป ตรวจกับหน้างานเสมอ</p></Fold>
         <Fold title="เครดิตภาพ"><ul className="t-note space-y-1.5">{PHOTO_CREDITS.map((p) => <li key={p.file}>{p.title} · {p.by} · {p.lic}</li>)}</ul><Ext href="https://commons.wikimedia.org/" className="btn btn-sm mt-3">Wikimedia Commons</Ext></Fold>
       </div></Sec>
     </Page>

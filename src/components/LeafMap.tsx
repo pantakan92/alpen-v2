@@ -1,8 +1,9 @@
 import { useEffect, useRef, type MutableRefObject } from 'react'
 import L from 'leaflet'
-import { MAPS, type OfflineMap } from '../data/maps'
+import { Layers, LocateFixed } from 'lucide-react'
+import { baseOf, MAPS, type Base, type OfflineMap } from '../data/maps'
 import { can } from '../lib/env'
-import { getState } from '../lib/store'
+import { setSetting, useStore } from '../lib/store'
 import { cx } from './ui'
 
 export interface Pin {
@@ -14,7 +15,7 @@ export interface Pin {
   tone?: 'main' | 'glow' | 'opt' | 'done' | 'way' | 'home'
   onClick?: () => void
 }
-export interface Line { pts: [number, number][]; tone: 'done' | 'next' | 'todo'; dash?: boolean }
+export interface Line { pts: [number, number][]; tone: 'done' | 'next' | 'todo' | 'link'; dash?: boolean }
 interface Props {
   pins: Pin[]
   /** real paths between the pins; the next one to walk is drawn on top */
@@ -23,7 +24,13 @@ interface Props {
   drive?: MutableRefObject<{ move: (p: [number, number] | null) => void; frame: (pts: [number, number][]) => void } | null>
   sheets?: string[]
   className?: string
-  me?: { lat: number; lng: number; acc?: number } | null
+  me?: { lat: number; lng: number; acc?: number; old?: boolean } | null
+  /** where the phone points, degrees from north */
+  heading?: number | null
+  /** keep the blue dot in view as we walk; the padding is what cards cover at the top and bottom */
+  follow?: { on: boolean; set: (on: boolean) => void; top: number; bottom: number }
+  /** extra classes for the buttons on the right */
+  tools?: string
   focus?: { lat: number; lng: number; zoom?: number } | null
   fitKey?: string
   /** rays from a point, e.g. where the sun is: [lat, lng, azimuth, colour] */
@@ -33,13 +40,33 @@ interface Props {
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 const SWISSTOPO = '&copy; <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>'
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+const IGN = '&copy; <a href="https://geoservices.ign.fr" target="_blank" rel="noopener">IGN</a>'
+const CREDIT: Record<string, string> = { swisstopo: SWISSTOPO, IGN }
+const CH: [[number, number], [number, number]] = [[45.8, 5.9], [47.85, 10.6]]
+
+/** On a sharp phone screen, photographs and mountain maps are asked for one level finer and drawn at half size. */
+const fine = typeof window !== 'undefined' && window.devicePixelRatio > 1.4
+const finer = (deepest: number): L.TileLayerOptions => (fine ? { tileSize: 128, zoomOffset: 1, maxNativeZoom: deepest - 1, maxZoom: 19 } : { maxNativeZoom: deepest, maxZoom: 19 })
+const ign = (layer: string, format: string) => `https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&FORMAT=image/${format}&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`
+const alps = () => L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', { ...finer(18), bounds: CH, attribution: SWISSTOPO })
+const osm = () => L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM })
+function live(base: Base, sat: boolean): L.TileLayer {
+  if (sat) return base === 'ign'
+    ? L.tileLayer(ign('ORTHOIMAGERY.ORTHOPHOTOS', 'jpeg'), { ...finer(19), attribution: IGN })
+    : L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg', { ...finer(19), bounds: CH, attribution: SWISSTOPO })
+  if (base === 'ign') return L.tileLayer(ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'png'), { maxZoom: 19, attribution: IGN })
+  if (base === 'town') return L.tileLayer('https://tile.osm.ch/osm-swiss-style/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM })
+  return alps()
+}
 const url = (m: OfflineMap) => `./maps/${m.file}.webp`
 
 /**
  * Street-level map. The saved sheet of the place is always drawn first, so the map is never blank;
  * live tiles go on top when there is a connection.
  */
-export default function LeafMap({ pins, lines, drive, sheets, className, me, focus, fitKey, rays }: Props) {
+export default function LeafMap({ pins, lines, drive, sheets, className, me, focus, fitKey, rays, heading, follow, tools }: Props) {
+  const sat = useStore((s) => !!s.settings.sat)
+  const saver = useStore((s) => s.settings.saver)
   const el = useRef<HTMLDivElement>(null)
   const map = useRef<L.Map | null>(null)
   const layer = useRef<L.LayerGroup | null>(null)
@@ -47,6 +74,11 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
   const latest = useRef({ pins, lines })
   latest.current = { pins, lines }
   const moved = useRef(false)
+  const lead = useRef(follow)
+  lead.current = follow
+  const here = useRef(me)
+  here.current = me
+  const dot = useRef<{ mk: L.Marker; ring: L.Circle } | null>(null)
 
   const fit = () => {
     const m = map.current
@@ -55,7 +87,7 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     if (!size.x || !size.y) return
     const pts: [number, number][] = [...latest.current.pins.map((p) => [p.lat, p.lng] as [number, number]), ...(latest.current.lines ?? []).flatMap((l) => l.pts)]
     if (pts.length === 1) m.setView(pts[0], 16, { animate: false })
-    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 26], paddingBottomRight: [66, 30], maxZoom: 16.9, animate: false })
+    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [24, (lead.current?.top ?? 0) + (can.net ? 62 : 26)], paddingBottomRight: [66, (lead.current?.bottom ?? 0) + 30], maxZoom: 16.9, animate: false })
   }
 
   useEffect(() => {
@@ -69,6 +101,7 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     layer.current = L.layerGroup().addTo(m)
     meLayer.current = L.layerGroup().addTo(m)
     const mark = () => { moved.current = true }
+    m.on('dragstart', () => lead.current?.set(false))
     node.addEventListener('pointerdown', mark)
     node.addEventListener('wheel', mark, { passive: true })
     const ro = new ResizeObserver(() => { m.invalidateSize({ animate: false }); if (!moved.current) fit() })
@@ -83,16 +116,22 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     if (!m) return
     const g = L.layerGroup().addTo(m)
     const list = key.split(',').filter(Boolean).map((k) => MAPS[k]).filter(Boolean)
-    for (const s of list) L.imageOverlay(url(s), s.bounds, { pane: 'saved', className: 'base', attribution: s.credit === 'swisstopo' ? SWISSTOPO : OSM, alt: '' }).addTo(g)
-    const france = list.length > 0 && list.every((s) => s.credit !== 'swisstopo')
-    if (can.net && !getState().settings.saver) {
-      const swiss = L.tileLayer('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-farbe/default/current/3857/{z}/{x}/{y}.jpeg', { maxNativeZoom: 18, maxZoom: 19, bounds: [[45.8, 5.9], [47.85, 10.6]], attribution: SWISSTOPO })
-      const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: OSM })
-      if (france || list.length > 2) osm.addTo(g)
-      if (!france) swiss.addTo(g)
+    for (const s of list) L.imageOverlay(url(s), s.bounds, { pane: 'saved', className: 'base', attribution: CREDIT[s.credit] ?? OSM, alt: '' }).addTo(g)
+    let swapped = false
+    if (can.net && !saver) {
+      const base = baseOf(list.length === 1 ? key : undefined)
+      const top = live(base, sat).addTo(g)
+      // a map service that does not answer is replaced by another, unless it is simply that we have no signal
+      let good = 0, bad = 0
+      top.on('tileload', () => { good++ }).on('tileerror', () => {
+        if (good || swapped || ++bad < 4 || !navigator.onLine) return
+        swapped = true
+        top.remove()
+        ;(base === 'ign' ? osm() : alps()).addTo(g)
+      })
     }
-    return () => { g.remove() }
-  }, [key])
+    return () => { swapped = true; g.remove() }
+  }, [key, sat, saver])
 
   useEffect(() => {
     const m = map.current
@@ -107,9 +146,9 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
         const q = m.containerPointToLatLng(L.point(p.x + Math.sin(r) * 130, p.y - Math.cos(r) * 130))
         L.polyline([[lat, lng], q], { color, weight: 6, opacity: 0.85, lineCap: 'round' }).addTo(g)
       }
-      const order = { done: 0, todo: 1, next: 2 }
+      const order = { done: 0, todo: 1, next: 2, link: 3 }
       for (const l of [...(lines ?? [])].sort((a, b) => order[a.tone] - order[b.tone])) {
-        const color = l.tone === 'next' ? '#ff6b4a' : l.tone === 'done' ? '#8b9c9e' : '#0f5c61'
+        const color = l.tone === 'link' ? '#1a73e8' : l.tone === 'next' ? '#ff6b4a' : l.tone === 'done' ? '#8b9c9e' : '#0f5c61'
         const w = l.tone === 'next' ? 6 : 4.5
         L.polyline(l.pts, { color: '#ffffff', weight: w + 4, opacity: 0.92, lineJoin: 'round', interactive: false }).addTo(g)
         L.polyline(l.pts, { color, weight: w, opacity: 1, lineJoin: 'round', dashArray: l.dash ? '1 9' : undefined, interactive: false }).addTo(g)
@@ -155,23 +194,59 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     moved.current = true
     map.current.setView([focus.lat, focus.lng], focus.zoom ?? 17, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches })
   }, [focus])
+  // the blue dot glides from fix to fix instead of being drawn anew
   useEffect(() => {
     const g = meLayer.current
     if (!g) return
-    g.clearLayers()
-    if (!me) return
-    if (me.acc && me.acc < 2000) L.circle([me.lat, me.lng], { radius: me.acc, color: '#1a73e8', weight: 1, fillOpacity: 0.1 }).addTo(g)
-    L.marker([me.lat, me.lng], { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 1000, interactive: false }).addTo(g)
+    if (!me) { g.clearLayers(); dot.current = null; return }
+    const acc = me.acc && me.acc < 2000 ? me.acc : 0
+    if (!dot.current) dot.current = {
+      ring: L.circle([me.lat, me.lng], { radius: acc, color: '#1a73e8', weight: 1, fillOpacity: 0.1, interactive: false }).addTo(g),
+      mk: L.marker([me.lat, me.lng], { icon: L.divIcon({ className: '', html: '<div class="cone"></div><div class="me"></div>', iconSize: [20, 20], iconAnchor: [10, 10] }), zIndexOffset: 1000, interactive: false }).addTo(g),
+    }
+    dot.current.ring.setLatLng([me.lat, me.lng]).setRadius(acc)
+    const el = dot.current.mk.getElement()
+    el?.classList.add('gliding')
+    dot.current.mk.setLatLng([me.lat, me.lng])
+    el?.querySelector('.me')?.classList.toggle('old', !!me.old)
+    const t = setTimeout(() => el?.classList.remove('gliding'), 320)
+    return () => clearTimeout(t)
   }, [me])
+  useEffect(() => {
+    const c = dot.current?.mk.getElement()?.querySelector<HTMLElement>('.cone')
+    if (!c) return
+    c.style.opacity = heading == null ? '0' : '1'
+    if (heading != null) { // turn the short way round
+      const was = Number(c.dataset.a ?? heading)
+      const a = was + (((heading - was) % 360) + 540) % 360 - 180
+      c.dataset.a = String(a)
+      c.style.transform = `rotate(${a}deg)`
+    }
+  }, [heading, me])
+
+  const centre = (jump = false) => {
+    const m = map.current, p = here.current, f = lead.current
+    if (!m || !p || !f) return
+    const z = jump || m.getZoom() < 16 ? Math.max(m.getZoom(), 17.75) : m.getZoom()
+    const to = m.unproject(m.project([p.lat, p.lng], z).add([0, (f.bottom - f.top) / 2]), z)
+    moved.current = true
+    m.setView(to, z, { animate: !matchMedia('(prefers-reduced-motion: reduce)').matches })
+  }
+  const on = !!follow?.on
+  useEffect(() => { if (on) centre(true) }, [on, !!me]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (on) centre() }, [me?.lat, me?.lng, follow?.top, follow?.bottom]) // eslint-disable-line react-hooks/exhaustive-deps
+  const zoom = (d: number) => { const m = map.current, p = here.current; if (!m) return; moved.current = true; if (on && p) m.setZoomAround([p.lat, p.lng], m.getZoom() + d); else m.setZoom(m.getZoom() + d) }
 
   return (
     <div className={cx('relative isolate overflow-hidden', className)}>
       <div ref={el} className="absolute inset-0" role="application" aria-label="แผนที่ เลื่อนและซูมได้" />
-      <div className="absolute right-2 top-2 z-[450] flex flex-col overflow-hidden rounded-xl bg-surface text-ink shadow-md">
-        <button className="h-11 w-11 border-0 bg-transparent text-[1.375rem] leading-none" aria-label="ซูมเข้า" onClick={() => { moved.current = true; map.current?.zoomIn(1) }}>+</button>
-        <button className="h-11 w-11 border-0 border-t border-solid border-line bg-transparent text-[1.375rem] leading-none" aria-label="ซูมออก" onClick={() => { moved.current = true; map.current?.zoomOut(1) }}>−</button>
-        <button className="t-tiny h-11 w-11 border-0 border-t border-solid border-line bg-transparent font-semibold" aria-label="กลับไปเห็นทั้งเส้นทาง" onClick={() => { moved.current = false; fit() }}>ทั้งหมด</button>
+      <div className={cx('absolute right-2 z-[450] flex flex-col overflow-hidden rounded-xl bg-surface text-ink shadow-md', tools ?? 'top-2')}>
+        <button className="h-11 w-11 border-0 bg-transparent text-[1.375rem] leading-none" aria-label="ซูมเข้า" onClick={() => zoom(1)}>+</button>
+        <button className="h-11 w-11 border-0 border-t border-solid border-line bg-transparent text-[1.375rem] leading-none" aria-label="ซูมออก" onClick={() => zoom(-1)}>−</button>
+        <button className="t-tiny h-11 w-11 border-0 border-t border-solid border-line bg-transparent font-semibold" aria-label="กลับไปเห็นทั้งเส้นทาง" onClick={() => { follow?.set(false); moved.current = false; fit() }}>ทั้งหมด</button>
+        {follow && <button className={cx('grid h-11 w-11 place-items-center border-0 border-t border-solid border-line bg-transparent', on && 'text-[#1a73e8]')} aria-label="เลื่อนแผนที่ตามเรา" aria-pressed={on} onClick={() => { follow.set(true); centre(true) }}><LocateFixed size={22} /></button>}
       </div>
+      {can.net && !saver && <button className={cx('t-tiny absolute left-2 z-[450] flex h-11 items-center gap-1.5 rounded-xl border-0 bg-surface px-3 font-semibold text-ink shadow-md', tools ?? 'top-2')} aria-pressed={sat} onClick={() => setSetting('sat', !sat)}><Layers size={18} /> {sat ? 'แผนที่' : 'ดาวเทียม'}</button>}
     </div>
   )
 }
