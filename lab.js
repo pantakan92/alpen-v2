@@ -80,4 +80,25 @@ Object.assign(jobs,{
     for(const [n,f] of [...Object.keys(lvs).map(m=>[m+' sunshine',(s,t)=>store[m][s].get(t)?.sunshine_duration]),['ch sunshine',(s,t)=>store.ch[s].get(t)?.sunshine_duration],...preds.filter(x=>/total/.test(x[0]))]){const row=Object.keys(ST).map(s=>{const p=[],y=[];for(const [t,v] of T[s])if(sunny[s].includes(+t.slice(11,13))&&v.sun!=null){const q=f(s,t);if(q==null)continue;p.push(q);y.push(v.sun)}return f2(cor(p,y))});say(n.padEnd(24),row.join(' '))}
   },
 });
+
+Object.assign(jobs,{
+  async bt2(){T=T||await truth();
+    const names=['gor','jun','pil','mls','zer','abo','int','ber','luz'];
+    const L=[1,2,3,5];const P={};
+    for(const m of ['icon_seamless','ecmwf_ifs025','gfs_seamless','meteofrance_seamless','best_match'])P[m]=await pull(PR,m,L.map(l=>'sunshine_duration_previous_day'+l),names);
+    P.ch=await pull(PR,'meteoswiss_icon_seamless',[1,2,3].map(l=>'cloud_cover_previous_day'+l),names);
+    const days=[];for(const [a,b] of SPANS)for(let d=new Date(a+'T12:00Z');d<=new Date(b+'T12:00Z');d=new Date(+d+864e5))days.push(d.toISOString().slice(0,10));
+    // most sun an hour of the day ever had at a station = what the ridges allow
+    const top={};for(const s of names){top[s]={};for(const h of HOURS)top[s][h]=Math.max(...days.map(d=>T[s].get(`${d}T${String(h).padStart(2,'0')}:00`)?.sun??0))}
+    const obs=(s,d)=>{let a=0,b=0;for(const h of HOURS){const v=T[s].get(`${d}T${String(h).padStart(2,'0')}:00`)?.sun;if(v==null)return null;if(top[s][h]<20)continue;a+=v;b+=top[s][h]}return a/b};
+    const fc=(m,s,d,l)=>{let a=0,b=0;for(const h of HOURS){if(top[s][h]<20)continue;const x=P[m][s].get(`${d}T${String(h).padStart(2,'0')}:00`);if(!x)return null;let v;if(m==='ch'){const c=x['cloud_cover_previous_day'+l];if(c==null)return null;v=60*(1-c/100)}else{v=x['sunshine_duration_previous_day'+l];if(v==null)return null;v/=60}a+=Math.min(v,top[s][h]);b+=top[s][h]}return a/b};
+    const all=[...Object.keys(P),'mean3','mean4','mean+ch'];
+    const F=(m,s,d,l)=>{const set={mean3:['icon_seamless','ecmwf_ifs025','gfs_seamless'],mean4:['icon_seamless','ecmwf_ifs025','gfs_seamless','meteofrance_seamless'],'mean+ch':['icon_seamless','ecmwf_ifs025','gfs_seamless','meteofrance_seamless','ch']}[m];if(!set)return fc(m,s,d,l);const v=set.map(q=>fc(q,s,d,l)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+    say('daily sun share: corr / MAE / hit% open(>=.5) per lead',L.join(','));
+    for(const grp of [['gor','jun','zer'],['pil','mls','abo'],['int','ber','luz'],names]){say('--',grp.join(' '),'open days %',f2(grp.flatMap(s=>days.map(d=>obs(s,d))).filter(x=>x!=null).filter(x=>x>=.5).length/grp.flatMap(s=>days.map(d=>obs(s,d))).filter(x=>x!=null).length));
+      for(const m of all){const row=L.map(l=>{const x=[],y=[];for(const s of grp)for(const d of days){const o=obs(s,d),f=F(m,s,d,l);if(o==null||f==null)continue;x.push(f);y.push(o)}if(!x.length)return '--';const hit=x.filter((v,i)=>(v>=.5)===(y[i]>=.5)).length/x.length;const mae=x.reduce((a,v,i)=>a+Math.abs(v-y[i]),0)/x.length;return `${f2(cor(x,y))}/${f2(mae)}/${(hit*100).toFixed(0)}(${x.length})`});say(m.padEnd(22),row.join('  '))}}
+    // reliability of the mean at 2 days: forecast bin -> how often the day was open
+    say('reliability mean4 lead 2,3 (mountains):');for(const l of [2,3]){const bins=[[0,.2],[.2,.4],[.4,.6],[.6,.8],[.8,1.01]];say('lead',l,bins.map(([a,b])=>{const y=[];for(const s of ['gor','jun','pil','mls','zer','abo'])for(const d of days){const f=F('mean4',s,d,l),o=obs(s,d);if(f!=null&&o!=null&&f>=a&&f<b)y.push(o)}return `${a}-${b}: n${y.length} mean${f2(y.reduce((p,q)=>p+q,0)/y.length)} open${f2(y.filter(o=>o>=.5).length/y.length)}`}).join(' | '))}
+  },
+});
 (async()=>{const q=location.hash.slice(1).split(',');try{for(const j of q)await jobs[j]();say('DONE')}catch(e){say('FAIL',String(e&&e.stack||e))}})();
