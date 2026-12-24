@@ -192,4 +192,20 @@ Object.assign(jobs,{
     // in-cloud hourly logistic by bins is in bt3
   },
 });
+
+Object.assign(jobs,{
+  async bt7(){T=T||await truth();const names=['gor','jun','pil','mls','zer','abo','int','ber','luz'];const L=[1,2,3,5];const P={};
+    P.ch=await pull(PR,'meteoswiss_icon_seamless',[1,2,3].flatMap(l=>['relative_humidity_2m_previous_day'+l,'cloud_cover_previous_day'+l]),names);
+    for(const m of ['icon_seamless','ecmwf_ifs025','gfs_seamless'])P[m]=await pull(PR,m,L.flatMap(l=>['cloud_cover_previous_day'+l,'sunshine_duration_previous_day'+l,'relative_humidity_2m_previous_day'+l]),names);
+    const H=[9,10,11,12,13,14];const K={ch:'ch',de:'icon_seamless',eu:'ecmwf_ifs025',us:'gfs_seamless'};
+    const top={};for(const s of names){top[s]={};for(const h of H)top[s][h]=Math.max(...[...T[s]].filter(([t])=>+t.slice(11,13)===h&&P.ch[s].has(t)).map(x=>x[1].sun??0))}
+    const days=[...new Set([...P.ch.gor.keys()].map(t=>t.slice(0,10)))];const fold=d=>d<'2026-01-22'?0:d<'2026-02-13'?1:d<'2026-12-03'?2:3;
+    const rowsOf=(keys,ls,ns=names)=>{const rows=[];for(const l of ls)for(const s of ns)for(const d of days){let y=0,b=0,ok=true;const x=keys.map(()=>[]);for(const h of H){if(top[s][h]<20)continue;const t=`${d}T${String(h).padStart(2,'0')}:00`;const v=T[s].get(t)?.sun;if(v==null){ok=false;break}y+=v;b+=top[s][h];keys.forEach((k,i)=>{const [m,q]=k.split('.');const r=P[K[m]][s].get(t);const z=r&&(q==='c'?r['cloud_cover_previous_day'+l]:q==='s'?r['sunshine_duration_previous_day'+l]:r['relative_humidity_2m_previous_day'+l]);if(z==null)ok=false;x[i].push(q==='c'?1-z/100:q==='s'?z/3600:clamp((100-z)/30,0,1))})}if(ok&&b)rows.push({x:x.map(avg),y:y/b,f:fold(d),s})}return rows};
+    const cv=rows=>{const p=[],y=[];for(let f=0;f<4;f++){const tr=rows.filter(r=>r.f!==f);const w=fit(tr.map(r=>r.x),tr.map(r=>r.y));rows.filter(r=>r.f===f).forEach(r=>{p.push(clamp(pred(w,r.x),0,1));y.push(r.y)})}const hit=p.filter((v,i)=>(v>=.5)===(y[i]>=.5)).length/p.length;return `${f2(cor(p,y))}/${f2(p.reduce((a,v,i)=>a+Math.abs(v-y[i]),0)/p.length)}/${(100*hit).toFixed(0)}`};
+    const sets={ch:['ch.c','ch.h'],de:['de.c','de.s','de.h'],eu:['eu.c','eu.s','eu.h'],us:['us.c','us.s','us.h'],'ch+de+eu':['ch.c','ch.h','de.c','de.s','eu.c','eu.s','eu.h'],'ch+eu':['ch.c','ch.h','eu.c','eu.s','eu.h'],'de+eu':['de.c','de.s','de.h','eu.c','eu.s','eu.h'],'eu+us':['eu.c','eu.s','eu.h','us.c','us.s','us.h'],'de+eu+us':['de.c','de.s','de.h','eu.c','eu.s','eu.h','us.c','us.s','us.h']};
+    for(const n in sets)for(const ls of [[1,2],[3],[5]]){const r=rowsOf(sets[n],ls);if(r.length<200)continue;say(n.padEnd(9),'lead',ls.join('+'),cv(r),'w',fit(r.map(q=>q.x),r.map(q=>q.y)).map(f2).join(' '))}
+    // reliability at lead 5 without the Swiss model
+    for(const [n,ls] of [['ch+de+eu',[1,2]],['ch+de+eu',[3]],['de+eu',[5]]]){const rows=rowsOf(sets[n],ls,names.slice(0,6));const p=[],y=[];for(let f=0;f<4;f++){const tr=rows.filter(r=>r.f!==f);const w=fit(tr.map(r=>r.x),tr.map(r=>r.y));rows.filter(r=>r.f===f).forEach(r=>{p.push(clamp(pred(w,r.x),0,1));y.push(r.y)})}say('mountains',n,ls.join('+'),[[0,.2],[.2,.4],[.4,.65],[.65,.8],[.8,1.01]].map(([a,b])=>{const q=y.filter((v,i)=>p[i]>=a&&p[i]<b);return `${a}-${b}: n${q.length} mean${f2(avg(q))} open${f2(q.filter(v=>v>=.5).length/q.length)}`}).join(' | '))}
+  },
+});
 (async()=>{const q=location.hash.slice(1).split(',');try{for(const j of q)await jobs[j]();say('DONE')}catch(e){say('FAIL',String(e&&e.stack||e))}})();
