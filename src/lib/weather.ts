@@ -322,7 +322,7 @@ export function sides(v: Views, town = false): string {
   const [up, mid, down] = [who((n) => scoreTone(n) === 'go'), who((n) => scoreTone(n) === 'wait'), who((n) => scoreTone(n) === 'stop')]
   return [up && `${up} ว่า${town ? 'แห้ง' : 'เปิด'}`, mid && `${mid} ว่าก้ำกึ่ง`, down && `${down} ว่า${town ? 'เปียก' : 'ปิด'}`].filter(Boolean).join(' · ')
 }
-export const AGREE_TH: Record<Agree, string> = { same: 'ทุกโมเดลเห็นตรงกัน', near: 'โมเดลเห็นต่างกันบ้าง', split: 'โมเดลขัดกัน', one: 'มีเจ้าเดียวที่ไปถึงวันนี้' }
+export const AGREE_TH: Record<Agree, string> = { same: 'ทุกโมเดลเห็นตรงกัน', near: 'โมเดลเห็นต่างกันบ้าง', split: 'โมเดลขัดกัน', one: 'มีโมเดลเดียวที่ทำนายไปถึงวันนั้น' }
 
 /* ------------------------------------------------------------------ better or worse than last time */
 /** `n` = score by all daylight, `s` = by the hours we are there */

@@ -114,7 +114,7 @@ export function DayWeather({ day }: { day: Day }) {
         <ScoreDot n={score.n} th={score.th} />
         <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
       </div>
-      {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{climb ? climbLine(climb) : sky.more}</span></p>}
+      {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{climb?.wet ? 'ตกเกือบทั้งช่วง มองได้ไม่ไกลไม่ว่าสูงแค่ไหน' : climb ? climbLine(climb) : sky.more}</span></p>}
       {tr && <p className="t-note mt-1 text-mute">{trendTh(tr)}</p>}
       <dl className="rows mt-3">
         {places.map((p) => {
