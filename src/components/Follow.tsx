@@ -73,7 +73,7 @@ export default function Follow({ walk, list, legs, pins, at, last, relaxed, onCl
   // the walk is over: the next vehicle, lift, town or bed takes the place of the stop
   const over = !next
   const goalAt = over && onward ? stopAt(onward) : null
-  const away = goalAt ? (me ? distance(me, goalAt) : before ? distance(before.s, goalAt) : null) : null
+  const away = goalAt ? (me && !far ? distance(me, goalAt) : before ? distance(before.s, goalAt) : null) : null
   const events = useStore((s) => s.adjust)
   const planB = useStore((s) => s.planB)
   const plan = useMemo(() => timedEvents(day, { planB, adjust: events }), [day, planB, events])
