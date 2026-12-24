@@ -26,9 +26,9 @@ const JF = 'https://www.jungfrau.ch/en-gb/'
 
 export const ACTIVITIES: Record<string, Activity[]> = {
   gruyeres: [
-    { name: 'ปราสาท Gruyères', q: 'Château de Gruyères', min: 60, price: 'CHF 13 · ถามสิทธิ์พาสก่อนจ่าย', ahead: false, book: 'ซื้อที่เคาน์เตอร์ทางเข้า ยื่นพาสให้ดูก่อน', fit: 'swap', note: 'เข้าข้างในกินเวลาเกือบทั้งช่วงที่เรามีในหมู่บ้าน ถ้าไม่อินประวัติศาสตร์ ดูจากกำแพงด้านนอกก็สวยพอ', url: 'https://www.chateau-gruyeres.ch/en/information/' },
+    { name: 'ปราสาท Gruyères', q: 'Château de Gruyères', min: 60, price: 'CHF 13 · มีพาสเข้าฟรี', ahead: false, book: 'ซื้อที่เคาน์เตอร์ทางเข้า ยื่นพาสให้ดูก่อน', fit: 'swap', note: 'เข้าข้างในกินเวลาเกือบทั้งช่วงที่เรามีในหมู่บ้าน ถ้าไม่อินประวัติศาสตร์ ดูจากกำแพงด้านนอกก็สวยพอ', url: 'https://www.chateau-gruyeres.ch/en/information/' },
     { name: 'โรงทำชีส La Maison du Gruyère', q: 'La Maison du Gruyère, Pringy', min: 40, price: 'CHF 7 · มีพาสเข้าฟรี', ahead: false, book: 'ไม่ต้องจอง (จองเฉพาะกลุ่ม 10 คนขึ้นไป) ยื่นพาสที่เคาน์เตอร์ รับหูฟังบรรยาย', hours: 'เสาร์–อาทิตย์ 9:00–18:00 เข้าได้ถึง 30 นาทีก่อนปิด · ทำชีสให้ดูช่วง 9:00–12:30', fit: 'swap', note: 'อยู่ตรงข้ามสถานีรถไฟ ไม่ใช่ในหมู่บ้าน ถ้าแวะต้องขึ้นบัสเที่ยวถัดไป และบ่ายอาจไม่มีรอบทำชีสแล้ว', url: 'https://fribourg.ch/en/Z10266/la-maison-du-gruyere-cheese-dairy/', tel: '+41 26 921 84 00' },
-    { name: 'HR Giger Museum', q: 'HR Giger Museum, Gruyères', min: 45, price: '~CHF 12.50 · ยื่นพาสถามก่อน', ahead: false, book: 'ซื้อหน้างาน', hours: 'เสาร์–อาทิตย์ 10:00–18:00', fit: 'swap', note: 'งานแนวเอเลี่ยน ภาพค่อนข้างหลอนและมีภาพผู้ใหญ่ คุณแม่อาจไม่ชอบ', url: 'https://www.hrgigermuseum.com/visiting' },
+    { name: 'HR Giger Museum', q: 'HR Giger Museum, Gruyères', min: 45, price: 'CHF 12.50 · มีพาสเข้าฟรี', ahead: false, book: 'ซื้อหน้างาน', hours: 'เสาร์–อาทิตย์ 10:00–18:00', fit: 'swap', note: 'งานแนวเอเลี่ยน ภาพค่อนข้างหลอนและมีภาพผู้ใหญ่ คุณแม่อาจไม่ชอบ', url: 'https://www.hrgigermuseum.com/visiting' },
   ],
   'bern-night': [
     { name: 'ตุ๊กตากลหน้าหอนาฬิกา Zytglogge', q: 'Zytglogge, Bern', min: 10, price: 'ดูฟรี', ahead: false, book: 'ยืนรอฝั่งถนน Kramgasse ก่อนถึงชั่วโมงเต็มสักครู่', fit: 'plan', note: 'ไก่ขันก่อน แล้วขบวนหมีหมุน เริ่มก่อนระฆังบอกชั่วโมง', url: 'https://www.myswitzerland.com/en-us/experiences/clock-tower/' },
@@ -61,7 +61,7 @@ export const ACTIVITIES: Record<string, Activity[]> = {
     { name: 'ตลาดคริสต์มาส 5 ลาน', q: 'Place des Dominicains, Colmar', min: 40, price: 'เข้าฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: 'จันทร์ 11:00–19:00 วันสุดท้ายคือ 29 ธ.ค.', fit: 'plan', note: 'เส้นทางเดินของเราผ่านแล้ว 3 ลาน', url: 'https://www.evous.fr/alsace/colmar/marches-de-noel/' },
   ],
   kandersteg: [
-    { name: 'กระเช้าขึ้น Oeschinensee', q: 'Gondelbahn Kandersteg-Oeschinensee', min: 25, price: 'CHF 32 ไป-กลับ · มีพาส CHF 16', ahead: false, book: 'หน้าหนาวนี้ไม่ต้องจองเวลา ซื้อที่สถานีล่างแล้วยื่นพาสได้เลย', hours: '9:00–17:00', fit: 'plan', note: 'เที่ยวลงสุดท้าย 17:00', url: 'https://www.oeschinensee.ch/en/reservation/' },
+    { name: 'กระเช้าขึ้น Oeschinensee', q: 'Gondelbahn Kandersteg-Oeschinensee', min: 25, price: 'CHF 33 ไป-กลับ · มีพาส CHF 16.50', ahead: false, book: 'หน้าหนาวนี้ไม่ต้องจองเวลา ซื้อที่สถานีล่างแล้วยื่นพาสได้เลย', hours: '9:00–17:00', fit: 'plan', note: 'เที่ยวลงสุดท้าย 17:00', url: 'https://www.oeschinensee.ch/en/reservation/' },
   ],
   oeschinensee: [
     { name: 'เลื่อนหิมะลงไปทะเลสาบ', q: 'Restaurant Bergstübli, Oeschinensee', min: 45, price: 'เช่าเลื่อนไม้ CHF 20 ทั้งวัน', ahead: false, book: 'เช่าที่สถานีบน คืนก่อน 16:30 จ่ายบัตรได้', hours: '9:00–16:30 เช็กป้ายว่าทางเลื่อนเปิด', fit: 'plan', note: 'เลื่อนขาไปแทนเดินได้ ลงแค่ 80 ม. แต่ขากลับต้องลากขึ้น ห้ามเลื่อนลงหุบเขา ทางนั้นปิดถาวร', url: 'https://www.oeschinensee.ch/en/schlitteln/' },

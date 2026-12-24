@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeftRight, ChevronDown, ExternalLink, Footprints, RefreshCw, TrainFront, Video } from 'lucide-react'
+import { ArrowLeftRight, ChevronDown, ExternalLink, Footprints, LifeBuoy, RefreshCw, TrainFront, Video } from 'lucide-react'
 import { FX_DATES } from '../data/forecast'
 import { FRAME, REGIONS } from '../data/regions'
 import { PLAN_B } from '../data/planb'
@@ -15,6 +15,7 @@ import { stayHours } from '../lib/stay'
 import { setSetting, useStore } from '../lib/store'
 import { zParts } from '../lib/time'
 import { AGREE_TH, fxFor, history, hourScore, isDaylight, loadForecast, MODELS, modelViews, MOVE, rate, scoreTone, sides, swapAdvice, swapOpen, trend, wmo, type Basis, type Board, type Views } from '../lib/weather'
+import { PassLine, PassTag } from './PassTag'
 import { cx, Ext, Fold, Note, Row, Sec, Seg, Sheet } from './ui'
 import { FAR_NOTE, fxStamp, Move, ScoreDot, slot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
@@ -73,7 +74,8 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
       {!!board.missing && <p className="t-note text-mute">รอบนี้โหลดมาไม่ครบ {board.missing} ช่อง ช่องที่ขาดใช้พยากรณ์ชุดก่อน</p>}
       {!isDaylight(board) && <p className="t-note text-mute">ชุดนี้คิดจากค่าทั้งวันทั้งคืน กดโหลดใหม่ตอนมีเน็ต แล้วคะแนนจะคิดเฉพาะเวลากลางวันและแยกชั้นเมฆให้</p>}
       <Sec title="วิวภูเขา" note={`เรียงจากฟ้าดีสุด ออกจาก ${FRAME[date].from}`} className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'view').map(row)}</div></Sec>
-      <Sec title="เดินเมือง" note="เมฆมากก็ไปได้ ดูที่ฝนเป็นหลัก" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'town').map(row)}</div></Sec>
+      <Sec title="เดินเมือง" note="เมฆมากก็ไปได้ ดูที่ฝนเป็นหลัก" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'town' && !o.r.spare).map(row)}</div></Sec>
+      {near.some((o) => o.r.spare) && <Sec title="สำรอง" note="เมืองในแผนสำรอง ไปแทนได้เมื่อยอดเขาปิด" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.spare).map(row)}</div></Sec>}
       {plans.length > 0 && list.find((o) => o.fit === 'plan')?.s.tone !== 'go' && <Sec title="แผนสำรองที่จัดไว้แล้ว" className="!mt-5"><div className="card rows">{plans.map((p) => <Row key={p.id} title={p.title} sub={p.when} onClick={() => leave(`planb/${p.id}`)} />)}</div></Sec>}
       {far.length > 0 && <div className="card"><Fold title={`ไกลเกินไปสำหรับวันนี้ ${far.length} ที่`} sub={far.map((o) => o.r.name).join(', ')}><div className="rows">{far.map((o) => <div key={o.r.id} className="flex items-center gap-3 py-2.5"><ScoreDot n={o.s.n} th={o.s.th} /><span className="min-w-0 flex-1"><span className="t-item block">{o.r.name}</span><span className="t-note block text-mute">{o.ride}</span></span></div>)}</div></Fold></div>}
     </>
@@ -100,6 +102,7 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
         <span className="min-w-0 flex-1">
           <span className="t-item block">{r.name}</span>
           <span className="t-note block text-mute">{o.sky?.th ?? s.th} · {fit === 'plan' ? <b className="text-link">{FIT_TH.plan}</b> : fit === 'swap' ? <b className="text-link">{FIT_TH.swap}</b> : o.ride}</span>
+          <PassTag k={r.pass} className="mt-1" />
           {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split} <span className="num">{Math.min(...o.views.list.flatMap((x) => x.n ?? []))}–{Math.max(...o.views.list.flatMap((x) => x.n ?? []))}</span></span>}
         </span>
         <span className="flex shrink-0 flex-col items-center"><SkyIcon code={f.code} size={20} className="text-link" /><span className="num t-tiny text-mute">{f.hi}°</span></span>
@@ -118,6 +121,7 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
             {hours && hours.some((x) => x.feel != null) && <Fold title="ดูรายชั่วโมง" sub="วิว ลมกระโชก และอุณหภูมิที่รู้สึกจริง"><Table h={hours} fx={r.fx} town={town} mine={mine} /></Fold>}
             {d && <Fold title="คะแนนเปลี่ยนไปแค่ไหน" sub={streak(past) || (past.length > 1 ? `เก็บไว้ ${past.length} รอบ` : 'เริ่มเก็บรอบแรกแล้ว')}><Past h={past} /></Fold>}
           </div>
+          <PassLine k={r.pass} t={r.passNote} className="rounded-xl bg-surface-2 px-3 py-2.5" />
           <ul className="t-note space-y-1.5">
             {fit !== 'plan' && <li className="flex gap-2"><TrainFront size={17} className="mt-0.5 shrink-0 text-link" />{o.ride}{fit !== 'swap' && o.out > 0 ? ` · ${FIT_TH[fit]}` : ''}</li>}
             {o.effect.map((e) => <li key={e} className="flex gap-2"><span className="mx-1.5 mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-link" />{e}</li>)}
@@ -125,7 +129,8 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
           <div className="flex flex-wrap gap-2">
             {fit === 'swap' && <button className="btn btn-main btn-sm" onClick={() => open({ kind: 'swap' })}><ArrowLeftRight size={16} /> ดูผลแล้วสลับ</button>}
             {fit !== 'plan' && fit !== 'swap' && o.out > 0 && <button className="btn btn-main btn-sm" onClick={() => leave(`guide/live/${encodeURIComponent(from)}/${encodeURIComponent(r.stop)}/${date}`)}><TrainFront size={16} /> ดูรอบรถ</button>}
-            <button className="btn btn-sm" onClick={() => leave(`walk/${r.walk}`)}><Footprints size={16} /> ที่นั่นทำอะไร</button>
+            {r.walk && <button className="btn btn-sm" onClick={() => leave(`walk/${r.walk}`)}><Footprints size={16} /> ที่นั่นทำอะไร</button>}
+            {r.spare && <button className="btn btn-sm" onClick={() => leave(`planb/${r.spare}`)}><LifeBuoy size={16} /> แผนสำรองที่จัดไว้</button>}
             {r.cam && <button className="btn btn-sm" onClick={() => open({ kind: 'webcams', ids: [r.cam!] })}><Video size={16} /> กล้องสด</button>}
           </div>
         </div>
@@ -218,7 +223,7 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
   let torn = false
   return (
     <div>
-      {(['view', 'town'] as const).map((k) => (
+      {(['view', 'town', 'spare'] as const).map((k) => (
         <div key={k} className="@container mb-4">
           <div className="grid grid-cols-7 items-center gap-1 @[21.5rem]:grid-cols-[minmax(0,1fr)_repeat(7,2rem)]">
             {k === 'view' && cut >= 0 && <>
@@ -226,11 +231,11 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
               {cut > 0 && <span className="t-tiny truncate border-b-2 border-link pb-0.5 text-center font-semibold text-link" style={{ gridColumn: `span ${cut}` }}>{cut > 1 ? 'วางแผนได้' : 'ใช้ได้'}</span>}
               <span className="t-tiny truncate border-b-2 border-dashed border-mute/70 pb-0.5 text-center text-mute" style={{ gridColumn: `span ${FX_DATES.length - cut}` }}>แค่แนวโน้ม</span>
             </>}
-            <b className="t-note col-span-7 @[21.5rem]:col-span-1">{k === 'view' ? 'วิวภูเขา' : 'เดินเมือง'}</b>
+            <b className="t-note col-span-7 @[21.5rem]:col-span-1">{k === 'view' ? 'วิวภูเขา' : k === 'town' ? 'เดินเมือง' : 'สำรอง'}</b>
             {FX_DATES.map((d, i) => <span key={d} className={cx('num t-tiny text-center text-mute', edge(i))}>{dayNo(d)}</span>)}
-            {REGIONS.filter((r) => r.kind === k).map((r) => (
+            {REGIONS.filter((r) => (r.spare ? 'spare' : r.kind) === k).map((r) => (
               <div key={r.id} className="contents">
-                <span className="t-tiny col-span-7 mt-1.5 font-semibold leading-tight @[21.5rem]:col-span-1 @[21.5rem]:mt-0"><span className="@[21.5rem]:hidden">{r.name}</span><span className="hidden @[21.5rem]:block">{r.name.replace('Kleine', 'Kl.').split(' · ').map((x) => <span key={x} className="block truncate">{x}</span>)}</span></span>
+                <span className="t-tiny col-span-7 mt-1.5 flex items-center gap-2 font-semibold leading-tight @[21.5rem]:col-span-1 @[21.5rem]:mt-0 @[21.5rem]:block @[21.5rem]:py-0.5"><span className="@[21.5rem]:hidden">{r.name}</span><span className="hidden @[21.5rem]:block">{r.name.replace('Kleine', 'Kl.').split(' · ').map((x) => <span key={x} className="block truncate">{x}</span>)}</span><PassTag k={r.pass} short className="@[21.5rem]:mt-0.5" /></span>
                 {FX_DATES.map((d, i) => {
                   const f = fxFor(board, r.fx, d)
                   if (!f) return <span key={d} />
@@ -248,7 +253,9 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
           </div>
         </div>
       ))}
-      <p className="t-note text-mute">กรอบเข้มคือแผนของเรา สีจางคือไกลเกินไปจากที่พักคืนนั้น แตะช่องไหนก็ได้เพื่อดูวิธีไป</p>
+      <p className="t-note text-mute">ป้ายใต้ชื่อคือ Swiss Travel Pass ใช้ได้แค่ไหนที่นั่น แตะช่องเพื่อดูว่าต้องจ่ายอะไรเพิ่ม</p>
+      <p className="t-note mt-1.5 text-mute">สำรองคือเมืองในแผนสำรอง ไปแทนได้เมื่อยอดเขาปิด</p>
+      <p className="t-note mt-1.5 text-mute">กรอบเข้มคือแผนของเรา สีจางคือไกลเกินไปจากที่พักคืนนั้น แตะช่องไหนก็ได้เพื่อดูวิธีไป</p>
       {cut >= 0 && <p className="t-note mt-1.5 text-mute">หลังเส้นประ{cut > 0 ? '' : ' (ทุกวัน)'} {FAR_NOTE} ยังไม่ควรเปลี่ยนตั๋วเพราะตัวเลขนี้</p>}
       {torn && <p className="t-note mt-1.5 text-mute">วงเล็กมุมขวาบนคือโมเดลขัดกัน แตะเพื่อดูว่าแต่ละเจ้าว่ายังไง</p>}
       <p className="t-note mt-1.5 text-mute">{moved ? 'ลูกศรคือคะแนนขึ้นหรือลงจากพยากรณ์ครั้งก่อน' : 'ถ้าคะแนนขึ้นหรือลงจากพยากรณ์ครั้งก่อน จะมีลูกศรใต้ตัวเลข'}</p>

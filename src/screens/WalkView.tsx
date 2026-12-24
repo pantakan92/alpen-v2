@@ -26,6 +26,10 @@ import Activities from '../components/Activities'
 import LeafMap, { type Line, type Pin } from '../components/LeafMap'
 import Follow from '../components/Follow'
 import { OnwardPanel } from '../components/Onward'
+import Arrive from '../components/Arrive'
+import { PassTag } from '../components/PassTag'
+import { STOP_PASS } from '../data/pass'
+import { arrivalOf, arriveTags } from '../lib/arrive'
 import { afterWalk, stopAt, type Onward } from '../lib/onward'
 import { useAwake } from '../lib/awake'
 import { askCompass, useHeading } from '../lib/heading'
@@ -79,18 +83,30 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   useEffect(() => { if (picked && tab === 'walk') setTimeout(() => document.getElementById(`stop-${picked.key}`)?.scrollIntoView({ block: 'start' }), 60) }, [picked, tab])
   const list = useMemo(() => (found ? walkPlan(found.walk, mode).list : []), [found, mode])
   const { last, next: at } = progress(list, stops)
-  const pins = useMemo<Pin[]>(() => list.map((x, k) => ({ id: x.key, lat: x.s.lat, lng: x.s.lng, label: x.s.name, text: stops[x.key] ? '✓' : String(k + 1), tone: stops[x.key] ? 'done' : k === at ? 'glow' : x.s.imp === 'must' ? 'main' : 'opt', onClick: () => document.getElementById(`stop-${x.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) })), [list, stops, at])
+  const day = days.find((d) => d.cid === found?.day.n)
+  const events = useMemo(() => (day ? timedEvents(day, { planB, adjust }) : []), [day, planB, adjust])
+  // before the first stop is reached, the map also shows how we get there: the station, and the bus or lift from it
+  const whole = useMemo(() => arrivalOf(events, id), [events, id])
+  // a shorter version of a walk may begin further on: then the hop to the first stop is not its beginning
+  const arrival = useMemo(() => (whole && list[0]?.i !== 0 ? { ...whole, hop: undefined } : whole), [whole, list])
+  const coming = at === 0 ? arrival : null
+  const pins = useMemo<Pin[]>(() => {
+    const tags = coming ? arriveTags(coming) : {}
+    const list_ = list.map((x, k): Pin => ({ id: x.key, lat: x.s.lat, lng: x.s.lng, label: x.s.name, text: stops[x.key] ? '✓' : String(k + 1), tone: stops[x.key] ? 'done' : k === at ? 'glow' : x.s.imp === 'must' ? 'main' : 'opt', ...(k === 0 && tags.start ? { tag: tags.start } : {}), onClick: () => document.getElementById(`stop-${x.key}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }))
+    return coming?.hop ? [{ id: 'from', lat: coming.hop.at.lat, lng: coming.hop.at.lng, label: coming.hop.name, icon: coming.hop.icon, tone: 'way', tag: tags.from }, ...list_] : list_
+  }, [list, stops, at, coming])
   const legs = useMemo(() => (found ? legsOf(found.walk, list) : []), [found, list])
-  const lines = useMemo<Line[]>(() => legs.filter((l) => l.m > 14 || l.kind === 'lift').map((l) => {
-    const k = legs.indexOf(l)
-    return { pts: l.pts, dash: l.kind !== 'path', tone: at < 0 || k < at - 1 ? 'done' : k === Math.max(0, at - 1) ? 'next' : 'todo' }
-  }), [legs, at])
+  const lines = useMemo<Line[]>(() => [
+    ...(coming?.hop ? [{ pts: coming.hop.pts, tone: 'ride' as const, dash: true }] : []),
+    ...legs.filter((l) => l.m > 14 || l.kind === 'lift').map((l): Line => {
+      const k = legs.indexOf(l)
+      return { pts: l.pts, dash: l.kind !== 'path', tone: at < 0 || k < at - 1 ? 'done' : k === Math.max(0, at - 1) && !coming?.hop ? 'next' : 'todo' }
+    }),
+  ], [legs, at, coming])
   const drive = useRef<{ move: (p: [number, number] | null) => void; frame: (pts: [number, number][]) => void } | null>(null)
   const [play, setPlay] = useState(false)
   useEffect(() => setPlay(false), [mode])
-  const day = days.find((d) => d.cid === found?.day.n)
   const live = !!day && tripStatus(now).day?.n === day.n
-  const events = useMemo(() => (day ? timedEvents(day, { planB, adjust }) : []), [day, planB, adjust])
   const onward = useMemo(() => afterWalk(events, id), [events, id])
   const next = at >= 0 ? list[at] : undefined
   const watching = tab === 'walk' && gps && live
@@ -113,7 +129,7 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   const startFollow = async () => { stopPlay(); void askCompass(); setFollow(true); if (!gps && can.geo) await enableGps((v) => setSetting('gps', v)) }
   return (
     <Page title={walk.title} sub={`วันที่ ${day.n} · ${walk.subtitle}`} fallback={`day/${day.n}--walk`}>
-      {follow && <Follow walk={walk} list={list} legs={legs} pins={pins} at={at} last={last} relaxed={mode === 'easy'} onClose={() => setFollow(false)} day={day} live={live} onward={onward} />}
+      {follow && <Follow walk={walk} list={list} legs={legs} pins={pins} at={at} last={last} relaxed={mode === 'easy'} onClose={() => setFollow(false)} day={day} live={live} onward={onward} arrival={arrival} />}
       <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 bg-bg/95 px-4 pb-2 pt-1 backdrop-blur"><Seg<Tab> label="มุมมอง" value={tab} onChange={pick} options={[{ v: 'know', label: 'รู้จักที่นี่' }, { v: 'walk', label: 'เดิน' }, { v: 'act', label: 'กิจกรรม' }]} /></div>
       {tab === 'know' && <Know id={walk.id} onStop={openStop} onMore={() => pick('act')} onStart={() => pick('walk')} />}
       {tab === 'act' && (
@@ -125,7 +141,8 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
       )}
       {tab === 'walk' && (
         <>
-          <LeafMap pins={pins} lines={lines} drive={drive} sheets={[WALK_MAP[walk.id]]} fitKey={`${walk.id}:${mode}:${play ? 1 : 0}`} focus={focus} me={me} heading={heading ?? me?.course} rays={rays} className="mt-1 h-[34dvh] min-h-60 w-full rounded-card" />
+          {!play && coming && <Arrive key={walk.id} a={coming} first={list[0].s} />}
+          <LeafMap pins={pins} lines={lines} drive={drive} sheets={[WALK_MAP[walk.id]]} fitKey={`${walk.id}:${mode}:${play ? 1 : 0}:${coming ? 0 : 1}`} focus={focus} me={me} heading={heading ?? me?.course} rays={rays} className="mt-3 h-[34dvh] min-h-60 w-full rounded-card" />
           {!play && next && <button className="btn btn-main mt-3 w-full" onClick={() => void startFollow()}><LocateFixed size={18} /> เดินตามแผนที่เต็มจอ</button>}
           {play && <WalkPlayer walk={walk} list={list} legs={legs} drive={drive} onEnd={() => setPlay(false)} />}
           {!play && last >= 0 && STORIES[list[last].key] && <section className="card mt-3 p-4"><p className="t-note text-mute">ตอนนี้อยู่ที่</p><h2 className="t-head mb-3">{list[last].s.name}</h2><StoryCard k={list[last].key} /></section>}
@@ -151,7 +168,7 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
           </Sec>
 
           {walk.marks.length > 0 && <Sec title="เวลาสำคัญ"><ol className="card rows">{walk.marks.map(([t, l]) => <li key={t + l} className="flex gap-4 px-4 py-2.5"><b className="num w-12">{t}</b><span className="t-body">{l}</span></li>)}</ol></Sec>}
-          <Sec title="ใกล้ตรงนี้"><div className="grid grid-cols-3 gap-2">{[['ห้องน้ำ', 'toilet'], ['คาเฟ่', 'cafe'], ['ร้านขายยา', 'pharmacy']].map(([t, q]) => <Ext key={q} href={gNear(`${q} ${walk.area}`, next?.s)} className="btn">{t}</Ext>)}</div><p className="t-tiny mt-3 text-mute">เส้นทึบคือทางเดินจริงจาก OpenStreetMap{legs.some((l) => l.kind === 'guess' && l.m > 14) ? ' · เส้นประคือทิศคร่าว ๆ ให้เดินตามป้ายหน้างาน' : ''}{legs.some((l) => l.kind === 'lift') ? ' · เส้นประยาวคือกระเช้า' : ''} · หน้าหนาวบางช่วงอาจปิด · เผื่อเวลาไว้แล้ว {walk.totals.buffer} นาที</p></Sec>
+          <Sec title="ใกล้ตรงนี้"><div className="grid grid-cols-3 gap-2">{[['ห้องน้ำ', 'toilet'], ['คาเฟ่', 'cafe'], ['ร้านขายยา', 'pharmacy']].map(([t, q]) => <Ext key={q} href={gNear(`${q} ${walk.area}`, next?.s)} className="btn">{t}</Ext>)}</div><p className="t-tiny mt-3 text-mute">เส้นทึบคือทางเดินจริงจาก OpenStreetMap{legs.some((l) => l.kind === 'guess' && l.m > 14) ? ' · เส้นประคือทิศคร่าว ๆ ให้เดินตามป้ายหน้างาน' : ''}{legs.some((l) => l.kind === 'lift') ? ' · เส้นประยาวคือกระเช้า' : ''}{coming?.hop ? ` · เส้นกรมท่าคือ${coming.hop.by === 'walk' ? 'ทางเดินจากสถานี' : 'ช่วงนั่งรถมาถึงจุดที่ 1'}` : ''} · หน้าหนาวบางช่วงอาจปิด · เผื่อเวลาไว้แล้ว {walk.totals.buffer} นาที</p></Sec>
         </>
       )}
     </Page>
@@ -211,6 +228,7 @@ function StopRow({ k, n, s, leg, done, next, onFocus, openAt }: { openAt?: boole
         <button className="flex min-w-0 flex-1 items-start gap-3 border-0 bg-transparent p-0 text-left" aria-expanded={on} onClick={() => setOn(!on)}>
           <span className="min-w-0 flex-1">
             <span className={cx('t-item block', done && 'text-mute')}>{s.name}</span>
+            {STOP_PASS[k] && <span className="my-0.5 block"><PassTag k={STOP_PASS[k]} /></span>}
             <span className="num t-note block text-mute">{[s.at, legText(leg, s), s.stay ? `แวะ ${s.stay} นาที` : ''].filter(Boolean).join(' · ')}</span>
             {!on && (story ? <span className="t-note mt-1 flex items-start gap-1.5 text-link"><BookOpen size={16} className="mt-0.5 shrink-0" aria-label="มีเรื่องเล่า" />{story.title}</span> : <span className="t-note mt-0.5 line-clamp-1 block">{s.imp === 'must' ? s.note : `${IMP[s.imp]} · ${s.note}`}</span>)}
           </span>

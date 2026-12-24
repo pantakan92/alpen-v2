@@ -66,7 +66,7 @@ export const scoreTone = (n: number): 'go' | 'wait' | 'stop' => (n >= 65 ? 'go' 
 export const SCORE_TH = { go: 'น่าจะเห็นวิว', wait: 'ลุ้น', stop: 'วิวน่าจะปิด' } as const
 
 /** Forecast points where we walk in a town: cloud hardly matters there, rain does. */
-const TOWN = new Set(['Colmar', 'Bern', 'Luzern', 'Interlaken'])
+const TOWN = new Set(['Colmar', 'Bern', 'Luzern', 'Interlaken', 'Thun', 'Spiez', 'Iseltwald', 'Brienz'])
 export function townScore(d: DayFx): number {
   const s = 100 - d.rain * 0.75 - Math.min(15, d.snow * 2) - Math.max(0, d.wind - 35) * 0.8 - (d.hi < -3 ? 10 : 0)
   return Math.round(Math.max(0, Math.min(100, s)))
@@ -88,7 +88,8 @@ let board: Board = (() => {
   try {
     // fx3 and fx2 are downloads of the versions before this one: still newer than what came with the app
     const b = JSON.parse(local.get(KEY) ?? local.get('alpen:fx3') ?? local.get('alpen:fx2') ?? 'null') as Board | null
-    return b?.fx?.Bern && b.at > bundled.at ? { ...b, source: 'saved' } : bundled
+    // a download scored by daylight is worth more than the plain numbers in the app, unless it is a day older; places it does not know come from the app
+    return b?.fx?.Bern && b.at > bundled.at - (Object.values(b.fx.Bern).some((f) => f.day) ? 86_400_000 : 0) ? { ...b, source: 'saved', fx: { ...bundled.fx, ...b.fx } } : bundled
   } catch {
     return bundled
   }
@@ -106,8 +107,8 @@ interface OM {
 /** True when the numbers come from daylight hours, not from whole days. */
 export const isDaylight = (b: Board) => !!b.fx.Bern && Object.values(b.fx.Bern).some((f) => f.day)
 
-/** Downloads of earlier versions lack the hourly detail that the time-of-visit score needs. */
-const detailed = (b: Board) => isDaylight(b) && !!b.hours?.Bern && Object.values(b.hours.Bern).some((h) => h.some((x) => x.sun != null))
+/** Downloads of earlier versions lack the hourly detail that the time-of-visit score needs, or the towns kept in reserve. */
+const detailed = (b: Board) => isDaylight(b) && Object.keys(FX_PLACES).every((p) => Object.values(b.fx[p] ?? {}).some((f) => f.day)) && !!b.hours?.Bern && Object.values(b.hours.Bern).some((h) => h.some((x) => x.sun != null))
 
 const BASE = ['temperature_2m', 'weather_code', 'cloud_cover', 'wind_speed_10m']
 const RAIN = ['precipitation_probability', 'snowfall']

@@ -249,11 +249,11 @@ try {
   }
   {
     const K = await load('lib/skyplan'), W = await load('lib/weather'), R = await load('data/regions'), F = await load('data/forecast')
-    const { walkById } = await load('data/index'), Q = await load('lib/ask'), { WEBCAMS } = await load('data/places')
+    const PB = await load('data/planb'), { walkById } = await load('data/index'), Q = await load('lib/ask'), { WEBCAMS } = await load('data/places')
     const board = { source: 'bundled', at: 0, fx: F.FX_SAVED }
     Date.now = () => Date.parse('2026-12-23T03:00:00Z') // the advice depends on today's date
     t('every place can be rated on every date, in both orders of the plan', () => {
-      for (const r of R.REGIONS) { assert.ok(F.FX_PLACES[r.fx], r.id); if (r.cam) assert.ok(WEBCAMS.some((c) => c.id === r.cam), r.cam); assert.ok(walkById(r.walk), r.walk) }
+      for (const r of R.REGIONS) { assert.ok(F.FX_PLACES[r.fx], r.id); if (r.cam) assert.ok(WEBCAMS.some((c) => c.id === r.cam), r.cam); assert.ok(r.spare ? PB.PLAN_B.some((p) => p.id === r.spare) : walkById(r.walk), r.id); assert.ok(r.passNote, r.id) }
       for (const swap of [false, true]) for (const d of daysFor(swap)) {
         const list = K.optionsFor(board, d.date, swap)
         assert.equal(list.length, R.REGIONS.length)
@@ -343,13 +343,46 @@ try {
       assert.match(K.trendTh({ by: 10, since: Date.UTC(2026, 11, 22, 15, 58), swing: 40 }), /ดีขึ้น 10 จากพยากรณ์ 22 ธ\.ค\. 22:58.*แกว่ง/); assert.match(K.trendTh({ by: -2, since: 0, swing: 2 }), /ใกล้เคียง/); assert.equal(K.trendTh(null), '')
       let log = []; for (let h = 0; h < 150; h++) log = W.addSnap(log, snap(h * H, h)); assert.equal(log.length, 40); assert.ok(log.every((x, i) => !i || x.at - log[i - 1].at >= 3 * H))
     })
+    {
+      const A = await load('lib/arrive'), P = await load('data/pass'), LP = await load('lib/pass'), G = await load('lib/geo'), E2 = await load('lib/engine'), Act = await load('data/activities')
+      const days_ = daysFor(false), ev = (d) => E2.timedEvents(d, { planB: {}, adjust: {} })
+      t('every walk says how we get to its first stop, and the last vehicle stops there or a hop fills the gap', () => {
+        for (const swap of [false, true]) for (const d of daysFor(swap)) for (const w of d.walks) {
+          const a = A.arrivalOf(ev(d), w.id); assert.ok(a, w.id); assert.ok(a.legs.length || a.before, w.id)
+          const tags = A.arriveTags(a); assert.ok(tags.start, w.id); assert.ok(!/undefined/.test(JSON.stringify([a.legs, tags])), w.id)
+          for (let i = 1; i < a.legs.length; i++) if (a.legs[i].dep) assert.ok(a.legs[i].dep >= a.legs[i - 1].arr, w.id)
+          if (a.hop) { const [p, q] = [a.hop.pts[0], a.hop.pts.at(-1)]; assert.ok(G.distance({ lat: p[0], lng: p[1] }, a.hop.at) < 5); assert.ok(G.distance({ lat: q[0], lng: q[1] }, w.stops[0]) < 5, w.id) }
+        }
+      })
+      t('Gruyères starts at the railway station: train, then bus 260 up the hill', () => {
+        const a = A.arrivalOf(ev(days_[0]), 'gruyeres'); assert.deepEqual(a.legs.map((l) => [l.kind, l.dep, l.arr]), [['train', '11:39', '12:40'], ['train', '12:50', '12:57'], ['bus', '13:16', '13:19']])
+        assert.deepEqual(A.arriveTags(a), { from: 'ลงรถไฟ 12:57', start: 'ลงบัส 13:19' }); assert.equal(A.lineTh(a.legs[2]), 'บัส 260')
+        assert.equal(A.hopTime(a.hop, '13:10'), '13:16'); assert.equal(A.hopTime(a.hop, '13:17'), '13:34'); assert.equal(A.hopTime(a.hop, '19:00'), undefined)
+        const len = a.hop.pts.slice(1).reduce((m, p, i) => m + G.distance({ lat: a.hop.pts[i][0], lng: a.hop.pts[i][1] }, { lat: p[0], lng: p[1] }), 0); assert.ok(Math.abs(len - a.hop.m) < 80, String(len))
+        const up = A.arrivalOf(ev(days_[5]), 'allmendhubel'); assert.equal(up.legs.length, 1); assert.equal(up.legs[0].kind, 'lift'); assert.equal(up.before.id, 'murren')
+        assert.equal(A.arrivalOf(ev(days_[1]), 'riedweg').legs.length, 0); assert.ok(A.arrivalOf(ev(days_[1]), 'riedweg').before.m < 5)
+      })
+      t('the pass has a sign on every ride, place and activity', () => {
+        const all = days_.flatMap(ev), by = (id) => LP.eventPass(all.find((e) => e.id === id))
+        for (const e of all) if (e.depart && e.kind !== 'flight') { const k = LP.eventPass(e); assert.ok(P.PASS_TH[k], e.id); assert.ok(LP.passNote(e.id, k), e.id) }
+        assert.deepEqual(['d1-t2', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd6-blm', 'd6-allmendhubel', 'd7-t2'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free'])
+        for (const d of days_) for (const w of d.walks) assert.ok(P.PLACE_PASS[w.id], w.id)
+        for (const a of Object.values(Act.ACTIVITIES).flat()) assert.ok(P.ACTIVITY_PASS[a.name], a.name)
+        for (const k of Object.keys(P.STOP_PASS)) { const [id, i] = k.split(':'); assert.ok(walkById(id).walk.stops[+i], k) }
+        for (const d of days_) assert.equal(!!P.DAY_PAY[d.cid], ev(d).some((e) => { const k = LP.eventPass(e); return k && k !== 'free' }) || d.walks.some((w) => w.id === 'blausee'), 'day ' + d.n)
+      })
+      t('the towns in reserve are rated like the others and belong to a backup plan', () => {
+        const spare = R.REGIONS.filter((r) => r.spare); assert.deepEqual(spare.map((r) => r.name), ['Thun', 'Spiez', 'Iseltwald', 'Brienz'])
+        for (const r of spare) { assert.equal(r.kind, 'town'); assert.equal(W.rate(r.fx, { hi: 5, lo: 1, code: 3, rain: 5, wind: 5, snow: 0, sun: 0, cloud: 100 }).tone, 'go'); assert.equal(K.fitOf(r, '2026-12-30', false, '2026-12-26'), 'easy') }
+      })
+    }
     t('the line between planning and trend sits after five days', () => {
       const from = (today) => F.FX_DATES.find((d) => K.isTrend(d, today)); assert.equal(from('2026-12-22'), '2026-12-28'); assert.equal(from('2026-12-25'), '2026-12-31'); assert.equal(from('2026-12-27'), undefined)
       assert.match(K.trust('2026-12-28', '2026-12-22'), /แนวโน้ม/); assert.match(K.trust('2026-12-27', '2026-12-22'), /วางแผนได้/); assert.match(K.trust('2026-12-27', '2026-12-26'), /ตัดสินใจ/)
     })
     t('whole-day numbers that came with the app: sun outweighs cloud, and the picture is not the worst hour', () => {
       const f = (p, d) => F.FX_SAVED[p][d]
-      assert.ok(W.viewScore(f('Gornergrat', '2026-12-31')) >= 60, 'white but sunny'); assert.notEqual(f('Kleine Scheidegg', '2027-01-01').code, 45); assert.equal(W.scoreTone(W.viewScore(f('Mürren', '2026-12-31'))), 'stop')
+      assert.ok(W.viewScore({ hi: -11, lo: -17, code: 71, rain: 67, wind: 2, snow: 2, sun: 6.8, cloud: 99 }) >= 60, 'white but sunny'); assert.equal(F.usual(45, 0, 7.5, 19), 0); assert.equal(F.usual(45, 0, 1, 100), 45); assert.equal(W.scoreTone(W.viewScore(f('Mürren', '2026-12-31'))), 'stop')
       for (const p of Object.keys(F.FX_SAVED)) for (const d of F.FX_DATES) { const x = f(p, d); if (L.LAYERS[p] && W.scoreTone(W.viewScore(x)) === 'go') assert.ok(x.code < 45, `${p} ${d} code ${x.code} beside a good score`) }
     })
     const S = await load('lib/stay'), Store = await load('lib/store'), B = await load('lib/skybrief')
@@ -418,7 +451,7 @@ try {
     })
     t('a download with holes keeps the older numbers in them', () => {
       const old = boardOf({}, 1), got = { fx: { Bern: {} }, hours: { Bern: {} } }; W.keepOld(got, old)
-      assert.deepEqual(got.fx.Bern, old.fx.Bern); assert.equal(Object.keys(got.fx).length, 12); assert.ok(got.hours.Colmar[DATE].length > 10)
+      assert.deepEqual(got.fx.Bern, old.fx.Bern); assert.equal(Object.keys(got.fx).length, Object.keys(F.FX_PLACES).length); assert.ok(got.hours.Colmar[DATE].length > 10)
     })
     t('the briefing says something true and complete for every day in both orders', () => {
       const bad = Object.fromEntries(Object.keys(F.FX_PLACES).flatMap((p) => F.FX_DATES.map((d) => [`${p}|${d}`, { snowfall: 1, weather_code: 73, cloud_cover: 100, cloud_cover_700hPa: 100, cloud_cover_800hPa: 100, cloud_cover_600hPa: 100, cloud_cover_900hPa: 100, precipitation_probability: 95, sunshine_duration: 0, apparent_temperature: -19, wind_gusts_10m: 72 }])))

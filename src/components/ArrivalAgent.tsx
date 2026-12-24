@@ -55,8 +55,10 @@ const radius = (f: Fix) => Math.min(80, Math.max(35, f.acc + 25))
 export function pickArrival(stops: { key: string; s: Stop }[], f: Fix, visited: Record<string, boolean>) {
   const r = radius(f)
   if (det.lastMarked && distance(f, det.lastMarked) > r * 1.6) det.armed = true
-  for (const x of stops) {
+  for (const [i, x] of stops.entries()) {
     if (visited[x.key] || det.auto.has(x.key)) continue
+    // the bottom of a lift is passed on the way up as well: it only counts once the walk at the top has begun
+    if (i > 1 && x.s.liftUrl && !stops.slice(0, i).some((y) => visited[y.key])) continue
     if (distance(f, x.s) > r) continue
     // an out-and-back tour passes the same point twice: wait until we have left it before counting it again
     if (!det.armed && det.lastMarked && distance(x.s, det.lastMarked) <= r) continue

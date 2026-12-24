@@ -7,6 +7,7 @@ import { days, rideFor, servicesFor } from './days'
 import { capability } from './env'
 import { stayById, FLIGHTS } from '../data/places'
 import { PLAN_B, WHAT_IF, planStepsForDay } from '../data/planb'
+import { PASS_CHECKED, PASS_TH, PLACE_PASS } from '../data/pass'
 import { EMERGENCY, PASS, PHRASES, FOOD } from '../data/reference'
 import type { ChatAct, ChatMsg } from './store'
 import { AIRPORT_BY, AIRPORT_LAST, homePlan } from './home'
@@ -352,9 +353,10 @@ function tripContext(): string {
     const stay = stayById(d.stayId)
     return `Day ${d.n} ${d.date} ${d.title}. Stay: ${stay.name}, ${stay.address}. Bags: ${d.bags}. Extra cost: ${d.extra}. Events: ${ev}. If slow: ${d.ifBroken.slow} If tired: ${d.ifBroken.tired} If weather bad: ${d.ifBroken.weather} Activities: ${d.walks.flatMap((w) => (ACTIVITIES[w.id] ?? []).map((a) => `${a.name} ${a.price} [${a.fit}] ${a.book}`)).join('; ')}. Restaurants: ${d.restaurants.map((r) => `${r.name} ${r.price} ${r.hours}`).join('; ')}. Mom: ${d.mom.walking}; wait at ${d.mom.wait}.${d.seats.length ? ` Seats: ${d.seats.map((x) => `${x.leg}: ${x.side}`).join('; ')}.` : ''}`
   }).join('\n')
+  const pass = days().flatMap((d) => d.walks.flatMap((w) => (PLACE_PASS[w.id] ? [`${w.title}: ${PASS_TH[PLACE_PASS[w.id].k].t} (${PLACE_PASS[w.id].t})`] : []))).join('\n')
   const plans = PLAN_B.map((p) => `${p.id} ${p.title} (${p.when}; days ${p.days}): ${p.applies.map(n => 'day ' + n + ' (estimated): ' + planStepsForDay(p, n).map(x => x.join(' ')).join('; ')).join(' | ')}`).join('\n')
   const spots = days().flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => { const f = spotRich(`${w.id}:${i}`); return f ? `day ${d.n} ${x.at} ${x.name}: ${[f.hours, f.fee, f.stand, f.wc, f.step].filter(Boolean).join(' | ')}` : '' }))).filter(Boolean).join('\n')
-  return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nSTORIES told in the app, by place (full text of the ones that matter now is under NOW)\n${Object.keys(GUIDE).map((id) => `${id}: ${GUIDE[id].hook} | ${storiesOf(id).map((x) => x.story.title).join('; ')}`).join('\n')}\n\nTRAIN WINDOWS (side facing forward)\n${SIGHTS.map((x) => `${x.ride} ${x.a}-${x.b} ${x.side}: ${x.name}`).join('; ')}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
+  return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nSWISS TRAVEL PASS by place (checked ${PASS_CHECKED})\n${pass}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nSTORIES told in the app, by place (full text of the ones that matter now is under NOW)\n${Object.keys(GUIDE).map((id) => `${id}: ${GUIDE[id].hook} | ${storiesOf(id).map((x) => x.story.title).join('; ')}`).join('\n')}\n\nTRAIN WINDOWS (side facing forward)\n${SIGHTS.map((x) => `${x.ride} ${x.a}-${x.b} ${x.side}: ${x.name}`).join('; ')}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
 }
 
 const SYSTEM = `You are ALPEN, a calm, practical Thai-speaking travel companion for a family of three (a son who leads the trip, his partner, and his mother) on a winter trip in Switzerland and Alsace, 26 Dec 2026 – 1 Jan 2027.

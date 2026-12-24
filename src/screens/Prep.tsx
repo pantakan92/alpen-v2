@@ -11,6 +11,10 @@ import { setState, toggleCheck, uid, useStore } from '../lib/store'
 import { copy, open } from '../lib/bus'
 import { CheckRow, CopyBtn, cx, Ext, Fold, Note, Page, Pills, Say, Sec, ShowBtn } from '../components/ui'
 import { TaxiCard } from '../components/Onward'
+import { PassTag } from '../components/PassTag'
+import { DAY_PAY, PASS_CHECKED, PLACE_PASS } from '../data/pass'
+import { eventPass, passNote } from '../lib/pass'
+import type { Day } from '../data'
 import { readiness } from './Today'
 
 /* ------------------------------------------------------------- wallet */
@@ -67,7 +71,20 @@ function RefField({ k, v, set }: { k: string; v: string; set: (k: string, v: str
 }
 
 /* ------------------------------------------------------------- pass */
+function PassDay({ day, open: on }: { day: Day; open: boolean }) {
+  const rides = day.events.flatMap((e) => { const k = eventPass(e); return k ? [{ id: e.id, at: e.start, t: e.title, k, note: passNote(e.id, k) }] : [] })
+  const gates = day.walks.flatMap((w) => (GATE.includes(w.id) ? [{ id: w.id, at: '', t: w.title, k: PLACE_PASS[w.id].k, note: PLACE_PASS[w.id].t }] : []))
+  const pay = DAY_PAY[day.cid ?? day.n]
+  return (
+    <div className="border-b border-line last:border-0"><Fold title={`${day.dowShort} ${day.dateTh}`} sub={pay ? `จ่ายเพิ่ม: ${pay}` : 'ฟรีด้วยพาสทั้งวัน'} openAt={on}>
+      <ul className="space-y-3">{[...rides, ...gates].map((x) => <li key={x.id} className="flex items-start gap-3"><span className="num t-note w-11 shrink-0 pt-0.5 text-mute">{x.at || 'ค่าเข้า'}</span><span className="min-w-0 flex-1"><span className="t-item block">{x.t}</span><PassTag k={x.k} className="mt-0.5" />{x.k !== 'free' && <span className="t-note mt-0.5 block text-mute">{x.note}</span>}</span></li>)}</ul>
+    </Fold></div>
+  )
+}
+/** Places where the gate, not the ride, asks for a ticket. */
+const GATE = ['gruyeres', 'blausee']
 export function PassView() {
+  const days = useDays()
   const today = zParts(useNow(300)).date
   const live = today >= PASS.validFrom && today <= PASS.validTo
   const groups = [{ t: 'ขึ้นได้เลย', s: 'แสดงพาสกับพาสปอร์ต', l: PASS.free, c: 'bg-ok-bg text-ok', p: 'ฟรี' }, { t: 'ลดครึ่งราคา', s: 'ซื้อตั๋วก่อนขึ้น ยื่นพาสที่ช่องขายตั๋ว', l: PASS.half, c: 'bg-warn-bg text-warn', p: '50%' }, { t: 'ลดหนึ่งในสี่', s: 'ซื้อตั๋วก่อนขึ้น', l: PASS.quarter, c: 'bg-warn-bg text-warn', p: '25%' }, { t: 'ไม่รวม', s: 'จ่ายเต็ม', l: PASS.none, c: 'bg-stop-bg text-stop dark:text-ink', p: 'จ่าย' }]
@@ -75,7 +92,10 @@ export function PassView() {
   return (
     <Page title="Swiss Travel Pass" sub={PASS.valid} fallback="guide">
       <section className="rounded-card bg-[#0b3a3d] p-5 text-white dark:bg-[#0f464b]"><p className="t-note text-white/80">{live ? 'ใช้ได้วันนี้' : today < PASS.validFrom ? `เริ่มใช้ ${thDate(PASS.validFrom)}` : 'หมดอายุแล้ว'}</p><h2 className="t-title mt-1">{PASS.name}</h2><p className="t-body mt-2 text-white/90">{PASS.note}</p></section>
-      <div className="mt-4 space-y-3">{groups.map((g) => <section key={g.t} className="card p-5"><div className="flex items-center gap-3"><span className={cx('num rounded-lg px-2.5 py-1 font-bold', g.c)}>{g.p}</span><div><h3 className="t-item">{g.t}</h3><p className="t-note text-mute">{g.s}</p></div></div><ul className="t-body mt-3 space-y-1">{g.l.map((x) => <li key={x} className="border-l-2 border-line pl-3">{x}</li>)}</ul></section>)}</div>
+      <Sec title="ไล่ตามวัน" note={`ทุกเที่ยวและทุกที่ในแผน ตรวจ ${PASS_CHECKED}`}>
+        <div className="card">{days.map((d) => <PassDay key={d.n} day={d} open={d.date === today} />)}</div>
+      </Sec>
+      <Sec title="สรุปทั้งทริป"><div className="space-y-3">{groups.map((g) => <section key={g.t} className="card p-5"><div className="flex items-center gap-3"><span className={cx('num rounded-lg px-2.5 py-1 font-bold', g.c)}>{g.p}</span><div><h3 className="t-item">{g.t}</h3><p className="t-note text-mute">{g.s}</p></div></div><ul className="t-body mt-3 space-y-1">{g.l.map((x) => <li key={x} className="border-l-2 border-line pl-3">{x}</li>)}</ul></section>)}</div></Sec>
       <Sec title="พูดที่ช่องขายตั๋ว"><div className="card flex items-center gap-2 p-4"><p className="t-body min-w-0 flex-1">{say}</p><Say text={say} lang="en-GB" /><ShowBtn text={say} /></div></Sec>
       <button className="btn mt-4 w-full" onClick={() => open({ kind: 'ask', q: 'พาสครอบคลุมอะไรบ้าง' })}><Ticket size={18} /> ถามเรื่องพาส</button>
     </Page>

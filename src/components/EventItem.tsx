@@ -16,6 +16,8 @@ import { go } from '../lib/router'
 import { open } from '../lib/bus'
 import { LiveLine, RideList, Services } from './Board'
 import { LiftCard, openWay, TaxiCard } from './Onward'
+import { eventPass, passNote } from '../lib/pass'
+import { PassLine, PassTag } from './PassTag'
 import { BriefCard, SightList } from './RideGuide'
 import { CheckRow, cx, Ext, Plate, Say, ShowBtn } from './ui'
 
@@ -48,6 +50,7 @@ const cuesKnown = (id: string) => SIGHTS.some((x) => x.ride === id)
 export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: number }) {
   const legs = ev.planB ? undefined : rideFor(ev.id)
   const st = stationFor(ev)
+  const pass = eventPass(ev)
   const walk = ev.walkId ? walkById(ev.walkId)?.walk : undefined
   const seat = seatFor(day, ev)
   const board = useStore((s) => s.board[ev.id])
@@ -58,6 +61,7 @@ export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: num
   const today = now >= ev.s - 12 * 3600000 && now <= ev.e + 12 * 3600000
   return (
     <div className="space-y-4 pb-5 pt-1">
+      {pass && <PassLine k={pass} t={passNote(ev.id, pass)} className="rounded-xl bg-surface-2 px-3 py-2.5" />}
       {legs && <RideList legs={legs} now={today ? now : undefined} date={day.date} />}
       {ev.depart && ev.kind !== 'taxi' && <LiveLine ev={ev} />}
       {seat && <p className="t-body"><b>นั่งฝั่ง{seat.side}</b>{seat.text && seat.text !== seat.side ? ` · ${seat.text}` : ''}</p>}
@@ -110,6 +114,7 @@ export default function EventItem({ ev, day, now, state, openAt }: { ev: TimedEv
   const K = KIND[ev.kind]
   const legs = ev.planB || (ev.shift && ev.s !== ev.shift.orig.s) ? undefined : rideFor(ev.id)
   const missed = ev.shift?.catch === 'missed'
+  const pass = eventPass(ev)
   return (
     <li id={`ev-${ev.id}`} className={cx('relative scroll-mt-32 pl-[4.75rem]', state === 'past' && !on && 'opacity-60')}>
       <span className="absolute bottom-0 left-[3.8125rem] top-0 w-0.5 bg-line" aria-hidden="true" />
@@ -126,6 +131,7 @@ export default function EventItem({ ev, day, now, state, openAt }: { ev: TimedEv
             {state === 'now' && <span className="chip bg-glow text-[#2a0a02]">ตอนนี้</span>}
             {legs?.map((l, i) => <span key={i} className="linebox">{l.line}</span>)}
             {legs?.[0]?.pl && <Plate pl={legs[0].pl} small />}
+            {pass && <PassTag k={pass} />}
             {ev.leaveBy && <span className="chip bg-warn-bg text-warn">ออกไม่เกิน {ev.leaveBy}</span>}
             {missed && <span className="chip bg-stop-bg text-stop dark:text-ink">รอบเดิมไม่ทัน</span>}
             {ev.shift?.squeezed ? <span className="chip bg-warn-bg text-warn">สั้นลง {ev.shift.squeezed} นาที</span> : null}

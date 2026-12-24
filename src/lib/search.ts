@@ -56,14 +56,14 @@ function index(): Entry[] {
   for (const g of PACKING) for (const i of g.items) add({ title: i, sub: `แพ็กของ · ${g.group}`, group: 'เช็กลิสต์', to: 'guide/checklists' })
   for (const [t, s, to, more] of [
     ['แปลงเงิน', 'ฟรังก์ ยูโร บาท', 'guide/money', 'เรต chf eur thb'], ['ค่าใช้จ่าย', 'จดและหารเงิน', 'guide/expenses', 'หารกัน เคลียร์เงิน'], ['ฝากกระเป๋า', 'เลขตู้ รหัส รูป', 'guide/bags', 'ล็อกเกอร์ locker schliessfächer'],
-    ['Swiss Travel Pass', 'อะไรฟรี อะไรลด', 'guide/pass', 'พาส ตั๋ว'], ['แสงและทิศแดด', 'แสงทอง พระอาทิตย์ตก', 'guide/light', 'golden hour ถ่ายรูป'], ['สนามบินและ Muscat', 'ต่อเครื่อง', 'guide/airport', 'zurich changi oman visa วีซ่า'],
+    ['Swiss Travel Pass', 'อะไรฟรี อะไรลด ไล่ตามวัน', 'guide/pass', 'พาส ตั๋ว ส่วนลด ฟรี จ่าย swiss pass'], ['แสงและทิศแดด', 'แสงทอง พระอาทิตย์ตก', 'guide/light', 'golden hour ถ่ายรูป'], ['สนามบินและ Muscat', 'ต่อเครื่อง', 'guide/airport', 'zurich changi oman visa วีซ่า'],
     ['ค้นรถสด', 'ทุกสถานี ทุกเวลา', 'guide/live', 'ตารางรถ รถไฟ บัส สด เวลารถ sbb departure timetable'], ['ส่องยอดเขา', 'เข็มทิศบอกชื่อยอดตรงหน้า', 'guide/finder', 'ภูเขา ชื่ออะไร peak finder ar กล้อง'], ['มือใหม่เริ่มตรงนี้', 'ขึ้นรถไฟ บัส ล็อกเกอร์', 'guide/howto', 'ครั้งแรก วิธีขึ้น'],
     ['หมุดใน Google Maps', 'ทุกจุดแยกตามวัน', 'guide/pins', 'google map รีวิว แผนที่'], ['ส่งแผนให้อีกเครื่อง', 'QR หรือลิงก์', 'sync', 'แชร์ ซิงก์ sync qr'], ['เช็กความพร้อมของเครื่อง', 'ออฟไลน์ GPS รุ่นแอป', 'guide/ready', 'offline อัปเดต version'],
     ['ตั้งค่า', 'ตัวอักษร จอคุณแม่ สำรองข้อมูล', 'settings', 'ธีม มืด api key'], ['บันทึกการเดินทาง', 'ไดอารี่และรูป', 'guide/journal', 'journal'], ['บิงโก', BINGO[0], 'guide/fun', 'เกม'],
   ]) add({ title: t, sub: s, group: 'เครื่องมือ', to }, more)
   add({ title: 'รอบตัวฉัน', sub: 'ห้องน้ำ ที่อุ่น ของกิน ซูเปอร์ ตู้ฝาก', group: 'เครื่องมือ', open: { kind: 'near' } }, 'ใกล้ฉัน ใกล้สุด toilet wc supermarket coop migros ล็อกเกอร์ คาเฟ่ อุ่น')
   for (const n of NEAR) add({ title: n.name, sub: `${TOWNS.find((t) => t.id === n.town)?.name} · ${n.kinds.map((k) => NEAR_TH[k]).join(' ')}`, group: 'ใกล้ ๆ', text: n.note }, n.note)
-  add({ title: 'ที่ไหนฟ้าดี', sub: 'พยากรณ์ทุกที่ ทุกวัน', group: 'เครื่องมือ', open: { kind: 'fx' } }, 'อากาศ พยากรณ์ หมอก เมฆ weather forecast สลับวัน ฝน หิมะ')
+  add({ title: 'ที่ไหนฟ้าดี', sub: 'พยากรณ์ทุกที่ ทุกวัน', group: 'เครื่องมือ', open: { kind: 'fx' } }, 'เมืองสำรอง Thun Spiez Iseltwald Brienz อากาศ พยากรณ์ หมอก เมฆ weather forecast สลับวัน ฝน หิมะ')
   cache = { swap: all, list }
   return list
 }

@@ -13,6 +13,9 @@ import { seatFor } from '../lib/seat'
 import { useStore } from '../lib/store'
 import { fmtClock, fmtDur, zEpoch, zParts } from '../lib/time'
 import { nowMs } from '../lib/clock'
+import { eventPass } from '../lib/pass'
+import { legPass } from '../data/pass'
+import { PassTag } from './PassTag'
 import { Plate, cx } from './ui'
 
 const MIN = 60000
@@ -80,7 +83,7 @@ export function RideList({ legs, now, date }: { legs: RideLeg[]; now?: number; d
         const wait = next ? Math.round((zEpoch('2026-12-27', next.stops[0][1]) - zEpoch('2026-12-27', leg.stops[leg.stops.length - 1][1])) / MIN) : 0
         return (
           <li key={i}>
-            <div className="mb-1 flex flex-wrap items-center gap-2"><span className="linebox">{leg.line}</span>{leg.pl && <span className="t-note flex items-center gap-1.5">ชานชาลา <Plate pl={leg.pl} small /></span>}<span className="t-tiny text-mute">{leg.stops.length > 2 ? `ผ่าน ${leg.stops.length - 2} สถานี` : 'ไม่จอดระหว่างทาง'}</span></div>
+            <div className="mb-1 flex flex-wrap items-center gap-2"><span className="linebox">{leg.line}</span>{leg.pl && <span className="t-note flex items-center gap-1.5">ชานชาลา <Plate pl={leg.pl} small /></span>}<PassTag k={legPass(leg)} /><span className="t-tiny text-mute">{leg.stops.length > 2 ? `ผ่าน ${leg.stops.length - 2} สถานี` : 'ไม่จอดระหว่างทาง'}</span></div>
             <ul className="relative">
               {leg.stops.map(([name, hm], k) => {
                 const end = k === 0 || k === leg.stops.length - 1
@@ -152,6 +155,7 @@ export default function DepartureBoard({ day, ev, now, leaveAt, label, live, chi
   // another service of the same leg: line and platform from the saved timetable
   const other = legs ? undefined : servicesFor(ev.id).find(([dep]) => dep === ev.start)
   const pl = legs?.[0]?.pl || other?.[3]
+  const pass = eventPass(ev)
   const [from, ...rest] = ev.title.split(' → ')
   const to = rest.join(' → ')
   return (
@@ -168,6 +172,7 @@ export default function DepartureBoard({ day, ev, now, leaveAt, label, live, chi
         <div className="mt-2 flex flex-wrap items-center gap-2">
           {legs?.map((l, i) => <span key={i} className="flex items-center gap-2">{i > 0 && <ArrowRight size={13} className="text-white/60" />}<span className="linebox">{l.line}</span></span>)}
           {other?.[2] && <span className="linebox">{other[2]}</span>}
+          {pass && <PassTag k={pass} dark />}
           {seat && <span className="chip bg-white/15 text-white"><Armchair size={15} /> นั่งฝั่ง{seat.side}</span>}
           {ev.shift?.est && <span className="chip bg-white/15 text-white">เวลาประมาณ</span>}
         </div>

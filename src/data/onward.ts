@@ -52,7 +52,7 @@ const OE = 'https://www.oeschinensee.ch/en/live/'
 export const LIFTS: Record<string, Lift> = {
   'd4-lift': {
     name: 'กระเช้า Oeschinensee', dir: 'up', at: { lat: 46.49758, lng: 7.68276 }, q: 'Gondelbahn Kandersteg-Oeschinensee', station: 'สถานีล่าง Kandersteg', ride: '8–10 นาที', every: 'วิ่งต่อเนื่อง ไม่มีรอบตายตัว', hours: '9:00–17:00', last: '17:00',
-    fare: 'ราว CHF 32 ไปกลับ ยื่นพาสจ่ายราว CHF 16', url: OE,
+    fare: 'CHF 33 ไปกลับ ยื่นพาสจ่าย CHF 16.50', url: OE,
     do: ['ดูสถานะก่อนเดินไป ลมแรงกระเช้าหยุดได้', 'ซื้อตั๋วไปกลับ ยื่นพาสทุกคน', 'กระเช้าไม่หยุดนิ่ง ให้คุณแม่เข้าก่อน บอกเจ้าหน้าที่ให้ชะลอได้'],
   },
   'd4-down': {

@@ -19,6 +19,9 @@ import { getState, markBoard, markDone, setSetting, setState, toggleCheck, useSt
 import { fmtClock, fmtDur, zEpoch } from '../lib/time'
 import { LiveLine } from './Board'
 import Follow from './Follow'
+import { eventPass, passNote } from '../lib/pass'
+import { LIFT_PASS } from '../data/pass'
+import { PassLine, PassTag } from './PassTag'
 import { cx, Ext, Fold, Plate } from './ui'
 
 const MIN = 60000
@@ -39,6 +42,7 @@ export function OnwardPanel({ o, day, events, live, away, onClose }: { o: Onward
   if (o.is === 'ride') {
     const { ev } = o
     const { lines, pl } = firstLeg(ev)
+    const pass = eventPass(ev)
     const left = Math.round((ev.s - now) / MIN)
     const at = stopAt(o)
     const taxi = ev.kind === 'taxi'
@@ -53,7 +57,8 @@ export function OnwardPanel({ o, day, events, live, away, onClose }: { o: Onward
           <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{lines.map((l, i) => <span key={i} className="linebox">{l}</span>)}</span>
           {pl && <span className="text-center"><span className="t-tiny block text-mute">ชานชาลา</span><Plate pl={pl} /></span>}
         </div>
-        <h2 className="t-item">{ev.title}</h2>
+        <h2 className="t-item">{ev.title}{pass && <PassTag k={pass} className="ml-2 align-middle" />}</h2>
+        {pass && pass !== 'free' && <p className="t-note">{passNote(ev.id, pass)}</p>}
         <p className="num t-note text-mute">{o.meet ? `${o.meet.title} ${o.meet.start}` : `ถึง${stopWord(ev)}ก่อน ${fmtClock(bySoon(o))}`}{away != null && away > 80 ? ` · ห่างราว ${fmtM(away)}` : ''}</p>
         {live && <div className="mt-1.5"><LiveLine ev={ev} on /></div>}
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -74,7 +79,8 @@ export function OnwardPanel({ o, day, events, live, away, onClose }: { o: Onward
       <div>
         <p className="t-note text-mute">ต่อไป</p>
         <h2 className="t-head">{l?.name ?? o.ev.title}</h2>
-        {l && <p className="t-body text-mute">{l.every} · นั่ง {l.ride}{l.fare ? ` · ${l.fare}` : ''}</p>}
+        {l && <p className="t-body text-mute">{l.every} · นั่ง {l.ride}</p>}
+        {LIFT_PASS[o.ev.id] && <PassLine k={LIFT_PASS[o.ev.id]} t={passNote(o.ev.id, LIFT_PASS[o.ev.id])} className="mt-1.5" />}
         <div className="mt-3 grid grid-cols-2 gap-2">
           {l ? <Ext href={l.url} className="btn"><ExternalLink size={18} /> สถานะวันนี้</Ext> : <span />}
           {o.walkId && <button className="btn btn-glow" onClick={() => { readyToFollow(); go(`walk/${o.walkId}/go`) }}>แผนที่ต่อไป <ArrowRight size={18} /></button>}
@@ -211,7 +217,7 @@ export function LiftCard({ id, events, now, flat }: { id: string; events?: Timed
       <h3 className="t-head mt-0.5">{l.name}</h3>
       <dl className="num mt-3 grid grid-cols-2 gap-x-3 gap-y-3"><Fact k="รอบ" v={l.every} /><Fact k="นั่งนาน" v={l.ride} /><Fact k="เปิด" v={l.hours} /><Fact k="ลงรอบสุดท้าย" v={l.last} /></dl>
       {down && <p className={cx('num t-body mt-3 rounded-xl px-3.5 py-2.5', left != null && left < 20 ? 'bg-warn-bg font-semibold' : flat ? 'bg-surface' : 'bg-surface-2')}>ต่อคิวลงภายใน <b>{fmtClock(down.at)}</b> จะทัน{down.for.kind === 'bus' ? 'บัส' : 'รถ'} {down.for.start}</p>}
-      {l.fare && <p className="t-body mt-3">{l.fare}</p>}
+      {LIFT_PASS[id] && <PassLine k={LIFT_PASS[id]} t={passNote(id, LIFT_PASS[id])} className="mt-3" />}
       <ul className="t-body mt-2 list-disc space-y-1 pl-5">{l.do.map((x) => <li key={x}>{x}</li>)}</ul>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <Ext href={l.url} className="btn btn-main"><ExternalLink size={18} /> สถานะวันนี้</Ext>

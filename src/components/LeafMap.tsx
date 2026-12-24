@@ -13,9 +13,14 @@ export interface Pin {
   label: string
   text?: string
   tone?: 'main' | 'glow' | 'opt' | 'done' | 'way' | 'home'
+  /** a picture instead of a number: the station we come from */
+  icon?: 'train' | 'lift'
+  /** a few words under the pin */
+  tag?: string
   onClick?: () => void
 }
-export interface Line { pts: [number, number][]; tone: 'done' | 'next' | 'todo' | 'link'; dash?: boolean }
+/** 'ride' is a vehicle that brings us to the first stop */
+export interface Line { pts: [number, number][]; tone: 'done' | 'next' | 'todo' | 'link' | 'ride'; dash?: boolean }
 interface Props {
   pins: Pin[]
   /** real paths between the pins; the next one to walk is drawn on top */
@@ -37,6 +42,11 @@ interface Props {
   rays?: [number, number, number, string][]
 }
 
+const svg = (d: string) => `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
+const GLYPH = {
+  train: svg('<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>'),
+  lift: svg('<path d="m2 9 20-5"/><path d="M12 12V6.5"/><rect width="16" height="10" x="4" y="12" rx="3"/><path d="M9 12v5"/><path d="M15 12v5"/><path d="M4 17h16"/>'),
+}
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 const SWISSTOPO = '&copy; <a href="https://www.swisstopo.admin.ch" target="_blank" rel="noopener">swisstopo</a>'
 const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
@@ -87,7 +97,8 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     if (!size.x || !size.y) return
     const pts: [number, number][] = [...latest.current.pins.map((p) => [p.lat, p.lng] as [number, number]), ...(latest.current.lines ?? []).flatMap((l) => l.pts)]
     if (pts.length === 1) m.setView(pts[0], 16, { animate: false })
-    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, (lead.current?.top ?? 0) + (can.net ? 62 : 26)], paddingBottomRight: [66, (lead.current?.bottom ?? 0) + 30], maxZoom: 16.9, animate: false })
+    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [latest.current.pins.some((p) => p.tag) ? 58 : 40, (lead.current?.top ?? 0) + (can.net ? 62 : 26)], paddingBottomRight: [66, (lead.current?.bottom ?? 0) + (latest.current.pins.some((p) => p.tag) ? 52 : 30)], maxZoom: 16.9, animate: false })
+    m.fire('refit')
   }
 
   useEffect(() => {
@@ -119,7 +130,7 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     for (const s of list) L.imageOverlay(url(s), s.bounds, { pane: 'saved', className: 'base', attribution: CREDIT[s.credit] ?? OSM, alt: '' }).addTo(g)
     let swapped = false
     if (can.net && !saver) {
-      const base = baseOf(list.length === 1 ? key : undefined)
+      const base = baseOf(list.length <= 2 ? key.split(',')[0] : undefined)
       const top = live(base, sat).addTo(g)
       // a map service that does not answer is replaced by another, unless it is simply that we have no signal
       let good = 0, bad = 0
@@ -146,12 +157,12 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
         const q = m.containerPointToLatLng(L.point(p.x + Math.sin(r) * 130, p.y - Math.cos(r) * 130))
         L.polyline([[lat, lng], q], { color, weight: 6, opacity: 0.85, lineCap: 'round' }).addTo(g)
       }
-      const order = { done: 0, todo: 1, next: 2, link: 3 }
+      const order = { ride: 0, done: 0, todo: 1, next: 2, link: 3 }
       for (const l of [...(lines ?? [])].sort((a, b) => order[a.tone] - order[b.tone])) {
-        const color = l.tone === 'link' ? '#1a73e8' : l.tone === 'next' ? '#ff6b4a' : l.tone === 'done' ? '#8b9c9e' : '#0f5c61'
+        const color = l.tone === 'ride' ? '#2a2f7f' : l.tone === 'link' ? '#1a73e8' : l.tone === 'next' ? '#ff6b4a' : l.tone === 'done' ? '#8b9c9e' : '#0f5c61'
         const w = l.tone === 'next' ? 6 : 4.5
         L.polyline(l.pts, { color: '#ffffff', weight: w + 4, opacity: 0.92, lineJoin: 'round', interactive: false }).addTo(g)
-        L.polyline(l.pts, { color, weight: w, opacity: 1, lineJoin: 'round', dashArray: l.dash ? '1 9' : undefined, interactive: false }).addTo(g)
+        L.polyline(l.pts, { color, weight: w, opacity: 1, lineJoin: 'round', dashArray: l.dash ? (l.tone === 'ride' ? '11 9' : '1 9') : undefined, interactive: false }).addTo(g)
         if (l.tone === 'next' && !l.dash) L.polyline(l.pts, { color: '#fff', weight: 2.5, opacity: 0.95, className: 'flow', interactive: false }).addTo(g)
       }
       const groups: { pt: L.Point; items: Pin[] }[] = []
@@ -161,17 +172,20 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
         if (hit) hit.items.push(p)
         else groups.push({ pt, items: [p] })
       }
+      const wide = m.getSize().x
       for (const grp of groups) grp.items.forEach((p, i) => {
         const dx = Math.round((i - (grp.items.length - 1) / 2) * 27)
-        const icon = L.divIcon({ className: '', html: `<div class="pin ${p.tone && p.tone !== 'main' ? p.tone : ''}">${esc(p.text ?? '')}</div>`, iconSize: [30, 30], iconAnchor: [15 - dx, 15] })
-        const mk = L.marker([p.lat, p.lng], { icon, title: p.label, alt: p.label, keyboard: true, riseOnHover: true, zIndexOffset: p.tone === 'glow' ? 500 : 0 }).addTo(g)
+        // words under a pin turn away from the edge and from the buttons on the right
+        const side = grp.pt.x + dx > wide - 122 ? ' left' : grp.pt.x + dx < 62 ? ' right' : ''
+        const icon = L.divIcon({ className: '', html: `<div class="pin ${p.tone && p.tone !== 'main' ? p.tone : ''}">${p.icon ? GLYPH[p.icon] : esc(p.text ?? '')}</div>${p.tag ? `<span class="pin-tag${side}">${esc(p.tag)}</span>` : ''}`, iconSize: [30, 30], iconAnchor: [15 - dx, 15] })
+        const mk = L.marker([p.lat, p.lng], { icon, title: p.label, alt: p.label, keyboard: true, riseOnHover: true, zIndexOffset: p.tag ? 800 : p.tone === 'glow' ? 500 : 0 }).addTo(g)
         if (p.onClick) mk.on('click', p.onClick)
         else mk.bindTooltip(esc(p.label), { direction: 'top', offset: [dx, -14] })
       })
     }
     draw()
-    m.on('zoomend', draw)
-    return () => { m.off('zoomend', draw) }
+    m.on('zoomend refit', draw)
+    return () => { m.off('zoomend refit', draw) }
   }, [pins, lines, rays])
 
   useEffect(() => { moved.current = false; fit() }, [fitKey])

@@ -1,3 +1,5 @@
+import { PLACE_PASS } from '../data/pass'
+import { PassLine, PassTag } from './PassTag'
 import { useEffect } from 'react'
 import { AudioLines, BookOpen, Check, ChevronRight, Eye, Headphones, Play, Sparkles, Square, UtensilsCrossed, X } from 'lucide-react'
 import { walkById } from '../data'
@@ -62,6 +64,7 @@ export function TownCard({ id, note }: { id: string; note?: string }) {
         <span className="t-item block">{w.title}</span>
         <span className="t-note block">{g.hook}</span>
         <span className="num t-note mt-1 block text-mute">{[note, storiesOf(id).length > 0 && `${storiesOf(id).length} เรื่องเล่า`, `${thingsToDo(id)} อย่างที่น่าทำ`].filter(Boolean).join(' · ')}</span>
+        {PLACE_PASS[id] && <PassTag k={PLACE_PASS[id].k} className="mt-1" />}
       </span>
       <ChevronRight size={18} className="mt-1 shrink-0 text-mute" />
     </button>
@@ -81,6 +84,7 @@ export function Know({ id, onStop, onMore, onStart }: { id: string; onStop: (i: 
         <div className="relative text-white"><img src={img(photoFor(id)!)} alt="" className="par h-60 w-full object-cover" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04181a] via-[#04181a]/75 to-transparent p-5 pt-20"><h2 className="t-title">{g.hook}</h2></div></div>
         <div className="p-5">
           <Listen id={id} className="btn-main w-full" />
+          {PLACE_PASS[id] && <PassLine k={PLACE_PASS[id].k} t={PLACE_PASS[id].t} className="mt-4 rounded-xl bg-surface-2 px-3 py-2.5" />}
           <p className="t-body mt-4">{g.talk}</p>
           {w.story?.tip && <p className="t-body mt-3 rounded-2xl bg-ice p-3.5"><b className="font-semibold">เคล็ดลับ</b> {w.story.tip}</p>}
         </div>

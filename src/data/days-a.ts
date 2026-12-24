@@ -25,7 +25,7 @@ export const DAY1: Day = {
   stayId: 'bern',
   nightLabel: 'Airbnb · Bern · คืนที่ 1/3',
   bags: 'สนามบิน → ตู้ล็อกเกอร์สถานี Bern ~11:00 → รับคืน ~18:00 → เดิน 5 นาทีเข้า Airbnb (เช็กอินเองหลัง 16:00)',
-  extra: 'ไม่มีค่าเพิ่ม · ปราสาท ~CHF 13 ถ้าเข้าข้างใน (ถามสิทธิ์พาส)',
+  extra: 'ไม่มีค่าเพิ่ม · ปราสาทเข้าข้างในฟรีด้วยพาส',
   lens: '16–35mm · 50mm f/1.4 ตอนค่ำ',
   checkFirst: 'SBB: รถ 09:46 และรถต่อที่ Bulle',
   caution: 'วันหยุด Stephanstag ร้านในเมืองปิดเกือบหมด',
@@ -265,12 +265,12 @@ export const DAY1: Day = {
     items: [
       { label: 'รถไฟ/บัสทั้งวัน', status: 'pass', amount: '0' },
       { label: 'ตู้ล็อกเกอร์ Bern (หาร 3)', status: 'onsite', amount: 'CHF 2–5' },
-      { label: 'เข้าในปราสาท Gruyères', status: 'optional', amount: 'CHF 0–13' },
+      { label: 'เข้าในปราสาท Gruyères (มีพาส)', status: 'pass', amount: '0' },
       { label: 'อาหาร (กลาง ๆ)', status: 'onsite', amount: 'CHF 45–65' },
       { label: 'เผื่อ', status: 'onsite', amount: 'CHF 5–10' },
     ],
-    perPerson: 'CHF 52–93',
-    thb: '2,054–3,674 ฿',
+    perPerson: 'CHF 52–80',
+    thb: '2,054–3,160 ฿',
   },
   webcams: ['bern'],
 }
@@ -1263,7 +1263,7 @@ export const DAY4: Day = {
     items: [
       { label: 'รถไฟ/บัส 230', status: 'pass', amount: '0' },
       { label: 'ตู้ล็อกเกอร์ Spiez (หาร 3)', status: 'onsite', amount: 'CHF 2–5' },
-      { label: 'กระเช้า Oeschinensee (ลด 50%)', status: 'onsite', amount: 'CHF 16' },
+      { label: 'กระเช้า Oeschinensee (ลด 50%)', status: 'onsite', amount: 'CHF 16.50' },
       { label: 'ค่าเข้า Blausee', status: 'onsite', amount: 'CHF 10–11' },
       { label: 'Happy Inn (CHF 358 ÷ 3)', status: 'onsite', amount: 'CHF 119' },
       { label: 'อาหาร', status: 'onsite', amount: 'CHF 45–65' },

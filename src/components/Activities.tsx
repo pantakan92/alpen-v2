@@ -1,6 +1,8 @@
 import { CalendarCheck, Clock3, MapPin, Phone, Ticket } from 'lucide-react'
 import { ACTIVITIES, ACTIVITIES_CHECKED, FIT_TH, type Activity } from '../data/activities'
+import { ACTIVITY_PASS } from '../data/pass'
 import { gPlace, tel } from '../lib/links'
+import { PassTag } from './PassTag'
 import { cx, Ext, Fold, Sec } from './ui'
 
 const TONE = { plan: 'bg-ok-bg text-ok', swap: 'bg-warn-bg text-warn', closed: 'bg-surface-2 text-mute' } as const
@@ -8,7 +10,7 @@ const TONE = { plan: 'bg-ok-bg text-ok', swap: 'bg-warn-bg text-warn', closed: '
 function Card({ a }: { a: Activity }) {
   const line = 'grid grid-cols-[1.5rem_1fr] gap-x-2'
   return (
-    <Fold title={a.name} sub={<><span className={cx('chip mr-1.5', TONE[a.fit])}>{FIT_TH[a.fit]}</span><span className="num">{a.min >= 90 ? `${Math.round((a.min / 60) * 2) / 2} ชม.` : `${a.min} นาที`}</span> · {a.price}</>}>
+    <Fold title={a.name} sub={<><span className={cx('chip mr-1.5', TONE[a.fit])}>{FIT_TH[a.fit]}</span>{ACTIVITY_PASS[a.name] && <PassTag k={ACTIVITY_PASS[a.name]} className="mr-1.5 align-middle" />}<span className="num">{a.min >= 90 ? `${Math.round((a.min / 60) * 2) / 2} ชม.` : `${a.min} นาที`}</span> · {a.price}</>}>
       <p className="t-body">{a.note}</p>
       <dl className="t-body mt-3 grid gap-2.5">
         <div className={line}><Ticket size={18} className="mt-1 text-link" aria-hidden="true" /><div><dt className="t-tiny text-mute">ราคา</dt><dd>{a.price}</dd></div></div>

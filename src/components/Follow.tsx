@@ -8,7 +8,8 @@ import { useAwake } from '../lib/awake'
 import { hush } from '../lib/bus'
 import { useNow } from '../lib/clock'
 import { timedEvents } from '../lib/engine'
-import { bearing, cut, screen, side, where } from '../lib/follow'
+import { hopTime, lineTh, nearHop, type Arrival } from '../lib/arrive'
+import { bearing, cut, nearest, screen, side, where } from '../lib/follow'
 import { distance, enableGps, fmtDist, keenGps, useGeo, walkMinutes } from '../lib/geo'
 import { STOP, tellStop } from '../lib/guideMode'
 import { askCompass, useHeading } from '../lib/heading'
@@ -18,9 +19,10 @@ import { fmtM } from '../lib/path'
 import { pushLayer } from '../lib/router'
 import { canSpeak, nowPlaying, speak, stopSpeak, usePlaying } from '../lib/speech'
 import { setSetting, toggleStop, useStore } from '../lib/store'
-import { fmtDur } from '../lib/time'
+import { fmtClock, fmtDur, zEpoch } from '../lib/time'
 import { narration } from '../lib/tour'
 import LeafMap, { type Line, type Pin } from './LeafMap'
+import { ArriveSteps, lastLegs } from './Arrive'
 import { OnwardPanel } from './Onward'
 import { cx } from './ui'
 
@@ -32,6 +34,8 @@ interface Props {
   live: boolean
   /** what the plan does when this walk is over */
   onward?: Onward | null
+  /** how we get to the first stop */
+  arrival?: Arrival | null
   sheet?: string
   /** a plain way between a station and the bed: no stories, its own ending */
   way?: { out: boolean; onArrive: () => void; end?: ReactNode }
@@ -41,7 +45,7 @@ interface Props {
  * The map on the whole screen, moving with us: how far to the next stop, which way we face, and a warning when we leave the line.
  * Everything on it works without a connection; only the map picture gets coarser.
  */
-export default function Follow({ walk, list, legs, pins, at, last, relaxed, onClose, day, live, onward, sheet, way: plain }: Props) {
+export default function Follow({ walk, list, legs, pins, at, last, relaxed, onClose, day, live, onward, arrival, sheet, way: plain }: Props) {
   const gps = useStore((s) => s.settings.gps)
   const voice = useStore((s) => s.settings.voice)
   const { fix, error } = useGeo()
@@ -78,13 +82,20 @@ export default function Follow({ walk, list, legs, pins, at, last, relaxed, onCl
   const planB = useStore((s) => s.planB)
   const plan = useMemo(() => timedEvents(day, { planB, adjust: events }), [day, planB, events])
 
+  /* ---- not at the first stop yet: the bus, lift or path that leads to it ---- */
+  const coming = !plain && at === 0 && next && arrival && !here && !(me && distance(me, next.s) < 110) ? arrival : null
+  const hop = coming?.hop
+  const onHop = hop && me && !far ? nearest(hop.pts, me).m < 140 : false
+  const stage: 'board' | 'riding' | 'foot' | null = !hop || !me || far ? null : hop.by === 'walk' ? (onHop ? 'foot' : null) : nearHop(hop, me) ? 'board' : onHop ? 'riding' : null
+  const hopLeft = stage && hop && me ? cut(hop.pts, me).m : null
+
   const leg = at > 0 ? legs[at - 1] : undefined
   const way = me && leg && !far ? cut(leg.pts, me) : null
   const near = way && way.off < 150 ? way : null
   const left = me && next ? (near ? near.m + (near.off > 25 ? near.off : 0) : distance(me, next.s)) : null
 
   /* ---- off the line ---- */
-  const out = spot?.is === 'off' && !old ? spot : null
+  const out = spot?.is === 'off' && !old && !coming ? spot : null
   const since = useRef<number | null>(null)
   const [off, setOff] = useState(false)
   useEffect(() => {
@@ -104,15 +115,16 @@ export default function Follow({ walk, list, legs, pins, at, last, relaxed, onCl
   }, [off, voice, to])
 
   const lines = useMemo<Line[]>(() => {
-    const all = legs.flatMap((l, k): Line[] => {
+    const all: Line[] = hop ? [{ pts: hop.pts, tone: 'ride', dash: true }] : []
+    all.push(...legs.flatMap((l, k): Line[] => {
       const dash = l.kind !== 'path'
       if (l.m <= 14 && l.kind !== 'lift') return []
       if (at >= 0 && k === at - 1) return near ? [{ pts: near.gone, tone: 'done', dash }, { pts: near.left, tone: 'next', dash }] : [{ pts: l.pts, tone: 'next', dash }]
       return [{ pts: l.pts, tone: at < 0 || k < at - 1 ? 'done' : 'todo', dash }]
-    })
-    const goal = off && out ? out.at : me && next && !leg && !far ? [next.s.lat, next.s.lng] as [number, number] : me && goalAt && away != null && away > 80 && away < 2500 ? [goalAt.lat, goalAt.lng] as [number, number] : null
+    }))
+    const goal = off && out ? out.at : me && next && !leg && !far && !stage ? [next.s.lat, next.s.lng] as [number, number] : me && goalAt && away != null && away > 80 && away < 2500 ? [goalAt.lat, goalAt.lng] as [number, number] : null
     return goal && me ? [...all, { pts: [[me.lat, me.lng], goal], tone: 'link', dash: true }] : all
-  }, [legs, at, near?.m, near?.off, off, far, me?.lat, me?.lng, away]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [legs, at, near?.m, near?.off, off, far, me?.lat, me?.lng, away, hop, stage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   /* ---- room taken by the cards, so the blue dot sits in the middle of what is left ---- */
   const top = useRef<HTMLDivElement>(null)
@@ -153,14 +165,26 @@ export default function Follow({ walk, list, legs, pins, at, last, relaxed, onCl
     if (onward.is === 'lift') return away != null && away > 80 ? { t: `อีก ${fmtM(away)}`, s: `เดินไป${LIFTS[onward.ev.id].station}` } : { t: 'ถึงสถานีขึ้นเขาแล้ว', s: LIFTS[onward.ev.id].every }
     return onward.is === 'stay' && plain == null ? { t: 'จบเส้นทางวันนี้', s: 'พักผ่อนได้เลย' } : { t: 'ครบเส้นทางแล้ว', s: `ต่อไป ${onward.ev.title}` }
   }
+  /** standing where the bus or lift leaves, riding it, or walking the way from the station */
+  function boarding(): { t: string; s: string } {
+    const l = coming!.legs[coming!.legs.length - 1], name = lineTh(l)
+    if (stage === 'riding') return { t: `อีก ${fmtM(hopLeft ?? 0)}`, s: `อยู่บน${l.kind === 'bus' ? 'บัส' : l.line} ลงที่ ${next!.s.name}` }
+    if (stage === 'foot') return { t: `อีก ${fmtM(hopLeft ?? 0)}`, s: `เดินราว ${walkMinutes((hopLeft ?? 0) / 1.3, relaxed)} นาที ถึง ${next!.s.name}` }
+    if (!hop!.times) return { t: `ขึ้น${name}ตรงนี้`, s: `${l.note ?? ''} ถึงจุดที่ 1` }
+    const t = live ? hopTime(hop!, fmtClock(now)) : l.dep
+    if (!t) return { t: `ต่อ${name}`, s: `${hop!.where} ดูรอบถัดไปที่ป้าย` }
+    return { t: `ต่อ${name} ออก ${t}`, s: `${hop!.where}${live ? ` · อีก ${fmtDur((zEpoch(day.date, t) - now) / 60_000)}` : ''} · นั่ง ${hop!.ride}` }
+  }
   const head: { t: string; s: string; warn?: boolean } = !gps || (!me && error === 'denied') ? { t: 'ยังไม่เห็นว่าเราอยู่ไหน', s: error === 'denied' ? 'อนุญาตตำแหน่งในเบราว์เซอร์ แล้วกดเปิดอีกครั้ง' : 'เปิดตำแหน่งก่อน แผนที่จะเลื่อนตามเรา' }
     : !me ? { t: 'กำลังหาตำแหน่ง', s: 'ออกมาที่โล่ง จะเจอเร็วขึ้น' }
     : over && !far ? ending()
     : off && out ? { t: 'ออกนอกเส้นทาง', s: `เส้นทางอยู่${to} ราว ${fmtM(out.m)}`, warn: true }
     : far ? { t: plain ? 'ยังอยู่ไกล' : `ยังไม่ถึง ${walk.title.split(' ')[0]}`, s: `ห่างราว ${spot.m > 20_000 ? `${Math.round(spot.m / 1000).toLocaleString('en')} กม.` : fmtDist(spot.m)} ไปถึงแล้วจะเลื่อนตามเอง` }
+    : stage ? boarding()
     : here ? { t: 'ถึงแล้ว', s: next && left != null ? `ต่อไป ${next.s.name} อีก ${fmtM(left)}` : here.s.name }
     : !next ? { t: 'ครบเส้นทางแล้ว', s: 'ปิดแผนที่ แล้วดูแผนต่อได้' }
     : lift ? { t: walk.id === 'allmendhubel' ? 'นั่งรถรางลง' : 'นั่งกระเช้า', s: `ไป ${next.s.name}${cabin ? ` · ${cabin.ride} · ${cabin.every}` : ''}` }
+    : coming && (left ?? 0) > 900 ? { t: `อีก ${fmtM(left ?? 0)}`, s: `ถึง ${next.s.name} แล้วเริ่มเดิน` }
     : { t: `อีก ${fmtM(left ?? 0)}`, s: `เดินราว ${walkMinutes((left ?? 0) / (near ? 1.3 : 1), relaxed)} นาที ถึง ${next.s.name}` }
 
   return (
@@ -179,13 +203,16 @@ export default function Follow({ walk, list, legs, pins, at, last, relaxed, onCl
         : over && onward ? <OnwardPanel o={onward} day={day} events={plan} live={live} away={away} onClose={onClose} />
         : show ? (
           <>
-            {hurry && <p aria-live="polite" data-hurry="" className={cx('num t-note mb-3 flex items-center gap-2 rounded-xl px-3 py-2', hurry.late ? 'bg-stop-bg font-semibold' : hurry.soon ? 'bg-warn-bg font-semibold' : 'bg-surface-2')}><span className="clock text-[1.125rem]">{ride!.ev.start}</span><span className="min-w-0 flex-1">{hurry.text}</span></p>}
+            {coming && <div className="mb-1 max-h-[32dvh] overflow-y-auto"><p className="t-note mb-2 text-mute">ก่อนถึงจุดที่ 1</p><ArriveSteps a={coming} first={show.s} from={stage === 'foot' ? coming.legs.length : stage ? coming.legs.length - 1 : lastLegs(coming)} flat={stage !== 'board'} dep={stage === 'board' && live && hop ? hopTime(hop, fmtClock(now)) : undefined} /></div>}
+            {hurry && !coming && <p aria-live="polite" data-hurry="" className={cx('num t-note mb-3 flex items-center gap-2 rounded-xl px-3 py-2', hurry.late ? 'bg-stop-bg font-semibold' : hurry.soon ? 'bg-warn-bg font-semibold' : 'bg-surface-2')}><span className="clock text-[1.125rem]">{ride!.ev.start}</span><span className="min-w-0 flex-1">{hurry.text}</span></p>}
+            {!coming && <>
             <p className="num t-note text-mute">{here ? 'ตอนนี้อยู่ที่' : plain ? `${plain.out ? 'ไปขึ้นรถ' : 'เข้าที่พัก'} · ทั้งหมด ${fmtM(legs[0].m)}` : `จุดที่ ${at + 1} จาก ${list.length} · ตามแผน ${show.s.at}`}{me && me.acc > 60 ? ` · ตำแหน่งคลาดได้ ${Math.round(me.acc)} ม.` : old && me ? ' · สัญญาณตำแหน่งหาย' : ''}</p>
-            <h2 className="t-head line-clamp-2">{show.s.name}</h2>
-            <p className={cx('t-body', plain ? '' : 'line-clamp-2')}>{STORIES[show.key]?.title ?? show.s.note}</p>
+              <h2 className="t-head line-clamp-2">{show.s.name}</h2>
+              <p className={cx('t-body', plain ? '' : 'line-clamp-2')}>{STORIES[show.key]?.title ?? show.s.note}</p>
+            </>}
             <div className="mt-3 grid grid-cols-2 gap-2">
               {plain ? <button className="btn" onClick={onClose}>ปิดแผนที่</button> : canSpeak() ? <button className="btn btn-main" onClick={listen}>{playing === pid ? <><Square size={16} fill="currentColor" /> หยุดฟัง</> : <><Play size={18} fill="currentColor" /> ฟังไกด์เล่า</>}</button> : <span />}
-              {here && next ? <button className="btn btn-glow" onClick={() => setMoved(here.key)}>ไปต่อ <ArrowRight size={18} /></button> : here ? <button className="btn btn-glow" onClick={onClose}>จบเส้นทาง</button> : <button className="btn btn-glow" onClick={arrive}><Check size={18} /> ถึงแล้ว</button>}
+              {here && next ? <button className="btn btn-glow" onClick={() => setMoved(here.key)}>ไปต่อ <ArrowRight size={18} /></button> : here ? <button className="btn btn-glow" onClick={onClose}>จบเส้นทาง</button> : <button className="btn btn-glow" onClick={arrive}><Check size={18} /> {coming ? 'ถึงจุดที่ 1' : 'ถึงแล้ว'}</button>}
             </div>
           </>
         ) : <button className="btn btn-main w-full" onClick={onClose}>กลับไปหน้าเดิน</button>}
