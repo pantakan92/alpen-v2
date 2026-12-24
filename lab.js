@@ -38,13 +38,16 @@ Object.assign(jobs,{
 const ST={gor:[45.9844,7.7858,3129],jun:[46.5475,7.9853,3571],egh:[46.4265,8.0927,2892],pil:[46.9790,8.2523,2105],mls:[46.5462,7.0178,1974],zer:[46.0292,7.7528,1638],bla:[46.4208,7.8231,1548],abo:[46.4917,7.5608,1321],plf:[46.7478,7.2661,1042],fru:[46.5989,7.6575,756],int:[46.6722,7.8703,578],thu:[46.7497,7.5855,570],ber:[46.9908,7.4639,553],luz:[47.0364,8.3011,454]};
 const SPANS=[['2026-01-01','2026-02-28'],['2026-11-10','2026-12-23']];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const tryGet=async u=>{for(let k=0;k<7;k++){try{return await get(u)}catch(e){if(k===6||/^400/.test(e.message))throw e;await sleep(1500*(k+1))}}};
+const tryGet=async u=>{for(let k=0;k<7;k++){try{return await get(u)}catch(e){prog.textContent+=' .'+String(e.message).slice(0,40);if(k===6||/^400/.test(e.message))throw e;await sleep(/429/.test(e.message)?9000*(k+1):1500*(k+1))}}};
 const iso=t=>{const [d,h]=t.split(' ');const [D,M,Y]=d.split('.');return `${Y}-${M}-${D}T${h}`};
 async function truth(){const o={};await pool(Object.keys(ST),4,async s=>{const {h,rows}=await csv(`${SMN}${s}/ogd-smn_${s}_h_recent.csv`);const a=h.indexOf('sre000h0'),b=h.indexOf('ure200h0');const m=new Map();for(const r of rows){const t=iso(r[1]);m.set(t,{sun:r[a]===''?null:+r[a],rh:r[b]===''?null:+r[b]})}o[s]=m});return o}
-async function pull(base,model,vars,names=Object.keys(ST)){const o={};for(const s of names)o[s]=new Map();
+const NOM={1000:110,950:540,925:760,900:990,850:1460,800:1950,700:3010,600:4200,500:5570};
+const near=(s,lv)=>{const h=ST[s][2],a=lv.filter(l=>NOM[l]<=h).sort((x,y)=>NOM[y]-NOM[x]).slice(0,2),b=lv.filter(l=>NOM[l]>h).sort((x,y)=>NOM[x]-NOM[y]).slice(0,2);return [...a,...b]};
+const prog=document.createElement('div');document.body.prepend(prog);
+async function pull(base,model,vars0,names=Object.keys(ST)){let done=0;const o={};for(const s of names)o[s]=new Map();
   const jobsL=[];for(const span of SPANS)for(const s of names)jobsL.push([span,s]);
-  const r=await pool(jobsL,3,async([span,s])=>{const [la,lo,el]=ST[s];const j=await tryGet(`${base}?latitude=${la}&longitude=${lo}&elevation=${el}&start_date=${span[0]}&end_date=${span[1]}&timezone=UTC&models=${model}&hourly=${vars.join(',')}`);
-    j.hourly.time.forEach((t,i)=>{const x={};for(const v of vars)x[v]=j.hourly[v]?j.hourly[v][i]:null;o[s].set(t,x)});return 'ok'});
+  const r=await pool(jobsL,3,async([span,s])=>{const vars=typeof vars0==='function'?vars0(s):vars0;const [la,lo,el]=ST[s];const j=await tryGet(`${base}?latitude=${la}&longitude=${lo}&elevation=${el}&start_date=${span[0]}&end_date=${span[1]}&timezone=UTC&models=${model}&hourly=${vars.join(',')}`);
+    j.hourly.time.forEach((t,i)=>{const x={};for(const v of vars)x[v]=j.hourly[v]?j.hourly[v][i]:null;o[s].set(t,x)});prog.textContent=model+' '+(++done)+'/'+jobsL.length;return 'ok'});
   const bad=r.filter(x=>x!=='ok');if(bad.length)say('  pull',model,bad.length,'failed',bad[0]);return o}
 const auc=(p,y)=>{const a=p.map((x,i)=>[x,y[i]]).filter(x=>x[0]!=null&&!Number.isNaN(x[0]));a.sort((q,w)=>q[0]-w[0]);let R=0,P=0,i=0;while(i<a.length){let k=i;while(k<a.length&&a[k][0]===a[i][0])k++;const rk=(i+1+k)/2;for(let m=i;m<k;m++)if(a[m][1]){R+=rk;P++}i=k}const N=a.length-P;return P&&N?(R-P*(P+1)/2)/(P*N):NaN};
 const cor=(x,y)=>{const n=x.length,mx=x.reduce((a,b)=>a+b,0)/n,my=y.reduce((a,b)=>a+b,0)/n;let a=0,b=0,c=0;for(let i=0;i<n;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)**2;c+=(y[i]-my)**2}return a/Math.sqrt(b*c)};
@@ -59,8 +62,8 @@ Object.assign(jobs,{
   async bt1(){T=T||await truth();
     for(const s in ST){let n=0,c=0,su=0;for(const [t,v] of T[s])if(HOURS.includes(+t.slice(11,13))&&SPANS.some(q=>t.slice(0,10)>=q[0]&&t.slice(0,10)<=q[1])&&v.rh!=null&&v.sun!=null){n++;c+=v.rh>=95&&v.sun<5;su+=v.sun}say('obs',s,ST[s][2]+'m','hours',n,'incloud%',(100*c/n).toFixed(0),'sun min/h',(su/n).toFixed(0))}
     const lvs={icon_seamless:LV,ecmwf_ifs025:[1000,925,850,700,600,500],gfs_seamless:LV,ukmo_seamless:LV,best_match:LV};
-    for(const m in lvs){const vars=[...lvs[m].flatMap(l=>['cloud_cover_'+l+'hPa','geopotential_height_'+l+'hPa']),'cloud_cover','cloud_cover_low','cloud_cover_mid','sunshine_duration','relative_humidity_2m'];store[m]=await pull(HF,m,vars)}
-    store.ch=await pull(HF,'meteoswiss_icon_seamless',['cloud_cover','cloud_cover_low','cloud_cover_mid','cloud_base','sunshine_duration','relative_humidity_2m']);
+    for(const m in lvs){store[m]=await pull(HF,m,s=>[...near(s,lvs[m]).flatMap(l=>['cloud_cover_'+l+'hPa','geopotential_height_'+l+'hPa']),'cloud_cover','cloud_cover_low','sunshine_duration','relative_humidity_2m'])}
+    store.ch=await pull(HF,'meteoswiss_icon_seamless',['cloud_cover','cloud_cover_low','cloud_base','sunshine_duration','relative_humidity_2m']);
     const preds=[];
     for(const m in lvs){preds.push([m+' fixed',(s,t)=>{const x=store[m][s].get(t);return x&&x['cloud_cover_'+FIX[s]+'hPa']}],[m+' true',(s,t)=>{const x=store[m][s].get(t);return x&&at(x,ST[s][2],lvs[m])}],[m+' max150',(s,t)=>{const x=store[m][s].get(t);if(!x)return null;const h=ST[s][2];return Math.max(at(x,h,lvs[m]),at(x,h-150,lvs[m]),at(x,h+150,lvs[m]))}],[m+' rh2m',(s,t)=>store[m][s].get(t)?.relative_humidity_2m],[m+' low',(s,t)=>store[m][s].get(t)?.cloud_cover_low],[m+' total',(s,t)=>store[m][s].get(t)?.cloud_cover])}
     preds.push(['ch rh2m',(s,t)=>store.ch[s].get(t)?.relative_humidity_2m],['ch low',(s,t)=>store.ch[s].get(t)?.cloud_cover_low],['ch total',(s,t)=>store.ch[s].get(t)?.cloud_cover]);
