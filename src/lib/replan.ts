@@ -188,7 +188,8 @@ export function applyAdjust(list: TimedEvent[], adj: Adjust[] | undefined): Time
     // what the group is busy with until: activities with a real end, departures until arrival
     if (ev.kind === 'stay' || ev.kind === 'flight') ready = Math.max(ready, s)
     else if (ev.end || ev.depart) ready = Math.max(ready, e)
-    else ready = Math.max(ready, s)
+    // a meeting point has no length of its own, but being late for it is still being late for the train after it
+    else ready = Math.max(ready, s, a && a.mode !== 'dep' ? ev.s + a.delay * MIN : -Infinity)
   }
   return out
 }

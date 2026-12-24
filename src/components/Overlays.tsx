@@ -1,28 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CircleStop, CloudFog, CloudRain, Clock3, Globe, House, Loader2, MapPinned,  OctagonX, Phone, Play, Search as SearchIcon, SendHorizontal, Snowflake, TrainFront, Trash2, BatteryLow, Video, HeartHandshake, Luggage, Sofa, Toilet, UtensilsCrossed, Users, type LucideIcon } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, ArrowLeftRight, BedDouble, Building2, CloudFog, CloudRain, Clock3, House, MapPinned,  OctagonX, Phone, Play, Search as SearchIcon, Snowflake, TrainFront, BatteryLow, Video, HeartHandshake, Luggage, Sofa, Toilet, UtensilsCrossed, Users, type LucideIcon } from 'lucide-react'
 import type { Day } from '../data'
 import { stayById, WEBCAMS } from '../data/places'
 import { REGIONS } from '../data/regions'
 import { NO_LOCKER, OFF_PLAN, PLAN_B, SKY_RULES, WHAT_IF, type OffPlanId } from '../data/planb'
 import { EMBASSIES, EMERGENCY, FAMILY_CARD, MEDICAL_PHRASES } from '../data/reference'
-import { close, open, toast, useOverlay, confirmAsk, type Overlay } from '../lib/bus'
+import { close, open, toast, useOverlay, type Overlay } from '../lib/bus'
 import { nowMs, shiftSim, startSim, stopSim, useNow } from '../lib/clock'
 import { datesNow, daysFor, useDays } from '../lib/days'
 import { timedEvents, todayView, tripStatus } from '../lib/engine'
-import { isPreview } from '../lib/env'
-import { actFor, aiError, askClaude, askOpenRouter, askPreview, offlineAnswer, previewError } from '../lib/ask'
 import { METEO, tel } from '../lib/links'
 import { shareMyLocation } from '../lib/share'
 import { go } from '../lib/router'
 import { viewedDay } from '../lib/here'
 import { search } from '../lib/search'
-import type { NearKind } from '../data/near'
-import { session } from '../lib/safe'
-import { addAdjust, markBoard, setPlanB, setSetting, setState, setSwap, getState, useStore, type ChatAct, type ChatMsg } from '../lib/store'
+import { addAdjust, markBoard, setPlanB, setState, setSwap, useStore } from '../lib/store'
 import { fmtClock, thDate, zEpoch, zParts } from '../lib/time'
 import { fxFor, MODELS, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
 import SkySheet, { Source } from './SkySheet'
+import Ask from './Ask'
 import { LiveHeights, stationsNear } from './Heights'
 import { HomeSheet, NearSheet } from './Here'
 import { WayMap } from './Onward'
@@ -165,88 +162,6 @@ function Remedy({ day, why, now, live }: { day: Day; why: OffPlanId; now: number
       {(sky || weak) && day.backups.length > 0 && <p className="t-note text-mute">ทางเลือกอื่น: {day.backups.join(', ')}</p>}
       <button className="btn w-full" onClick={() => open({ kind: 'ask', q: `วันที่ ${day.n}: ${OFF_PLAN.find((r) => r.id === why)?.label} ควรทำยังไงดี` })}>ถาม ALPEN ต่อ</button>
     </div>
-  )
-}
-
-/* ------------------------------------------------------------------ ask */
-const SUGGEST = ['ตอนนี้ต้องทำอะไร', 'รถคันต่อไปกี่โมง', 'ห้องน้ำใกล้สุด', 'รอบสุดท้ายกลับที่พัก', 'นั่งฝั่งไหนวิวดี', 'คืนนี้พักที่ไหน', 'แผนสำรองวันนี้', '20 ฟรังก์กี่บาท', 'คุณแม่เหนื่อย ทำไงดี', 'พาสครอบคลุมอะไร']
-const NEXT = (what: NearKind) => (day?: number): Overlay => ({ kind: 'near', what, day })
-const ACT: Record<ChatAct, [string, (day?: number) => Overlay]> = { wc: ['ดูห้องน้ำใกล้ฉัน', NEXT('wc')], warm: ['ดูที่อุ่นใกล้ฉัน', NEXT('warm')], food: ['ดูของกินใกล้ฉัน', NEXT('food')], shop: ['ดูซูเปอร์ใกล้ฉัน', NEXT('shop')], locker: ['ดูตู้ฝากใกล้ฉัน', NEXT('locker')], home: ['ดูรอบรถกลับจริง', (day) => ({ kind: 'home', day })] }
-/** When an answer was worked out, for which clock and which day: an old "in 27 minutes" must not pass for a new one. */
-function Stamp({ m }: { m: ChatMsg }) {
-  const at = m.at ?? m.ts
-  const old = Date.now() - m.ts > 2 * 3600000
-  return <span className="num min-w-0">{m.sim ? 'จำลองเวลา' : 'ตอบเมื่อ'} {thDate(zParts(at).date)} {fmtClock(at)} สวิส{m.about ? ` · เรื่องวันที่ ${m.about}` : ''}{old && !m.sim ? <b> · คำตอบเก่า เวลาอาจเปลี่ยนแล้ว</b> : null}</span>
-}
-function Ask({ q }: { q?: string }) {
-  const days = useDays()
-  const [about, setAbout] = useState(() => viewedDay() ?? tripStatus(nowMs()).day?.n ?? 1)
-  const chat = useStore((s) => s.chat)
-  const ai = useStore((s) => s.settings)
-  const [text, setText] = useState(() => session.get('ask') ?? '')
-  const [busy, setBusy] = useState(false)
-  const [live, setLive] = useState('')
-  const ctrl = useRef<AbortController | null>(null)
-  const end = useRef<HTMLDivElement>(null)
-  const ready = isPreview || (ai.aiProvider === 'openrouter' ? !!ai.orKey : !!ai.apiKey)
-  const push = (m: ChatMsg) => setState((s) => ({ ...s, chat: [...s.chat, m].slice(-40) }))
-  const type = (v: string) => { setText(v); session.set('ask', v) }
-  const send = async (raw: string) => {
-    const question = raw.trim()
-    if (!question || ctrl.current) return
-    type('')
-    const mine: ChatMsg = { role: 'user', text: question, ts: Date.now(), sim: getState().sim.on || undefined }
-    push(mine)
-    const at = nowMs()
-    const base = { at, sim: getState().sim.on || undefined, about, act: actFor(question) }
-    const offline = () => offlineAnswer(question, at, about)
-    if (!ready || (!isPreview && navigator.onLine === false)) return push({ role: 'assistant', text: offline(), ts: Date.now(), src: 'offline', ...base })
-    const c = new AbortController()
-    ctrl.current = c
-    setBusy(true)
-    setLive('')
-    try {
-      // answers from another time or from a rehearsal would mislead the assistant
-      const h = [...chat.filter((m) => Date.now() - m.ts < 6 * 3600000 && !!m.sim === !!base.sim).slice(-12), mine]
-      const opts = { about, web: ai.webSearch, onText: setLive, signal: c.signal }
-      const r = isPreview ? await askPreview(h, at, opts) : ai.aiProvider === 'openrouter' ? await askOpenRouter(h, ai.orKey, ai.orModel, at, opts) : await askClaude(h, ai.apiKey, at, opts)
-      push(r.text ? { role: 'assistant', text: r.text, ts: Date.now(), src: isPreview ? 'preview' : ai.aiProvider, web: r.web, sources: 'sources' in r ? (r.sources as ChatMsg['sources']) : undefined, ...base } : { role: 'assistant', text: offline(), ts: Date.now(), src: 'offline', ...base })
-    } catch (e) {
-      if (!c.signal.aborted) push({ role: 'assistant', text: `${offline()}\n\n${isPreview ? previewError(e) : aiError(e, ai.aiProvider)} จึงตอบจากแผนที่บันทึกไว้`, ts: Date.now(), src: 'offline', ...base })
-    } finally {
-      ctrl.current = null
-      setBusy(false)
-      setLive('')
-    }
-  }
-  const first = useRef(false)
-  useEffect(() => { if (q && !first.current) { first.current = true; void send(q) } }, [q])
-  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [chat.length, live])
-  useEffect(() => () => ctrl.current?.abort(), [])
-  return (
-    <Sheet title="ถาม ALPEN" sub={isPreview ? 'Claude ตอบโดยอ่านแผนทริปของเรา' : ready ? `ตอบด้วย ${ai.aiProvider === 'openrouter' ? 'OpenRouter' : 'Claude'} และแผนทริป` : 'ตอบจากแผนทริปในเครื่อง'} onClose={close} full foot={
-      <>
-        <label className="t-note mb-2 flex items-center gap-2"><span className="shrink-0 text-mute">ถามเรื่อง</span><select className="day-pick min-w-0 flex-1" value={about} onChange={(e) => setAbout(Number(e.target.value))}>{days.map((d) => <option key={d.n} value={d.n}>วันที่ {d.n} · {thDate(d.date)} · {d.title}</option>)}</select></label>
-        <div className="scroll-x -mx-4 mb-2 px-4">
-          {ready && <button aria-pressed={ai.webSearch} className={cx('min-h-10 rounded-full border-0 px-3.5 text-[0.875rem] font-semibold', ai.webSearch ? 'bg-way text-white' : 'bg-surface-2')} onClick={() => setSetting('webSearch', !ai.webSearch)}><Globe size={15} className="mr-1 inline" />ค้นเว็บ{ai.webSearch ? 'อยู่' : ''}</button>}
-          {SUGGEST.map((x) => <button key={x} disabled={busy} className="min-h-10 rounded-full border-0 bg-surface-2 px-3.5 text-[0.875rem] font-semibold" onClick={() => void send(x)}>{x}</button>)}
-        </div>
-        <form className="flex items-end gap-2" onSubmit={(e) => { e.preventDefault(); void send(text) }}>
-          <textarea rows={1} aria-label="คำถาม" placeholder="ถามอะไรก็ได้เกี่ยวกับทริป" value={text} onChange={(e) => type(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(text) } }} className="field max-h-32 flex-1 resize-none !py-3" />
-          {busy ? <button type="button" className="icon-btn !h-12 !w-12 bg-surface-2" aria-label="หยุด" onClick={() => ctrl.current?.abort()}><CircleStop size={21} /></button> : <button className="icon-btn !h-12 !w-12 bg-brand text-white" disabled={!text.trim()} aria-label="ส่ง"><SendHorizontal size={20} /></button>}
-        </form>
-      </>
-    }>
-      <div className="space-y-4 pt-1">
-        {!chat.length && <Note>ถามเรื่องแผน รถ ที่พัก อาหาร เงิน หรือให้ช่วยตัดสินใจก็ได้{!ready && ' ตอนนี้ตอบจากข้อมูลในเครื่อง ถ้าอยากถามได้กว้างขึ้น ใส่รหัสในตั้งค่า'}</Note>}
-        {chat.map((m) => m.role === 'user' ? <p key={m.ts + m.text} className="t-body ml-auto w-fit max-w-[85%] whitespace-pre-line rounded-2xl rounded-br-md bg-brand px-4 py-2.5 text-white">{m.text}</p> : (
-          <div key={m.ts + 'a'}><p className="t-body whitespace-pre-line rounded-2xl rounded-bl-md bg-surface px-4 py-3 [overflow-wrap:anywhere]">{m.text}</p>{m.sources?.length ? <p className="t-note mt-1.5 flex flex-wrap gap-x-3 px-1">{m.sources.map((x) => <Ext key={x.url} href={x.url} className="text-link underline">{x.title || new URL(x.url).hostname}</Ext>)}</p> : null}<div className="t-tiny mt-1 flex items-center gap-2 px-1 text-mute"><Say text={m.text} className="!h-9 !w-9" />{m.src === 'offline' || !m.src ? 'จากแผนที่บันทึกไว้' : m.src === 'openrouter' ? 'OpenRouter' : 'Claude'}{m.web ? ' · ค้นเว็บแล้ว' : ''}</div><p className="t-tiny px-1 text-mute"><Stamp m={m} /></p>{m.act && <button className="btn btn-sm mt-2" onClick={() => open(ACT[m.act!][1](m.about))}>{ACT[m.act][0]}</button>}</div>
-        ))}
-        {busy && <p className="t-body whitespace-pre-line rounded-2xl rounded-bl-md bg-surface px-4 py-3" aria-live="polite">{live || <span className="flex items-center gap-2 text-mute"><Loader2 size={17} className="animate-spin" /> กำลังคิด</span>}</p>}
-        {chat.length > 0 && !busy && <button className="btn btn-sm btn-text mx-auto flex" onClick={() => void confirmAsk('ล้างแชททั้งหมด?', 'ล้าง').then((ok) => ok && setState((s) => ({ ...s, chat: [] })))}><Trash2 size={15} /> ล้างแชท</button>}
-        <div ref={end} />
-      </div>
-    </Sheet>
   )
 }
 

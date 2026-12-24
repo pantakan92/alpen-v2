@@ -1,0 +1,51 @@
+import type { Day } from '../data'
+import { REGIONS } from '../data/regions'
+import { STATIONS_OF } from '../data/heights'
+import { climbLine, climbOf, chanceTh } from './heights'
+import { NOW_TH, nowOf, readStations } from './stations'
+import type { Reply } from './reply'
+import { getState } from './store'
+import { fmtClock, zParts } from './time'
+import { days } from './days'
+import { currentBoard } from './weather'
+import { optionsFor, sureness, SURE_TH, trust } from './skyplan'
+
+export const regionOf = (day: Day) => REGIONS.find((r) => r.cid === (day.cid ?? day.n))
+const camsOf = (id: string) => REGIONS.find((r) => r.id === id)?.cams ?? []
+
+/** Will we see anything there that day? Score, cloud at every height we stand at, and how sure we can be. */
+export function skyAt(date: string, regionId: string, now: number): Reply | null {
+  const board = currentBoard(), today = zParts(now).date
+  const o = optionsFor(board, date, getState().swap23).find((x) => x.r.id === regionId)
+  if (!o) return null
+  const town = o.r.kind === 'town', c = town ? null : climbOf(board, o.r.fx, date, today)
+  const sure = sureness(o.views, date, today, o.trend, town ? undefined : o.s.n)
+  const d = days().find((x) => x.date === date)
+  return {
+    text: [
+      `# ${o.s.th} ${o.s.n} คะแนน`,
+      `${o.r.name} ${d?.dateTh ?? ''}${o.stay?.plan ? ` ช่วง ${o.stay.from}–${o.stay.to}` : ''}${c || o.sky ? `: ${c ? climbLine(c) : o.sky!.th}` : ''}`,
+      ...(c?.steps ?? []).map((x) => `@ ${x.g.m.toLocaleString()} ม. | ${x.g.name} ${chanceTh(x.p)} เสี่ยงอยู่ในเมฆ ${x.p}%`),
+      [sure && SURE_TH[sure], trust(date, today)].filter(Boolean).join(' · '),
+      '> วันไหนฟ้าดีสุดในทริป', town ? '> ใส่เสื้อกี่ชั้นดี' : '> ถ้าฟ้าปิดทำไงดี',
+    ].filter(Boolean).join('\n'),
+    acts: [...(camsOf(regionId).length ? [{ t: 'ดูกล้องสด', o: { kind: 'webcams' as const, ids: camsOf(regionId) } }] : []), { t: 'ดูพยากรณ์ละเอียด', o: { kind: 'fx' as const, date } }],
+    used: [`พยากรณ์ ${fmtClock(board.at)} น.`],
+  }
+}
+export function bestDays(now: number): Reply {
+  const board = currentBoard(), today = zParts(now).date, swap = getState().swap23
+  const list = days().filter((d) => d.date >= today).flatMap((d) => { const o = optionsFor(board, d.date, swap).find((x) => x.fit === 'plan'); return o ? [{ d, o }] : [] })
+  const view = list.filter((x) => x.o.r.kind === 'view').sort((a, b) => b.o.s.n - a.o.s.n)
+  if (!list.length) return { text: '# ยังไม่มีพยากรณ์ของทริป' }
+  const top = view[0] ?? list[0]
+  return {
+    text: [`# วันที่ ${top.d.dateTh} ที่ ${top.o.r.name}`, 'คะแนนตามแผน ยอดเขาดูฟ้าเปิด เมืองดูฝน', ...list.map(({ d, o }) => `@ ${d.dateTh} | ${o.r.name} ${o.s.n} ${o.s.th}`), 'ไกลเกิน 5 วันเป็นแค่แนวโน้ม', '> ควรสลับวันไหม'].join('\n'),
+    acts: [{ t: 'ดูตารางทั้งทริป', o: { kind: 'fx' } }], used: [`พยากรณ์ ${fmtClock(board.at)} น.`],
+  }
+}
+/** What the mountain stations measure right now. */
+export async function measured(regionId: string): Promise<string> {
+  const list = await readStations(STATIONS_OF[regionId] ?? [])
+  return list.length ? list.map((r) => `${r.st.name} ${r.st.m} m: ${NOW_TH[nowOf(r)]}, ${r.temp ?? '?'}°C, humidity ${r.rh ?? '?'}%, sun ${r.sun ?? '?'} of last 10 min, gust ${r.gust ?? '?'} km/h, measured ${fmtClock(r.at)} Swiss time`).join('\n') : 'No station answered.'
+}

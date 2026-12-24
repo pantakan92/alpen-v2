@@ -30,6 +30,10 @@ import { GUIDE } from '../data/guide'
 import { storiesOf, townIn } from './guideMode'
 import { routeNow } from './router'
 
+import { faq, unknown } from './faq'
+import { plain, type Do, type Reply } from './reply'
+import { newTrail, runTool, TOOL_TH, TOOLS, WEB_TOOL, type Trail } from './tools'
+
 const has = (q: string, ...k: string[]) => k.some((w) => q.includes(w))
 
 /** Which "near me" list a question is after. */
@@ -49,18 +53,18 @@ export function actFor(qRaw: string): ChatAct | undefined {
   return nearKind(q) ?? (has(q, 'หิว') ? 'food' : has(q.replace(/แม่น้ำ/g, ''), 'เหนื่อย', 'หนาวมาก', 'เดินไม่ไหว') ? 'warm' : undefined)
 }
 /** Where we are, without a screen. A phone position is used only when `gps` allows it. */
-function hereNow(day: Day, now: number, gps: boolean): Here | null {
+export function hereNow(day: Day, now: number, gps: boolean): Here | null {
   const s = getState()
   return resolveHere({ day, now, fix: gps && s.settings.gps ? currentFix() : null, pick: pickedTown(day.n), st: s })
 }
 const hitLine = (h: NearHit) => `${h.s.name} ${h.m < 40 ? 'อยู่ตรงนี้' : `เดินราว ${h.min} นาที ทาง${h.dir}`}`
 const FROM_TH = { gps: 'จาก GPS', pick: 'ตามเมืองที่เลือก', plan: 'ตามแผน' }
 
-function nearAnswer(kind: NearKind, q: string, target: Day, today: Day | undefined, now: number): string {
+export function nearAnswer(kind: NearKind, q: string, target: Day, today: Day | undefined, now: number, gps = true): string {
   const s = getState()
   const named = TOWNS.find((t) => q.includes(t.name.toLowerCase().replace('สถานี ', '').split(' ')[0]) && !/^สนามบิน/.test(t.name)) ?? (has(q, 'สนามบิน') ? TOWNS[0] : undefined)
   const isToday = !!today && today.n === target.n
-  const here: Here | null = named ? { at: named, name: named.name, next: null, via: 'pick' } : isToday ? hereNow(target, now, true) : null
+  const here: Here | null = named ? { at: named, name: named.name, next: null, via: 'pick' } : isToday ? hereNow(target, now, gps) : null
   if (!here) {
     const rows = townsFor(target).flatMap((t) => { const x = NEAR.filter((n) => n.town === t.id && n.kinds.includes(kind)).slice(0, 2); return x.length ? [`• ${t.name}: ${x.map((n) => n.name).join(' หรือ ')}`] : [] })
     return `${NEAR_TH[kind]}วันที่ ${target.n} ตามเมืองที่ผ่าน\n${rows.join('\n')}\n${today ? '' : 'ยังไม่ถึงวันเดินทาง จึงบอกที่ใกล้สุดไม่ได้ '}กดปุ่มด้านล่างแล้วเลือกเมือง จะเรียงตามระยะให้`
@@ -78,10 +82,10 @@ function nearAnswer(kind: NearKind, q: string, target: Day, today: Day | undefin
   ].filter(Boolean).join('\n')
 }
 
-function homeAnswer(target: Day, today: Day | undefined, now: number): string {
+export function homeAnswer(target: Day, today: Day | undefined, now: number, gps = true): string {
   const live = !!today && today.n === target.n
   const at = live ? now : zEpoch(target.date, '14:00')
-  const here = hereNow(target, at, live)
+  const here = hereNow(target, at, live && gps)
   if (!here) return `คืนนั้นพักที่ ${stayById(target.stayId).name} ${stayById(target.stayId).fromStation}`
   const p = homePlan(target, here.at, at, getState())
   const stay = stayById(target.stayId)
@@ -122,7 +126,13 @@ function guideAnswer(id: string | undefined, target: Day): string {
 }
 
 /** Deterministic offline answers drawn straight from the trip plan. `about` is the day the question is about when it names none: the day page that is open. */
-export function offlineAnswer(qRaw: string, now: number, about?: number): string {
+export const offlineAnswer = (q: string, now: number, about?: number): string => plain(offlineReply(q, now, about).text)
+/** The same with its buttons and what it was based on. */
+export function offlineReply(qRaw: string, now: number, about?: number, key = false): Reply {
+  const x = byRules(qRaw, now, about)
+  return typeof x === 'string' ? { text: x, used: ['แผนที่บันทึกไว้'] } : x ?? unknown(qRaw.toLowerCase(), key)
+}
+function byRules(qRaw: string, now: number, about?: number): Reply | string | null {
   const q = qRaw.toLowerCase()
   const st = tripStatus(now)
   const DAYS = days()
@@ -149,13 +159,16 @@ export function offlineAnswer(qRaw: string, now: number, about?: number): string
     else if (!dated[2] && n >= 1 && n <= 7) target = DAYS[n - 1]
   } else if (has(q, 'พรุ่งนี้', 'tomorrow')) target = DAYS[Math.min(st.day ? day.n : 0, 6)]
 
+  // on the road "now", "tonight" and "if we are late" mean today, whichever day page is open
+  else if (st.day && (has(q, 'ตอนนี้', 'วันนี้', 'คืนนี้', 'ที่นี่', 'ใกล้', 'คันต่อไป', 'กลับที่พัก', 'อยู่ต่อ') || /^ถ้าช้า/.test(q))) target = st.day
+  const isDated = /พรุ่งนี้|tomorrow/.test(q) || !!(dated && (dated[2] || /(วันที่|วัน|day)\s*\d/.test(q)))
   if (has(q.replace(/หมอก/g, ''), 'ฉุกเฉิน', 'emergency', 'เจ็บ', 'ป่วย', 'รถพยาบาล', 'หมอ', 'ตำรวจ')) {
     return `เบอร์ฉุกเฉิน: ${EMERGENCY.map((e) => `${e.n} ${e.label} (${e.where})`).join(' · ')}\nกดปุ่ม SOS สีแดงเพื่อโทรได้ทันที`
   }
   if (has(q, 'หลง', 'lost', 'พลัด')) {
     return 'อยู่กับที่ ห้ามเดินหา · นัดเจอหน้าเคาน์เตอร์ขายตั๋วของสถานีที่เพิ่งลง · ถ้าอยู่คนละขบวน ลงสถานีถัดไปแล้วรอที่เคาน์เตอร์ · คุณแม่เปิดการ์ดคุณแม่จากปุ่ม SOS'
   }
-  if (has(q, 'ตกรถ', 'พลาดรถ', 'missed', 'ไม่ทันรถ')) {
+  if (has(q, 'ตกรถ', 'พลาดรถ', 'missed', 'ไม่ทันรถ') && !/ช้า.*ทัน(ไหม|มั้ย)/.test(q)) {
     const events = todayView(target, now, s).events.filter(e => e.depart)
     const recent = target.n === day.n ? events.filter(e => e.s <= now && e.s >= now - 3 * 3600000 && s.board[e.id] !== 'boarded') : []
     const ev = recent[recent.length - 1] ?? events.find((e) => e.s > now)
@@ -167,16 +180,18 @@ export function offlineAnswer(qRaw: string, now: number, about?: number): string
       'กด “ไม่ทัน” ในหน้าวันนี้แล้วเลือกรอบใหม่ แอปจะจัดเวลาที่เหลือให้ ตรวจจอสถานีก่อนขึ้น',
     ].filter(Boolean).join('\n')
   }
+  const known = !/ห้องน้ำ/.test(q) || /หาย/.test(q) ? faq(q, now, target, st.day, isDated) : null
+  if (known) return known
   if (wantsHome(q)) return homeAnswer(target, st.day, now)
   const kind = nearKind(q)
   if (kind) return nearAnswer(kind, q, target, st.day, now)
-  if (has(q.replace(/ก่อนนอน/g, ''), 'ที่พัก', 'โรงแรม', 'hotel', 'นอน', 'เช็กอิน', 'check-in', 'check in')) {
+  if (has(q.replace(/ก่อนนอน/g, ''), 'ที่พัก', 'พักที่ไหน', 'พักไหน', 'โรงแรม', 'hotel', 'นอน', 'เช็กอิน', 'check-in', 'check in')) {
     const stay = stayById(target.stayId)
     return `คืนนี้ (${target.dateTh}): ${stay.name}\n${stay.address}\nเช็กอิน: ${stay.checkIn}\nเช็กเอาต์: ${stay.checkOut}\n${stay.payment}\n${stay.fromStation}`
   }
   if (has(q, 'สลับ')) {
     const a = swapAdvice(currentBoard(), s.swap23)
-    return a ? `Gornergrat วันที่ 27 ได้ ${a.d27} วันที่ 28 ได้ ${a.d28}\nColmar วันที่ 27 ได้ ${a.c27} วันที่ 28 ได้ ${a.c28}\nเฉลี่ยสองวัน ลำดับเดิม ${a.plain} ถ้าสลับ ${a.traded}\n${a.better && a.safer ? `${a.backers}ว่าวันที่ ${s.swap23 ? 27 : 28} เปิด แต่อีกวันยังขัดกัน ถ้ายังไม่ได้ซื้อตั๋ว วันที่ ${s.swap23 ? 27 : 28} ปลอดภัยกว่า` : a.split ? 'แต่โมเดลพยากรณ์ยังขัดกัน รอดูคืนวันที่ 26 ก่อน' : a.better ? (s.swap23 ? 'กลับลำดับเดิมน่าจะดีกว่า' : 'สลับน่าจะดีกว่า') : 'ยังไม่คุ้มเปลี่ยน'}\nถ้าสลับ ต้องใช้ตั๋ว TER 27 ธ.ค. 09:21 และนัดแท็กซี่ใหม่ ดูรายละเอียดที่การ์ดสลับวันในหน้าทริป` : 'ยังไม่มีพยากรณ์พอจะเทียบ'
+    return a ? `# ${a.better ? 'สลับน่าจะดีกว่า' + (a.split ? ' แต่ยังไม่ชัด รอดูคืนวันที่ 26' : '') : 'ยังไม่ต้องสลับ'}\nGornergrat วันที่ 27 ได้ ${a.d27} วันที่ 28 ได้ ${a.d28}\nColmar วันที่ 27 ได้ ${a.c27} วันที่ 28 ได้ ${a.c28}\nเฉลี่ยสองวัน ลำดับเดิม ${a.plain} ถ้าสลับ ${a.traded}\n${a.better && a.safer ? `${a.backers}ว่าวันที่ ${s.swap23 ? 27 : 28} เปิด แต่อีกวันยังขัดกัน ถ้ายังไม่ได้ซื้อตั๋ว วันที่ ${s.swap23 ? 27 : 28} ปลอดภัยกว่า` : a.split ? 'แต่โมเดลพยากรณ์ยังขัดกัน รอดูคืนวันที่ 26 ก่อน' : a.better ? (s.swap23 ? 'กลับลำดับเดิมน่าจะดีกว่า' : 'สลับน่าจะดีกว่า') : 'ยังไม่คุ้มเปลี่ยน'}\nถ้าสลับ ต้องใช้ตั๋ว TER 27 ธ.ค. 09:21 และนัดแท็กซี่ใหม่ ดูรายละเอียดที่การ์ดสลับวันในหน้าทริป` : 'ยังไม่มีพยากรณ์พอจะเทียบ'
   }
   if (has(q, 'พระอาทิตย์', 'อาทิตย์ตก', 'แสงทอง', 'มืดกี่โมง', 'golden')) return `วันที่ ${target.n}: อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set} มืดราว ${target.sun.dark}\n${target.cameraTip}`
   if (has(q, 'กระเป๋า', 'ล็อกเกอร์', 'locker', 'bag')) {
@@ -285,7 +300,9 @@ export function offlineAnswer(qRaw: string, now: number, about?: number): string
     if (v.next) parts.push(`ถัดไป: ${v.next.start} ${v.next.title}`)
     return parts.join('\n') || 'วันนี้ครบทุกกิจกรรมแล้ว พักผ่อนได้เลย'
   }
-  return `วันที่ ${target.n} · ${target.title}\n${target.lead}\nออกจากที่พัก ${target.leave} · รถแรก ${target.firstTrain} · กลับ ${target.returnBy}\n\nถามได้เช่น: "ที่พักคืนนี้" "ร้านอาหารวันที่ 3" "ถ้าพลาดรถ" "แผนสำรอง" "CHF 50 เท่าไร" "ห้องน้ำ" "คุณแม่เดินไหวไหม"`
+  // the plan of a day only when that is what was asked; anything else is honestly unknown
+  if (isDated || has(q, 'แผน', 'โปรแกรม', 'ไปไหน', 'วันนี้')) return `# วันที่ ${target.n} ${target.title}\n${target.lead}\nออกจากที่พัก ${target.leave} · รถแรก ${target.firstTrain} · กลับ ${target.returnBy}`
+  return null
 }
 
 /** Live state: time, today's position in the plan, corrections, location, live departures. Changes every call — not cached. */
@@ -360,8 +377,17 @@ function tripContext(): string {
 }
 
 const SYSTEM = `You are ALPEN, a calm, practical Thai-speaking travel companion for a family of three (a son who leads the trip, his partner, and his mother) on a winter trip in Switzerland and Alsace, 26 Dec 2026 – 1 Jan 2027.
-Answer in Thai, short and scannable (2–6 lines, bullets allowed), suitable for reading on a phone in the cold.
-Ground every schedule, price, address and booking detail in the trip data provided. If something is not in the data or may have changed (live timetables, opening hours, weather), say so plainly and tell them to check SBB, the operator, or MeteoSwiss. Never invent train times; live departures are only those listed under "Live SBB".
+Answer in Thai, for reading on a phone in the cold: the answer itself first, then at most 5 short lines.
+FORMAT, always:
+# the answer in one short line (a decision, a time, a yes or no with the reason; never a topic title)
+@ 13:07 | a line that starts with a time or a height, one per line, only when times matter
+plain lines or "• " bullets for the rest
+> a short question the user may want to ask next (one or two of these, last)
+No other Markdown, no tables, no bold.
+You have tools that read this app and the live timetable. Call them instead of guessing whenever the question is about trains now, whether they can still make it or stay longer, fog, cloud or view, what is nearby, the way home, or money spent. Call several at once if useful. For general knowledge or what is already in the trip data below, answer directly without tools.
+You cannot change the plan. When a tool says a button is shown, you may tell the user to press it.
+If a photo is attached, read it: translate menus and signs, read departure boards and ticket machines, and relate it to the plan. For food, name what contains pork, beef, nuts, dairy or alcohol only if the text says so, and say when you cannot read something. Never name a person in a photo.
+Ground every schedule, price, address and booking detail in the trip data provided. If something is not in the data or may have changed (live timetables, opening hours, weather), say so plainly and tell them to check SBB, the operator, or MeteoSwiss. Never invent train times; live departures are only those from live_trains or listed under "Live SBB".
 If the user's location is given, use it for nearby advice (how far, which way, what is close), but say distances are approximate.
 You may answer general travel questions beyond the plan (culture, food, history, phrases) as a knowledgeable guide.
 Prioritise safety (mountain weather, ice, darkness ~16:45) and the mother's comfort.`
@@ -373,19 +399,28 @@ export interface AskOpts {
   about?: number
   web: boolean
   onText: (t: string) => void
+  /** what is being looked up right now, in Thai */
+  onStep?: (t: string) => void
   signal?: AbortSignal
+  /** photos of this session by message time, as data URLs */
+  photos?: Map<number, string>
 }
 
 export interface AskResult {
   text: string
   web: boolean
+  acts?: Do[]
+  used?: string[]
+  sources?: { url: string; title: string }[]
 }
+const done = (text: string, t: Trail): AskResult => ({ text, web: t.used.includes(TOOL_TH.search_web[1]), acts: t.acts.slice(0, 3), used: t.used, sources: t.sources.slice(0, 4) })
+const ROUNDS = 5
 
 function history(h: ChatMsg[]) {
   return h
     .filter((m) => m.text.trim())
     .slice(-12)
-    .map((m) => ({ role: m.role, content: m.text }))
+    .map((m) => ({ m, role: m.role, content: m.role === 'assistant' ? plain(m.text) : m.text }))
 }
 
 /** Full stories for the day in hand and for any town the question names, so the rest need not be sent every time. */
@@ -395,6 +430,9 @@ function talesFor(h: ChatMsg[], now: number, about?: number): string {
   const ids = [...new Set([...(named ? [named] : []), ...d.walks.map((w) => w.id)])]
   return `\nSTORIES (sourced)\n${ids.map((id) => `${id}: ${GUIDE[id]?.talk ?? ''} ${storiesOf(id).map((x) => `${x.s.name}: ${x.story.t}`).join(' ')}`).join('\n')}`
 }
+
+/** The last photos are sent with their question; older ones have been answered. */
+const photoOf = (m: ChatMsg, h: ChatMsg[], o: AskOpts) => (h.filter((x) => o.photos?.has(x.ts)).slice(-2).includes(m) ? o.photos!.get(m.ts) : undefined)
 
 /** Ask Claude with the user's own API key (browser → api.anthropic.com). Streams text into onText. */
 export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: AskOpts): Promise<AskResult> {
@@ -406,22 +444,19 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
     { type: 'text' as const, text: tripContext(), cache_control: { type: 'ephemeral' as const } },
     { type: 'text' as const, text: `${o.web ? `${WEB_NOTE}\n\n` : ''}NOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}` },
   ]
-  const tools = [
-    {
-      type: 'web_search_20260318' as const,
-      name: 'web_search' as const,
-      max_uses: 3,
-      user_location: { type: 'approximate' as const, country: st.day?.n === 3 ? 'FR' : 'CH', timezone: 'Europe/Zurich' },
-    },
-  ]
+  const own = TOOLS.map((t) => ({ name: t.name, description: t.description, input_schema: t.parameters }))
+  const search = { type: 'web_search_20260318' as const, name: 'web_search' as const, max_uses: 3, user_location: { type: 'approximate' as const, country: st.day?.cid === 3 ? 'FR' : 'CH', timezone: 'Europe/Zurich' } }
 
   const run = async (web: boolean): Promise<AskResult> => {
+    const trail = newTrail()
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const messages: any[] = history(h)
-    let acc = ''
-    let searched = false
-    // a long server-side search may pause the turn: continue it a couple of times
-    for (let round = 0; round < 3; round++) {
+    const messages: any[] = history(h).map(({ m, role, content }) => {
+      const p = photoOf(m, h, o)?.match(/^data:(image\/\w+);base64,(.+)$/)
+      return { role, content: p ? [{ type: 'image', source: { type: 'base64', media_type: p[1], data: p[2] } }, { type: 'text', text: content }] : content }
+    })
+    let text = ''
+    for (let round = 0; round < ROUNDS; round++) {
+      let acc = ''
       const stream = client.beta.messages.stream(
         {
           model: 'claude-opus-5-5',
@@ -431,21 +466,25 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
           output_config: { effort: 'low' },
           system,
           messages,
-          ...(web ? { tools } : {}),
+          tools: web ? [...own, search] : own,
+          ...(round === ROUNDS - 1 ? { tool_choice: { type: 'none' as const } } : {}),
         },
         { signal: o.signal },
       )
-      stream.on('text', (t) => {
-        acc += t
-        o.onText(acc)
-      })
+      stream.on('text', (t) => { acc += t; o.onText(acc) })
       const final = await stream.finalMessage()
-      if (final.content.some((b) => b.type === 'server_tool_use')) searched = true
-      if (final.stop_reason === 'refusal') return { text: acc || 'ขออภัย คำถามนี้ตอบไม่ได้ ลองถามใหม่อีกแบบ', web: searched }
-      if (final.stop_reason !== 'pause_turn') break
+      if (final.content.some((b) => b.type === 'server_tool_use') && !trail.used.includes(TOOL_TH.search_web[1])) trail.used.push(TOOL_TH.search_web[1])
+      if (final.stop_reason === 'refusal') return done(acc || 'ขออภัย คำถามนี้ตอบไม่ได้ ลองถามใหม่อีกแบบ', trail)
+      if (acc.trim()) text = acc
       messages.push({ role: 'assistant', content: final.content })
+      if (final.stop_reason === 'pause_turn') continue
+      const calls = final.content.flatMap((b) => (b.type === 'tool_use' ? [b] : []))
+      if (final.stop_reason !== 'tool_use' || !calls.length) break
+      o.onText('')
+      o.onStep?.(TOOL_TH[calls[0].name]?.[0] ?? 'กำลังดูข้อมูล')
+      messages.push({ role: 'user', content: await Promise.all(calls.map(async (c) => ({ type: 'tool_result', tool_use_id: c.id, content: await runTool(c.name, c.input, { now, about: o.about }, trail) }))) })
     }
-    return { text: acc, web: searched }
+    return done(text, trail)
   }
 
   if (!o.web) return run(false)
@@ -458,65 +497,106 @@ export async function askClaude(h: ChatMsg[], apiKey: string, now: number, o: As
   }
 }
 
-/** Ask any model through OpenRouter (OpenAI-compatible chat completions, streamed). */
+const OR_URL = 'https://openrouter.ai/api/v1/chat/completions'
+type Note = { type?: string; url_citation?: { url?: string; title?: string } }
+interface Call { id: string; name: string; args: string }
+interface Chunk { error?: { message?: string; code?: number }; choices?: { delta?: { content?: string; reasoning?: string; reasoning_details?: unknown[]; annotations?: Note[]; tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] } }[] }
+const cite = (list: Note[] | undefined, t: Trail) => { for (const a of list ?? []) { const u = a.url_citation?.url; if (u && /^https?:\/\//.test(u) && !t.sources.some((s) => s.url === u)) t.sources.push({ url: u, title: a.url_citation?.title ?? '' }) } }
+
+/** Ask any model through OpenRouter (OpenAI-compatible chat completions, streamed), letting it call the app's own tools. */
 export async function askOpenRouter(h: ChatMsg[], key: string, model: string, now: number, o: AskOpts): Promise<AskResult> {
-  const sys = `${SYSTEM}${o.web ? `\n${WEB_NOTE}` : ''}\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}`
-  const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-    method: 'POST',
-    signal: o.signal,
-    headers: {
-      Authorization: `Bearer ${key}`,
-      'Content-Type': 'application/json',
-      'HTTP-Referer': location.origin,
-      'X-Title': 'ALPEN Swiss Guide',
-    },
-    body: JSON.stringify({
-      model: model || 'openrouter/auto',
-      stream: true,
-      max_tokens: 1500,
-      messages: [{ role: 'system', content: sys }, ...history(h)],
-      ...(o.web ? { plugins: [{ id: 'web', max_results: 3 }] } : {}),
-    }),
-  })
-  if (!res.ok || !res.body) {
+  const post = async (body: Record<string, unknown>) => {
+    const res = await fetch(OR_URL, {
+      method: 'POST',
+      signal: o.signal,
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'HTTP-Referer': location.origin, 'X-Title': 'ALPEN Swiss Guide' },
+      body: JSON.stringify({ model: model || 'openrouter/auto', ...body }),
+    })
+    if (res.ok && res.body) return res
     let msg = ''
-    try {
-      msg = ((await res.json()) as { error?: { message?: string } })?.error?.message ?? ''
-    } catch {
-      /* not json */
-    }
+    try { msg = ((await res.json()) as { error?: { message?: string } })?.error?.message ?? '' } catch { /* not json */ }
     throw Object.assign(new Error(msg || `HTTP ${res.status}`), { status: res.status })
   }
-  const reader = res.body.getReader()
-  const dec = new TextDecoder()
-  let buf = ''
-  let acc = ''
-  for (;;) {
-    const { value, done } = await reader.read()
-    if (done) break
-    buf += dec.decode(value, { stream: true })
-    let nl: number
-    while ((nl = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, nl).trim()
-      buf = buf.slice(nl + 1)
-      if (!line.startsWith('data:')) continue // comments (": OPENROUTER PROCESSING") and blank lines
-      const data = line.slice(5).trim()
-      if (data === '[DONE]') return { text: acc, web: o.web }
-      try {
-        const j = JSON.parse(data) as { error?: { message?: string; code?: number }; choices?: { delta?: { content?: string } }[] }
+  /** a separate short request, so only questions that need the web pay for a search */
+  const web = async (q: string, t: Trail) => {
+    const res = await post({ max_tokens: 1200, reasoning: { effort: 'low' }, plugins: [{ id: 'web', max_results: 4 }], messages: [{ role: 'user', content: `Today is ${zParts(now).date}. Answer from the web results in at most 6 short lines, with dates and the name of the source. Say so if the results do not answer it. Question: ${q}` }] })
+    const j = (await res.json()) as { choices?: { message?: { content?: string; annotations?: Note[] } }[] }
+    const m = j.choices?.[0]?.message
+    cite(m?.annotations, t)
+    return m?.content || 'Nothing found.'
+  }
+  const read = async (res: Response) => {
+    const reader = res.body!.getReader(), dec = new TextDecoder()
+    const out = { text: '', reasoning: '', details: [] as unknown[], notes: [] as Note[], calls: [] as Call[] }
+    let buf = ''
+    for (;;) {
+      const { value, done: end } = await reader.read()
+      if (end) return out
+      buf += dec.decode(value, { stream: true })
+      let nl: number
+      while ((nl = buf.indexOf('\n')) >= 0) {
+        const line = buf.slice(0, nl).trim()
+        buf = buf.slice(nl + 1)
+        if (!line.startsWith('data:')) continue // comments (": OPENROUTER PROCESSING") and blank lines
+        const data = line.slice(5).trim()
+        if (data === '[DONE]') return out
+        let j: Chunk
+        try { j = JSON.parse(data) as Chunk } catch { continue }
         if (j.error) throw Object.assign(new Error(j.error.message ?? 'error'), { status: j.error.code ?? 500 })
-        const t = j.choices?.[0]?.delta?.content
-        if (t) {
-          acc += t
-          o.onText(acc)
+        const d = j.choices?.[0]?.delta
+        if (!d) continue
+        if (d.reasoning) out.reasoning += d.reasoning
+        if (d.reasoning_details) out.details.push(...d.reasoning_details)
+        if (d.annotations) out.notes.push(...d.annotations)
+        for (const c of d.tool_calls ?? []) {
+          const i = c.index ?? 0
+          const x = (out.calls[i] ??= { id: '', name: '', args: '' })
+          if (c.id) x.id = c.id
+          if (c.function?.name) x.name = c.function.name
+          if (c.function?.arguments) x.args += c.function.arguments
         }
-      } catch (e) {
-        if ((e as { status?: number }).status) throw e
-        /* partial or non-JSON line: skip */
+        if (d.content) { out.text += d.content; o.onText(out.text) }
       }
     }
   }
-  return { text: acc, web: o.web }
+  const sys = `${SYSTEM}${o.web ? `\n${WEB_NOTE}` : ''}\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}`
+  const tools = [...TOOLS, ...(o.web ? [WEB_TOOL] : [])].map((f) => ({ type: 'function', function: f }))
+  const run = async (withTools: boolean): Promise<AskResult> => {
+    const trail = newTrail()
+    const messages: Record<string, unknown>[] = [{ role: 'system', content: sys }, ...history(h).map(({ m, role, content }) => {
+      const p = photoOf(m, h, o)
+      return { role, content: p ? [{ type: 'text', text: content }, { type: 'image_url', image_url: { url: p } }] : content }
+    })]
+    let text = ''
+    for (let round = 0; round < ROUNDS; round++) {
+      const r = await read(await post({ stream: true, max_tokens: 3000, reasoning: { effort: 'low' }, messages, ...(withTools ? { tools, ...(round === ROUNDS - 1 ? { tool_choice: 'none' } : {}) } : o.web ? { plugins: [{ id: 'web', max_results: 3 }] } : {}) }))
+      cite(r.notes, trail)
+      if (r.text.trim()) text = r.text
+      const calls = r.calls.filter((c) => c?.name)
+      if (!calls.length) break
+      o.onText('')
+      o.onStep?.(TOOL_TH[calls[0].name]?.[0] ?? 'กำลังดูข้อมูล')
+      calls.forEach((c, i) => { c.id ||= `call_${round}_${i}` })
+      // the model's own reasoning has to come back unchanged, or some of them refuse the next step
+      messages.push({ role: 'assistant', content: r.text || null, tool_calls: calls.map((c) => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.args || '{}' } })), ...(r.details.length ? { reasoning_details: r.details } : r.reasoning ? { reasoning: r.reasoning } : {}) })
+      const results = await Promise.all(calls.map(async (c) => {
+        let args: unknown = {}
+        try { args = JSON.parse(c.args || '{}') } catch { return 'The arguments were not valid JSON.' }
+        return runTool(c.name, args, { now, about: o.about, web: o.web ? web : undefined }, trail)
+      }))
+      calls.forEach((c, i) => messages.push({ role: 'tool', tool_call_id: c.id, content: results[i] }))
+    }
+    if (!withTools && o.web && trail.sources.length) trail.used.push(TOOL_TH.search_web[1])
+    return done(text, trail)
+  }
+  try {
+    return await run(true)
+  } catch (e) {
+    // a model without function calling still answers, from the trip data alone
+    const { status, message } = e as { status?: number; message?: string }
+    if ((status === 400 || status === 404) && /tool|function/i.test(message ?? '')) return run(false)
+    throw e
+  }
 }
 
 export function aiError(e: unknown, provider: 'claude' | 'openrouter' = 'claude'): string {
@@ -525,6 +605,7 @@ export function aiError(e: unknown, provider: 'claude' | 'openrouter' = 'claude'
   if (err?.name === 'AbortError') return 'ยกเลิกแล้ว'
   if (err?.status === 401) return 'API key ไม่ถูกต้อง ตรวจในหน้าตั้งค่า'
   if (err?.status === 402) return 'เครดิต OpenRouter ไม่พอ เติมเครดิตที่ openrouter.ai'
+  if (/image/i.test(err?.message ?? '') && (err?.status === 404 || err?.status === 400)) return 'โมเดลที่เลือกไว้อ่านรูปไม่ได้ เปลี่ยนโมเดลในหน้าตั้งค่า'
   if (err?.status === 404 && provider === 'openrouter') return 'ไม่พบโมเดลนี้ใน OpenRouter ตรวจชื่อโมเดลในหน้าตั้งค่า'
   if (err?.status === 429) return 'เรียกใช้ถี่เกินไป รอสักครู่แล้วลองใหม่'
   if (err?.status && err.status >= 500) return `เซิร์ฟเวอร์ ${who} ขัดข้องชั่วคราว ใช้คำตอบออฟไลน์ไปก่อน`
@@ -541,10 +622,10 @@ export async function askPreview(h: ChatMsg[], now: number, o: AskOpts): Promise
   if (!sample) throw Object.assign(new Error('unavailable'), { code: 'not_granted' })
   const web = o.web && !!(await sample.limits?.().catch(() => null))?.webSearch
   const turns = history(h)
-  const brief = `${SYSTEM}${web ? `\n${WEB_NOTE}` : ''}\nWrite plain text only: no Markdown headings, tables or bold marks.\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}`
+  const brief = `${SYSTEM}${web ? `\n${WEB_NOTE}` : ''}\nNo tools are available here: answer from the data below.\n\n${tripContext()}\n\nNOW\n${liveContext(now, o.about)}${talesFor(h, now, o.about)}`
   // the conversation must start with the user and carry its own instructions
   const first = turns.findIndex((m) => m.role === 'user')
-  const input = turns.slice(Math.max(0, first)).map((m, i) => (i === 0 ? { ...m, content: `${brief}\n\n---\nQuestion: ${m.content}` } : m)) as { role: 'user' | 'assistant'; content: string }[]
+  const input = turns.slice(Math.max(0, first)).map((m, i) => ({ role: m.role, content: i === 0 ? `${brief}\n\n---\nQuestion: ${m.content}` : m.content })) as { role: 'user' | 'assistant'; content: string }[]
   const r = await sample(input, { cache: false, signal: o.signal, onText: ({ text }: { text: string }) => o.onText(text), ...(web ? { webSearch: true } : {}) })
   return { text: r.text, web: !!r.sources?.length, sources: r.sources?.filter((s) => /^https?:\/\//.test(s.url)).slice(0, 5) }
 }

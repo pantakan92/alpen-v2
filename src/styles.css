@@ -167,7 +167,7 @@ h1, h2, h3 { text-wrap: balance; }
   .scroll-x > * { flex: none; scroll-snap-align: start; }
 }
 .pad-top { padding-top: max(env(safe-area-inset-top), 0px); }
-.pad-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+.pad-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.75rem); }
 
 /* ---------- motion ---------- */
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }

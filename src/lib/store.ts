@@ -49,6 +49,11 @@ export interface ChatMsg {
   about?: number
   /** a sheet that carries on from the answer */
   act?: ChatAct
+  /** buttons under the answer, and what it was worked out from */
+  acts?: import('./reply').Do[]
+  used?: string[]
+  /** a small copy of the photo that was asked about */
+  img?: string
 }
 export type ChatAct = 'wc' | 'warm' | 'food' | 'shop' | 'locker' | 'home'
 

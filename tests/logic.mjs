@@ -642,6 +642,46 @@ try {
       function WPath(Q) { const w = daysFor(false)[5].walks.find((x) => x.id === 'allmendhubel'); return [Q.leg(w, 3, 4).kind, Q.leg(w, 4, 5).kind].join() }
     })
   }
+  {
+    const A = await load('lib/ask'), R = await load('lib/reply'), W = await load('lib/whatif'), G = await load('lib/suggest'), X = await load('lib/tools'), St = await load('lib/store'), { daysFor } = await load('lib/days')
+    const top = zEpoch('2026-12-27', '10:40'), say = (q, at = top, about = 2) => A.offlineReply(q, at, about)
+    t('answers are cards: headline, timed lines, next questions', () => {
+      const c = R.parseCard('**ทัน**\n# ใช่ ทัน\n@ 13:07 | ลงเขา\n- เผื่อเวลา\n---\n> ถ้าช้ากว่านี้'); assert.equal(c.head, ''); assert.deepEqual(c.follow, ['ถ้าช้ากว่านี้'])
+      const d = R.parseCard('# ใช่ **ทัน**\n@ 13:07 | ลงเขา\n- เผื่อเวลา'); assert.equal(d.head, 'ใช่ ทัน'); assert.deepEqual(R.timeRow(d.body[0]), { k: '13:07', v: 'ลงเขา' }); assert.equal(d.body[1], '• เผื่อเวลา')
+      assert.equal(R.parseCard('รถคันต่อไป:\nสิบโมง', true).head, 'รถคันต่อไป'); assert.ok(!/[#@>]/.test(R.plain('# ก\n@ 1 | ข\n> ค')))
+    })
+    t('being late is worked out by the re-planning rules, and changes nothing by itself', () => {
+      const r = say('ถ้าลงจาก Gornergrat ช้าไป 40 นาที ยังทันรถกลับไหม'); assert.match(r.text, /^# ทัน แต่ต้องเปลี่ยนรถ/); assert.match(r.text, /13:07/); assert.match(r.text, /18:03 \| Zermatt.*เหมือนเดิม/); assert.match(r.text, /ถึง Zermatt 13:51/)
+      assert.ok(r.acts[0].adj); assert.deepEqual(St.getState().adjust, {}); assert.ok(!say('ถ้าลงจาก Gornergrat ช้าไป 40 นาที', zEpoch('2026-12-24', '10:00')).acts.some((a) => a.adj), 'no change of plan before the day')
+      assert.match(say('อยู่ต่ออีก 30 นาทีได้ไหม', zEpoch('2026-12-26', '14:00')).text, /เฉียด/); assert.doesNotMatch(say('ถ้าช้าไป 20 นาที ยังทันไหม', zEpoch('2026-12-27', '17:50')).text, /เหมือนเดิม/, 'late for the meeting point is late for the train')
+      for (const [q, n] of [['ช้า 40 นาที', 40], ['อีกครึ่งชั่วโมง', 30], ['ช้าชั่วโมงครึ่ง', 90], ['ช้า 2 ชม.', 120], ['ช้าหน่อย', null]]) assert.equal(W.minutesIn(q), n, q)
+    })
+    t('everyday questions are answered, and what is not known is said', () => {
+      const ok = { 'กระเป๋าสตางค์หาย': /อายัดบัตร/, 'พาสปอร์ตหาย': /สถานทูตไทย/, 'แม่หาย': /อยู่กับที่/, 'น้ำประปากินได้ไหม': /ดื่มได้/, 'ปลั๊กไฟใช้แบบไหน': /Type C/, 'ทิปต้องให้ไหม': /ไม่ต้อง/, 'พรุ่งนี้ต้องตื่นกี่โมง': /06:00/, 'ใส่เสื้อกี่ชั้นดีวันนี้': /ชั้น/, 'Colmar ต้องใช้พาสปอร์ตไหม': /ต้องพก/, 'บนยอดเห็น Matterhorn ไหม': /คะแนน/, 'ร้านเปิดไหมวันปีใหม่': /ปิด/, 'จาก Zermatt กลับ Bern ใช้เวลากี่ชั่วโมง': /2 ชม\. 22/, 'ลื่นไหมทางเดินที่ Oeschinensee': /วันที่ 4/, 'เปลี่ยนไปขึ้น Rigi แทนได้ไหม': /Rigi/, 'คืนนี้พักที่ไหน': /Aarbergergasse/, 'วันที่ 1 ต้องไปสนามบินกี่โมง': /16:30/, 'ต้องจองที่นั่งรถไฟไหม': /ไม่ต้องจอง/ }
+      for (const [q, re] of Object.entries(ok)) assert.match(say(q).text, re, q)
+      assert.match(say('ขอไอเดียแคปชั่น').text, /ไม่มีคำตอบในเครื่อง/); assert.match(say('ตำรวจเบอร์อะไร').text, /117/)
+    })
+    t('every suggested question has an answer in the app, at any hour of the trip', () => {
+      for (const at of ['2026-12-24 08:00', ...daysFor(false).flatMap((d) => ['07:30', '10:40', '13:30', '16:30', '20:30'].map((h) => `${d.date} ${h}`))]) for (const q of G.suggestions(zEpoch(...at.split(' ')), 1)) { const r = say(q, zEpoch(...at.split(' ')), 1); assert.ok(!/ไม่มีคำตอบ|undefined|NaN|null/.test(r.text), `${at} ${q}`) }
+    })
+    // the assistant calls the app: a fake service asks for two tools, then answers from their results
+    const sent = [], sse = (...d) => new Response(d.map((x) => `data: ${JSON.stringify({ choices: [{ delta: x }] })}\n\n`).join('') + 'data: [DONE]\n\n')
+    const real = globalThis.fetch; globalThis.location ??= { origin: 'http://localhost' }
+    globalThis.fetch = async (u, o) => { sent.push(JSON.parse(o.body)); return sent.length === 1 ? sse({ reasoning_details: [{ type: 'reasoning.text', text: 'x' }] }, { tool_calls: [{ index: 0, id: 'a', function: { name: 'if_late', arguments: '{"minutes":' } }] }, { tool_calls: [{ index: 0, function: { arguments: '40,"stop":"Gornergrat"}' } }, { index: 1, id: 'b', function: { name: 'sky', arguments: '{}' } }] }) : sse({ content: '# ทัน\n' }, { content: '@ 13:07 | ลงเขา' }) }
+    const steps = [], pics = new Map([[5, 'data:image/jpeg;base64,AAAA']])
+    const r = await A.askOpenRouter([{ role: 'user', text: 'ช้า 40 นาทีทันไหม', ts: 5 }], 'k', 'm', top, { web: true, onText() {}, onStep: (x) => steps.push(x), photos: pics })
+    // a service without function calling
+    const seen = []; globalThis.fetch = async (u, o) => { const b = JSON.parse(o.body); seen.push(!!b.tools); return b.tools ? new Response(JSON.stringify({ error: { message: 'No endpoints found that support tool use' } }), { status: 404 }) : sse({ content: 'ได้' }) }
+    const p = await A.askOpenRouter([{ role: 'user', text: 'ก', ts: 6 }], 'k', 'm', top, { web: false, onText() {} })
+    globalThis.fetch = real
+    const odd = await X.runTool('if_late', { minutes: 'x' }, { now: top }, X.newTrail()), none = await X.runTool('nope', null, { now: top }, X.newTrail())
+    t('the assistant reads the app through tools and cannot change the plan', () => {
+      assert.equal(r.text, '# ทัน\n@ 13:07 | ลงเขา'); assert.deepEqual(r.used, ['แผนและตารางรถที่บันทึกไว้', 'พยากรณ์']); assert.ok(r.acts[0].adj); assert.equal(r.acts.length, 3); assert.equal(steps.length, 1); assert.deepEqual(St.getState().adjust, {})
+      const m = sent[1].messages.slice(-3); assert.equal(m[0].tool_calls.length, 2); assert.equal(m[0].reasoning_details.length, 1); assert.match(m[1].content, /13:07/); assert.equal(m[2].tool_call_id, 'b')
+      assert.equal(sent[0].messages.at(-1).content[1].image_url.url, pics.get(5)); assert.ok(sent[0].tools.some((x) => x.function.name === 'search_web')); assert.ok(!sent[0].plugins)
+      assert.equal(p.text, 'ได้'); assert.deepEqual(seen, [true, false]); assert.match(odd, /positive/); assert.match(none, /Unknown/)
+    })
+  }
   console.log(`logic: ${n} groups passed`)
 } finally { await vite.close() }
 process.exit(0)
