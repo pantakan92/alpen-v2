@@ -162,7 +162,7 @@ function ExpenseSheet({ e, day, onClose }: { e?: Expense; day: number; onClose: 
         <Choose t="หมวด" value={cat} set={setCat} options={CATS} />
         <Choose t="ใครจ่าย" value={who} set={setWho} options={WHO} />
         <DayPick value={d} set={setD} />
-        <Label t="บันทึก"><input className="field" placeholder="เช่น ฟองดูว์ที่ Gruyères" value={note} onChange={(x) => setNote(x.target.value)} /></Label>
+        <Label t="บันทึก"><input className="field" placeholder="เช่น ฟองดูว์ที่ Zermatt" value={note} onChange={(x) => setNote(x.target.value)} /></Label>
         {who !== POOL && <p className="t-note text-mute">{who} จ่ายไปก่อน แอปจะหาร {PEOPLE.length} คนให้ตอนเคลียร์เงิน</p>}
       </div>
     </Sheet>
@@ -214,7 +214,7 @@ function PhotoPicker({ value, onChange }: { value?: string; onChange: (k?: strin
 }
 
 /* ------------------------------------------------------------- bags */
-const PLACES = ['Bern สถานี', 'Spiez สถานี', 'Interlaken Ost', 'Happy Inn Lodge', 'Luzern สถานี']
+const PLACES = ['Luzern สถานี', 'Bern สถานี', 'Spiez สถานี', 'Happy Inn Lodge']
 export function LuggageView() {
   const list = useStore((s) => s.luggage)
   const [edit, setEdit] = useState<LuggageItem | 'new' | null>(null)
@@ -223,7 +223,7 @@ export function LuggageView() {
   const flip = (l: LuggageItem) => setState((s) => ({ ...s, luggage: s.luggage.map((x) => (x.id === l.id ? { ...x, collected: !l.collected } : x)) }))
   return (
     <Page title="ฝากกระเป๋า" sub="เลขตู้ รหัส และรูปใบเสร็จ" fallback="guide" action={<Add onClick={() => setEdit('new')}>ฝาก</Add>}>
-      {on.length === 0 && <Empty icon={Luggage} title="ไม่มีกระเป๋าฝากอยู่" text="แผนฝาก 4 ครั้ง: Bern วัน 1, Spiez วัน 4, Interlaken Ost วัน 6, Luzern วัน 7" action={<button className="btn btn-main" onClick={() => setEdit('new')}><Plus size={18} /> จดตู้ที่ฝาก</button>} />}
+      {on.length === 0 && <Empty icon={Luggage} title="ไม่มีกระเป๋าฝากอยู่" text="แผนฝาก 4 ครั้ง: Luzern และ Bern วัน 1, Spiez วัน 4, Happy Inn วัน 7" action={<button className="btn btn-main" onClick={() => setEdit('new')}><Plus size={18} /> จดตู้ที่ฝาก</button>} />}
       <div className="space-y-3">
         {on.map((l) => (
           <section key={l.id} className="card overflow-hidden">
@@ -244,8 +244,8 @@ export function LuggageView() {
 }
 function BagSheet({ l, onClose }: { l?: LuggageItem; onClose: () => void }) {
   const day = useDayN()
-  const guess = { 1: 'Bern สถานี', 4: 'Spiez สถานี', 6: 'Interlaken Ost', 7: 'Luzern สถานี' }[day] ?? ''
-  const until = { 1: '18:00', 4: '19:06', 6: '15:50', 7: '14:00' }[day] ?? ''
+  const guess = { 1: 'Luzern สถานี', 4: 'Spiez สถานี', 7: 'Happy Inn Lodge' }[day] ?? ''
+  const until = { 1: '13:45', 4: '19:06', 7: '13:45' }[day] ?? ''
   const [f, setF] = useState({ place: l?.place ?? guess, locker: l?.locker ?? '', code: l?.code ?? '', until: l?.until ?? until, note: l?.note ?? '' })
   const p = useDraftPhoto(l?.photo)
   const bind = (k: keyof typeof f) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [k]: e.target.value })) })

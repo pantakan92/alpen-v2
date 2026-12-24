@@ -14,17 +14,17 @@ export interface Spot {
   step?: string
   src?: [string, string][]
 }
-const CASTLE: [string, string] = ['chateau-gruyeres.ch', 'https://www.chateau-gruyeres.ch/en/information/']
 const OE: [string, string] = ['oeschinensee.ch', 'https://www.oeschinensee.ch/en/live/']
 const BLAU: [string, string] = ['blausee.ch', 'https://www.blausee.ch/en/events/']
 const GG: [string, string] = ['myswissalps.com', 'https://www.myswissalps.com/activity/gornergrat/']
 const NOEL: [string, string] = ['explore-grandest.com', 'https://www.explore-grandest.com/visitez-colmar-et-son-marche-de-noel/']
 
 export const SPOTS: Record<string, Spot> = {
-  'gruyeres:0': { see: 'ป้ายรถหน้าประตูเมือง' },
-  'gruyeres:1': { q: 'Rue du Bourg, Gruyères', photo: 'gruyeres-street', see: 'ถนนหินกว้างสายเดียวกลางหมู่บ้าน บ้านสองฝั่งต่อกันเป็นแนว มีน้ำพุอยู่กลางถนน', stand: 'ยืนฝั่งสูงของถนน หันลงมาให้เห็นแนวบ้านกับภูเขา Moléson ด้านหลัง', fee: 'เดินฟรี', wc: 'ในร้านอาหารที่นั่งกิน', step: 'พื้นหินขรุขระและลาดเล็กน้อย เดินริมบ้านจะเรียบกว่า' },
-  'gruyeres:3': { q: 'HR Giger Museum, Gruyères', see: 'บ้านหินเก่าที่มีรูปปั้นโลหะแนวเอเลี่ยนตั้งอยู่ด้านหน้า', stand: 'ถ่ายรูปปั้นหน้าอาคารได้โดยไม่ต้องเข้าชม', hours: 'เสาร์–อาทิตย์ 10:00–18:00 · จันทร์–ศุกร์ 12:00–17:00', fee: 'แหล่งข้อมูลไม่ตรงกันว่าพาสเข้าฟรีไหม ยื่นพาสถามก่อนจ่าย', step: 'งานศิลปะค่อนข้างหลอน คุณแม่อาจรอที่คาเฟ่ด้านนอก', src: [['hrgigermuseum.com', 'https://www.hrgigermuseum.com/visiting']] },
-  'gruyeres:4': { q: 'Château de Gruyères', photo: 'gruyeres-castle', see: 'ปราสาทมีหอคอยกลม อยู่สุดทางเดินเหนือหมู่บ้าน', stand: 'จากระเบียงและกำแพงด้านนอก เห็นหุบเขากับสวนด้านล่าง', hours: 'เปิดทุกวัน พ.ย.–มี.ค. 10:00–17:00 รวมคริสต์มาสและปีใหม่ · สวนปิดหน้าหนาว ดูจากระเบียงได้', fee: 'CHF 13 · แจ้งว่ามี Swiss Travel Pass ก่อนจ่าย มักเข้าฟรี', wc: 'ในปราสาท', step: 'ทางลาดชันช่วงสุดท้าย พื้นหินลื่นถ้าเปียก เดินช้า ๆ จับราวได้', src: [CASTLE] },
+  'bern-east:0': { q: 'Bern railway station' },
+  'bern-east:1': { q: 'Münsterplattform, Bern', see: 'ลานกว้างข้างมหาวิหาร มีกำแพงเตี้ยกันตก', stand: 'ริมกำแพงด้านใต้ มองลงไปเห็นแม่น้ำกับหลังคาย่าน Matte', fee: 'ฟรี', step: 'ทางราบใต้ซุ้มโค้งเกือบตลอด' },
+  'bern-east:2': { q: 'BärenPark Bern', see: 'สวนลาดริมแม่น้ำ อยู่สุดสะพาน Nydeggbrücke', stand: 'จากทางเดินเหนือสวน', fee: 'ดูฟรี', hours: 'หน้าหนาวหมีอาจนอนอยู่ข้างใน' },
+  'bern-east:3': { q: 'Rosengarten, Bern', photo: 'bern-rosengarten', see: 'สวนบนเนินเหนือสวนหมี มีรั้วเตี้ยริมเนิน', stand: 'ริมรั้วฝั่งตะวันตก ให้หอ Münster อยู่กลางภาพ', hours: 'ตะวันตก 16:46 ไฟเมืองเริ่มเปิดราว 10 นาทีหลังจากนั้น', fee: 'ฟรี', step: 'ทางขึ้นชันราว 9 นาที อาจลื่นถ้ามีหิมะ เดินช้า ๆ' },
+  'bern-east:4': { q: 'Bern, Rosengarten bus stop', see: 'ป้ายบัสริมถนนใหญ่ด้านบนของสวน' },
   'bern-night:1': { q: 'Käfigturm, Bern' },
   'bern-night:2': { q: 'Bärenplatz, Bern' },
   'bern-night:3': { q: 'Bundesplatz, Bern', photo: 'bern-bundeshaus', see: 'อาคารรัฐสภาโดมเขียวเต็มด้านหนึ่งของลาน', stand: 'กลางลาน ถอยไปฝั่งธนาคารให้ได้โดมกับปีกอาคารครบ', hours: 'ลานเปิดตลอด', fee: 'ฟรี', step: 'พื้นเรียบ เปียกแล้วลื่น' },
@@ -90,14 +90,25 @@ export const SPOTS: Record<string, Spot> = {
   // no q: Google opens the summit instead of the village station
   'murren:3': { photo: 'murren', see: 'สถานีรถรางกลางหมู่บ้าน ทางเข้าอยู่ริมถนนบน', hours: 'เปิด 12 ธ.ค.–4 เม.ย. 9:00–17:00 ทุก 15–20 นาที', fee: 'ราคาก่อนฤดูนี้ CHF 16 ไป-กลับ มีพาส CHF 8', wc: 'ที่สถานี', step: 'หมู่บ้านไม่มีรถ แต่ถนนเป็นหิมะอัด ใส่แผ่นกันลื่นทุกคน', src: [['schilthorn.ch', 'https://schilthorn.ch/8/en/Allmendhubel']] },
   'allmendhubel:1': { photo: 'murren', see: 'ลานหน้าร้าน Panorama สูง 1,907 ม.', stand: 'ขอบลานฝั่งตะวันออก Eiger Mönch Jungfrau เรียงข้ามหุบ', hours: 'ร้านเปิดตามเวลารถราง 9:00–17:00', wc: 'ในร้านอาหาร', step: 'ลานกวาดหิมะแล้ว ไม่ต้องเดินไกล เหมาะกับคุณแม่', src: [['muerren.swiss', 'https://muerren.swiss/en/map/detail/allmendhubel-4afbeaa1-005f-4e3e-9df4-fae6d8b05bb9.html']] },
-  'luzern-nye:0': { q: 'Bahnhofplatz, Luzern' },
-  'luzern-nye:1': { q: 'Kapellbrücke, Luzern', photo: 'luzern-kapellbrucke', see: 'สะพานไม้มีหลังคาทอดเฉียงข้ามแม่น้ำ หอน้ำแปดเหลี่ยมอยู่กลางน้ำ', stand: 'บนสะพาน Seebrücke หรือริมฝั่ง Rathausquai ให้หอน้ำสะท้อนไฟ', hours: 'เดินข้ามได้ตลอด ฟรี', step: 'มีขั้นบันไดหัวท้าย พื้นไม้ชื้นลื่น' },
-  'luzern-nye:2': { q: 'Reussbrücke, Luzern' },
-  'luzern-nye:3': { q: 'Restaurant Des Alpes, Furrengasse 3, Luzern' },
-  'luzern-nye:5': { q: 'Europaplatz, Luzern', see: 'ลานน้ำแข็งข้างอาคาร KKL ริมทะเลสาบ', hours: 'ลานน้ำแข็ง 11:30–22:00 · บาร์ถึง 23:00 · เปิดถึง 1 ม.ค.', fee: 'ดูฟรี', wc: 'สถานี Luzern ใกล้สุด', step: 'พลุทางการอยู่คืน 1 ม.ค. 20:15 ไม่ใช่คืนนี้', src: [['eiszauber-luzern.ch', 'https://www.eiszauber-luzern.ch/']] },
-  'rigi:0': { q: 'Rigi Kulm station', photo: 'rigi-train' },
-  'rigi:2': { photo: 'rigi-sea-of-fog', see: 'ยอด 1,797 ม. มีเสาส่งสัญญาณแดงขาวและรั้วชมวิว', stand: 'รั้วฝั่งใต้สำหรับแนวแอลป์ ฝั่งเหนือสำหรับทะเลหมอก', fee: 'รถไฟขึ้น Rigi รวมในพาส ไม่ต้องซื้อตั๋วเพิ่ม', wc: 'โรงแรม Rigi Kulm ก่อนขึ้นยอด', step: 'ขึ้นเนินราว 45 ม. ทางกวาดหิมะแล้วแต่ลื่น คุณแม่ดูวิวจากลานโรงแรมได้', src: [['rigi.ch', 'https://www.rigi.ch/_Resources/Persistent/52a9683bd6f83d328b4d92a6382bb4024054c09c/2027_Sales%20Manual%20Rigi.pdf']] },
-  'rigi:3': { q: 'Rigi Kulm station' },
+  'allmendhubel:3': { q: 'Allmendhubel, Mürren', see: 'ป้ายเลื่อนหิมะข้างสถานีบนของรถราง', stand: 'ถ่ายรูปรวมก่อนออกตัว วิวสามยอดอยู่ข้างหลัง', hours: 'รายงานว่าเปิดเมื่อ 23 ธ.ค. เปิดปิดตามหิมะ ดูป้ายที่สถานีล่างก่อน', fee: 'ทางเลื่อนไม่เสียเงิน จ่ายค่ารถรางกับค่าเช่าเลื่อน', step: 'ถุงมือ แว่น หมวกกันน็อก รองเท้าพื้นหนา · เหยียบส้นเพื่อเบรก ชิดขวา ห้ามหยุดกลางทาง', src: [['interlaken.swiss', 'https://www.interlaken.swiss/en/experiences/tour/allmendhubel-muumlrren-bob-run'], ['myswitzerland.com', 'https://www.myswitzerland.com/en/experiences/route/bob-run/']] },
+  'allmendhubel:4': { q: 'Allmendhubelbahn, Mürren', see: 'สถานีรถรางกลางหมู่บ้าน ทางเลื่อนมาจบตรงนี้', wc: 'ที่สถานี' },
+  'allmendhubel:5': { q: 'Schilthornbahn Mürren', see: 'อาคารกระเช้าหลังใหญ่สุดหมู่บ้านด้านใต้', wc: 'ในสถานี' },
+  'gimmelwald:0': { q: 'Gimmelwald Schilthornbahn', photo: 'gimmelwald', see: 'สถานีกระเช้าเล็กขอบหน้าผา', stand: 'ลานหน้า Mountain Hostel ข้างสถานี เห็นหุบทั้งหุบ', fee: 'กระเช้ารวมในพาส', step: 'ถนนลาดเป็นหิมะอัด ใส่แผ่นกันลื่น' },
+  'gimmelwald:1': { q: 'Honesty Shop Gimmelwald', see: 'บ้านไม้สองฝั่งทางเดินแคบ', stand: 'มองกลับทางที่เดินขึ้นมา ให้ผาอีกฝั่งอยู่ปลายถนน', fee: 'เดินฟรี ของในร้านจ่ายลงกล่องเอง เตรียมเหรียญ', step: 'เนินลาดยาวราว 8 นาที', src: [['jungfrauregion.swiss', 'https://jungfrauregion.swiss/en/map/detail/gimmelwald-946f42ef-d995-4bc0-b4cd-54cb52953551.html']] },
+  'gimmelwald:3': { q: 'Gimmelwald Schilthornbahn' },
+  'iseltwald:0': { q: 'Iseltwald, Dorfplatz' },
+  'iseltwald:1': { q: 'Iseltwald Steg', photo: 'iseltwald', see: 'ท่าน้ำไม้ยื่นออกไปในทะเลสาบ มีประตูหมุนเก็บเงินหน้าท่า', stand: 'ริมฝั่งข้างท่า ให้คนยืนปลายท่า เขาฝั่งตรงข้ามอยู่ข้างหลัง', fee: 'ขึ้นท่าราว CHF 5 ยืนดูจากฝั่งฟรี', hours: 'เช้าคนน้อยสุด', step: 'พื้นริมน้ำอาจมีน้ำแข็งบาง' },
+  'iseltwald:2': { q: 'Schloss Seeburg, Iseltwald', photo: 'iseltwald', see: 'ปราสาทขาวหลังคาชันบนปลายแหลม', stand: 'ทางเดินสาธารณะริมน้ำ ใช้เลนส์ยาวเก็บปราสาท', fee: 'ดูจากข้างนอก ปราสาทเป็นที่ส่วนตัว', step: 'ทางราบริมน้ำ' },
+  'iseltwald:3': { q: 'Iseltwald, Dorfplatz' },
+  'unterseen:0': { q: 'Interlaken West railway station' },
+  'unterseen:1': { q: 'Stadthausplatz, Unterseen', photo: 'unterseen', see: 'ลานสี่เหลี่ยมล้อมด้วยบ้านเก่า ศาลาว่าการอยู่กลางลาน', stand: 'มุมลานฝั่งแม่น้ำ', fee: 'ฟรี', step: 'ทางราบ ข้ามสะพานสองช่วง' },
+  'unterseen:2': { q: 'Höhematte Park, Interlaken', photo: 'jungfrau', see: 'ทุ่งโล่งกลางเมือง มีเวทีและซุ้มอาหารริมถนน Höheweg', stand: 'ริมถนน Höheweg หันไปทางใต้', hours: 'Touch the Mountains เริ่ม 13:00 ฟรี · Lo & Leduc 14:00 เราต้องไปก่อน', fee: 'ฟรี', wc: 'WC Postplatz ใกล้ไปรษณีย์', step: 'ทางราบ' },
+  'unterseen:3': { q: 'Happy Inn Lodge, Interlaken' },
+  'luzern-town:0': { q: 'Bahnhofplatz, Luzern' },
+  'luzern-town:1': { q: 'Kapellbrücke, Luzern', photo: 'luzern-kapellbrucke', see: 'สะพานไม้มีหลังคาทอดเฉียงข้ามแม่น้ำ หอน้ำแปดเหลี่ยมอยู่กลางน้ำ', stand: 'บนสะพาน Seebrücke หรือริมฝั่ง Rathausquai ให้หอน้ำอยู่กลางภาพ', hours: 'เดินข้ามได้ตลอด ฟรี', step: 'มีขั้นบันไดหัวท้าย พื้นไม้ชื้นลื่น' },
+  'luzern-town:2': { q: 'Reussbrücke, Luzern' },
+  'luzern-town:3': { q: 'Restaurant Des Alpes, Furrengasse 3, Luzern', see: 'ถนนเล็กหลังแนวบ้านริมแม่น้ำ', hours: 'เว็บท่องเที่ยวบอกว่าเปิดทุกวัน ครัวถึง 22:00 วันนี้วันหยุด โทรถามก่อน', fee: 'มื้อละ CHF 25–45', wc: 'ในร้าน', src: [['myswitzerland.com', 'https://www.myswitzerland.com/de/erlebnisse/essen-trinken/restaurant/hotel-restaurant-des-alpes/']] },
+  'luzern-town:5': { q: 'Europaplatz, Luzern', see: 'ลานน้ำแข็งข้างอาคาร KKL ริมทะเลสาบ', hours: 'ลานน้ำแข็ง 11:30–22:00 · บาร์ถึง 23:00 · เปิดถึง 1 ม.ค.', fee: 'ดูฟรี', wc: 'สถานี Luzern ใกล้สุด', step: 'ลานราบ เดินต่อถึงสถานี 3 นาที', src: [['eiszauber-luzern.ch', 'https://www.eiszauber-luzern.ch/']] },
 }
-export const SPOTS_CHECKED = '22 ธ.ค. 2026'
+export const SPOTS_CHECKED = '25 ธ.ค. 2026'
 export const spotRich = (k: string) => { const s = SPOTS[k]; return s && (s.stand || s.hours || s.fee) ? s : undefined }

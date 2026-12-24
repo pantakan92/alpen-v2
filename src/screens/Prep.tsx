@@ -82,7 +82,7 @@ function PassDay({ day, open: on }: { day: Day; open: boolean }) {
   )
 }
 /** Places where the gate, not the ride, asks for a ticket. */
-const GATE = ['gruyeres', 'blausee']
+const GATE = ['blausee', 'iseltwald']
 export function PassView() {
   const days = useDays()
   const today = zParts(useNow(300)).date

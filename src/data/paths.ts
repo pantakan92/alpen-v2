@@ -1,36 +1,6 @@
 /** Real walking paths between stops, from OpenStreetMap (FOSSGIS foot router), fetched 22 Dec 2026.
  *  walk id → 'from-to' stop index → [metres, encoded polyline]. © OpenStreetMap contributors, ODbL. */
 export const PATHS: Record<string, Record<string, [number, string]>> = {
- "gruyeres": {
-  "0-1": [
-   152,
-   "ibi{G{zej@?DAF?Fc@EOAOCi@MKCA?GCICMIEEIIGIGMACAECIEICIAK?KAG"
-  ],
-  "1-2": [
-   102,
-   "}hi{Ge_fj@?AAECKCGEEEIGEY{@???A?E?GAG?CAG?EACAEACCECEACACACAC??E?C?EGA?A?"
-  ],
-  "2-3": [
-   125,
-   "cli{Goefj@??A?CBQTAECECKEICIAEEI?CCG?EAECECKACWk@a@aAEDEE"
-  ],
-  "3-4": [
-   120,
-   "mpi{Gmkfj@DDDEe@gAEKAEOg@GAC?CACEEOAIAMAG?E?E?C@I?M?G"
-  ],
-  "4-5": [
-   464,
-   "}ri{Gyrfj@?????F?LAH?B?D?D@F@L@HDNBDB@B?F@Nf@@DDJd@fA`@`AVj@@BBJBD@D?DBF?BDH@DBHDHBJBD@D@DBDBB@DJPBD??BBDDB@DBD@D@D@@?@AXz@@L@J@D?D@D@D@BDFDFBD@@BBBHDHBH@D@BFLFHHHDDLHHBFB@?JBh@LNBN@b@D?G@G?E"
-  ],
-  "1-4": [
-   312,
-   "}hi{Gg_fj@AECKCGEEEIGEY{@A@A?EAEAEAECCAEECC??CEKQAECCCEAEAECECKEICIAEEI?CCG?EAECECKACWk@a@aAe@gAEKAEOg@GAC?CACEEOAIAMAG?E?E?C@I?M?G"
-  ],
-  "4-2": [
-   228,
-   "}ri{Gyrfj@?????F?LAH?B?D?D@F@L@HDNBDB@B?F@Nf@@DDJd@fA`@`AVj@@BBJBD@D?DBF?BDH@DBHDHBJBD@DPUBC@?"
-  ]
- },
  "bern-night": {
   "0-1": [
    264,
@@ -371,7 +341,15 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "czd{Gywdo@@HHX@B@BTb@HFa@\\]NG@MGMCOA]TEDUJ"
   ]
  },
- "luzern-nye": {
+ "luzern-town": {
+  "4-6": [
+   457,
+   "yce~Gw`vq@??@DKHGHIRNl@Zt@NNPJFBbALX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
+  ],
+  "3-6": [
+   519,
+   "qzd~Gupuq@]wACEGIM_@GSQHe@PEIIs@@SEg@?II?E@?BI??AAQ?I?C?IAO?GX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
+  ],
   "0-1": [
    411,
    "atd~G{avq@@HB`AGf@?HAHB@B?AP?N?J?H?J?N?JA?EBA@CB?@A?ABDFBHHxBV`IA@YB{@uB_@c@m@m@"
@@ -395,20 +373,84 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
   "3-4": [
    334,
    "qzd~Gupuq@]wACEGIM_@GSQHe@PEIIs@@SEg@?II?E@?BI??AAQ?I?C?IAO?GcAMGCQKOO[u@Om@HSFIJIAE"
+  ],
+  "5-6": [
+   126,
+   "gtd~Gygvq@AJ?T?b@@H?T@R@P@T?R??@PHAJA\\E@?HANAF?"
   ]
  },
- "rigi": {
+ "bern-east": {
+  "0-3": [
+   2044,
+   "kup}Gsall@@ABP?CAIG@KBEMCQAEAECMAMSoBFIAI?A?A@G?M@GBc@@UDs@BU?CBa@@YDq@?EDk@@WNcAHk@RyA\\LNDZ??C?GAEB@D?AU?S?U@W@W?K?MNoBFu@Fk@Fo@?Q@SBc@?k@@w@BkA?iA?Y?A???A?AAAACAAAAAACAC?AQ?E???E?C?A?C?AAE@m@@]BW?CAMAM@{@@_@?E@o@@QAcBAyBA_A?q@BcAAg@?s@Cs@E{AAI?ISuDYeCc@aDO{@I[AGSwACIDCDCFEDGES?EAU?EAg@@Y@QDaBF_BFG@_@BgADEJyCCEBqADmA?MB[?AAA?ACCIMHMFK@?@@@?EQCIGSK]AEIQEK]?s@?iAAC?{@A}@?_@AYDq@NYJEBq@f@C?SNK_@"
+  ],
   "0-1": [
-   102,
-   "gne~Gocxr@?T@VCA@L?JD`@MDKBmAF"
+   1171,
+   "kup}Gsall@@ABP?CAIG@KBEMCQAEAECMAMSoBFIAI?A?A@G?M@GBc@@UDs@BU?CBa@@YDq@?EDk@@WNcAHk@RyA\\LNDZ??C?GAEB@D?D?B?B?D?B?@??C?E?E?G?E@g@Fm@@G@GBQ@SDe@BY@M@I@QBW@YB[Du@@G?M@W?MBy@@W?U?C?O?M?S?]A[AKAOAQ?S?GAMEI?AAE?CCIAEAE?W?]?G?C@A@KFQBK?I@kB???q@?YR?NAHAVAB?H?LAZ?LA?KHgA?IBeAB@D??KBsA?YA_@AaA?C?G?I?G?G|@Kb@EJSEgA"
   ],
   "1-2": [
-   392,
-   "iqe~Gu_xr@??lAGJCLEEa@?KAMECA?C?AECMAEAIAQAC?AA?AAA@A@A@EHGPIXK^MVDTCJ@ZAB@L[NKFKFAECCEOACAACCIEAACAGICGACACACOw@AE?C?CSQm@m@[w@Oe@"
+   762,
+   "yfp}G{lnl@?OEkAOQa@D{@L@HO?G?o@@AU?}@AUCg@Ek@Ca@CWEa@Ca@AMCICSEWE]EUGUCMIc@Ke@COGWGUGSGOGOCIEIEEEECEGIIGGGGKIIEGAEEELwD?A@ED_BCI@]DeACGH{CBEFoA@]^F@MACAA?CAC?A"
   ],
+  "2-3": [
+   414,
+   "gqp}Gc}ol@?A?E?C?E?C@EGAOEMCBQ?IAAACAC?A?C?C?C?A@A@C@ACQEQCIGSK]AEIQEK]?s@?iAAC?{@A}@?_@AYDq@NYJEBq@f@C?SNK_@"
+  ],
+  "3-4": [
+   163,
+   "wcq}Gubpl@EMe@y@U]IMKOYg@IOCEGIDE?CACGKQVOXABOV"
+  ]
+ },
+ "allmendhubel": {
+  "4-5": [
+   463,
+   "a~d{Gwrdo@TKDE\\UN@LBLFFA\\O`@]HLDFPb@NZHAH?P@JPHBZDJVJT@@\\ZFHDLDJVxABFFFd@TJFJNHJHFHDP@D?LBN@`ATh@J?K"
+  ]
+ },
+ "gimmelwald": {
+  "0-1": [
+   471,
+   "mfb{Gutdo@ANKBA@A@?B?D@BLZJT@F@HBT@DX`@Z^FHPXLNHFLLEJ?TDZ?VHn@Kt@OECf@CDG?SEE@?HL|@BJRR@B?JM^OKGGQSQWOUo@cAEGW]KMKIAA"
+  ],
+  "1-2": [
+   112,
+   "yhb{Gegdo@GESGk@S_AYBNJJHN?HABG???"
+  ],
+  "2-3": [
+   583,
+   "qlb{Gggdo@??F?@C?IIOKKCO~@Xj@RRFFD??@@JHJLV\\DFn@bANTPVPRFFNJL_@?KACSSCKM}@?IDARDF?BEBg@NDJu@Io@?WE[?UDKMMIGMOQYGI[_@Ya@AECUAIAGKUM[AC?E?C@A@AJC@O"
+  ]
+ },
+ "iseltwald": {
+  "0-1": [
+   122,
+   "ajb|Gcmro@?Z?X@J@b@BvASNUDGVA@A@KT"
+  ],
+  "1-2": [
+   302,
+   "{kb|G}dro@JU@A@AFWYDEwAG}@YEq@e@WQKMGMM_@XUBEDMNKZICOi@uAO_@"
+  ],
+  "2-3": [
+   181,
+   "_pb|G_uro@N^h@tABNTHRFF?d@Id@M?d@@v@?\\"
+  ]
+ },
+ "unterseen": {
   "0-2": [
-   329,
-   "gne~Gocxr@?T@VCAECA?C?AECMAEAIAQAC?AA?AAA@A@A@EHGPIXK^MVDTCJ@ZAB@L[NKFKFAECCEOACAACCIEAACAGICGACACACOw@AE?C?CSQm@m@[w@Oe@"
+   731,
+   "ou|{Gsn|n@?@k@IUE?????E@K@U@M?E@KGAEEgC_@A?AAACCCACCCCAC?CACACAKQO_@Qc@c@iAc@eASg@IQK[[w@GKGQMYEKEQMs@AGCOG]AKCII]AGEKe@yAEKQe@ISYs@Ws@GMGHiAoCCK_@}@GHABCFUCG?"
+  ],
+  "0-1": [
+   700,
+   "ou|{Gsn|n@?@k@IUE????Ch@B@PBCZEAIASCAAg@G{@MEAE?C?C@A@ABIRIPCE][ITa@tACJIVGNCLOf@ABKIi@bBOOCAGAu@MMXUW?BCLAHEHWj@?@k@zAm@q@Y[GEEE??MISQSMAAC?EAEAQbAIZA?YKMGAASG"
+  ],
+  "1-2": [
+   869,
+   "ip}{Goa|n@}@[CCAAAE?CNy@DUAEAC?A?G@SHm@?KAA@KD_ALsA@KBI?ADSJSBEh@k@@AJK@EDIN}@BKBMBMBGFMBELQLQFIPSBG@A??dAeAEQKu@AIKu@Im@Ii@?EGg@?EA?IA?A@EACGWKa@AEYgABA`@e@BCl@o@@?j@m@Ys@Ws@GMGHiAoCCK_@}@GHABCFUCG?"
+  ],
+  "2-3": [
+   504,
+   "ao}{G{u}n@F?TBBG@CFI^|@BJhAnCFIFLVr@Xr@HRPd@DJd@xATUFIDIh@oA^f@v@dA@GFFj@j@HVTIVKh@UAECO"
   ]
  },
  "gornergrat": {

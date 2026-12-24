@@ -1,5 +1,8 @@
-import { DAY1, DAY2, DAY3, DAY4 } from './days-a'
-import { DAY5, DAY6, DAY7 } from './days-b'
+import { DAY1 } from './day1'
+import { DAY2, DAY3, DAY4 } from './days-a'
+import { DAY5 } from './days-b'
+import { DAY6 } from './day6'
+import { DAY7 } from './day7'
 import type { Day, Walk, TripEvent } from './types'
 
 export const DAYS: Day[] = [DAY1, DAY2, DAY3, DAY4, DAY5, DAY6, DAY7]

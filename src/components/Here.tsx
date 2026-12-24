@@ -87,7 +87,7 @@ export function NearSheet({ what, day }: { what?: NearKind; day?: number }) {
           </div>
         )}
         {rest.length > 0 && <div className="card rows">{rest.map((x) => { const I = KIND.find(([k]) => k === kind)![1]; return <Row key={x.s.id} icon={I} title={x.s.name} sub={<><span className="num block">{far(x)}{openTh(x) ? ` · ${openTh(x)}` : ''}</span>{x.s.note}</>} href={gPlace(x.s)} /> })}</div>}
-        {at && !list.length && <Note title={`ไม่มี${NEAR_TH[kind]}ที่บันทึกไว้ในระยะเดิน`}>{kind === 'locker' ? 'ตู้ฝากอยู่ตามสถานีใหญ่ เช่น Bern Spiez Interlaken Ost และ Luzern' : 'เปิดดูรายการสดใน Google Maps ด้านล่าง หรือเปลี่ยนเมืองด้านบน'}</Note>}
+        {at && !list.length && <Note title={`ไม่มี${NEAR_TH[kind]}ที่บันทึกไว้ในระยะเดิน`}>{kind === 'locker' ? 'ตู้ฝากอยู่ตามสถานีใหญ่ เช่น Luzern Bern Spiez และ Interlaken Ost' : 'เปิดดูรายการสดใน Google Maps ด้านล่าง หรือเปลี่ยนเมืองด้านบน'}</Note>}
         {at && <Ext href={gNear(NEAR_Q[kind], at)} className="btn w-full"><MapPin size={18} /> ดูรายการสดใน Google Maps</Ext>}
         <p className="t-note text-mute">{kind === 'wc' ? 'สถานีเมืองคิดราว CHF 1.50–2 จ่ายบัตรได้ ร้านอาหารส่วนใหญ่ให้เฉพาะลูกค้า บนบัสและกระเช้าไม่มีห้องน้ำ ' : ''}เวลาเปิดช่วงวันหยุดเปลี่ยนได้ ไม่มีเวลาเขียนไว้แปลว่ายังยืนยันไม่ได้</p>
       </div>
@@ -154,7 +154,7 @@ export function HomeSheet({ day }: { day?: number }) {
             : busy || !trips ? <p className="card t-body flex items-center gap-2 px-4 py-5 text-mute"><Loader2 size={18} className="animate-spin" /> กำลังถามตารางรถ</p>
             : <Note tone="warn" title={trips.ok ? 'ไม่พบรถจากตรงนี้แล้วคืนนี้' : `${REASON_TH[trips.reason].split(' · ')[0]} และไม่มีรอบที่บันทึกไว้จากตรงนี้`} action={<Ext href={gTransitHere(p.first)} className="btn btn-sm"><TrainFront size={16} /> เปิด Google Maps</Ext>}>ถามเจ้าหน้าที่สถานี หรือให้โรงแรมใกล้ ๆ เรียกแท็กซี่</Note>}
           {by && firstArr != null && p.first === p.to && <div className="mt-3"><Note tone={firstArr <= by[0] ? 'ok' : firstArr <= by[1] ? 'warn' : 'stop'} title={firstArr <= by[0] ? `ถึงสนามบิน ${fmtClock(firstArr)} ทัน` : firstArr <= by[1] ? `ถึงสนามบิน ${fmtClock(firstArr)} กระชั้น` : `ถึงสนามบิน ${fmtClock(firstArr)} เสี่ยงตกเครื่อง`}>ควรถึงก่อน {AIRPORT_BY} อย่างช้า {AIRPORT_LAST}</Note></div>}
-          {by && p.first !== p.to && <div className="mt-3"><Note title={`จาก ${p.first} ไปสนามบิน`}>รถตรงออก {servicesFor('d7-t5').map((x) => x[0]).join(' ')} ใช้ราว 1 ชม. 10 นาที ควรถึงก่อน {AIRPORT_BY} อย่างช้า {AIRPORT_LAST}</Note></div>}
+          {by && p.first !== p.to && <div className="mt-3"><Note title={`จาก ${p.first} ไปสนามบิน`}>รถออก {servicesFor('d7-t5').map((x) => x[0]).join(' ')} ขบวนตรงใช้ 2 ชม. 10 นาที ควรถึงก่อน {AIRPORT_BY} อย่างช้า {AIRPORT_LAST}</Note></div>}
         </section>}
 
         {need && !airport && last && <div className="card flex items-start gap-3 p-4" data-home="last"><Clock3 size={20} className="mt-0.5 shrink-0 text-link" /><div className="min-w-0 flex-1"><p className="num t-item">รอบสุดท้ายจาก {p.from} {last.depHM} ถึง {last.arrHM}{same(h.day.date, last.arr) ? '' : ' หลังเที่ยงคืน'}</p><p className="t-note text-mute">{last.line} · เปลี่ยน {last.changes} ครั้ง</p>{p.last.length > 1 && <p className="num t-note text-mute">ก่อนหน้านั้น {p.last.slice(0, -1).map((r) => r.depHM).join(' ')}</p>}{lastBag && <p className="num t-note mt-1 font-semibold">ถ้าแวะรับกระเป๋า รอบสุดท้ายจาก {p.bag!.stop} คือ {lastBag.depHM}</p>}<p className="t-note mt-1 text-mute">ตารางที่บันทึกไว้ {LAST_CHECKED}</p></div></div>}

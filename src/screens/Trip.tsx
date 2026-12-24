@@ -45,7 +45,7 @@ export default function Trip() {
           <button className="block border-0 bg-transparent p-0" aria-label="เปิดแผนที่" onClick={() => go('map')}><Relief className="rounded-card" names={['ZRH', 'Bern', 'Interlaken', 'Luzern', 'Colmar', 'Zermatt']} /></button>
           <div className="flex flex-col justify-between py-1">
             <h2 className="t-title">จากหมู่บ้านไม้ใน Alsace ถึงยอดเขา 3,089 เมตร</h2>
-            <dl className="grid gap-3"><Stat k="เมืองที่นอน" v="Bern, Interlaken, Luzern" /><Stat k="จุดสูงสุด" v={`${top.toLocaleString()} ม.`} /><Stat k="รถและกระเช้า" v={`${days.reduce((a, d) => a + d.events.filter((e) => e.depart).length, 0)} เที่ยว`} /></dl>
+            <dl className="grid gap-3"><Stat k="เมืองที่นอน" v="Bern, Interlaken" /><Stat k="จุดสูงสุด" v={`${top.toLocaleString()} ม.`} /><Stat k="รถและกระเช้า" v={`${days.reduce((a, d) => a + d.events.filter((e) => e.depart).length, 0)} เที่ยว`} /></dl>
           </div>
         </section>
 

@@ -43,7 +43,7 @@ import { cx, Empty, Ext, Fold, img, Page, Row, Say, Sec, Seg, Stat, Toggle } fro
 const MODES: { v: Mode; label: string; t: string }[] = [
   { v: 'easy', label: 'สบาย', t: 'จุดหลักและที่พัก เหมาะกับคุณแม่' }, { v: 'express', label: 'เร็ว', t: 'เฉพาะจุดห้ามพลาด' }, { v: 'classic', label: 'ตามแผน', t: 'ตามเวลาในแผน' }, { v: 'explorer', label: 'ครบ', t: 'รวมจุดเสริมทั้งหมด' },
 ]
-const PEAK_AT: Record<string, string> = { gornergrat: 'gornergrat', riffelberg: 'gornergrat', 'kleine-scheidegg': 'scheidegg', murren: 'allmendhubel', allmendhubel: 'allmendhubel', oeschinensee: 'oeschinensee', rigi: 'rigi' }
+const PEAK_AT: Record<string, string> = { gornergrat: 'gornergrat', riffelberg: 'gornergrat', 'kleine-scheidegg': 'scheidegg', murren: 'allmendhubel', allmendhubel: 'allmendhubel', oeschinensee: 'oeschinensee' }
 const IMP: Record<Importance, string> = { must: 'ห้ามพลาด', should: 'ควรไป', optional: 'ถ้ามีเวลา' }
 
 type Tab = 'know' | 'walk' | 'act'

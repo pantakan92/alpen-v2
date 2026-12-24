@@ -107,12 +107,12 @@ export function OnwardPanel({ o, day, events, live, away, onClose }: { o: Onward
   const stay = stayById(day.stayId)
   return (
     <div>
-      <p className="t-note text-mute">{w ? 'ต่อไป' : 'ถึงที่พักแล้ว'}</p>
-      <h2 className="t-head">{stay.name}</h2>
-      <p className="t-body text-mute">{w ? `เดินอีก ${fmtM(w.way.m)} ราว ${wayMinutes(w.way, false)} นาที` : stay.address}</p>
+      <p className="num t-note text-mute">{o.is === 'bags' ? `ถึงที่พักแล้ว · ตามแผน ${o.ev.start}` : w ? 'ต่อไป' : 'ถึงที่พักแล้ว'}</p>
+      <h2 className="t-head">{o.is === 'bags' ? o.ev.title : stay.name}</h2>
+      <p className="t-body text-mute">{o.is === 'bags' ? o.ev.detail : w ? `เดินอีก ${fmtM(w.way.m)} ราว ${wayMinutes(w.way, false)} นาที` : stay.address}</p>
       <div className="mt-3 grid grid-cols-2 gap-2">
         <a className="btn" href={tel(stay.phone)}><Phone size={18} /> โทรที่พัก</a>
-        {w ? <button className="btn btn-glow" onClick={() => { go('today'); setTimeout(() => openWay(o.ev.id), 120) }}>พาไปที่พัก <ArrowRight size={18} /></button>
+        {w ? <button className="btn btn-glow" onClick={() => { go('today'); setTimeout(() => openWay(o.ev.id), 120) }}>{o.is === 'bags' ? 'พาไปสถานี' : 'พาไปที่พัก'} <ArrowRight size={18} /></button>
           : <button className="btn btn-glow" onClick={() => { const i = events.findIndex((e) => e.id === o.ev.id); if (i > 0) markDone(events[i - 1].id); go('today') }}><Check size={18} /> จบวันนี้</button>}
       </div>
     </div>

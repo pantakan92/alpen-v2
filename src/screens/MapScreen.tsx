@@ -18,12 +18,12 @@ import Relief from '../components/Relief'
 import TopBar from '../components/TopBar'
 import { Pills, Row, Sec, Seg } from '../components/ui'
 
-const NAMES: Record<string, string> = { gruyeres: 'Gruyères', bern: 'Bern', zermatt: 'Zermatt', gornergrat: 'Gornergrat', riffelberg: 'Riffelberg', eguisheim: 'Eguisheim', colmar: 'Colmar', kandersteg: 'Kandersteg', oeschinensee: 'Oeschinensee', blausee: 'Blausee', grindelwald: 'Grindelwald', scheidegg: 'Kleine Scheidegg', wengen: 'Wengen', interlaken: 'Interlaken', lauterbrunnen: 'Lauterbrunnen', murren: 'Mürren', luzern: 'Luzern', rigi: 'Rigi Kulm' }
+const NAMES: Record<string, string> = { luzern: 'Luzern', bern: 'Bern เมืองเก่า', 'bern-east': 'Bern Rosengarten', zermatt: 'Zermatt', gornergrat: 'Gornergrat', riffelberg: 'Riffelberg', eguisheim: 'Eguisheim', colmar: 'Colmar', kandersteg: 'Kandersteg', oeschinensee: 'Oeschinensee', blausee: 'Blausee', grindelwald: 'Grindelwald', scheidegg: 'Kleine Scheidegg', wengen: 'Wengen', interlaken: 'Interlaken', lauterbrunnen: 'Lauterbrunnen', murren: 'Mürren', gimmelwald: 'Gimmelwald', iseltwald: 'Iseltwald', unterseen: 'Unterseen' }
 const ORDER = Object.keys(NAMES)
 const inside = (k: string, p: { lat: number; lng: number }) => { const [[s, w], [n, e]] = MAPS[k].bounds; return p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e }
 const WALKS = DAYS.flatMap((d) => d.walks.map((w) => ({ w, cid: d.n })))
 /** node on the relief map → street map */
-const NODE: Record<string, string> = { Bern: 'bern', Interlaken: 'interlaken', Luzern: 'luzern', Colmar: 'colmar', Zermatt: 'zermatt', Gruyères: 'gruyeres', 'Rigi Kulm': 'rigi', Mürren: 'murren', Gornergrat: 'gornergrat', Eguisheim: 'eguisheim', Kandersteg: 'kandersteg', Oeschinensee: 'oeschinensee', Blausee: 'blausee', Grindelwald: 'grindelwald', 'Kleine Scheidegg': 'scheidegg', Wengen: 'wengen', Lauterbrunnen: 'lauterbrunnen' }
+const NODE: Record<string, string> = { Bern: 'bern', Interlaken: 'interlaken', Luzern: 'luzern', Colmar: 'colmar', Zermatt: 'zermatt', Gimmelwald: 'gimmelwald', Iseltwald: 'iseltwald', Mürren: 'murren', Gornergrat: 'gornergrat', Eguisheim: 'eguisheim', Kandersteg: 'kandersteg', Oeschinensee: 'oeschinensee', Blausee: 'blausee', Grindelwald: 'grindelwald', 'Kleine Scheidegg': 'scheidegg', Wengen: 'wengen', Lauterbrunnen: 'lauterbrunnen' }
 
 export default function MapScreen() {
   const now = useNow(60)
@@ -31,7 +31,7 @@ export default function MapScreen() {
   const s = useStore((x) => x)
   const st = tripStatus(now)
   const cur = st.day ? todayView(st.day, now, s).current : undefined
-  const here = cur?.walkId ? WALK_MAP[cur.walkId] : st.day ? { bern: 'bern', interlaken: 'interlaken', luzern: 'luzern' }[st.day.stayId] : undefined
+  const here = cur?.walkId ? WALK_MAP[cur.walkId] : st.day ? { bern: 'bern', interlaken: 'interlaken' }[st.day.stayId] : undefined
   const [view, setView] = useState<'trip' | 'town'>(here ? 'town' : 'trip')
   const [cid, setCid] = useState(st.day?.cid ?? 0)
   const [town, setTown] = useState(here ?? 'bern')

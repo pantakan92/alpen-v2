@@ -9,7 +9,7 @@ export const LESSONS: Lesson[] = [
     ['ไปยืนให้ถูกช่วง', 'ชานชาลาแบ่งเป็นช่วง A B C D ตู้ชั้นสองมีเลข 2 ข้างประตู'],
     ['กดปุ่มเปิดประตู', 'ไม่มีที่แตะตั๋วและไม่มีประตูกั้น รอคนลงหมดก่อน แล้วกดปุ่มที่ประตู'],
     ['นั่งได้เลย', 'ไม่ต้องจองที่ ยกเว้นที่นั่งที่มีป้ายจอง กระเป๋าใหญ่วางชั้นข้างประตูหรือใต้เบาะ'],
-  ], slip: ['ขึ้นตู้เลข 1 ซึ่งเป็นชั้นหนึ่ง', 'บางขบวนแยกเป็นสองส่วนกลางทาง ให้อ่านป้ายข้างตู้', 'รถออกตรงวินาที ประตูปิดก่อนเวลาเล็กน้อย'], say: ['Fährt dieser Zug nach Bern?', 'Ce train va à Colmar ?', 'รถขบวนนี้ไป … ไหม'] },
+  ], slip: ['ขึ้นตู้เลข 1 ซึ่งเป็นชั้นหนึ่ง', 'บางขบวนแยกเป็นสองส่วนกลางทาง ให้อ่านป้ายข้างตู้', 'รถออกตรงวินาที ประตูปิดก่อนเวลาเล็กน้อย'], say: ['Fährt dieser Zug nach Luzern?', 'Ce train va à Colmar ?', 'รถขบวนนี้ไป … ไหม'] },
   { id: 'pass', title: 'ใช้พาสและตอนเจอคนตรวจตั๋ว', when: 'ขบวนแรกที่ใช้พาส', steps: [
     ['ไม่ต้องแตะอะไร', 'มีพาสแล้วขึ้นรถได้เลย ไม่ต้องสแกนก่อนขึ้น'],
     ['คนตรวจเดินมาหา', 'เปิด QR ของพาสให้ดู พร้อมพาสปอร์ตถ้าเขาขอ'],
@@ -26,7 +26,7 @@ export const LESSONS: Lesson[] = [
     ['ขึ้นแล้วยื่นพาสให้คนขับดู', 'บัสภูเขามักขึ้นประตูหน้า'],
     ['ฟังชื่อป้าย', 'จอในรถบอกป้ายถัดไป พอเห็นชื่อป้ายเราให้กดปุ่ม Stop'],
     ['กดปุ่มที่ประตูตอนรถจอด', 'ประตูกลางและหลังไม่เปิดเอง'],
-  ], slip: ['ไม่กดกริ่ง รถจะวิ่งผ่านถ้าไม่มีคนรอ', 'ยืนรอผิดฝั่งถนน'], say: ['Hält dieser Bus in Blausee?', 'Ce bus s’arrête à Gruyères, ville ?', 'บัสนี้จอดที่ … ไหม'] },
+  ], slip: ['ไม่กดกริ่ง รถจะวิ่งผ่านถ้าไม่มีคนรอ', 'ยืนรอผิดฝั่งถนน'], say: ['Hält dieser Bus in Blausee?', 'Ce bus va à la gare ?', 'บัสนี้จอดที่ … ไหม'] },
   { id: 'cog', title: 'รถไฟฟันเฟืองขึ้นเขา', when: 'ก่อนขึ้นรถไฟภูเขาสายแรก', steps: [
     ['ซื้อหรือรับตั๋วก่อน', 'ช่องขายตั๋วอยู่ในสถานี ยื่นพาสแล้วบอกปลายทาง ถามว่าแวะลงกลางทางได้ไหม'],
     ['ผ่านประตูกั้น', 'สาย Gornergrat มีประตูสแกนตั๋ว ต่างจากรถไฟปกติ เก็บตั๋วไว้จนออก'],
@@ -51,7 +51,7 @@ export const LESSONS: Lesson[] = [
   ], slip: ['รถไฟภูเขาสายสั้นส่วนใหญ่ไม่มีห้องน้ำ'], say: ['Wo ist die Toilette, bitte?', 'Où sont les toilettes ?', 'ห้องน้ำอยู่ไหน'] },
 ]
 const byId = (id: string) => LESSONS.find((l) => l.id === id)!
-const COG = ['d2-t3', 'd5-t2', 'd7-t2']
+const COG = ['d2-t3', 'd5-t2']
 /** Lessons that belong to an event, the most useful first. */
 export function lessonsFor(ev: { id: string; kind: EventKind }): Lesson[] {
   const out: string[] = []
@@ -59,9 +59,8 @@ export function lessonsFor(ev: { id: string; kind: EventKind }): Lesson[] {
   if (COG.includes(ev.id)) out.push('cog')
   if (['d2-ticket'].includes(ev.id)) out.push('cog')
   if (ev.kind === 'bus') out.push('bus')
-  if (ev.id === 'd1-t2') out.push('bus')
   if (ev.kind === 'lift') out.push('gondola')
-  if (ev.kind === 'bags' && !['d4-checkout', 'd6-checkout'].includes(ev.id)) out.push('locker')
+  if (ev.kind === 'bags' && !['d4-checkout', 'd7-checkout', 'd7-bags'].includes(ev.id)) out.push('locker')
   if (ev.kind === 'train') out.push('train', 'pass')
   return [...new Set(out)].map(byId)
 }

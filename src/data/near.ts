@@ -20,7 +20,7 @@ export interface NearSpot {
 }
 export interface Town { id: string; name: string; lat: number; lng: number; cid: number[] }
 
-export const NEAR_CHECKED = '23 ธ.ค. 2026'
+export const NEAR_CHECKED = '25 ธ.ค. 2026'
 export const NEAR_TH: Record<NearKind, string> = { wc: 'ห้องน้ำ', warm: 'ที่อุ่น นั่งพัก', food: 'ของกิน', shop: 'ซูเปอร์', locker: 'ตู้ฝากกระเป๋า' }
 /** what to type into Google Maps for the live list */
 export const NEAR_Q: Record<NearKind, string> = { wc: 'public toilet', warm: 'cafe', food: 'restaurant', shop: 'supermarket', locker: 'luggage lockers' }
@@ -28,7 +28,6 @@ export const NEAR_Q: Record<NearKind, string> = { wc: 'public toilet', warm: 'ca
 export const TOWNS: Town[] = [
   { id: 'zrh', name: 'สนามบิน Zürich', lat: 47.4504, lng: 8.5624, cid: [1, 7] },
   { id: 'bern', name: 'Bern', lat: 46.949, lng: 7.4392, cid: [1, 2, 3, 4] },
-  { id: 'gruyeres', name: 'Gruyères', lat: 46.58335, lng: 7.081, cid: [1] },
   { id: 'zermatt', name: 'Zermatt', lat: 46.02413, lng: 7.74807, cid: [2] },
   { id: 'gornergrat', name: 'Gornergrat', lat: 45.98324, lng: 7.78219, cid: [2] },
   { id: 'riffelberg', name: 'Riffelberg', lat: 45.99294, lng: 7.75508, cid: [2] },
@@ -39,16 +38,16 @@ export const TOWNS: Town[] = [
   { id: 'kandersteg', name: 'Kandersteg', lat: 46.49556, lng: 7.67149, cid: [4] },
   { id: 'oeschinensee', name: 'Oeschinensee', lat: 46.49822, lng: 7.71279, cid: [4] },
   { id: 'blausee', name: 'Blausee', lat: 46.53365, lng: 7.66674, cid: [4] },
-  { id: 'west', name: 'Interlaken West', lat: 46.6833, lng: 7.8513, cid: [4, 5, 6] },
-  { id: 'ost', name: 'Interlaken Ost', lat: 46.69037, lng: 7.86902, cid: [5, 6] },
+  { id: 'west', name: 'Interlaken West', lat: 46.6833, lng: 7.8513, cid: [4, 5, 6, 7] },
+  { id: 'ost', name: 'Interlaken Ost', lat: 46.69037, lng: 7.86902, cid: [5, 6, 7] },
   { id: 'grindelwald', name: 'Grindelwald', lat: 46.62452, lng: 8.03254, cid: [5] },
   { id: 'scheidegg', name: 'Kleine Scheidegg', lat: 46.5851, lng: 7.96089, cid: [5] },
   { id: 'wengen', name: 'Wengen', lat: 46.60501, lng: 7.92086, cid: [5] },
   { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.59836, lng: 7.90799, cid: [5, 6] },
   { id: 'murren', name: 'Mürren', lat: 46.5605, lng: 7.89389, cid: [6] },
-  { id: 'luzern', name: 'Luzern', lat: 47.05105, lng: 8.31022, cid: [6, 7] },
-  { id: 'goldau', name: 'Arth-Goldau', lat: 47.049, lng: 8.548, cid: [7] },
-  { id: 'rigi', name: 'Rigi Kulm', lat: 47.05521, lng: 8.48456, cid: [7] },
+  { id: 'luzern', name: 'Luzern', lat: 47.05105, lng: 8.31022, cid: [1] },
+  { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.54714, lng: 7.89349, cid: [6] },
+  { id: 'iseltwald', name: 'Iseltwald', lat: 46.71159, lng: 7.96386, cid: [7] },
 ]
 
 const S = (town: string, id: string, name: string, at: [number, number], kinds: NearKind[], note: string, more: Partial<NearSpot> = {}): NearSpot => ({ id: `${town}-${id}`, town, name, lat: at[0], lng: at[1], kinds, note, ...more })
@@ -66,8 +65,6 @@ export const NEAR: NearSpot[] = [
   S('bern', 'kornhaus', 'Kornhauskeller', [46.94855, 7.44756], ['food', 'warm'], '26 ธ.ค. เปิด 11:30–15:00 และ 17:30–23:00 · CHF 40–75 ควรจอง', { q: 'Kornhauskeller Bern' }),
   S('bern', 'tibits', 'tibits Bahnhofplatz', [46.949, 7.4392], ['food', 'warm'], 'ตักเองคิดตามน้ำหนัก CHF 15–28', { open: ['08:00', '21:00'], near: true, q: 'tibits Bern Bahnhofplatz' }),
 
-  S('gruyeres', 'chalet', 'Le Chalet de Gruyères', [46.58335, 7.081], ['wc', 'warm', 'food'], 'ห้องน้ำสำหรับลูกค้า · ฟองดูว์ CHF 30–50', { open: ['12:00', '23:00'], near: true, q: 'Le Chalet de Gruyères' }),
-  S('gruyeres', 'castle', 'ปราสาท Gruyères', [46.58495, 7.08413], ['wc'], 'อยู่ในปราสาท ต้องมีบัตรเข้าหรือพาส', { q: 'Château de Gruyères' }),
 
   S('zermatt', 'station', 'สถานี Zermatt', [46.02413, 7.74807], ['wc', 'warm'], 'ห้องน้ำและที่นั่งในโถงสถานีหลัก MGB', { q: 'Zermatt railway station' }),
   S('zermatt', 'coop', 'Coop · Bahnhofplatz 6', [46.02337, 7.74894], ['shop', 'food'], 'ตรงข้ามสถานี เปิดวันอาทิตย์ด้วย', { open: ['08:00', '20:00'], q: 'Coop Zermatt' }),
@@ -112,12 +109,11 @@ export const NEAR: NearSpot[] = [
   S('murren', 'blm', 'สถานี BLM Mürren', [46.56381, 7.89727], ['wc', 'warm'], 'ห้องน้ำที่สถานี', { q: 'Mürren BLM' }),
   S('murren', 'liv', 'Café LIV', [46.5605, 7.89389], ['food', 'warm', 'wc'], 'CHF 10–24 · ห้องน้ำสำหรับลูกค้า', { open: ['09:30', '17:30'], near: true, q: 'Café LIV Mürren' }),
   S('murren', 'allmend', 'Panorama Restaurant Allmendhubel', [46.56387, 7.88922], ['wc', 'warm', 'food'], 'ข้างสถานีบน CHF 20–40', { open: ['09:00', '16:00'], q: 'Panorama Restaurant Allmendhubel' }),
+  S('gimmelwald', 'hostel', 'Mountain Hostel', [46.54671, 7.89297], ['food', 'warm', 'wc'], 'บาร์กับพิซซ่า ข้างสถานีกระเช้า ห้องน้ำสำหรับลูกค้า · เช็กเวลาหน้าหนาวก่อน', { near: true, q: 'Mountain Hostel Gimmelwald' }),
 
   S('luzern', 'station-wc', 'สถานี Luzern ชั้น −1', [47.05105, 8.31022], ['wc'], 'เสียเงิน จ่ายบัตรได้', { q: 'Luzern railway station' }),
   S('luzern', 'station', 'สถานี Luzern', [47.05105, 8.31022], ['warm', 'food', 'shop', 'locker'], 'ร้านในสถานีเปิดวันปีใหม่ · ตู้ล็อกเกอร์ชั้นล่าง', { q: 'Bahnhof Luzern' }),
   S('luzern', 'schwanen', 'WC Schwanenplatz', [47.05318, 8.30845], ['wc'], 'ห้องน้ำของเมือง อีกฝั่งสะพาน', { near: true, q: 'Schwanenplatz Luzern' }),
   S('luzern', 'egg', 'WC Unter der Egg', [47.05182, 8.30545], ['wc'], 'ห้องน้ำของเมือง ริมแม่น้ำใกล้ Rathaus', { near: true, q: 'Unter der Egg Luzern' }),
-  S('luzern', 'rathaus', 'Rathaus Brauerei', [47.05241, 8.30663], ['food', 'warm', 'wc'], 'CHF 25–45 คืนปีใหม่โทรถามก่อน · ห้องน้ำสำหรับลูกค้า', { open: ['10:00', '23:59'], shut: ['2027-01-01'], near: true, q: 'Rathaus Brauerei Luzern' }),
-  S('goldau', 'station', 'สถานี Arth-Goldau', [47.049, 8.548], ['wc', 'warm', 'food'], 'ห้องน้ำและร้านในสถานี', { q: 'Arth-Goldau Bahnhof' }),
-  S('rigi', 'hotel', 'โรงแรม Rigi Kulm', [47.05585, 8.48404], ['wc', 'warm', 'food'], 'ห้องน้ำก่อนขึ้นยอด · ร้านตักเอง CHF 12–30', { q: 'Rigi Kulm Hotel' }),
+  S('luzern', 'rathaus', 'Rathaus Brauerei', [47.05241, 8.30663], ['food', 'warm', 'wc'], 'CHF 25–45 วันหยุดโทรถามก่อน · ห้องน้ำสำหรับลูกค้า', { open: ['08:00', '23:59'], near: true, q: 'Rathaus Brauerei Luzern' }),
 ]

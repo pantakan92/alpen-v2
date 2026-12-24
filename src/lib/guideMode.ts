@@ -54,10 +54,10 @@ export async function setGuide(on: boolean) {
 
 /** Thai spellings people type for each place, beside the name on the map. */
 const TH: Record<string, string[]> = {
-  gruyeres: ['กรูแยร์', 'กรุยแยร์', 'กรูแยร'], 'bern-night': ['เบิร์น', 'เบิน'], gornergrat: ['กอร์เนอร์แกรท', 'กอร์เนอร์กราท'], riffelberg: ['ริฟเฟลแบร์ก'], 'zermatt-village-pm': ['เซอร์แมท', 'เซอร์แมต', 'เซอร์มัท', 'zermatt'],
+ 'bern-night': ['เบิร์น', 'เบิน'], gornergrat: ['กอร์เนอร์แกรท', 'กอร์เนอร์กราท'], riffelberg: ['ริฟเฟลแบร์ก'], 'zermatt-village-pm': ['เซอร์แมท', 'เซอร์แมต', 'เซอร์มัท', 'zermatt'],
   eguisheim: ['เอกิสไฮม์', 'เอกิไซม์'], colmar: ['กอลมาร์', 'โคลมาร์'], kandersteg: ['คันเดอร์สเตก'], oeschinensee: ['เออชิเนน', 'โอเอสชิเนน', 'oeschinen'], blausee: ['เบลาเซ', 'บลาวเซ'],
   grindelwald: ['กรินเดลวาลด์', 'กรินเดิลวัลด์', 'กรินเดลวัลด์'], 'kleine-scheidegg': ['ไคลเนอไชเดค', 'scheidegg'], wengen: ['เวงเงิน', 'เว็งเง็น'], interlaken: ['อินเทอร์ลาเคน', 'อินเตอร์ลาเคน'],
-  lauterbrunnen: ['เลาเทอร์บรุนเนน', 'เลาเทอบรุนเนิน'], murren: ['มูร์เรน', 'มือเรน', 'murren'], allmendhubel: ['อัลเมนด์ฮูเบล'], 'luzern-nye': ['ลูเซิร์น', 'ลูเซิน', 'lucerne', 'luzern'], rigi: ['ริกิ', 'ริกี้'],
+  lauterbrunnen: ['เลาเทอร์บรุนเนน', 'เลาเทอบรุนเนิน'], murren: ['มูร์เรน', 'มือเรน', 'murren'], allmendhubel: ['อัลเมนด์ฮูเบล'], 'bern-east': ['โรเซนการ์เทน', 'rosengarten'], gimmelwald: ['กิมเมลวาลด์', 'กิมเมลวัลด์', 'gimmelwald'], iseltwald: ['อิเซลท์วัลด์', 'อีเซลท์วาลด์', 'iseltwald'], unterseen: ['อุนเทอร์เซน', 'unterseen'], 'luzern-town': ['ลูเซิร์น', 'ลูเซิน', 'lucerne', 'luzern'],
 }
 /** The place a question names, if any. */
 export function townIn(q: string): string | undefined {

@@ -159,7 +159,7 @@ export function fmtDist(m: number) {
 
 /** Where we board. Positions of the stops themselves, from the Swiss timetable (transport.opendata.ch), 24 Dec 2026. */
 const EXTRA: Record<string, LatLng> = {
-  'Gruyères, ville': { lat: 46.5823, lng: 7.08025 },
+  Rosengarten: { lat: 46.95212, lng: 7.46119 },
   'Zermatt GGB': { lat: 46.02394, lng: 7.74867 },
   Gornergrat: { lat: 45.98332, lng: 7.7822 },
   Riffelberg: { lat: 45.99295, lng: 7.75509 },
@@ -170,7 +170,9 @@ const EXTRA: Record<string, LatLng> = {
   'Kleine Scheidegg': { lat: 46.58479, lng: 7.96012 },
   Wengen: { lat: 46.6049, lng: 7.921 },
   Mürren: { lat: 46.56411, lng: 7.89724 },
-  'Rigi Kulm': { lat: 47.05518, lng: 8.48524 },
+  'Mürren (Schilthornbahn)': { lat: 46.55773, lng: 7.89128 },
+  Gimmelwald: { lat: 46.54714, lng: 7.89349 },
+  'Iseltwald, Dorfplatz': { lat: 46.71159, lng: 7.96386 },
   'Interlaken West': { lat: 46.68263, lng: 7.85146 },
 }
 
@@ -182,7 +184,7 @@ export function placeCoord(name: string | undefined): LatLng | null {
 }
 
 /** Rides that leave from another door than the station they are named after. */
-const BOARD: Record<string, LatLng> = { 'd2-t3': EXTRA['Zermatt GGB'], 'd6-blm': { lat: 46.59876, lng: 7.90718 }, 'd7-t2': { lat: 47.04889, lng: 8.54778 } }
+const BOARD: Record<string, LatLng> = { 'd2-t3': EXTRA['Zermatt GGB'], 'd6-blm': { lat: 46.59876, lng: 7.90718 } }
 export const boardAt = (ev: { id: string; from?: string }): LatLng | null => BOARD[ev.id] ?? placeCoord(ev.from)
 
 /** The nearest known place (station, stay) — for the assistant's context. */

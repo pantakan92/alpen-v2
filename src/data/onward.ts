@@ -12,22 +12,16 @@ export const WAYS: Record<string, Way> = {
     stay: 'interlaken', from: 'Interlaken West', a: { lat: 46.68263, lng: 7.85146 }, b: { lat: 46.68371, lng: 7.85545 }, m: 434, sheet: 'interlaken-west',
     enc: 'ou|{Gqn|n@k@IUE?????E@K@U@M?E@KGA@Q?C?EAG?CEKK[M]w@aCAAAEWu@M[EKSm@s@oBCIYw@?AUo@CI`@QTIVKh@UAECO',
     hint: 'ข้ามถนนหน้าสถานี เข้า Aarmühlestrasse จนสุดซอย เลี้ยวขวาเข้า Rosenstrasse เลขที่ 17 อยู่ซ้ายมือ', back: 'ออกจากประตูเลี้ยวขวา แล้วเลี้ยวซ้ายเข้า Aarmühlestrasse ตรงไปจนเจอสถานี',
-  },
-  ibis: {
-    stay: 'luzern', from: 'สถานี Luzern', a: { lat: 47.0506, lng: 8.31024 }, b: { lat: 47.04362, lng: 8.31145 }, m: 1023, sheet: 'luzern-ibis',
-    enc: 'gqd~G_bvq@@?B?JAD?JAD?B`A@P?R@H@f@@PVGT^NNDNBLDLDK@GBIBGBGBCDAt@IPCHAFE@ADBPCh@E\\CZCp@ENCNAf@Gb@C?GAK???C?I?Ch@G?GZAh@GnBQjBQH?D@BB@DHNl@xAHNFNHHNDF?F?JC?BBJ?@?@@H@@?@@DBD@BHGD?H@@?BKDKFIP]l@mAjBqD?A@?Vc@@A??@?DB@OBQBK@AAA?IBSJUPWd@I@AHCNA',
-    hint: 'เดินลงใต้ตาม Zentralstrasse ข้ามสะพานรถไฟ Langensandbrücke แล้วเข้า Kellerstrasse เลขที่ 6', back: 'ข้ามสะพาน Langensandbrücke แล้วเดินขึ้นเหนือตาม Zentralstrasse จนถึงสถานี',
-  },
-  nye: {
-    stay: 'luzern', from: 'Europaplatz', a: { lat: 47.05109, lng: 8.31117 }, b: { lat: 47.04362, lng: 8.31145 }, m: 1172, sheet: 'luzern-ibis',
-    enc: 'gtd~Gygvq@AJ?T?b@Fe@DUDKBCBCFCPCRCLENCZG?D?B@F?LFFJHDK`AKHUPADIFBD?B@D?B?vCYB?t@ID?DKBEFIbA_Bz@oArAoBLKBC@AFKPV\\k@@AJQFMzA}B`A}APY@B@@B@B?F?V@?D@F@FBDr@tA^t@Rj@NVBDBDGL?@?@?D@D@HRt@`AvD?HzBlAHa@B@FDFDB@B@BBD@AD@DCBCRABFAF?NC@L@AHCNA',
-    hint: 'เดินเลียบข้าง KKL ลงใต้ ผ่านย่านมหาวิทยาลัย คืนนี้คนเยอะ เดินเกาะกลุ่ม',
+  },  nye: {
+    stay: 'interlaken', from: 'Höhematte', a: { lat: 46.68673, lng: 7.85774 }, b: { lat: 46.68371, lng: 7.85545 }, m: 504, sheet: 'unterseen',
+    enc: "ao}{G{u}n@F?TBBG@CFI^|@BJhAnCFIFLVr@Xr@HRPd@DJd@xATUFIDIh@oA^f@v@dA@GFFj@j@HVTIVKh@UAECO",
+    hint: 'เดินลงใต้ผ่านถนนในเมือง เข้า Rosenstrasse เลขที่ 17 คืนนี้คนเยอะ เดินเกาะกลุ่ม',
   },
 }
 /** Which step of the plan needs which walk: home with the bags, or out to the station in the morning. */
 export const WAY_OF: Record<string, { way: string; out?: boolean; first?: string }> = {
-  'd1-bern': { way: 'bern', first: 'รับกระเป๋าจากตู้ที่สถานี Bern ก่อน' }, 'd2-sleep': { way: 'bern' }, 'd3-sleep': { way: 'bern' }, 'd4-checkin': { way: 'happy' }, 'd6-nye': { way: 'ibis' }, 'd6-sleep': { way: 'nye' },
-  'd2-prep': { way: 'bern', out: true }, 'd3-prep': { way: 'bern', out: true }, 'd4-checkout': { way: 'bern', out: true }, 'd5-out': { way: 'happy', out: true }, 'd6-checkout': { way: 'happy', out: true }, 'd7-checkout': { way: 'ibis', out: true },
+  'd1-bern': { way: 'bern', first: 'รับกระเป๋าจากตู้ที่สถานี Bern ก่อน' }, 'd2-sleep': { way: 'bern' }, 'd3-sleep': { way: 'bern' }, 'd4-checkin': { way: 'happy' }, 'd6-rest': { way: 'happy' }, 'd6-sleep': { way: 'nye' },
+  'd2-prep': { way: 'bern', out: true }, 'd3-prep': { way: 'bern', out: true }, 'd4-checkout': { way: 'bern', out: true }, 'd5-out': { way: 'happy', out: true }, 'd6-out': { way: 'happy', out: true }, 'd7-checkout': { way: 'happy', out: true }, 'd7-bags': { way: 'happy', out: true },
 }
 
 /** Lifts that run all day without a timetable of their own. Hours and fares from the operators, 21–22 Dec 2026. */
@@ -62,7 +56,7 @@ export const LIFTS: Record<string, Lift> = {
   'd6-allmendhubel': {
     name: 'รถราง Allmendhubel', dir: 'up', at: { lat: 46.56116, lng: 7.89223 }, q: 'Allmendhubelbahn, Mürren', station: 'สถานีล่าง Mürren', ride: 'ราว 4 นาที', every: 'ทุก 15–20 นาที', hours: '9:00–17:00', last: '17:00',
     fare: 'ราว CHF 16 ไปกลับ ยื่นพาสจ่ายราว CHF 8', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lead: 35,
-    do: ['ซื้อตั๋วไปกลับ ยื่นพาสทุกคน', 'ขาลงถึงสถานีล่างแล้วเดินไปสถานี BLM ราว 12 นาที'],
+    do: ['คนที่จะเลื่อนลงถามตั๋วขาเดียว คนอื่นซื้อไปกลับ ยื่นพาสทุกคน', 'เลื่อนหรือนั่งรถรางลง มาเจอกันที่สถานีล่าง แล้วเดินไปสถานี Schilthornbahn ราว 9 นาที'],
   },
 }
 /** The lift that belongs to a walk, for the map that follows us. */

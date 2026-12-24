@@ -44,14 +44,13 @@ export const GRID = [600, 1000, 1400, 1800, 2200, 2600, 3000, 3400, 3800, 4200]
  * `valley` is the forecast point below: fog there with a clear sky here is a sea of fog.
  */
 export const LAYERS: Record<string, { at: number; up: number[]; valley?: string }> = {
-  'Gruyères': { at: 900, up: [850, 800] },
   'Zermatt': { at: 800, up: [700, 600] },
   'Gornergrat': { at: 700, up: [600], valley: 'Zermatt' },
   'Oeschinensee': { at: 800, up: [700], valley: 'Interlaken' },
   'Kleine Scheidegg': { at: 800, up: [700, 600], valley: 'Grindelwald' },
   'Grindelwald': { at: 850, up: [800, 700] },
   'Mürren': { at: 800, up: [700, 600], valley: 'Interlaken' },
-  'Rigi Kulm': { at: 800, up: [700], valley: 'Luzern' },
+  'Niederhorn': { at: 800, up: [700, 600], valley: 'Interlaken' },
 }
 export const LEVELS = [925, 900, 850, 800, 700, 600]
 /** How high each level lies on an ordinary day, m; the forecast sends the real height with it. */

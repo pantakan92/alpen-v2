@@ -4,18 +4,19 @@ import type { Fix } from './geo'
 import { sunPos } from './sun'
 import { zEpoch } from './time'
 
-/** Where the trains stop. Swiss timetable (transport.opendata.ch), read 22 Dec 2026. */
+/** Where the trains stop. Swiss timetable (transport.opendata.ch), read 22 and 25 Dec 2026. */
 export const NODES: Record<string, [number, number]> = {
   'Zürich Flughafen': [47.45039, 8.5624], 'Zürich Oerlikon': [47.41153, 8.54414], 'Zürich HB': [47.37818, 8.54021], Bern: [46.94883, 7.43913],
-  Düdingen: [46.85105, 7.18976], Fribourg: [46.80315, 7.15105], Romont: [46.69351, 6.91181], Bulle: [46.61923, 7.05301], 'La Tour-de-Trême': [46.60562, 7.06144], 'Le Pâquier-Montbarry': [46.59468, 7.05969], 'Gruyères (gare)': [46.58261, 7.07325],
+  Sursee: [47.17086, 8.09738], Zofingen: [47.28813, 7.94306], 'Bern, Rosengarten': [46.95212, 7.46119], 'Bern, Bahnhof': [46.94883, 7.43913],
   Visp: [46.29403, 7.88147], 'Stalden-Saas': [46.23198, 7.87075], Kalpetran: [46.21407, 7.83697], 'St. Niklaus': [46.17734, 7.80208], Herbriggen: [46.13215, 7.79164], Randa: [46.09993, 7.78146], Täsch: [46.06746, 7.77451], Zermatt: [46.024, 7.74784],
   'Zermatt GGB': [46.0238, 7.7487], Riffelberg: [45.9895, 7.7518], Gornergrat: [45.98324, 7.78219],
   'Basel SBB': [47.5476, 7.5896], 'Saint-Louis': [47.5905, 7.5555], Mulhouse: [47.7418, 7.3429], Colmar: [48.0735, 7.347],
   Thun: [46.75485, 7.62961], Spiez: [46.68639, 7.6801], Mülenen: [46.63803, 7.69131], Reichenbach: [46.62512, 7.69006], Frutigen: [46.58891, 7.65142], Kandersteg: [46.49539, 7.67142],
   'Interlaken Ost': [46.69112, 7.87027], Matten: [46.67414, 7.87286], Wilderswil: [46.6657, 7.86947], Zweilütschinen: [46.6327, 7.8997], Lauterbrunnen: [46.59843, 7.90809], Grindelwald: [46.6243, 8.0335], 'Kleine Scheidegg': [46.58479, 7.96012], Wengen: [46.6049, 7.921], Wengwald: [46.60919, 7.91363],
   'Lauterbrunnen BLM': [46.59876, 7.90718], Grütschalp: [46.59652, 7.89087], Winteregg: [46.5818, 7.89605], 'Mürren BLM': [46.56411, 7.89724],
-  Brienz: [46.75485, 8.03894], Meiringen: [46.72733, 8.18425], 'Brünig-Hasliberg': [46.75776, 8.13866], Lungern: [46.78635, 8.16357], Giswil: [46.83653, 8.18632], Sachseln: [46.87096, 8.23831], Sarnen: [46.89461, 8.2475], Luzern: [47.05018, 8.31018],
-  'Küssnacht am Rigi': [47.0836, 8.4397], 'Arth-Goldau': [47.04904, 8.54945], 'Arth-Goldau RB': [47.04889, 8.54778], Kräbel: [47.04021, 8.53079], Fruttli: [47.0384, 8.50497], 'Rigi Klösterli': [47.04254, 8.48713], 'Rigi First': [47.04725, 8.47651], 'Rigi Staffel': [47.05368, 8.47424], 'Rigi Kulm': [47.05518, 8.48524], Zug: [47.17371, 8.51505],
+  'Mürren (Schilthornbahn)': [46.55773, 7.89128], Gimmelwald: [46.54714, 7.89349], Stechelberg: [46.55516, 7.90172], 'Stechelberg, Schilthornbahn': [46.55516, 7.90172], Trümmelbachfälle: [46.5687, 7.9102], 'Lauterbrunnen, Kirche': [46.59268, 7.90806], 'Lauterbrunnen, Bahnhof': [46.59843, 7.90809], 'Wilderswil, Bahnhof': [46.6657, 7.86947],
+  'Interlaken West': [46.68263, 7.85146], 'Bönigen Dorf': [46.6866, 7.8935], 'Bönigen See': [46.6879, 7.8975], 'Iseltwald, Dorfplatz': [46.71159, 7.96386], Luzern: [47.05018, 8.31018],
+  Zug: [47.17371, 8.51505],
 }
 
 const R = Math.PI / 180

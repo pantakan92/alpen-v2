@@ -16,6 +16,8 @@ export type Onward =
   | { is: 'lift'; ev: TimedEvent; walkId?: string }
   | { is: 'walk'; ev: TimedEvent; walkId: string }
   | { is: 'stay'; ev: TimedEvent }
+  /** back at the bed only to pick up the bags, then out to the station */
+  | { is: 'bags'; ev: TimedEvent }
 
 /** The step of today's plan after this one. Meeting points are kept with the ride they are for. */
 export function after(events: TimedEvent[], i: number): Onward | null {
@@ -25,6 +27,7 @@ export function after(events: TimedEvent[], i: number): Onward | null {
     if (ev.depart) return { is: 'ride', ev, ...(meet ? { meet } : {}) }
     if (ev.kind === 'lift' || (LIFTS[ev.id]?.dir === 'up' && ev.walkId)) return { is: 'lift', ev, ...(ev.walkId ? { walkId: ev.walkId } : {}) }
     if (ev.kind === 'stay') return { is: 'stay', ev }
+    if (ev.kind === 'bags' && WAY_OF[ev.id]?.out) return { is: 'bags', ev }
     if (ev.walkId) return { is: 'walk', ev, walkId: ev.walkId }
     return null
   }

@@ -47,23 +47,26 @@ const Train = ({ path, a, b, run, dur = 26 }: { path: string; a: string; b: stri
 
 type Scene = (p: Pal, run: boolean, night: boolean) => ReactNode
 const SCENES: Record<number, Scene> = {
-  // Gruyères: castle on its hill, village roofs below
+  // Luzern: the covered bridge and the water tower
   1: (p) => (
     <>
-      <P d="M0 176 46 128 74 148 118 92 150 132 196 98 236 146 290 104 330 142 400 96V300H0Z" f={p.far} />
-      <P d="M118 92 134 113 122 110 112 119 104 110ZM196 98 212 117 198 113 188 121 180 112ZM290 104 304 118 292 118 282 126 274 118Z" f={p.lit} />
-      <P d="M0 206 70 168 140 196 214 150 300 190 400 158V300H0Z" f={p.mid} />
-      <P d="M0 246C60 236 104 214 150 188 184 168 214 158 250 160 292 164 330 196 400 214V300H0Z" f={p.near} />
-      <P d="M0 262C70 250 120 224 160 200 190 182 216 172 250 174 290 178 326 210 400 228V300H0Z" f={p.ground} />
+      <P d="M0 170 40 138 72 152 112 104 142 132 178 116 214 146 262 96 304 140 340 118 400 150V220H0Z" f={p.far} />
+      <P d="M112 104 128 120 116 118 104 126 98 120ZM262 96 280 116 264 112 252 122 244 116ZM340 118 354 128 340 130 330 126Z" f={p.lit} />
+      <P d="M0 196C60 182 120 190 180 186 250 182 330 188 400 178V214H0Z" f={p.mid} />
+      {[[4, 30, 34, 0], [36, 28, 40, 1], [66, 32, 30, 2], [100, 26, 38, 3], [306, 28, 36, 1], [336, 32, 30, 0], [370, 30, 40, 2]].map(([x, w, h, i]) => <g key={x}><rect x={x} y={216 - h} width={w} height={h} fill={i % 2 ? p.wall : p.shade} /><path d={`M${x - 3} ${218 - h}L${x + w / 2} ${200 - h}L${x + w + 3} ${218 - h}Z`} fill={i % 2 ? p.roof : p.snow} /><path d={`M${x + 5} ${222 - h}h5v7h-5zM${x + w - 10} ${222 - h}h5v7h-5zM${x + 5} ${235 - h}h5v7h-5zM${x + w - 10} ${235 - h}h5v7h-5z`} fill={p.win} /></g>)}
+      <P d="M0 214H400V300H0Z" f={p.water} />
       <g>
-        <rect x="206" y="126" width="78" height="42" fill={p.wall} /><P d="M200 128 245 104 290 128Z" f={p.roof} /><P d="M200 128 245 104 262 113 214 130Z" f={p.snow} />
-        <rect x="186" y="106" width="24" height="64" fill={p.wall} /><P d="M182 108 198 72 214 108Z" f={p.roof} /><P d="M182 108 198 72 202 81 190 110Z" f={p.snow} />
-        <rect x="280" y="118" width="20" height="52" fill={p.wall} /><P d="M276 120 290 90 304 120Z" f={p.roof} /><P d="M276 120 290 90 293 98 283 121Z" f={p.snow} />
-        <path d="M216 138h7v9h-7zM232 138h7v9h-7zM248 138h7v9h-7zM264 138h7v9h-7zM194 118h7v10h-7zM194 140h7v10h-7zM287 130h6v9h-6z" fill={p.win} />
-        <P d="M170 172H312V182C270 174 214 176 170 190Z" f={p.shade} />
+        <P d="M196 232V146H234V232Z" f={p.rock} /><P d="M222 146H234V232H222Z" f={p.near} o={0.45} />
+        <P d="M188 148 215 98 242 148Z" f={p.roof} /><P d="M188 148 215 98 219 106 200 148Z" f={p.snow} /><path d="M215 98V88" stroke={p.near} strokeWidth="2" />
+        <path d="M203 164h5v9h-5zM214 164h5v9h-5zM203 190h5v9h-5zM214 190h5v9h-5z" fill={p.win} />
       </g>
-      {[[38, 262, 34, 0], [76, 256, 30, 1], [110, 246, 28, 2], [330, 246, 30, 1], [362, 254, 34, 0]].map(([x, y, w, i]) => <g key={x}><rect x={x} y={y - 22} width={w} height="24" fill={i % 2 ? p.wall : p.shade} /><path d={`M${x - 4} ${y - 20}L${x + w / 2} ${y - 38}L${x + w + 4} ${y - 20}Z`} fill={p.snow} /><path d={`M${x + 6} ${y - 15}h6v7h-6zM${x + w - 12} ${y - 15}h6v7h-6z`} fill={p.win} /></g>)}
-      <Fir x={318} y={236} s={0.8} c={p.tree} snow={p.snow} /><Fir x={20} y={274} s={1} c={p.tree} snow={p.snow} /><Fir x={156} y={226} s={0.6} c={p.tree} snow={p.snow} />
+      <g>
+        <P d="M0 236 400 206V222L0 254Z" f="#6b4130" /><P d="M0 226 400 196V207L0 238Z" f={p.roof} /><P d="M0 224 400 194V199L0 230Z" f={p.snow} />
+        <path d="M14 238v13M44 235.500v13M74 233v13M104 231v13M134 228.500v13M164 226v13M254 219v12M284 217v12M314 214.500v12M344 212v12M374 210v12" stroke="#3f251b" strokeWidth="2" />
+        <path d="M30 252V276M90 247V274M150 243V270M268 232V260M328 227V254M386 222V248" stroke={p.near} strokeWidth="5" />
+      </g>
+      <g stroke={p.lit} strokeWidth="2" strokeLinecap="round" opacity=".55"><path d="M40 284h46M120 276h30M190 286h58M286 272h40M340 286h34M206 262h22" /></g>
+      <P d="M0 300V288C40 280 70 284 104 300Z" f={p.ground} /><Fir x={26} y={294} s={0.9} c={p.tree} snow={p.snow} />
     </>
   ),
   // Matterhorn above the Gornergrat line
@@ -147,19 +150,27 @@ const SCENES: Record<number, Scene> = {
       <Fir x={28} y={272} s={1.300} c={p.tree} snow={p.snow} /><Fir x={64} y={280} s={0.95} c={p.tree} snow={p.snow} /><Fir x={374} y={276} s={1.200} c={p.tree} snow={p.snow} /><Fir x={248} y={262} s={0.65} c={p.tree} snow={p.snow} />
     </>
   ),
-  // Rigi: standing above the fog
+  // Iseltwald: a jetty on the green lake, the white house on its point
   7: (p) => (
     <>
-      <P d="M0 148 34 126 62 140 96 112 128 134 160 104 190 130 226 108 258 132 292 100 326 130 360 112 400 136V220H0Z" f={p.mid} />
-      <P d="M96 112 112 124 98 128 84 122ZM160 104 176 119 160 122 146 117ZM226 108 242 120 226 124 212 119ZM292 100 310 116 292 120 276 113ZM360 112 376 123 360 126 346 121Z" f={p.lit} />
-      <P d="M0 166 80 150 150 164 240 148 320 162 400 150V230H0Z" f={p.far} o={0.9} />
-      <g className="drift"><P d="M-60 178C-20 164 20 182 60 174S140 164 190 176 280 166 330 176 420 168 470 178V230H-60Z" f={p.lit} o={0.82} /></g>
-      <g className="drift slow"><P d="M-60 198C-10 184 40 204 90 194S190 186 240 198 340 188 390 198 440 192 470 198V250H-60Z" f={p.snow} /></g>
-      <P d="M0 300V262C70 244 120 218 190 212 250 207 300 232 400 250V300Z" f={p.ground} /><P d="M0 300V276C80 262 130 236 196 226 170 250 150 280 140 300Z" f={p.shade} o={0.65} />
-      <g><path d="M206 212V132" stroke={p.near} strokeWidth="4" /><path d="M206 206V196M206 186V176M206 166V156M206 146V138" stroke="#d8432f" strokeWidth="4" /><path d="M198 168h16M200 152h12" stroke={p.near} strokeWidth="2" /></g>
-      <path d="M150 226V212M170 221V207M190 217V203M224 216V202M246 221V207M268 227V213M150 214 170 209 190 205 224 204 246 209 268 215" fill="none" stroke={p.near} strokeWidth="1.800" />
-      <g fill={p.near}>{[[232, 1], [243, 0.92], [254, 0.96]].map(([x, s], i) => <g key={x} transform={`translate(${x} ${218 + i * 2}) scale(${s})`}><circle cy="-18" r="3.600" fill={['#ff6b4a', '#ffd27a', '#8fd4d9'][i]} /><path d="M-4.500 0V-9A4.500 4.500 0 0 1 4.500-9V0Z" /></g>)}</g>
-      <Fir x={34} y={290} s={1.2} c={p.tree} snow={p.snow} /><Fir x={362} y={280} s={1.1} c={p.tree} snow={p.snow} /><Fir x={390} y={290} s={0.9} c={p.tree} snow={p.snow} />
+      <P d="M0 128 44 92 80 112 126 62 168 104 206 78 246 116 292 70 336 108 372 88 400 104V230H0Z" f={p.far} />
+      <P d="M126 62 146 86 130 82 118 92 108 82ZM206 78 224 96 208 94 196 98ZM292 70 312 90 294 88 282 96 276 86ZM44 92 60 102 44 104 34 100Z" f={p.lit} />
+      <P d="M0 176C40 150 96 146 148 164 206 182 240 160 300 142 340 130 372 134 400 142V220H0Z" f={p.mid} />
+      <P d="M0 206H400V300H0Z" f={p.water} />
+      <g>
+        <P d="M250 212C270 192 300 184 340 184 368 184 388 188 400 192V218C350 214 300 214 250 212Z" f={p.near} /><P d="M268 200C296 186 350 182 400 190V194C350 188 300 192 268 204Z" f={p.snow} />
+        <rect x="306" y="142" width="46" height="46" fill={p.wall} /><P d="M302 144 310 122H348L356 144Z" f={p.roof} /><P d="M302 144 310 122H318L312 144Z" f={p.snow} /><path d="M329 122V98" stroke={p.near} strokeWidth="2.500" /><P d="M324 122 329 100 334 122Z" f={p.near} />
+        <path d="M312 150h5v8h-5zM322 150h5v8h-5zM332 150h5v8h-5zM342 150h5v8h-5zM312 167h5v8h-5zM322 167h5v8h-5zM332 167h5v8h-5zM342 167h5v8h-5z" fill={p.win} />
+        <Fir x={286} y={204} s={1} c={p.tree} snow={p.snow} /><Fir x={370} y={204} s={1.150} c={p.tree} snow={p.snow} /><Fir x={390} y={208} s={0.9} c={p.tree} snow={p.snow} />
+      </g>
+      <g stroke={p.lit} strokeWidth="2" strokeLinecap="round" opacity=".5"><path d="M30 226h40M96 218h26M160 232h44M300 230h50M250 246h34M330 262h40M40 252h28" /></g>
+      <g>
+        <P d="M118 300 152 226H166L196 300Z" f="#8a5a3c" /><P d="M118 300 152 226H156L128 300Z" f={p.snow} o={0.9} />
+        <path d="M148 236H170M143 248H175M137 262H181M130 278H187" stroke="#5a3527" strokeWidth="2" />
+        <path d="M152 226V214M166 226V214M141 254V238M179 254V238M128 284V262M190 284V262" stroke="#5a3527" strokeWidth="3" strokeLinecap="round" /><path d="M152 216 141 240 128 264M166 216 179 240 190 264" fill="none" stroke="#5a3527" strokeWidth="1.500" />
+        <g fill={p.near}>{[[155, 0.8], [163, 0.72]].map(([x, k], i) => <g key={x} transform={`translate(${x} 229) scale(${k})`}><circle cy="-18" r="3.600" fill={['#ff6b4a', '#ffd27a'][i]} /><path d="M-4.500 0V-9A4.500 4.500 0 0 1 4.500-9V0Z" /></g>)}</g>
+      </g>
+      <P d="M0 300V276C30 266 70 270 110 300Z" f={p.ground} /><P d="M214 300C260 280 320 276 400 280V300Z" f={p.ground} /><Fir x={24} y={288} s={1.1} c={p.tree} snow={p.snow} /><Fir x={378} y={292} s={1} c={p.tree} snow={p.snow} />
     </>
   ),
 }

@@ -9,7 +9,7 @@ const my = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 36
 const [top, bottom] = [my(B.n), my(B.s)]
 export const project = (lat: number, lng: number) => [((lng - B.w) / (B.e - B.w)) * 100, ((top - my(lat)) / (top - bottom)) * 100] as const
 
-const BASES: Record<string, { th?: string; side: 'l' | 'r' | 't' | 'b' }> = { ZRH: { th: 'ZRH', side: 't' }, Bern: { side: 'l' }, Interlaken: { side: 'r' }, Luzern: { side: 't' }, Colmar: { side: 'r' }, Zermatt: { side: 'l' }, Gruyères: { side: 'r' }, 'Rigi Kulm': { th: 'Rigi', side: 'b' }, Mürren: { side: 'b' }, Oeschinensee: { side: 'r' }, Basel: { side: 'r' }, Eguisheim: { side: 'b' }, Gornergrat: { side: 'r' }, Kandersteg: { side: 'b' }, Blausee: { side: 'l' }, Lauterbrunnen: { side: 'l' }, Grindelwald: { side: 'r' }, 'Kleine Scheidegg': { side: 'r' }, Wengen: { side: 't' }, 'Arth-Goldau': { side: 't' }, Bulle: { side: 't' } }
+const BASES: Record<string, { th?: string; side: 'l' | 'r' | 't' | 'b' }> = { ZRH: { th: 'ZRH', side: 't' }, Bern: { side: 'l' }, Interlaken: { side: 'r' }, Luzern: { side: 't' }, Colmar: { side: 'r' }, Zermatt: { side: 'l' }, Mürren: { side: 'l' }, Gimmelwald: { side: 'b' }, Iseltwald: { side: 'r' }, Oeschinensee: { side: 'r' }, Basel: { side: 'r' }, Eguisheim: { side: 'b' }, Gornergrat: { side: 'r' }, Kandersteg: { side: 'b' }, Blausee: { side: 'l' }, Lauterbrunnen: { side: 'l' }, Grindelwald: { side: 'r' }, 'Kleine Scheidegg': { side: 'r' }, Wengen: { side: 't' } }
 const PLACE = { l: 'right-full mr-2 -translate-y-1/2 top-1/2', r: 'left-full ml-2 -translate-y-1/2 top-1/2', t: 'bottom-full mb-1 left-1/2 -translate-x-1/2', b: 'top-full mt-1 left-1/2 -translate-x-1/2' }
 
 const ASPECT = 2584 / 1320
@@ -41,7 +41,7 @@ export default function Relief({ cid, names, className, onPick, ratio: widest, d
   const ys = route?.map((n) => (project(...ROUTE_NODES[n])[1] / 100) * ASPECT) ?? [0]
   const ratio = widest && route ? Math.min(widest, 0.84 / Math.max(0.1, Math.max(...ys) - Math.min(...ys))) : undefined
   const { at, ...box } = frame(ratio ? route : undefined, ratio ?? 1)
-  const show = names ?? (route ? [...new Set(route)] : ['ZRH', 'Bern', 'Interlaken', 'Luzern', 'Colmar', 'Zermatt', 'Gruyères', 'Rigi Kulm'])
+  const show = names ?? (route ? [...new Set(route)] : ['ZRH', 'Bern', 'Interlaken', 'Luzern', 'Colmar', 'Zermatt', 'Mürren'])
   const path = (r: string[]) => r.map((n) => project(...ROUTE_NODES[n]).map((v) => v.toFixed(2)).join(',')).join(' ')
   return (
     <div className={cx('relative overflow-hidden', className)} style={{ aspectRatio: ratio ? String(ratio) : '1320 / 2584' }}>

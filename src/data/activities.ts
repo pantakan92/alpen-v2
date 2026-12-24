@@ -25,11 +25,6 @@ const GG = 'https://gornergrat.ch/en/stories/luge'
 const JF = 'https://www.jungfrau.ch/en-gb/'
 
 export const ACTIVITIES: Record<string, Activity[]> = {
-  gruyeres: [
-    { name: 'ปราสาท Gruyères', q: 'Château de Gruyères', min: 60, price: 'CHF 13 · มีพาสเข้าฟรี', ahead: false, book: 'ซื้อที่เคาน์เตอร์ทางเข้า ยื่นพาสให้ดูก่อน', fit: 'swap', note: 'เข้าข้างในกินเวลาเกือบทั้งช่วงที่เรามีในหมู่บ้าน ถ้าไม่อินประวัติศาสตร์ ดูจากกำแพงด้านนอกก็สวยพอ', url: 'https://www.chateau-gruyeres.ch/en/information/' },
-    { name: 'โรงทำชีส La Maison du Gruyère', q: 'La Maison du Gruyère, Pringy', min: 40, price: 'CHF 7 · มีพาสเข้าฟรี', ahead: false, book: 'ไม่ต้องจอง (จองเฉพาะกลุ่ม 10 คนขึ้นไป) ยื่นพาสที่เคาน์เตอร์ รับหูฟังบรรยาย', hours: 'เสาร์–อาทิตย์ 9:00–18:00 เข้าได้ถึง 30 นาทีก่อนปิด · ทำชีสให้ดูช่วง 9:00–12:30', fit: 'swap', note: 'อยู่ตรงข้ามสถานีรถไฟ ไม่ใช่ในหมู่บ้าน ถ้าแวะต้องขึ้นบัสเที่ยวถัดไป และบ่ายอาจไม่มีรอบทำชีสแล้ว', url: 'https://fribourg.ch/en/Z10266/la-maison-du-gruyere-cheese-dairy/', tel: '+41 26 921 84 00' },
-    { name: 'HR Giger Museum', q: 'HR Giger Museum, Gruyères', min: 45, price: 'CHF 12.50 · มีพาสเข้าฟรี', ahead: false, book: 'ซื้อหน้างาน', hours: 'เสาร์–อาทิตย์ 10:00–18:00', fit: 'swap', note: 'งานแนวเอเลี่ยน ภาพค่อนข้างหลอนและมีภาพผู้ใหญ่ คุณแม่อาจไม่ชอบ', url: 'https://www.hrgigermuseum.com/visiting' },
-  ],
   'bern-night': [
     { name: 'ตุ๊กตากลหน้าหอนาฬิกา Zytglogge', q: 'Zytglogge, Bern', min: 10, price: 'ดูฟรี', ahead: false, book: 'ยืนรอฝั่งถนน Kramgasse ก่อนถึงชั่วโมงเต็มสักครู่', fit: 'plan', note: 'ไก่ขันก่อน แล้วขบวนหมีหมุน เริ่มก่อนระฆังบอกชั่วโมง', url: 'https://www.myswitzerland.com/en-us/experiences/clock-tower/' },
     { name: 'ทัวร์ขึ้นหอนาฬิกา', q: 'Zytglogge, Bern', min: 60, price: 'CHF 20 · 65+ CHF 15', ahead: true, book: 'จองล่วงหน้าที่เว็บ Bern Welcome รอบละไม่เกิน 19 คน เลือกภาษาอังกฤษ', hours: 'รอบที่เปิดขายคือ 15:15', fit: 'closed', note: 'บ่ายวันที่ 26 เราอยู่ Gruyères จึงไม่ทันรอบ และต้องขึ้นบันได 130 ขั้น', url: 'https://bern.com/en/zytglogge' },
@@ -64,7 +59,7 @@ export const ACTIVITIES: Record<string, Activity[]> = {
     { name: 'กระเช้าขึ้น Oeschinensee', q: 'Gondelbahn Kandersteg-Oeschinensee', min: 25, price: 'CHF 33 ไป-กลับ · มีพาส CHF 16.50', ahead: false, book: 'หน้าหนาวนี้ไม่ต้องจองเวลา ซื้อที่สถานีล่างแล้วยื่นพาสได้เลย', hours: '9:00–17:00', fit: 'plan', note: 'เที่ยวลงสุดท้าย 17:00', url: 'https://www.oeschinensee.ch/en/reservation/' },
   ],
   oeschinensee: [
-    { name: 'เลื่อนหิมะลงไปทะเลสาบ', q: 'Restaurant Bergstübli, Oeschinensee', min: 45, price: 'เช่าเลื่อนไม้ CHF 20 ทั้งวัน', ahead: false, book: 'เช่าที่สถานีบน คืนก่อน 16:30 จ่ายบัตรได้', hours: '9:00–16:30 เช็กป้ายว่าทางเลื่อนเปิด', fit: 'plan', note: 'เลื่อนขาไปแทนเดินได้ ลงแค่ 80 ม. แต่ขากลับต้องลากขึ้น ห้ามเลื่อนลงหุบเขา ทางนั้นปิดถาวร', url: 'https://www.oeschinensee.ch/en/schlitteln/' },
+    { name: 'Oeschiland ลานหัดเล่นหิมะ', q: 'Restaurant Bergstübli, Oeschinensee', min: 20, price: 'เข้าฟรี · ไม่มีเลื่อนให้เช่าที่สถานี', ahead: false, book: 'เช่าเลื่อนมาจาก Grossen Sport ในหมู่บ้าน Kandersteg', fit: 'swap', note: 'เว็บทางการบอกว่าเลื่อนได้เฉพาะในลานนี้ ไม่มีทางเลื่อนลงหุบเขา อยากเลื่อนยาวเก็บไว้วันที่ 31 ที่ Bob Run', url: 'https://www.oeschinensee.ch/en/winter/' },
     { name: 'ตกปลาบนน้ำแข็ง และเดินบนทะเลสาบ', q: 'Oeschinensee', min: 60, price: 'ตั๋วตกปลา CHF 32', ahead: false, book: 'ดูหน้าสถานะก่อนไป', fit: 'closed', note: 'ปกติเริ่มราว 1 ม.ค. ถ้ายังไม่ประกาศเปิด ห้ามลงไปบนน้ำแข็งเด็ดขาด', url: 'https://www.oeschinensee.ch/en/live/' },
   ],
   blausee: [
@@ -87,17 +82,26 @@ export const ACTIVITIES: Record<string, Activity[]> = {
     { name: 'น้ำตก Staubbach', q: 'Staubbachfall, Lauterbrunnen', min: 25, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง ดูจากถนนในหมู่บ้าน', fit: 'plan', note: 'ทางขึ้นหลังน้ำตกมักปิดเพราะน้ำแข็ง', url: 'https://lauterbrunnen.swiss/en/' },
   ],
   murren: [
-    { name: 'Schilthorn · Piz Gloria', q: 'Piz Gloria, Schilthorn', min: 150, price: 'CHF 91.40 ไป-กลับ · มีพาส CHF 45.70', ahead: false, book: 'ขึ้นที่สถานี Schilthornbahn สุดหมู่บ้านด้านใต้ คนละที่กับสถานี BLM ที่เรามาถึง ซื้อตั๋วที่นั่น ดูกล้องสดก่อนจ่าย', fit: 'swap', note: 'แทน Allmendhubel เฉพาะวันฟ้าเปิด ขึ้นราว 20 นาที สูง 2,970 ม. ต้องเผื่อคิวและเวลาไป Luzern', url: 'https://www.myswissalps.com/activity/schilthorn/' },
+    { name: 'Schilthorn · Piz Gloria', q: 'Piz Gloria, Schilthorn', min: 150, price: 'CHF 91.40 ไป-กลับ · มีพาส CHF 45.70', ahead: false, book: 'ขึ้นที่สถานี Schilthornbahn สุดหมู่บ้านด้านใต้ ที่เดียวกับกระเช้าไป Gimmelwald ซื้อตั๋วที่นั่น ดูกล้องสดก่อนจ่าย', fit: 'swap', note: 'แทน Gimmelwald หรือ Allmendhubel เฉพาะวันฟ้าเปิด ขึ้นราว 20 นาที สูง 2,970 ม. เผื่อคิว', url: 'https://www.myswissalps.com/activity/schilthorn/' },
   ],
   allmendhubel: [
+    { name: 'เลื่อนหิมะ Bob Run', q: 'Allmendhubel, Mürren', min: 40, price: 'ค่าเช่าเลื่อน + รถรางขาขึ้น', ahead: false, book: 'เช่าที่ร้านกีฬาในหมู่บ้าน Mürren ก่อนขึ้นรถราง', hours: 'รายงานว่าเปิดเมื่อ 23 ธ.ค. ดูป้ายเช้านั้น', fit: 'plan', note: 'ยาว 2.86 กม. ระดับง่าย จบหน้าสถานีล่าง ใครไม่เล่นนั่งรถรางลง', url: 'https://www.interlaken.swiss/en/experiences/tour/allmendhubel-muumlrren-bob-run' },
     { name: 'รถราง Allmendhubel', q: 'Allmendhubel, Mürren', min: 30, price: 'CHF 16 ไป-กลับ · มีพาส CHF 8 (ราคาก่อนฤดูนี้)', ahead: false, book: 'ซื้อที่สถานี ยื่นพาส', hours: '9:00–17:00', fit: 'plan', note: 'ออกจากรถรางแล้ววิวอยู่ตรงหน้า ง่ายที่สุดสำหรับคุณแม่', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff' },
+  ],  'luzern-town': [
+    { name: 'ลานน้ำแข็งริมทะเลสาบ', q: 'Europaplatz, Luzern', min: 15, price: 'ยืนดูฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '11:30–22:00', fit: 'plan', note: 'อยู่ก่อนถึงสถานี มีซุ้มเครื่องดื่มอุ่น', url: 'https://www.eiszauber-luzern.ch/' },
+    { name: 'สิงโตหิน Löwendenkmal', q: 'Löwendenkmal, Luzern', min: 35, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', fit: 'swap', note: 'เดินขึ้นเหนือจาก Schweizerhofquai ไปกลับราวครึ่งชั่วโมง ไปแล้วต้องกินมื้อกลางวันให้เร็วขึ้น', url: 'https://www.luzern.com/en/the-city/sights/' },
   ],
-  'luzern-nye': [
-    { name: 'ลานน้ำแข็งริมทะเลสาบ', q: 'Europaplatz, Luzern', min: 40, price: 'ยืนดูฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '11:30–22:00', fit: 'plan', note: 'มีซุ้มเครื่องดื่มอุ่น รอเวลาเที่ยงคืนได้', url: 'https://www.eiszauber-luzern.ch/' },
-    { name: 'เรือปีใหม่บนทะเลสาบ', q: 'Schiffstation Luzern Bahnhofquai', min: 230, price: 'ดูราคาในเว็บ', ahead: true, book: 'เว็บแจ้งว่าตอนนี้จองไม่ได้ เช็กที่นั่งหลุดได้', hours: 'เรือออก 20:30 กลับ 00:20', fit: 'closed', note: 'ถ้ามีที่ว่างต้องยกเลิกมื้อเย็นที่วางไว้', url: 'https://www.lakelucerne.ch/en/culinary/new-years-eve/silvester-fajita-cruise' },
-    { name: 'พลุปีใหม่ทางการ', q: 'Seebrücke, Luzern', min: 30, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '1 ม.ค. 20:15', fit: 'closed', note: 'จัดคืนวันที่ 1 ไม่ใช่คืนข้ามปี ตอนนั้นเราอยู่สนามบินหรือบนเครื่องแล้ว', url: 'https://www.luzern.com/en/highlights/christmas-in-lucerne/lucerne-new-year-firework-display/' },
+  'bern-east': [
+    { name: 'พระอาทิตย์ตกที่ Rosengarten', q: 'Rosengarten, Bern', min: 35, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: 'ตะวันตก 16:46', fit: 'plan', note: 'เห็นเมืองเก่าทั้งโค้งแม่น้ำ ขากลับบัส 15 รวมในพาส', url: 'https://www.bern.com/en/' },
   ],
-  rigi: [
-    { name: 'เลื่อนหิมะบน Rigi', q: 'Rigi Kulm', min: 45, price: 'เช่าเลื่อน CHF 15 + มัดจำ 20 · รถไฟรวมในพาส', ahead: false, book: 'จองไม่ได้ ใครมาก่อนได้ก่อน เช่าข้างสถานี Rigi Kulm', fit: 'swap', note: 'เช่าได้เฉพาะวันที่ทางเลื่อนเปิด วันนี้มีเครื่องบินรออยู่ เล่นสั้นๆ และห้ามพลาดรถลง', url: 'https://www.rigi.ch/en/experience/activities/sledding' },
+  gimmelwald: [
+    { name: 'Honesty Shop', q: 'Honesty Shop Gimmelwald', min: 10, price: 'ราคาติดที่ของ', ahead: false, book: 'ไม่มีคนขาย หย่อนเงินลงกล่องเอง', fit: 'plan', note: 'มีของฝากและของกินเล็ก ๆ เตรียมเหรียญหรือแบงก์ย่อย', url: 'https://jungfrauregion.swiss/en/map/detail/gimmelwald-946f42ef-d995-4bc0-b4cd-54cb52953551.html' },
+  ],
+  iseltwald: [
+    { name: 'ท่าน้ำ Iseltwald', q: 'Iseltwald Steg', min: 20, price: 'ราว CHF 5', ahead: false, book: 'จ่ายที่ประตูหมุนหน้าท่า', fit: 'plan', note: 'ถ่ายจากฝั่งข้างท่าได้ฟรี มุมสวยไม่แพ้กัน', url: 'https://www.interlaken.swiss/en/' },
+  ],
+  unterseen: [
+    { name: 'Touch the Mountains', q: 'Höheweg, Interlaken', min: 20, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '1 ม.ค. ดนตรีเริ่ม 13:00', fit: 'plan', note: 'ดูช่วงเปิดได้ราวสิบนาที วงหลักขึ้น 14:00 กับพลุ 19:45 เราไปสนามบินแล้ว', url: 'https://www.interlaken.swiss/en/' },
+    { name: 'เลื่อนหิมะ Niederhorn', q: 'Niederhorn, Beatenberg', min: 230, price: 'ขึ้นลงมีพาสราว CHF 15.10 · ค่าเลื่อนแยก', ahead: false, book: 'ซื้อที่สถานี Beatenberg เช่าเลื่อนที่นั่น', fit: 'swap', note: 'ทางเลื่อนลง Vorsass 3 กม. เหมาะกับมือใหม่ ใช้แทน Iseltwald ทั้งเช้าเมื่อฟ้าเปิด ดูแผน B6', url: 'https://www.niederhorn.ch/' },
   ],
 }

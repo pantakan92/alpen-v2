@@ -180,7 +180,7 @@ function Board({ day, ev, now, soon, big }: { day: Day; ev: TimedEvent; now: num
   )
 }
 
-/** Last hours of the year in Luzern. */
+/** Last hours of the year in Interlaken. */
 function NewYear({ now }: { now: number }) {
   useNow(1)
   const left = Math.max(0, Math.floor((zEpoch('2027-01-01', '00:00') - nowMs()) / 1000))
@@ -188,8 +188,8 @@ function NewYear({ now }: { now: number }) {
   const two = (n: number) => String(n).padStart(2, '0')
   return (
     <section className="relative overflow-hidden rounded-card text-center text-white">
-      <img src={img('luzern-kapellbrucke')} alt="" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="relative bg-[#04181a]/60 px-5 py-9">{left > 0 ? <><p className="t-body">ปีใหม่ที่ Luzern อีก</p><p className="clock mt-1 text-[4rem]" role="timer">{two(Math.floor(left / 3600))}:{two(Math.floor(left / 60) % 60)}:{two(left % 60)}</p></> : <><p className="t-hero">สวัสดีปีใหม่ 2027</p><p className="t-body mt-1">Es guets Neus!</p></>}</div>
+      <img src={img('jungfrau')} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="relative bg-[#04181a]/60 px-5 py-9">{left > 0 ? <><p className="t-body">ปีใหม่ที่ Interlaken อีก</p><p className="clock mt-1 text-[4rem]" role="timer">{two(Math.floor(left / 3600))}:{two(Math.floor(left / 60) % 60)}:{two(left % 60)}</p></> : <><p className="t-hero">สวัสดีปีใหม่ 2027</p><p className="t-body mt-1">Es guets Neus!</p></>}</div>
     </section>
   )
 }
@@ -496,7 +496,7 @@ function Before({ now, toGo }: { now: number; toGo: number }) {
         <div className="mt-4 space-y-3"><SwapHint /><WeatherStrip /></div>
 
         <Sec title="รู้จักแต่ละที่ก่อนไป" note="ฟังไกด์เล่า ดูว่ามีอะไรน่าทำ" action={<More to="guide/towns">ทุกเมือง</More>}>
-          <div className="card rows">{['gruyeres', 'gornergrat', 'colmar'].map((id) => <TownCard key={id} id={id} />)}</div>
+          <div className="card rows">{['luzern-town', 'gornergrat', 'colmar'].map((id) => <TownCard key={id} id={id} />)}</div>
         </Sec>
 
         <Sec title="ต้องทำก่อนบิน" note={open_.length ? `เหลือ ${open_.length} เรื่อง` : 'ครบทุกเรื่องแล้ว'} action={<More to="guide/checklists">เช็กลิสต์</More>}>
@@ -587,7 +587,7 @@ function After({ now }: { now: number }) {
     <>
       <TopBar title="กลับถึงบ้านแล้ว" sub={n > 0 ? `${n} วันหลังจบทริป` : 'ยินดีต้อนรับกลับ'} />
       <div className="mx-auto max-w-2xl px-4">
-        <section className="relative overflow-hidden rounded-card text-white"><img src={img('rigi-sea-of-fog')} alt="" className="h-72 w-full object-cover" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04181a] to-transparent p-5 pt-20"><h2 className="t-hero">7 วัน 2 ประเทศ</h2><p className="t-body text-white/90">เช็กอิน {stops} จุด · บันทึก {s.journal.length} เรื่อง · รายจ่าย {s.expenses.length} รายการ</p></div></section>
+        <section className="relative overflow-hidden rounded-card text-white"><img src={img('jungfrau')} alt="" className="h-72 w-full object-cover" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#04181a] to-transparent p-5 pt-20"><h2 className="t-hero">7 วัน 2 ประเทศ</h2><p className="t-body text-white/90">เช็กอิน {stops} จุด · บันทึก {s.journal.length} เรื่อง · รายจ่าย {s.expenses.length} รายการ</p></div></section>
         <Sec title="เก็บความทรงจำ"><div className="card rows">
           <Row icon={HeartHandshake} title="บันทึกการเดินทาง" sub="รวมเรื่องและรูปทั้งทริป" onClick={() => go('guide/journal')} />
           <Row icon={Clock3} title="สรุปค่าใช้จ่ายและเคลียร์เงิน" onClick={() => go('guide/expenses')} />

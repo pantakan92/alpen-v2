@@ -178,7 +178,7 @@ try {
       assert.equal(W.drift(legs, date, { ...f(46.7548, 7.6296), ts: now - 600000 }, now), null)
     })
     t('stories sit on real stops and name a source; every train and bus has a briefing', () => {
-      assert.ok(Object.keys(STORIES).length >= 70)
+      assert.ok(Object.keys(STORIES).length >= 65)
       for (const [k, s] of Object.entries(STORIES)) { const [w, i] = k.split(':'); assert.ok(walkById(w)?.walk.stops[+i], k); assert.ok(s.src.length && s.src.every(([a, u]) => a && new URL(u).pathname.length > 1), `${k} needs a page, not a home page`); assert.ok(!s.quick === !s.long && s.t.length > 80 && s.t.length < 420, k) }
       for (const d of daysFor(false)) for (const e of d.events) { if (rideFor(e.id, false)) assert.ok(BRIEFS[e.id], `brief ${e.id}`); H.lessonsFor(e).forEach((l) => assert.ok(l?.steps.length, e.id)) }
       const ids = daysFor(false).flatMap((d) => d.events.map((e) => e.id)); for (const [id, b] of Object.entries(BRIEFS)) { assert.ok(ids.includes(id), id); if (b.walk) assert.ok(walkById(b.walk), id) }
@@ -186,7 +186,7 @@ try {
     const { GUIDE } = await load('data/guide'), GM = await load('lib/guideMode'), T = await load('lib/tour'), WP = await load('lib/walkPlan'), PH = await load('data/townPhoto')
     t('every town has a guide whose pointers lead to real stops', () => {
       const walks = daysFor(false).flatMap((d) => d.walks)
-      assert.equal(walks.length, 21)
+      assert.equal(walks.length, 23)
       for (const w of walks) {
         const g = GUIDE[w.id]; assert.ok(g, w.id); assert.ok(PH.photoFor(w.id), w.id)
         assert.ok(g.hook.length > 20 && g.hook.length < 95, `${w.id} hook ${g.hook.length}`); assert.ok(g.talk.length > 120 && g.talk.length < 620, `${w.id} talk ${g.talk.length}`)
@@ -194,14 +194,14 @@ try {
         for (const x of [...g.find, ...g.do]) assert.ok(x.stop == null || w.stops[x.stop], `${w.id}: ${x.t}`)
         assert.ok(!/[—;]/.test(JSON.stringify(g)), `${w.id} dash or semicolon`)
       }
-      assert.equal(Object.keys(GUIDE).length, 21)
+      assert.equal(Object.keys(GUIDE).length, 23)
     })
     t('the guide tells the story, and the town only once', () => {
-      const first = GM.arrivalText('gruyeres:0', { 'gruyeres:0': true }), later = GM.arrivalText('gruyeres:2', { 'gruyeres:0': true, 'gruyeres:2': true })
-      assert.ok(first.includes(GUIDE.gruyeres.talk) && first.includes('Gruerius')); assert.ok(!later.includes(GUIDE.gruyeres.talk) && later.startsWith('ถึง') && later.includes('1755'))
-      assert.ok(T.narration('gruyeres:5', walkById('gruyeres').walk.stops[5]).includes('16:05'), 'practical note stays')
-      assert.deepEqual(GM.guideTitle('guide:stop:gruyeres:2'), { t: 'วันที่น้ำมาถึงเมือง', to: 'walk/gruyeres/walk/2' }); assert.equal(GM.guideTitle('r1'), null)
-      assert.equal(GM.townIn('ที่ เซอร์แมท มีอะไร'), 'zermatt-village-pm'); assert.equal(GM.townIn('Mürren ดียังไง'), 'murren'); assert.equal(GM.townIn('ห้องน้ำ'), undefined)
+      const first = GM.arrivalText('luzern-town:0', { 'luzern-town:0': true }), later = GM.arrivalText('luzern-town:2', { 'luzern-town:0': true, 'luzern-town:2': true })
+      assert.ok(first.includes(GUIDE['luzern-town'].talk) && first.includes('9:03')); assert.ok(!later.includes(GUIDE['luzern-town'].talk) && later.startsWith('ถึง') && later.includes('1758'))
+      assert.ok(T.narration('luzern-town:6', walkById('luzern-town').walk.stops[6]).includes('14:00'), 'practical note stays')
+      assert.deepEqual(GM.guideTitle('guide:stop:gimmelwald:1'), { t: 'ร้านที่ไม่มีคนขาย', to: 'walk/gimmelwald/walk/1' }); assert.equal(GM.guideTitle('r1'), null)
+      assert.equal(GM.townIn('ที่ เซอร์แมท มีอะไร'), 'zermatt-village-pm'); assert.equal(GM.townIn('Mürren ดียังไง'), 'murren'); assert.equal(GM.townIn('ลูเซิร์นมีอะไร'), 'luzern-town'); assert.equal(GM.townIn('อิเซลท์วัลด์ สวยไหม'), 'iseltwald'); assert.equal(GM.townIn('ห้องน้ำ'), undefined)
     })
     const FO = await load('lib/follow'), HD = await load('lib/heading'), PA = await load('lib/path'), MP = await load('data/maps')
     t('the follow map knows where we are on the line, and when we are off it', () => {
@@ -256,7 +256,7 @@ try {
       for (const r of R.REGIONS) { assert.ok(F.FX_PLACES[r.fx], r.id); if (r.cam) assert.ok(WEBCAMS.some((c) => c.id === r.cam), r.cam); assert.ok(r.spare ? PB.PLAN_B.some((p) => p.id === r.spare) : walkById(r.walk), r.id); assert.ok(r.passNote, r.id) }
       for (const swap of [false, true]) for (const d of daysFor(swap)) {
         const list = K.optionsFor(board, d.date, swap)
-        assert.equal(list.length, R.REGIONS.length)
+        assert.equal(list.length, R.REGIONS.filter((r) => F.FX_SAVED[r.fx]).length)
         const plan = list.filter((o) => o.fit === 'plan'); assert.equal(plan.length, 1, d.date); assert.equal(plan[0].r.cid, d.cid)
         assert.equal(list.filter((o) => o.fit === 'swap').length, ['2026-12-27', '2026-12-28'].includes(d.date) ? 1 : 0)
         const near = list.filter((o) => o.fit !== 'far'); near.forEach((o, i) => i && assert.ok(near[i - 1].s.n >= o.s.n)); assert.ok(near.length >= 3, d.date)
@@ -309,8 +309,8 @@ try {
       // cloud at 1,900 m wraps Mürren and lies far below Gornergrat
       const low = { cloud_cover_800hPa: 95, cloud_cover_low: 95, cloud_cover: 95 }
       assert.equal(word('Mürren', low), 'in'); assert.ok(W.viewScore(day('Gornergrat', low)) > 90); assert.ok(W.viewScore(day('Mürren', low)) < 45)
-      const valley = day('Luzern', { weather_code: 45, cloud_cover: 100, cloud_cover_low: 100, sunshine_duration: 0 })
-      assert.equal(word('Rigi Kulm', {}, valley), 'below'); assert.equal(word('Rigi Kulm', {}, day('Luzern')), 'clear')
+      const valley = day('Interlaken', { weather_code: 45, cloud_cover: 100, cloud_cover_low: 100, sunshine_duration: 0 })
+      assert.equal(word('Mürren', {}, valley), 'below'); assert.equal(word('Mürren', {}, day('Interlaken')), 'clear')
       assert.equal(word('Kleine Scheidegg', { weather_code: 45, sunshine_duration: 0 }), 'in')
       assert.notEqual(word('Kleine Scheidegg', { weather_code: 45, sunshine_duration: 3600 }), 'in', 'fog code in full sunshine is not a white-out')
       assert.equal(L.skyWord('Colmar', day('Colmar')), null)
@@ -354,26 +354,27 @@ try {
           if (a.hop) { const [p, q] = [a.hop.pts[0], a.hop.pts.at(-1)]; assert.ok(G.distance({ lat: p[0], lng: p[1] }, a.hop.at) < 5); assert.ok(G.distance({ lat: q[0], lng: q[1] }, w.stops[0]) < 5, w.id) }
         }
       })
-      t('Gruyères starts at the railway station: train, then bus 260 up the hill', () => {
-        const a = A.arrivalOf(ev(days_[0]), 'gruyeres'); assert.deepEqual(a.legs.map((l) => [l.kind, l.dep, l.arr]), [['train', '11:39', '12:40'], ['train', '12:50', '12:57'], ['bus', '13:16', '13:19']])
-        assert.deepEqual(A.arriveTags(a), { from: 'ลงรถไฟ 12:57', start: 'ลงบัส 13:19' }); assert.equal(A.lineTh(a.legs[2]), 'บัส 260')
-        assert.equal(A.hopTime(a.hop, '13:10'), '13:16'); assert.equal(A.hopTime(a.hop, '13:17'), '13:34'); assert.equal(A.hopTime(a.hop, '19:00'), undefined)
-        const len = a.hop.pts.slice(1).reduce((m, p, i) => m + G.distance({ lat: a.hop.pts[i][0], lng: a.hop.pts[i][1] }, { lat: p[0], lng: p[1] }), 0); assert.ok(Math.abs(len - a.hop.m) < 80, String(len))
+      t('Luzern starts at the train, Bern in the afternoon at the next one, Gimmelwald at the cable car', () => {
+        const a = A.arrivalOf(ev(days_[0]), 'luzern-town'); assert.deepEqual(a.legs.map((l) => [l.kind, l.dep, l.arr]), [['train', '09:39', '10:51']]); assert.equal(A.arriveTags(a).start, 'ลงรถไฟ 10:51')
+        const e = A.arrivalOf(ev(days_[0]), 'bern-east'); assert.deepEqual(e.legs.map((l) => [l.dep, l.arr]), [['14:00', '15:00']]); assert.equal(e.before.id, 'luzern-town')
+        const n = A.arrivalOf(ev(days_[0]), 'bern-night'); assert.equal(n.legs[0].kind, 'bus'); assert.equal(A.lineTh(n.legs[0]), 'บัส 15'); assert.ok(n.hop && n.hop.by === 'walk')
+        const g = A.arrivalOf(ev(days_[5]), 'gimmelwald'); assert.deepEqual(g.legs.map((l) => [l.kind, l.dep, l.arr]), [['lift', '13:51', '13:56']])
+        const i = A.arrivalOf(ev(days_[6]), 'iseltwald'); assert.deepEqual(i.legs.map((l) => [l.kind, l.dep, l.arr]), [['bus', '08:57', '09:21']])
         const up = A.arrivalOf(ev(days_[5]), 'allmendhubel'); assert.equal(up.legs.length, 1); assert.equal(up.legs[0].kind, 'lift'); assert.equal(up.before.id, 'murren')
         assert.equal(A.arrivalOf(ev(days_[1]), 'riedweg').legs.length, 0); assert.ok(A.arrivalOf(ev(days_[1]), 'riedweg').before.m < 5)
       })
       t('the pass has a sign on every ride, place and activity', () => {
         const all = days_.flatMap(ev), by = (id) => LP.eventPass(all.find((e) => e.id === id))
         for (const e of all) if (e.depart && e.kind !== 'flight') { const k = LP.eventPass(e); assert.ok(P.PASS_TH[k], e.id); assert.ok(LP.passNote(e.id, k), e.id) }
-        assert.deepEqual(['d1-t2', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd6-blm', 'd6-allmendhubel', 'd7-t2'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free'])
+        assert.deepEqual(['d1-t2', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd6-blm', 'd6-allmendhubel', 'd6-t2', 'd7-t5'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free', 'free'])
         for (const d of days_) for (const w of d.walks) assert.ok(P.PLACE_PASS[w.id], w.id)
         for (const a of Object.values(Act.ACTIVITIES).flat()) assert.ok(P.ACTIVITY_PASS[a.name], a.name)
         for (const k of Object.keys(P.STOP_PASS)) { const [id, i] = k.split(':'); assert.ok(walkById(id).walk.stops[+i], k) }
-        for (const d of days_) assert.equal(!!P.DAY_PAY[d.cid], ev(d).some((e) => { const k = LP.eventPass(e); return k && k !== 'free' }) || d.walks.some((w) => w.id === 'blausee'), 'day ' + d.n)
+        for (const d of days_) assert.equal(!!P.DAY_PAY[d.cid], ev(d).some((e) => { const k = LP.eventPass(e); return k && k !== 'free' }) || d.walks.some((w) => ['blausee', 'iseltwald'].includes(w.id)), 'day ' + d.n)
       })
       t('the towns in reserve are rated like the others and belong to a backup plan', () => {
-        const spare = R.REGIONS.filter((r) => r.spare); assert.deepEqual(spare.map((r) => r.name), ['Thun', 'Spiez', 'Iseltwald', 'Brienz'])
-        for (const r of spare) { assert.equal(r.kind, 'town'); assert.equal(W.rate(r.fx, { hi: 5, lo: 1, code: 3, rain: 5, wind: 5, snow: 0, sun: 0, cloud: 100 }).tone, 'go'); assert.equal(K.fitOf(r, '2026-12-30', false, '2026-12-26'), 'easy') }
+        const spare = R.REGIONS.filter((r) => r.spare); assert.deepEqual(spare.map((r) => r.name), ['Thun', 'Spiez', 'Niederhorn', 'Brienz'])
+        for (const r of spare.filter((x) => x.kind === 'town')) { assert.equal(r.kind, 'town'); assert.equal(W.rate(r.fx, { hi: 5, lo: 1, code: 3, rain: 5, wind: 5, snow: 0, sun: 0, cloud: 100 }).tone, 'go'); assert.equal(K.fitOf(r, '2026-12-30', false, '2026-12-26'), 'easy') }
       })
     }
     t('the line between planning and trend sits after five days', () => {
@@ -395,8 +396,8 @@ try {
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
       is('gornergrat', '2026-12-27', '10:05', '13:15', true); is('gornergrat', '2026-12-28', '10:05', '13:15', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
-      is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-31', '10:10', '13:00', true); is('rigi', '2027-01-01', '10:34', '11:35', true); is('gruyeres', '2026-12-26', '13:20', '15:50', true)
-      is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '12:25', '16:00', false)
+      is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-31', '10:10', '13:40', true); is('iseltwald', '2027-01-01', '09:21', '10:20', true); is('luzern', '2026-12-26', '11:05', '13:40', true)
+      is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:50', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, false) === 'plan') assert.equal(x.plan, true, r.id + d) }
     })
@@ -431,8 +432,8 @@ try {
       const base = (o) => L.hoursOf('Mürren', mainOf(o), DATE)
       const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 0 }
       const dry = { ch: svc(sea), de: svc(sea), eu: svc(sea), us: svc(sea) }, wet = { ch: svc({ ...sea, relative_humidity_2m: 100 }) }
-      const h = L.blend('Mürren', base(sea), DATE, { main: mainOf(sea), ...dry }, 2, { lauterbrunnen: wet, allmendhubel: dry, murren: dry })
-      const noon = h.find((x) => x.t === '11:00'), [allm, mur, lau] = noon.r
+      const h = L.blend('Mürren', base(sea), DATE, { main: mainOf(sea), ...dry }, 2, { lauterbrunnen: wet, gimmelwald: dry, allmendhubel: dry, murren: dry })
+      const noon = h.find((x) => x.t === '11:00'), [allm, mur, , lau] = noon.r
       assert.ok(allm < 10 && mur < 10, `${allm} ${mur}`); assert.ok(lau > 90, String(lau)); assert.ok(noon.at < 10 && noon.up < 10 && noon.open > 80); assert.equal(noon.z.length, L.GRID.length); assert.ok(noon.z[0] > 90 && noon.z[4] < 10)
       // a lid at 1,900 m: the village sees out below it, the terrace is in it
       const lid = { cloud_cover_800hPa: 100, cloud_cover_850hPa: 0, cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, cloud_cover: 100, sunshine_duration: 0 }, damp = { ...lid, relative_humidity_2m: 99 }, ok = { ...lid, relative_humidity_2m: 70 }
@@ -464,7 +465,7 @@ try {
       const others = { ch: model(sea), de: model(sea), eu: model(sea), us: model(sea) }
       const got = W.readForecast(names.map(() => ({ daily, hourly: sh(mainOf(sea)) })), names, others, '2026-12-29')
       const b = { source: 'live', at: 0, v: 5, ...got }, c = Hx.climbOf(b, 'Mürren', D31, '2026-12-29')
-      assert.deepEqual(c.steps.map((x) => x.g.id), ['allmendhubel', 'murren', 'lauterbrunnen']); assert.equal(c.steps[2].time, '08:26–09:40'); assert.ok(c.steps[0].p <= 10 && c.steps[2].p >= 60, c.steps.map((x) => x.p).join()); assert.match(Hx.climbLine(c), /^ข้างล่างหมอก ข้างบนโปร่ง Allmendhubel กับ Mürren/)
+      assert.deepEqual(c.steps.map((x) => x.g.id), ['allmendhubel', 'murren', 'gimmelwald', 'lauterbrunnen']); assert.equal(c.steps[3].time, '08:26–09:40'); assert.ok(c.steps[0].p <= 10 && c.steps[3].p >= 60, c.steps.map((x) => x.p).join()); assert.match(Hx.climbLine(c), /^ข้างล่างหมอก ข้างบนโปร่ง Allmendhubel กับ Mürren/)
       assert.equal(Hx.climbOf({ ...b, hours: undefined }, 'Mürren', D31, D31), null); assert.equal(Hx.climbOf(b, 'Colmar', D31, D31), null)
       assert.ok(W.viewScore(got.fx['Mürren'][D31]) >= 65); assert.ok(!/NaN|null,null/.test(JSON.stringify(got.fx)))
       assert.deepEqual(Hx.hoursIn('10:55', '13:00'), [11, 12]); assert.deepEqual(Hx.hoursIn('12:34', '13:15'), [12, 13]); assert.deepEqual(Hx.hoursIn('10:15', '10:20'), [10])
@@ -556,7 +557,7 @@ try {
     t('saved places: real towns, unique, close to their town', () => {
       assert.equal(new Set(NEAR.map((x) => x.id)).size, NEAR.length)
       for (const x of NEAR) { const w = TOWNS.find((y) => y.id === x.town); assert(w, x.id); assert(G.distance(x, w) < 2600, `${x.id} ${Math.round(G.distance(x, w))}`); assert(x.kinds.length && x.note, x.id); assert(!/·\s*$|undefined/.test(x.note)) }
-      for (const w of TOWNS) assert(NEAR.some((x) => x.town === w.id && x.kinds.includes('wc')), `no toilet in ${w.id}`)
+      for (const w of TOWNS) if (w.id !== 'iseltwald') assert(NEAR.some((x) => x.town === w.id && x.kinds.includes('wc')), `no toilet in ${w.id}`)
       for (const x of NEAR) if (x.open) assert(x.open[0] < x.open[1], x.id)
     })
     t('saved rides: forward in time, in order, to where we sleep', () => {
@@ -575,13 +576,19 @@ try {
       }
     })
     t('the way home: bags, lockers and the last ride', () => {
-      const d6 = daysFor(false)[5], town = (id) => TOWNS.find((x) => x.id === id), at = (hm) => zEpoch(d6.date, hm)
-      let p = Ho.homePlan(d6, town('murren'), at('12:00'), clean); assert.equal(p.first, 'Interlaken Ost'); assert(p.bag.sure); assert.equal(p.to, 'Luzern'); assert(p.saved.slice(0, 3).every((r) => !r.to)); assert.equal(p.lastAfterBag.at(-1).depHM, '00:01')
-      p = Ho.homePlan(d6, town('ost'), at('15:00'), clean); assert(p.bag.sure); assert.equal(p.saved[0].depHM, '16:04')
-      p = Ho.homePlan(d6, town('luzern'), at('19:00'), clean); assert(!p.bag); assert(p.walk.best)
-      p = Ho.homePlan(d6, town('murren'), at('07:00'), clean); assert(!p.bag)
-      const mine = { ...clean, luggage: [{ id: 'a', ts: 1, place: 'Interlaken Ost', locker: '1', code: '', until: '', note: '', collected: true }] }
-      assert(!Ho.homePlan(d6, town('murren'), at('12:00'), mine).bag)
+      const d6 = daysFor(false)[5], d1 = daysFor(false)[0], d7 = daysFor(false)[6], town = (id) => TOWNS.find((x) => x.id === id), at = (hm, d = d6) => zEpoch(d.date, hm)
+      // New Year's Eve: the bags stay in the room, so it is straight home
+      let p = Ho.homePlan(d6, town('murren'), at('12:00'), clean); assert(!p.bag); assert.equal(p.to, 'Interlaken West'); assert.equal(p.first, 'Interlaken West'); assert.equal(p.saved[0].depHM, '12:28'); assert.equal(p.last.at(-1).depHM, '22:39')
+      p = Ho.homePlan(d6, town('gimmelwald'), at('14:30'), clean); assert.equal(p.saved[0].depHM, '14:58'); assert.equal(p.saved[0].arrHM, '16:01'); assert.equal(p.last.at(-1).arrHM, '23:56')
+      // day 1: the last place we left them counts
+      p = Ho.homePlan(d1, town('luzern'), at('13:00', d1), clean); assert.equal(p.bag.town.id, 'luzern'); assert(p.bag.sure); assert.equal(p.to, 'Bern')
+      p = Ho.homePlan(d1, town('bern'), at('16:00', d1), clean); assert.equal(p.bag.town.id, 'bern'); assert(p.bag.sure)
+      p = Ho.homePlan(d1, town('luzern'), at('09:00', d1), clean); assert(!p.bag)
+      // last day: from the lake to the bags, then the airport
+      p = Ho.homePlan(d7, town('iseltwald'), at('10:15', d7), clean); assert.equal(p.goal, 'airport'); assert.equal(p.first, 'Interlaken West'); assert(p.bag.sure); assert.equal(p.saved[0].depHM, '10:29')
+      p = Ho.homePlan(d7, town('west'), at('13:35', d7), clean); assert.equal(p.saved.find((r) => !r.to).depHM, '14:04'); assert.equal(p.to, 'Zürich Flughafen')
+      const mine = { ...clean, luggage: [{ id: 'a', ts: 1, place: 'Luzern สถานี', locker: '1', code: '', until: '', note: '', collected: true }] }
+      assert(!Ho.homePlan(d1, town('luzern'), at('13:00', d1), mine).bag)
       const d2 = daysFor(false)[1]; assert(!Ho.homePlan(d2, town('zermatt'), zEpoch(d2.date, '15:00'), clean).bag)
       assert.equal(Ho.homePlan(daysFor(true)[1], town('colmar'), zEpoch('2026-12-27', '17:00'), clean).last.at(-1).depHM, '20:53')
     })
@@ -653,11 +660,11 @@ try {
     t('being late is worked out by the re-planning rules, and changes nothing by itself', () => {
       const r = say('ถ้าลงจาก Gornergrat ช้าไป 40 นาที ยังทันรถกลับไหม'); assert.match(r.text, /^# ทัน แต่ต้องเปลี่ยนรถ/); assert.match(r.text, /13:07/); assert.match(r.text, /18:03 \| Zermatt.*เหมือนเดิม/); assert.match(r.text, /ถึง Zermatt 13:51/)
       assert.ok(r.acts[0].adj); assert.deepEqual(St.getState().adjust, {}); assert.ok(!say('ถ้าลงจาก Gornergrat ช้าไป 40 นาที', zEpoch('2026-12-24', '10:00')).acts.some((a) => a.adj), 'no change of plan before the day')
-      assert.match(say('อยู่ต่ออีก 30 นาทีได้ไหม', zEpoch('2026-12-26', '14:00')).text, /เฉียด/); assert.doesNotMatch(say('ถ้าช้าไป 20 นาที ยังทันไหม', zEpoch('2026-12-27', '17:50')).text, /เหมือนเดิม/, 'late for the meeting point is late for the train')
+      assert.match(say('อยู่ต่ออีก 30 นาทีได้ไหม', zEpoch('2026-12-31', '14:20')).text, /เฉียด|เปลี่ยนรถ/); assert.doesNotMatch(say('ถ้าช้าไป 20 นาที ยังทันไหม', zEpoch('2026-12-27', '17:50')).text, /เหมือนเดิม/, 'late for the meeting point is late for the train')
       for (const [q, n] of [['ช้า 40 นาที', 40], ['อีกครึ่งชั่วโมง', 30], ['ช้าชั่วโมงครึ่ง', 90], ['ช้า 2 ชม.', 120], ['ช้าหน่อย', null]]) assert.equal(W.minutesIn(q), n, q)
     })
     t('everyday questions are answered, and what is not known is said', () => {
-      const ok = { 'กระเป๋าสตางค์หาย': /อายัดบัตร/, 'พาสปอร์ตหาย': /สถานทูตไทย/, 'แม่หาย': /อยู่กับที่/, 'น้ำประปากินได้ไหม': /ดื่มได้/, 'ปลั๊กไฟใช้แบบไหน': /Type C/, 'ทิปต้องให้ไหม': /ไม่ต้อง/, 'พรุ่งนี้ต้องตื่นกี่โมง': /06:00/, 'ใส่เสื้อกี่ชั้นดีวันนี้': /ชั้น/, 'Colmar ต้องใช้พาสปอร์ตไหม': /ต้องพก/, 'บนยอดเห็น Matterhorn ไหม': /คะแนน/, 'ร้านเปิดไหมวันปีใหม่': /ปิด/, 'จาก Zermatt กลับ Bern ใช้เวลากี่ชั่วโมง': /2 ชม\. 22/, 'ลื่นไหมทางเดินที่ Oeschinensee': /วันที่ 4/, 'เปลี่ยนไปขึ้น Rigi แทนได้ไหม': /Rigi/, 'คืนนี้พักที่ไหน': /Aarbergergasse/, 'วันที่ 1 ต้องไปสนามบินกี่โมง': /16:30/, 'ต้องจองที่นั่งรถไฟไหม': /ไม่ต้องจอง/ }
+      const ok = { 'กระเป๋าสตางค์หาย': /อายัดบัตร/, 'พาสปอร์ตหาย': /สถานทูตไทย/, 'แม่หาย': /อยู่กับที่/, 'น้ำประปากินได้ไหม': /ดื่มได้/, 'ปลั๊กไฟใช้แบบไหน': /Type C/, 'ทิปต้องให้ไหม': /ไม่ต้อง/, 'พรุ่งนี้ต้องตื่นกี่โมง': /06:00/, 'ใส่เสื้อกี่ชั้นดีวันนี้': /ชั้น/, 'Colmar ต้องใช้พาสปอร์ตไหม': /ต้องพก/, 'บนยอดเห็น Matterhorn ไหม': /คะแนน/, 'ร้านเปิดไหมวันปีใหม่': /ปิด/, 'จาก Zermatt กลับ Bern ใช้เวลากี่ชั่วโมง': /2 ชม\. 22/, 'ลื่นไหมทางเดินที่ Oeschinensee': /วันที่ 4/, 'เปลี่ยนไป Brienz แทนได้ไหม': /Brienz/, 'คืนนี้พักที่ไหน': /Aarbergergasse/, 'วันที่ 1 ต้องไปสนามบินกี่โมง': /16:30/, 'ต้องจองที่นั่งรถไฟไหม': /ไม่ต้องจอง/ }
       for (const [q, re] of Object.entries(ok)) assert.match(say(q).text, re, q)
       assert.match(say('ขอไอเดียแคปชั่น').text, /ไม่มีคำตอบในเครื่อง/); assert.match(say('ตำรวจเบอร์อะไร').text, /117/)
     })

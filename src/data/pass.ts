@@ -37,7 +37,7 @@ export const RIDE_NOTE: Record<string, string> = {
   'd4-down': 'ใช้ตั๋วไปกลับใบเดิม',
   'd5-t2': 'ซื้อตั๋ว Grindelwald–Kleine Scheidegg–Wengen ใบเดียว ลดแล้วราว CHF 52',
   'd5-t3': 'ใช้ตั๋วใบเดียวกับขาขึ้นจาก Grindelwald',
-  'd6-allmendhubel': 'ไปกลับราว CHF 16 มีพาสเหลือ 8 ซื้อที่สถานีล่าง',
+  'd6-allmendhubel': 'ไปกลับราว CHF 16 มีพาสเหลือ 8 คนที่จะเลื่อนลงถามตั๋วขาเดียว',
 }
 export const FREE_NOTE = 'ขึ้นได้เลย ยื่นพาสกับพาสปอร์ตเมื่อมีคนตรวจ'
 /** Steps of the plan that are a lift rather than a train. */
@@ -45,7 +45,6 @@ export const LIFT_PASS: Record<string, PassKind> = { 'd4-lift': 'half', 'd4-down
 
 /** Each town and mountain of the plan: is getting there and going in covered? By walk id. */
 export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
-  gruyeres: { k: 'free', t: 'รถไฟ บัส 260 ปราสาท โรงชีส และ HR Giger Museum' },
   'bern-night': { k: 'free', t: 'รถรางและบัสในเมือง เดินเมืองเก่าไม่ต้องใช้ตั๋ว' },
   'zermatt-transfer': { k: 'free', t: 'รถไฟ Bern–Visp–Zermatt' },
   gornergrat: { k: 'half', t: 'รถไฟขึ้นเขาไปกลับ CHF 102 เหลือ 51 · ถึง Zermatt ฟรี' },
@@ -64,29 +63,31 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
   lauterbrunnen: { k: 'free', t: 'รถไฟ Interlaken–Lauterbrunnen' },
   murren: { k: 'free', t: 'กระเช้าและรถไฟขึ้นถึง Mürren · Schilthorn ลด 50%' },
   allmendhubel: { k: 'half', t: 'รถรางไปกลับราว CHF 16 เหลือ 8' },
-  'luzern-nye': { k: 'free', t: 'รถไฟ Interlaken–Luzern และบัสในเมือง' },
-  rigi: { k: 'free', t: 'รถไฟขึ้น Rigi รวมในพาส' },
+  'luzern-town': { k: 'free', t: 'รถไฟ สนามบิน–Luzern–Bern และบัสในเมือง' },
+  'bern-east': { k: 'free', t: 'บัส 15 และรถรางในเมือง สวนหมีกับ Rosengarten เข้าฟรี' },
+  gimmelwald: { k: 'free', t: 'กระเช้า Mürren–Gimmelwald–Stechelberg และบัส 141' },
+  iseltwald: { k: 'free', t: 'บัส 103 จาก Interlaken · ท่าน้ำจ่ายเองราว CHF 5' },
+  unterseen: { k: 'open', t: 'เดินในเมือง ไม่ต้องใช้ตั๋ว' },
 }
 
 /** Stops where a ticket is asked for. */
 export const STOP_PASS: Record<string, PassKind> = {
-  'gruyeres:3': 'free', 'gruyeres:4': 'free', 'zermatt-transfer:1': 'half', 'gornergrat:0': 'half', 'kandersteg:2': 'half', 'oeschinensee:1': 'half', 'blausee:1': 'none',
-  'grindelwald:2': 'half', 'grindelwald:4': 'quarter', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'rigi:0': 'free',
+ 'zermatt-transfer:1': 'half', 'gornergrat:0': 'half', 'kandersteg:2': 'half', 'oeschinensee:1': 'half', 'blausee:1': 'none',
+  'grindelwald:2': 'half', 'grindelwald:4': 'quarter', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none',
 }
 
 /** Things to do in town, by their name in the list of activities. */
 export const ACTIVITY_PASS: Record<string, PassKind> = {
-  'ปราสาท Gruyères': 'free', 'โรงทำชีส La Maison du Gruyère': 'free', 'HR Giger Museum': 'free',
   'ตุ๊กตากลหน้าหอนาฬิกา Zytglogge': 'open', 'ทัวร์ขึ้นหอนาฬิกา': 'none', 'ลานสเก็ตหน้ารัฐสภา': 'none', 'หอโบสถ์ Berner Münster': 'none',
   'รถไฟขึ้น Gornergrat': 'half', 'ZOOOM the Matterhorn': 'half', 'เลื่อนหิมะ Rotenboden → Riffelberg': 'ask', 'Matterhorn Museum': 'free', 'ยอดเขาสีชมพูจากสะพาน': 'open',
   'โรงไวน์ Wolfberger': 'open', 'ชิมไวน์ Domaine Emile Beyer': 'none', 'ล่องเรือ Petite Venise': 'none', 'Musée Unterlinden': 'none', 'ตลาดคริสต์มาส 5 ลาน': 'open',
-  'กระเช้าขึ้น Oeschinensee': 'half', 'เลื่อนหิมะลงไปทะเลสาบ': 'none', 'ตกปลาบนน้ำแข็ง และเดินบนทะเลสาบ': 'none', 'Path of 1000 Lights': 'none',
+  'กระเช้าขึ้น Oeschinensee': 'half', 'Oeschiland ลานหัดเล่นหิมะ': 'open', 'ตกปลาบนน้ำแข็ง และเดินบนทะเลสาบ': 'none', 'Path of 1000 Lights': 'none',
   'First Cliff Walk': 'half', 'เลื่อนหิมะ Eiger Run': 'ask', 'กระเช้าขึ้น Männlichen': 'half', 'ทำช็อกโกแลต Funky Chocolate Club': 'none', 'ลานสเก็ต Magic Park': 'none',
-  'น้ำตก Staubbach': 'open', 'Schilthorn · Piz Gloria': 'half', 'รถราง Allmendhubel': 'half', 'ลานน้ำแข็งริมทะเลสาบ': 'open', 'เรือปีใหม่บนทะเลสาบ': 'none', 'พลุปีใหม่ทางการ': 'open',
-  'เลื่อนหิมะบน Rigi': 'none',
+  'น้ำตก Staubbach': 'open', 'Schilthorn · Piz Gloria': 'half', 'รถราง Allmendhubel': 'half', 'ลานน้ำแข็งริมทะเลสาบ': 'open', 
+  'สิงโตหิน Löwendenkmal': 'open', 'พระอาทิตย์ตกที่ Rosengarten': 'open', 'Honesty Shop': 'none', 'ท่าน้ำ Iseltwald': 'none', 'Touch the Mountains': 'open', 'เลื่อนหิมะ Niederhorn': 'half', 'เลื่อนหิมะ Bob Run': 'half',
 }
 
 /** What still costs money each day of the plan, by content id. Days without a line are free from morning to night. */
 export const DAY_PAY: Record<number, string> = {
-  2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'รถราง Allmendhubel ลด 50%',
+  2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'รถราง Allmendhubel ลด 50% และค่าเช่าเลื่อน', 7: 'ท่าน้ำ Iseltwald ราว CHF 5',
 }

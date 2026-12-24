@@ -11,35 +11,36 @@ import { townOf } from './near'
 
 /** Where to catch the ride home from each town: the timetable's name for the stop, and what comes before it. */
 const FROM: Record<string, { stop: string; pre?: string }> = {
-  zrh: { stop: 'Zürich Flughafen' }, bern: { stop: 'Bern' }, gruyeres: { stop: 'Gruyères, ville' }, zermatt: { stop: 'Zermatt' }, gornergrat: { stop: 'Gornergrat' }, riffelberg: { stop: 'Riffelberg' },
+  zrh: { stop: 'Zürich Flughafen' }, bern: { stop: 'Bern' }, zermatt: { stop: 'Zermatt' }, gornergrat: { stop: 'Gornergrat' }, riffelberg: { stop: 'Riffelberg' },
   basel: { stop: 'Basel SBB' }, colmar: { stop: 'Colmar' }, eguisheim: { stop: 'Colmar', pre: 'เรียกแท็กซี่ไปสถานี Colmar ก่อน ราว 20 นาที' },
   spiez: { stop: 'Spiez' }, kandersteg: { stop: 'Kandersteg' }, oeschinensee: { stop: 'Kandersteg', pre: 'ลงกระเช้าก่อน รอบสุดท้ายราว 17:00 แล้วเดินไปสถานี Kandersteg เผื่อรวมราว 1 ชม.' }, blausee: { stop: 'Blausee BE' },
   west: { stop: 'Interlaken West' }, ost: { stop: 'Interlaken Ost' }, grindelwald: { stop: 'Grindelwald' }, scheidegg: { stop: 'Kleine Scheidegg' }, wengen: { stop: 'Wengen' }, lauterbrunnen: { stop: 'Lauterbrunnen' },
-  murren: { stop: 'Mürren BLM' }, luzern: { stop: 'Luzern' }, goldau: { stop: 'Arth-Goldau' }, rigi: { stop: 'Rigi Kulm' },
+  murren: { stop: 'Mürren BLM' }, gimmelwald: { stop: 'Gimmelwald' }, luzern: { stop: 'Luzern' }, iseltwald: { stop: 'Iseltwald, Dorfplatz' },
 }
 /** Minutes to allow from places that need a taxi or a gondola before the first stop. */
 const LEAD: Record<string, number> = { eguisheim: 30, oeschinensee: 60 }
 /** Stops that are not at the middle of their town. */
-const STOP_AT: Record<string, LatLng> = { colmar: { lat: 48.07266, lng: 7.3465 }, murren: { lat: 46.56381, lng: 7.89727 }, gruyeres: { lat: 46.5823, lng: 7.08025 }, blausee: { lat: 46.53431, lng: 7.66825 } }
+const STOP_AT: Record<string, LatLng> = { colmar: { lat: 48.07266, lng: 7.3465 }, murren: { lat: 46.56381, lng: 7.89727 }, blausee: { lat: 46.53431, lng: 7.66825 } }
 export const stopOf = (t: Town) => FROM[t.id].stop
 
-/** Bags wait in a locker on moving days: dropped at one step of the plan, collected at another. */
-const BAGS: Record<number, { town: string; drop: string; pick: string }> = {
-  1: { town: 'bern', drop: 'd1-bags', pick: 'd1-t3' }, 4: { town: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }, 6: { town: 'ost', drop: 'd6-lock', pick: 'd6-t3' }, 7: { town: 'luzern', drop: 'd7-checkout', pick: 'd7-t5' },
+/** Bags wait somewhere on moving days: dropped at one step of the plan, collected at another. `tag` is how the place is written in our own list. */
+const BAGS: Record<number, { town: string; tag: string; drop: string; pick: string; end?: boolean }[]> = {
+  1: [{ town: 'luzern', tag: 'luzern', drop: 'd1-bags', pick: 'd1-t2' }, { town: 'bern', tag: 'bern', drop: 'd1-lock', pick: 'd1-t3', end: true }],
+  4: [{ town: 'spiez', tag: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }], 7: [{ town: 'west', tag: 'happy', drop: 'd7-checkout', pick: 'd7-t5' }],
 }
 type Plan = Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'luggage'>
 export interface BagStop { town: Town; stop: string; /** still before the planned pick-up, or written down as not collected */ sure: boolean; noted: boolean }
 export function bagStop(day: Day, now: number, st: Plan): BagStop | null {
-  const b = BAGS[day.cid ?? day.n]
-  if (!b) return null
   const evs = timedEvents(day, st)
-  const drop = evs.find((e) => e.id === b.drop), pick = evs.find((e) => e.id === b.pick)
-  if (!drop || !pick || now < drop.s) return null
+  // on the first day the bags are dropped twice: the last place we left them is the one that counts
+  const b = (BAGS[day.cid ?? day.n] ?? []).filter((x) => { const d = evs.find((e) => e.id === x.drop); return d && evs.some((e) => e.id === x.pick) && now >= d.s }).at(-1)
+  if (!b) return null
+  const pick = evs.find((e) => e.id === b.pick)!
   const town = TOWNS.find((t) => t.id === b.town)!
-  const pickAt = b.town === 'bern' ? pick.e : pick.s
-  const noted = st.luggage.some((l) => !l.collected && l.place.toLowerCase().includes(town.id === 'ost' ? 'ost' : town.id))
-  const has = st.luggage.some((l) => l.collected && l.place.toLowerCase().includes(town.id === 'ost' ? 'ost' : town.id))
-  if (has && !noted) return null
+  const pickAt = b.end ? pick.e : pick.s
+  const mine = st.luggage.filter((l) => l.place.toLowerCase().includes(b.tag))
+  const noted = mine.some((l) => !l.collected)
+  if (mine.some((l) => l.collected) && !noted) return null
   return { town, stop: stopOf(town), sure: noted || now < pickAt, noted }
 }
 
@@ -58,7 +59,7 @@ function dayRides(date: string, stop: string, to: string): Ride[] {
   }))
 }
 /** Rides already in the plan data that head home from here. */
-const HOMEWARD: Record<number, string[]> = { 1: ['d1-t3'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2', 'd4-t3'], 5: ['d5-t4'], 6: ['d6-t2', 'd6-t3'], 7: ['d7-t3', 'd7-t4', 'd7-t5'] }
+const HOMEWARD: Record<number, string[]> = { 1: ['d1-t2'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2', 'd4-t3'], 5: ['d5-t4'], 6: ['d6-t2'], 7: ['d7-t2', 'd7-t5'] }
 const SAME: Record<string, string> = { Blausee: 'Blausee BE', Mürren: 'Mürren BLM' }
 function planRides(day: Day, stop: string, to: string): Ride[] {
   return (HOMEWARD[day.cid ?? day.n] ?? []).flatMap((id) => {

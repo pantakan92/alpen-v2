@@ -1,5 +1,4 @@
 import type { Day } from '../data'
-import { walkById } from '../data'
 import { REGIONS } from '../data/regions'
 import { FLIGHTS } from '../data/places'
 import { WHAT_IF } from '../data/planb'
@@ -74,8 +73,8 @@ export function faq(q: string, now: number, target: Day, today: Day | undefined,
   if (/ของฝาก|ซื้ออะไรกลับ|ซื้อไรกลับ/.test(q)) return { text: lines('# ช็อกโกแลตจาก Coop หรือ Migros คุ้มสุด', '• แบ่งซื้อในเมืองก่อนวันที่ 1 ม.ค. เพราะร้านส่วนใหญ่ปิด', `• ${MONEY_TIPS.find((x) => /Tax free/.test(x))}`, '• กระเป๋าขากลับ 20 กก. ต่อคน'), used: SAVED }
   if (/จองที่นั่ง|ต้องจองรถ|จองรถไฟ/.test(q)) return { text: lines('# ไม่ต้องจอง', 'รถไฟในแผนขึ้นแล้วหาที่นั่งเองได้ ดูตู้ชั้น 2', 'TER ไป Colmar ต้องมีตั๋ว แต่ไม่ระบุที่นั่ง', '> นั่งฝั่งไหนวิวดี'), used: SAVED }
   if (/พลุ|เคาท์ดาวน์|เคานต์ดาวน์|ข้ามปี|นับถอยหลัง/.test(q)) {
-    const e = SPECIAL_EVENTS.find((x) => x.title.includes('พลุ'))!
-    return { text: lines('# ริมทะเลสาบแถว Europaplatz คืน 31 ธ.ค.', 'คืนนั้นมีระฆังโบสถ์และพลุของคนทั่วไป ไม่ใช่งานทางการ', `พลุทางการจัด ${e.date} ${e.time.split(' ')[0]} ตอนนั้นเราอยู่บนเครื่องแล้ว`, ...(walkById('luzern-nye')?.walk.stops ?? []).slice(-2).map((x) => `@ ${x.at} | ${x.name}`)), acts: [{ t: 'ดูเส้นทางคืนปีใหม่', to: 'walk/luzern-nye' }], used: SAVED }
+    const ev = SPECIAL_EVENTS.filter((x) => x.day === 6)
+    return { text: lines('# ริมทุ่ง Höhematte ที่ Interlaken คืน 31 ธ.ค.', ...ev.map((e) => `• ${e.title}: ${e.text}`), '> เดินกลับที่พัก 8 นาที'), acts: [{ t: 'ดูแผนวันที่ 6', to: 'day/6' }], used: SAVED }
   }
   if (/ปีใหม่|วันหยุด|สิ้นปี|1 ม\.?ค|31 ธ\.?ค/.test(q) && /เปิด|ปิด|ร้าน/.test(q)) return { text: lines('# 1 ม.ค. ร้านในเมืองปิดเกือบหมด', ...days().filter((d) => d.n >= 6).map((d) => `• ${d.dateTh}: ${d.notice.text}`), wi('ร้านอาหารเต็ม')), used: SAVED }
   if (/ลื่น|น้ำแข็งบนทาง|เดินยากไหม/.test(q)) {

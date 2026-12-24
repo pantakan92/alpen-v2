@@ -76,7 +76,7 @@ export function LanguageView() {
   const [q, setQ] = useState('')
   const hit = SIGNS.filter((s) => fold(`${s.de} ${s.fr} ${s.th}`).includes(fold(q)))
   return (
-    <Page title="ภาษา" sub="เยอรมันทั้งทริป ฝรั่งเศสที่ Gruyères และ Colmar" fallback="guide">
+    <Page title="ภาษา" sub="เยอรมันทั้งทริป ฝรั่งเศสที่ Colmar และ Eguisheim" fallback="guide">
       <div className="space-y-3">
         <Seg<'say' | 'sign'> label="หมวด" value={tab} onChange={setTab} options={[{ v: 'say', label: 'ประโยคพูด' }, { v: 'sign', label: 'อ่านป้าย' }]} />
         <Seg<'de' | 'fr'> label="ภาษา" value={lang} onChange={setLang} options={[{ v: 'de', label: 'เยอรมัน' }, { v: 'fr', label: 'ฝรั่งเศส' }]} />
@@ -199,7 +199,7 @@ export function PlanBPage({ id }: { id: string }) {
   const p = PLAN_B.find((x) => x.id === id) ?? PLAN_B[0]
   const days = useDays()
   const on = useStore((s) => s.planB)
-  const photo = { B1: 'oeschinensee', B2: 'jungfrau', B3: 'bern-bundeshaus', B4: 'blausee', B5: 'luzern-kapellbrucke' }[p.id] ?? 'bern-bundeshaus'
+  const photo = { B1: 'oeschinensee', B2: 'iseltwald', B3: 'bern-bundeshaus', B4: 'blausee', B5: 'unterseen', B6: 'murren' }[p.id] ?? 'bern-bundeshaus'
   return (
     <Page title={p.title} sub={p.when} fallback="trip">
       <img src={img(photo)} alt="" className="h-44 w-full rounded-card object-cover" />

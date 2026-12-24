@@ -26,36 +26,18 @@ export const STAYS: Stay[] = [
     name: 'Happy Inn Lodge',
     address: 'Rosenstrasse 17, 3800 Interlaken',
     phone: '+41338223225',
-    nights: '29–31 ธ.ค. · 2 คืน',
+    nights: '29 ธ.ค.–1 ม.ค. · 3 คืน',
     checkIn: 'อ. 29 ธ.ค. 15:00–23:00',
-    checkOut: 'พฤ. 31 ธ.ค. ภายใน 10:00',
+    checkOut: 'ศ. 1 ม.ค. ภายใน 10:00',
     booking: 'Booking.com',
-    payment: 'ค้างจ่าย CHF 358 ทั้งห้อง · ไม่รับ Amex',
+    payment: 'สองคืนแรกจ่ายครบแล้ว · คืนวันที่ 31 ต้องจองเพิ่มเอง',
     paid: false,
     fromStation:
       'ลง Interlaken West ข้ามถนนเข้าซอย Aarmühlestrasse สุดซอยเลี้ยวขวา 50 ม. อยู่ซ้ายมือ (~5 นาที)',
     station: 'Interlaken West',
-    notes: 'โฮสเทล ห้อง 4 เตียง ห้องน้ำรวม · อาหารเช้า CHF 8/คน · ฝากกระเป๋าฟรี · Wi-Fi ฟรี',
+    notes: 'โฮสเทล ห้อง 4 เตียง ห้องน้ำรวม · อาหารเช้า CHF 8/คน · ฝากกระเป๋าฟรี · Wi-Fi ฟรี · คืนที่ 31 จองแยกใบ บอกเคาน์เตอร์ว่าขออยู่ห้องเดิม',
     lat: 46.68371,
     lng: 7.85545,
-  },
-  {
-    id: 'luzern',
-    city: 'Luzern',
-    name: 'ibis budget Hotel Luzern City',
-    address: 'Kellerstrasse 6, 6005 Luzern',
-    phone: '+41413678000',
-    nights: '31 ธ.ค.–1 ม.ค. · 1 คืน',
-    checkIn: 'พฤ. 31 ธ.ค. ตั้งแต่ 15:00 (ต้อนรับ 24 ชม.)',
-    checkOut: 'ศ. 1 ม.ค. ภายใน 12:00',
-    booking: 'Booking.com',
-    payment: 'จ่ายที่โรงแรม CHF 172.90 (รวมภาษีเมือง)',
-    paid: false,
-    fromStation: 'ทางใต้ของสถานี Luzern ~1 กม. เดิน 10–12 นาที (ลากกระเป๋า 15–20 นาที)',
-    station: 'Luzern',
-    notes: 'ห้อง 3 คน ห้องน้ำในตัว · ต้อนรับ 24 ชม. · อาหารเช้า CHF 15/คน · แขกได้ตั๋วรถในเมืองฟรี',
-    lat: 47.04362,
-    lng: 8.31145,
   },
 ]
 
@@ -216,26 +198,11 @@ export const STATIONS: Station[] = [
     note: 'ประตูกระเช้าอยู่ห่างหมุดเล็กน้อย ดูป้าย BLM',
   },
   {
-    id: 'goldau',
-    name: 'Arth-Goldau',
-    lat: 47.049,
-    lng: 8.548,
-    dates: '1 ม.ค.',
-    title: 'ทางขึ้นชานชาลา Rigi',
-    steps: [
-      'ลงรถจาก Luzern แล้วตามป้าย Rigi Bahnen',
-      'ชานชาลา Rigi อยู่ชั้นบน เหนือรางหลัก',
-      'รถ 09:55 รวมในพาส',
-    ],
-    signs: ['Rigi Bahnen', 'Rigi Kulm'],
-    note: 'ขาลงขบวนสีน้ำเงินมาที่นี่ แล้วต่อ 12:49 ไป Luzern',
-  },
-  {
     id: 'luzern',
     name: 'Luzern',
     lat: 47.05105,
     lng: 8.31022,
-    dates: '31 ธ.ค. · 1 ม.ค.',
+    dates: '26 ธ.ค.',
     title: 'ล็อกเกอร์ · ทางออกไปโรงแรม',
     steps: [
       'ไปโรงแรม: ออกฝั่งทิศใต้ของสถานี เดิน ~1 กม.',
@@ -251,8 +218,6 @@ export const STATIONS: Station[] = [
 export const ROUTE_NODES: Record<string, [number, number]> = {
   ZRH: [47.4504, 8.5624],
   Bern: [46.949, 7.4392],
-  Bulle: [46.619, 7.057],
-  Gruyères: [46.5844, 7.0822],
   Visp: [46.2937, 7.8814],
   Zermatt: [46.0241, 7.7481],
   Gornergrat: [45.9832, 7.7822],
@@ -270,18 +235,18 @@ export const ROUTE_NODES: Record<string, [number, number]> = {
   Lauterbrunnen: [46.5984, 7.908],
   Mürren: [46.5638, 7.8973],
   Luzern: [47.0511, 8.3102],
-  'Arth-Goldau': [47.049, 8.548],
-  'Rigi Kulm': [47.0552, 8.4846],
+  Gimmelwald: [46.5471, 7.8935],
+  Iseltwald: [46.7116, 7.9639],
 }
 
 export const DAY_ROUTES: Record<number, string[]> = {
-  1: ['ZRH', 'Bern', 'Bulle', 'Gruyères', 'Bulle', 'Bern'],
+  1: ['ZRH', 'Luzern', 'Bern'],
   2: ['Bern', 'Visp', 'Zermatt', 'Gornergrat', 'Zermatt', 'Visp', 'Bern'],
   3: ['Bern', 'Basel', 'Colmar', 'Eguisheim', 'Colmar', 'Basel', 'Bern'],
   4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Blausee', 'Spiez', 'Interlaken'],
   5: ['Interlaken', 'Grindelwald', 'Kleine Scheidegg', 'Wengen', 'Lauterbrunnen', 'Interlaken'],
-  6: ['Interlaken', 'Lauterbrunnen', 'Mürren', 'Lauterbrunnen', 'Interlaken', 'Luzern'],
-  7: ['Luzern', 'Arth-Goldau', 'Rigi Kulm', 'Arth-Goldau', 'Luzern', 'ZRH'],
+  6: ['Interlaken', 'Lauterbrunnen', 'Mürren', 'Gimmelwald', 'Lauterbrunnen', 'Interlaken'],
+  7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Bern', 'ZRH'],
 }
 
 export interface Webcam {
@@ -300,7 +265,6 @@ export interface Webcam {
  * at night (Allmendhubel, Oeschinensee gondola: 16:40 the day before) and the hotel camera at the lake, offline since 21 Dec.
  */
 export const WEBCAMS: Webcam[] = [
-  { id: 'gruyeres', name: 'Gruyères', m: 830, use: 'วันที่ 1 · เมืองเก่าและ Moléson', url: 'https://lagruyere.roundshot.com/', tag: 'gruyeres' },
   { id: 'bern', name: 'Bern (Gurten)', m: 858, use: 'วันที่ 1–3 · ภาพรวมเมือง', url: 'https://bern.roundshot.com/', tag: 'bern' },
   { id: 'gornergrat', name: 'Gornergrat', m: 3089, use: 'วันที่ 2 · เห็นยอด Matterhorn ไหม', url: 'https://gornergrat.roundshot.com/', tag: 'gornergrat' },
   { id: 'riffelberg', name: 'Riffelberg', m: 2582, use: 'วันที่ 2 · ลานหิมะกลางเขา', url: 'https://zbag.roundshot.com/riffelberg/', tag: 'riffelberg' },
@@ -314,16 +278,13 @@ export const WEBCAMS: Webcam[] = [
   { id: 'allmendhubel', name: 'Allmendhubel', m: 1907, use: 'วันที่ 6 · คุ้มขึ้นรถรางไหม ถ่ายเฉพาะกลางวัน', url: 'https://schilthorn.roundshot.com/allmendhubel/', tag: 'allmendhubel' },
   { id: 'murren', name: 'Mürren', m: 1638, use: 'วันที่ 6 · วิวจากหมู่บ้าน', url: 'https://schilthorn.roundshot.com/muerren/', tag: 'murren' },
   { id: 'lauterbrunnen', name: 'Lauterbrunnen', m: 796, use: 'วันที่ 5–6 · หุบเขาและน้ำตก Staubbach', url: 'https://avisec.com/feed/lauterbrunnen', tag: 'lauterbrunnen' },
-  { id: 'interlaken', name: 'Interlaken (Harder Kulm)', m: 1322, use: 'วันที่ 4–6 · เมืองและทะเลสาบสองฝั่ง', url: 'https://jungfrau.roundshot.com/interlaken-harderkulm/', tag: 'interlaken' },
-  { id: 'rigi', name: 'Rigi', m: 1797, use: 'วันที่ 7 · อยู่เหนือทะเลหมอกไหม', url: 'https://rigi.roundshot.com/', tag: 'rigi' },
-  { id: 'luzern', name: 'Luzern', m: 436, use: 'วันที่ 6–7 · สะพานไม้และทะเลสาบ', url: 'https://luzerntourismus.roundshot.com/', tag: 'luzern' },
-  { id: 'lakes', name: 'รวมกล้องทะเลสาบ Thun และ Brienz', use: 'เมืองสำรอง Thun Spiez Iseltwald Brienz', url: 'https://www.interlaken.swiss/en/webcam' },
+  { id: 'interlaken', name: 'Interlaken (Harder Kulm)', m: 1322, use: 'วันที่ 4–7 · เมืองและทะเลสาบสองฝั่ง', url: 'https://jungfrau.roundshot.com/interlaken-harderkulm/', tag: 'interlaken' },
+  { id: 'luzern', name: 'Luzern', m: 436, use: 'วันที่ 1 · สะพานไม้และทะเลสาบ', url: 'https://luzerntourismus.roundshot.com/', tag: 'luzern' },
+  { id: 'lakes', name: 'รวมกล้องทะเลสาบ Thun และ Brienz', use: 'วันที่ 7 · ทะเลสาบแถว Iseltwald และเมืองสำรอง Thun Spiez Brienz', url: 'https://www.interlaken.swiss/en/webcam' },
   { id: 'meteoswiss', name: 'MeteoSwiss', use: 'พยากรณ์ทางการของสวิส', url: 'https://www.meteoswiss.admin.ch/' },
 ]
 
 export const PHOTO_CREDITS: { file: string; title: string; by: string; lic: string }[] = [
-  { file: 'gruyeres-castle', title: 'Château de Gruyères', by: 'Giles Laurent', lic: 'CC BY-SA 4.0' },
-  { file: 'gruyeres-street', title: 'Rue du Bourg in Gruyères & Moléson', by: 'JoachimKohler-HB', lic: 'CC BY-SA 4.0' },
   { file: 'bern-bundeshaus', title: 'Bundeshaus, Bern', by: 'Jan Remund', lic: 'CC BY 2.0' },
   { file: 'zermatt-village', title: 'Matterhorn in winter with Zermatt village', by: 'Deralpinbergsteiger', lic: 'CC BY-SA 4.0' },
   { file: 'gornergrat-train', title: 'Gornergratbahn and Matterhorn', by: 'Jo in Riederalp', lic: 'CC BY-SA 3.0' },
@@ -343,7 +304,8 @@ export const PHOTO_CREDITS: { file: string; title: string; by: string; lic: stri
   { file: 'lauterbrunnen', title: 'Lauterbrunnen valley', by: 'chensiyuan', lic: 'CC BY-SA 4.0' },
   { file: 'murren', title: 'Mürren', by: 'pjluk', lic: 'CC BY 2.0' },
   { file: 'luzern-kapellbrucke', title: 'Lucerne Light Festival', by: 'Roy Egloff', lic: 'CC BY-SA 4.0' },
-  { file: 'rigi-sea-of-fog', title: 'Rigi Kulm Nebelmeer', by: 'Gestumblindi', lic: 'CC BY 3.0' },
-  { file: 'rigi-train', title: 'Rigibahn VRB Rigi Kulm', by: 'Gestumblindi', lic: 'CC BY 3.0' },
-  { file: 'rigi-lake', title: 'Rigi Kulm – Vierwaldstättersee', by: 'Andrew Bossi', lic: 'CC BY-SA 2.5' },
+  { file: 'bern-rosengarten', title: 'Bern Altstadt von Rosengarten', by: 'Daniel Kraft', lic: 'CC BY-SA 3.0' },
+  { file: 'gimmelwald', title: 'Gimmelwald', by: 'edwin.11', lic: 'CC BY 2.0' },
+  { file: 'iseltwald', title: 'Iseltwald am Brienzersee', by: 'Fanny88 und Sheepy86', lic: 'CC BY-SA 3.0' },
+  { file: 'unterseen', title: 'Stedtli Unterseen', by: 'Roland Zumbühl', lic: 'CC BY-SA 3.0' },
 ]

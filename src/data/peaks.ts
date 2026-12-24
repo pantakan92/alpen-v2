@@ -18,6 +18,4 @@ export const VIEWS: View[] = [
     peaks: ['Eiger', 'Mönch', 'Jungfrau', 'Gletscherhorn', 'Ebnefluh', 'Mittaghorn', 'Grosshorn', 'Lauterbrunner Breithorn', 'Tschingelhorn', 'Gspaltenhorn'] },
   { id: 'oeschinensee', name: 'Oeschinensee', cid: 4, lat: 46.49754, lng: 7.71404, m: 1580, from: 60, to: 200, hour: '11:40', tip: 'ผาที่ล้อมน้ำคือกลุ่ม Blüemlisalp ยอดหลักอยู่ลึกเข้าไปเหนือน้ำ',
     peaks: ['Blüemlisalphorn', 'Oeschinenhorn', 'Fründenhorn', 'Doldenhorn'] },
-  { id: 'rigi', name: 'Rigi Kulm', cid: 7, lat: 47.05682, lng: 8.48506, m: 1797, from: 60, to: 250, hour: '11:00', tip: 'วันฟ้าใสเห็นตั้งแต่ Säntis ทางตะวันออกถึง Eiger Mönch Jungfrau ทางใต้ ยอดใกล้ที่ดูเหมือนฟันคือ Mythen',
-    peaks: ['Säntis', 'Glärnisch', 'Grosser Mythen', 'Tödi', 'Bristen', 'Titlis', 'Finsteraarhorn', 'Eiger', 'Jungfrau', 'Stanserhorn', 'Pilatus'] },
 ]

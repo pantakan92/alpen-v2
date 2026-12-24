@@ -36,7 +36,6 @@ export function leg(w: Walk, from: number, to: number): Leg {
       if (!out && same(ww.stops[y], a) && same(ww.stops[x], b)) out = { from, to, pts: decode(enc).reverse(), m, kind: 'path' }
     }
     // Oeschinensee gondola base ↔ Kandersteg station is the morning walk of the walk next door
-    if (!out && w.id === 'allmendhubel' && from === 4) { const p = PATHS.murren['0-3']; out = { from, to, pts: decode(p[1]).reverse(), m: p[0], kind: 'path' } }
     if (!out && w.id === 'oeschinensee' && from === 5) { const p = PATHS.kandersteg['0-2']; out = { from, to, pts: decode(p[1]).reverse(), m: p[0], kind: 'path' } }
   }
   const straight: Pt[] = [[a.lat, a.lng], [b.lat, b.lng]]

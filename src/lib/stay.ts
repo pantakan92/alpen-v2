@@ -11,10 +11,10 @@ export interface Stay { from: string; to: string; plan: boolean }
 /** the visits that make up each place, by walk id */
 const VISITS: Record<string, string[]> = {
   gornergrat: ['gornergrat', 'riffelberg'], oeschinen: ['oeschinensee'], jungfrau: ['kleine-scheidegg'], murren: ['murren', 'allmendhubel'],
-  rigi: ['rigi'], gruyeres: ['gruyeres'], colmar: ['eguisheim', 'colmar'],
+  luzern: ['luzern-town'], iseltwald: ['iseltwald'], colmar: ['eguisheim', 'colmar'],
 }
-/** out of the door; the first day starts when the bags are in the locker in Bern */
-const START: Record<string, number> = { '2026-12-26': 690 }
+/** out of the door; on the first day the train leaves the airport */
+const START: Record<string, number> = { '2026-12-26': 579 }
 const DUSK = 960
 const PAIR = ['2026-12-27', '2026-12-28']
 const min = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5))

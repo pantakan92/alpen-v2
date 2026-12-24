@@ -17,14 +17,12 @@ export interface Sight {
 /** The train turns round here, so everyone's left and right change. */
 export const TURNS: { ride: string; at: string; text: string }[] = [
   { ride: 'd5-t2', at: 'Grindelwald Grund', text: 'รถกลับหัวที่นี่ คนที่นั่งหันหน้าจะกลายเป็นหันหลัง' },
-  { ride: 'd6-t3', at: 'Meiringen', text: 'รถกลับหัวที่นี่ ซ้ายขวาสลับกัน' },
 ]
 export const SIGHTS: Sight[] = [
-  { ride: 'd1-t1', a: 'Zürich HB', b: 'Bern', f: 0.97, stay: 1, side: 'ซ้าย', name: 'เมืองเก่า Bern เหนือแม่น้ำ', text: 'รถข้ามแม่น้ำ Aare ก่อนเข้าสถานี มองลงไปเห็นน้ำสีเขียวกับหลังคาเมืองเก่า', geo: [[46.9535, 7.447], [46.9488, 7.4391], [46.9482, 7.4515]] },
-  { ride: 'd1-t2', a: 'Düdingen', b: 'Fribourg', f: 0.7, stay: 1, side: 'สองฝั่ง', name: 'สะพาน Grandfey', text: 'สะพานโค้งสูงข้ามหุบแม่น้ำ Sarine มองลงได้ทั้งสองข้าง' },
-  { ride: 'd1-t2', a: 'Bulle', b: 'La Tour-de-Trême', f: 0.6, stay: 5, side: 'ขวา', name: 'ยอด Moléson', text: 'ภูเขาเดี่ยวสูง 2,002 เมตรที่เฝ้าเมือง Gruyères', geo: [[46.606, 7.0614], [46.5947, 7.0597], [46.549, 7.017]] },
-  { ride: 'd1-t2', a: 'Le Pâquier-Montbarry', b: 'Gruyères (gare)', f: 0.4, stay: 1, side: 'ซ้าย', name: 'ปราสาท Gruyères บนเนิน', text: 'เมืองที่เรากำลังไปอยู่บนเนินนี้ เก็บของเตรียมลงได้เลย', geo: [[46.5905, 7.064], [46.5826, 7.0733], [46.5843, 7.0838]] },
-
+  { ride: 'd1-t1', a: 'Zürich HB', b: 'Zug', f: 0.4, stay: 5, side: 'ซ้าย', name: 'ทะเลสาบ Zürich', text: 'น้ำผืนแรกของทริป บ้านริมฝั่งเรียงไปตลอดทาง', geo: [[47.34, 8.532], [47.31, 8.555], [47.31, 8.585]] },
+  { ride: 'd1-t1', a: 'Zug', b: 'Luzern', f: 0.25, stay: 4, side: 'ซ้าย', name: 'ทะเลสาบ Zug', text: 'ภูเขาที่ตั้งเดี่ยวอีกฝั่งน้ำคือ Rigi', geo: [[47.1737, 8.515], [47.178, 8.463], [47.14, 8.485]] },
+  { ride: 'd1-t2', a: 'Luzern', b: 'Sursee', f: 0.6, stay: 5, side: 'ขวา', name: 'ทะเลสาบ Sempach', text: 'รถเลียบน้ำช่วง Nottwil ฝั่งตรงข้ามเป็นเนินฟาร์ม', geo: [[47.118, 8.172], [47.137, 8.137], [47.145, 8.16]] },
+  { ride: 'd1-t2', a: 'Zofingen', b: 'Bern', f: 0.97, stay: 1, side: 'ซ้าย', name: 'เมืองเก่า Bern เหนือแม่น้ำ', text: 'รถข้ามแม่น้ำ Aare ก่อนเข้าสถานี มองลงไปเห็นน้ำสีเขียวกับหลังคาเมืองเก่า', geo: [[46.9535, 7.447], [46.9488, 7.4391], [46.9482, 7.4515]] },
   { ride: 'd2-t2', a: 'Herbriggen', b: 'Randa', f: 0.75, stay: 2, side: 'ขวา', name: 'รอยเขาถล่ม Randa', text: 'กองหินใหญ่จากปี 1991 ที่ถล่มทับทางรถไฟและถนนเดิม รถวิ่งอ้อมทางใหม่', geo: [[46.108, 7.784], [46.0999, 7.7815], [46.11, 7.771]] },
   { ride: 'd2-t2', a: 'Randa', b: 'Täsch', f: 0.15, stay: 2, side: 'ซ้าย', name: 'เนินสะพานแขวน Charles Kuonen', text: 'สะพานแขวนคนเดินยาว 494 เมตรอยู่สูงบนเนิน มองหาเส้นบาง ๆ ระหว่างร่องเขา', geo: [[46.0965, 7.7805], [46.0675, 7.7745], [46.1, 7.805]] },
   { ride: 'd2-t3', a: 'Zermatt GGB', b: 'Gornergrat', f: 0.3, stay: 8, side: 'ขวา', name: 'Matterhorn โผล่ครั้งแรก', text: 'พอพ้นสะพาน Findelbach และแนวต้นสน ยอดจะขึ้นมาทั้งลูก เตรียมกล้องไว้', geo: [[46.012, 7.757], [46.0036, 7.756], [45.97639, 7.65861]] },
@@ -49,17 +47,11 @@ export const SIGHTS: Sight[] = [
 
   { ride: 'd6-t1', a: 'Zweilütschinen', b: 'Lauterbrunnen', f: 0.88, stay: 2, side: 'ขวา', name: 'น้ำตก Staubbach', text: 'เส้นขาวข้างผาเหนือหมู่บ้าน โผล่ก่อนถึงสถานีนิดเดียว', geo: [[46.604, 7.9068], [46.5984, 7.9081], [46.5906, 7.9028]] },
   { ride: 'd6-blm', a: 'Grütschalp', b: 'Winteregg', f: 0.3, stay: 8, side: 'ซ้าย', name: 'สามยอดข้ามหุบ', text: 'Eiger Mönch Jungfrau เรียงกันตลอดทาง หุบเขาลึกอยู่ใต้หน้าต่าง', geo: [[46.59, 7.893], [46.5818, 7.896], [46.53694, 7.9625]] },
-  { ride: 'd6-t2', a: 'Mürren BLM', b: 'Winteregg', f: 0.2, stay: 8, side: 'ขวา', name: 'สามยอดขากลับ', text: 'ดูอีกครั้งในแสงบ่าย คราวนี้อยู่ฝั่งขวา', geo: [[46.572, 7.897], [46.5818, 7.896], [46.55833, 7.99722]] },
-  { ride: 'd6-t3', a: 'Interlaken Ost', b: 'Brienz', f: 0.25, stay: 10, side: 'ขวา', name: 'ทะเลสาบ Brienz', text: 'รถวิ่งเลียบน้ำสีเขียวอมฟ้า เป็นแสงสุดท้ายของปี', geo: [[46.715, 7.93], [46.7548, 8.0389], [46.712, 7.958]] },
-  { ride: 'd6-t3', a: 'Interlaken Ost', b: 'Brienz', f: 0.82, stay: 2, side: 'ขวา', name: 'น้ำตก Giessbach ฝั่งตรงข้าม', text: 'มองหาโรงแรมเก่าในป่าเหนือน้ำ น้ำตกอยู่ข้าง ๆ', geo: [[46.747, 8.01], [46.7548, 8.0389], [46.7345, 8.022]] },
+  { ride: 'd6-t2', a: 'Stechelberg, Schilthornbahn', b: 'Trümmelbachfälle', f: 0.4, stay: 3, side: 'ขวา', name: 'ผา Jungfrau จากก้นหุบ', text: 'เงยหน้าดู ผาชันขึ้นไปจนสุดสายตา', geo: [[46.555, 7.9017], [46.567, 7.9095], [46.5554, 7.93]] },
+  { ride: 'd6-t2', a: 'Trümmelbachfälle', b: 'Lauterbrunnen, Kirche', f: 0.75, stay: 2, side: 'ซ้าย', name: 'น้ำตก Staubbach ตอนบ่าย', text: 'สายเดียวกับที่ดูเมื่อเช้า คราวนี้มองจากอีกด้าน', geo: [[46.585, 7.9088], [46.5925, 7.9086], [46.5906, 7.9028]] },
 
-  { ride: 'd7-t1', a: 'Luzern Verkehrshaus', b: 'Meggen Zentrum', f: 0.3, stay: 4, side: 'ขวา', name: 'ทะเลสาบ Luzern เช้าปีใหม่', text: 'น้ำกว้างกับยอด Pilatus อยู่ข้างหลัง', geo: [[47.053, 8.336], [47.047, 8.374], [47.03, 8.37]] },
-  { ride: 'd7-t1', a: 'Küssnacht am Rigi', b: 'Arth-Goldau', f: 0.1, stay: 3, side: 'ขวา', name: 'Rigi ภูเขาที่เราจะขึ้น', text: 'ยอดที่มีเสาอากาศคือ Rigi Kulm อีกสองชั่วโมงเราอยู่บนนั้น', geo: [[47.085, 8.443], [47.096, 8.468], [47.0568, 8.485]] },
-  { ride: 'd7-t1', a: 'Küssnacht am Rigi', b: 'Arth-Goldau', f: 0.45, stay: 5, side: 'ซ้าย', name: 'ทะเลสาบ Zug', text: 'รถเลียบน้ำไปจนถึง Arth', geo: [[47.085, 8.485], [47.065, 8.525], [47.1, 8.5]] },
-  { ride: 'd7-t2', a: 'Rigi Staffel', b: 'Rigi Kulm', f: 0.1, stay: 4, side: 'ขวา', name: 'แนว Alps ทั้งแถว', text: 'สถานีสุดท้ายก่อนถึงยอด วันฟ้าใสเห็นไปถึง Eiger', geo: [[47.0537, 8.475], [47.0552, 8.4852], [46.82, 8.43]] },
-  { ride: 'd7-t3', a: 'Rigi Kulm', b: 'Rigi Staffel', f: 0.1, stay: 4, side: 'ซ้าย', name: 'แนว Alps ครั้งสุดท้าย', text: 'ลาภูเขาของทริปนี้ก่อนรถลงเข้าป่า', geo: [[47.0552, 8.4845], [47.0537, 8.4742], [46.82, 8.43]] },
-  { ride: 'd7-t4', a: 'Arth-Goldau', b: 'Küssnacht am Rigi', f: 0.35, stay: 5, side: 'ขวา', name: 'ทะเลสาบ Zug', text: 'ฝั่งตรงข้ามกับเมื่อเช้า', geo: [[47.065, 8.525], [47.085, 8.485], [47.1, 8.5]] },
-  { ride: 'd7-t4', a: 'Meggen Zentrum', b: 'Luzern Verkehrshaus', f: 0.2, stay: 4, side: 'ซ้าย', name: 'ทะเลสาบ Luzern', text: 'ก่อนกลับเข้าเมือง', geo: [[47.047, 8.374], [47.053, 8.336], [47.03, 8.35]] },
-  { ride: 'd7-t5', a: 'Luzern', b: 'Zug', f: 0.75, stay: 4, side: 'ขวา', name: 'ทะเลสาบ Zug จากอีกด้าน', text: 'มองข้ามน้ำไปเห็น Rigi ที่เพิ่งลงมา', geo: [[47.178, 8.463], [47.1737, 8.515], [47.14, 8.485]] },
-  { ride: 'd7-t5', a: 'Zug', b: 'Zürich HB', f: 0.6, stay: 5, side: 'ขวา', name: 'ทะเลสาบ Zürich', text: 'น้ำผืนสุดท้ายก่อนถึงสนามบิน', geo: [[47.31, 8.555], [47.34, 8.532], [47.31, 8.585]] },
+  { ride: 'd7-t1', a: 'Bönigen See', b: 'Iseltwald, Dorfplatz', f: 0.4, stay: 8, side: 'ซ้าย', name: 'ทะเลสาบ Brienz', text: 'น้ำสีเขียวอมฟ้าติดข้างถนน เขาฝั่งตรงข้ามคือแนว Brienzer Rothorn', geo: [[46.69, 7.905], [46.7, 7.935], [46.712, 7.92]] },
+  { ride: 'd7-t2', a: 'Iseltwald, Dorfplatz', b: 'Bönigen See', f: 0.4, stay: 8, side: 'ขวา', name: 'ทะเลสาบ Brienz ขากลับ', text: 'คราวนี้น้ำอยู่ฝั่งขวา', geo: [[46.7, 7.935], [46.69, 7.905], [46.712, 7.92]] },
+  { ride: 'd7-t5', a: 'Interlaken West', b: 'Spiez', f: 0.35, stay: 9, side: 'ขวา', name: 'ทะเลสาบ Thun', text: 'รถเลียบน้ำยาวจนถึง Spiez เขาอีกฝั่งคือ Niederhorn', geo: [[46.676, 7.74], [46.684, 7.7], [46.7, 7.74]] },
+  { ride: 'd7-t5', a: 'Spiez', b: 'Thun', f: 0.4, stay: 5, side: 'ขวา', name: 'ลาทะเลสาบกับภูเขา', text: 'วิวภูเขาช่วงสุดท้ายของทริป หลังจากนี้เป็นที่ราบ', geo: [[46.7, 7.66], [46.735, 7.64], [46.72, 7.7]] },
 ]

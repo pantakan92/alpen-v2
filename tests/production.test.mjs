@@ -24,10 +24,10 @@ const { PLAN_B } = await import('../src/data/planb.ts')
 const { timedEvents, todayView, baseEvents, planBEvents } = await import('../src/lib/engine.ts')
 const { getState, setState, markDone, exportData } = await import('../src/lib/store.ts')
 
-test('confirmed Luzern hotel and chronological return flight', () => {
-  const stay = STAYS.find(s => s.id === 'luzern')
-  assert.equal(stay.name, 'ibis budget Hotel Luzern City')
-  assert.match(stay.address, /Kellerstrasse 6/)
+test('three nights in Interlaken up to the flight, none in Luzern, and chronological return flight', () => {
+  assert.ok(!STAYS.some(s => s.id === 'luzern'))
+  assert.match(STAYS.find(s => s.id === 'interlaken').nights, /3 คืน/)
+  assert.ok(DAYS.slice(3).every(d => d.stayId === 'interlaken'))
   assert.match(FLIGHTS.back.legs.at(-1).date, /3 ม.ค./)
 })
 test('public data has no booking references', () => {

@@ -42,7 +42,7 @@ export function altPath(day: Day): AltPoint[] {
   }
   return pts.sort((a, b) => a.t - b.t)
 }
-const startPlace = (d: Day) => ({ 1: 'Zürich Flughafen', 2: 'Bern', 3: 'Bern', 4: 'Bern', 5: 'Interlaken West', 6: 'Interlaken West', 7: 'Luzern' })[d.cid ?? d.n] ?? 'Bern'
+const startPlace = (d: Day) => ({ 1: 'Zürich Flughafen', 2: 'Bern', 3: 'Bern', 4: 'Bern', 5: 'Interlaken West', 6: 'Interlaken West', 7: 'Interlaken West' })[d.cid ?? d.n] ?? 'Bern'
 
 export function altAt(pts: AltPoint[], t: number): number {
   if (!pts.length) return 0

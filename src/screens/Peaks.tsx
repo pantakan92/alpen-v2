@@ -48,7 +48,7 @@ export default function PeaksView({ id }: { id?: string }) {
     const el = box.current
     if (el) el.scrollTo({ left: X(list[i].az) - el.clientWidth / 2, behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto' })
   }
-  const star = ({ gornergrat: 'Matterhorn', scheidegg: 'Mönch', allmendhubel: 'Mönch', oeschinensee: 'Blüemlisalphorn', rigi: 'Titlis' } as Record<string, string>)[v.id]
+  const star = ({ gornergrat: 'Matterhorn', scheidegg: 'Mönch', allmendhubel: 'Mönch', oeschinensee: 'Blüemlisalphorn' } as Record<string, string>)[v.id]
   useEffect(() => { setH(0); go(Math.max(0, list.findIndex((p) => p.name === star)), false) // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vid])
 

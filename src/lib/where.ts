@@ -6,10 +6,10 @@ import { zEpoch } from './time'
 
 /** Station names in the timetable → stops on the overview map. */
 const NODE: Record<string, string> = {
-  'Zürich Flughafen': 'ZRH', 'Basel SBB': 'Basel', 'Gruyères, ville': 'Gruyères', 'Gruyères (gare)': 'Gruyères', 'Gruyères, gare': 'Gruyères', 'Bulle, gare routière': 'Bulle', 'Zermatt GGB': 'Zermatt',
-  'Kandersteg, Bahnhof': 'Kandersteg', 'Blausee BE': 'Blausee', 'Interlaken Ost': 'Interlaken', 'Interlaken West': 'Interlaken', 'Lauterbrunnen BLM': 'Lauterbrunnen', 'Mürren BLM': 'Mürren', 'Arth-Goldau RB': 'Arth-Goldau',
+  'Zürich Flughafen': 'ZRH', 'Basel SBB': 'Basel', 'Bern, Rosengarten': 'Bern', 'Bern, Bahnhof': 'Bern', 'Zermatt GGB': 'Zermatt',
+  'Kandersteg, Bahnhof': 'Kandersteg', 'Blausee BE': 'Blausee', 'Interlaken Ost': 'Interlaken', 'Interlaken West': 'Interlaken', 'Lauterbrunnen BLM': 'Lauterbrunnen', 'Mürren BLM': 'Mürren', 'Mürren (Schilthornbahn)': 'Mürren', 'Lauterbrunnen, Bahnhof': 'Lauterbrunnen', 'Iseltwald, Dorfplatz': 'Iseltwald',
 }
-const START: Record<number, string> = { 1: 'ZRH', 2: 'Bern', 3: 'Bern', 4: 'Bern', 5: 'Interlaken', 6: 'Interlaken', 7: 'Luzern' }
+const START: Record<number, string> = { 1: 'ZRH', 2: 'Bern', 3: 'Bern', 4: 'Bern', 5: 'Interlaken', 6: 'Interlaken', 7: 'Interlaken' }
 const HOPS: Record<string, [string, string]> = { 'd3-taxi1': ['Colmar', 'Eguisheim'], 'd3-taxi2': ['Eguisheim', 'Colmar'], 'd4-lift': ['Kandersteg', 'Oeschinensee'], 'd4-down': ['Oeschinensee', 'Kandersteg'] }
 
 interface P { t: number; node: string }

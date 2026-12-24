@@ -24,8 +24,6 @@ export interface Ladder {
   rungs: Rung[]
 }
 export const LADDER: Record<string, Ladder> = {
-  'Gruyères': { stand: 830, top: { name: 'Moléson', m: 2002 }, rungs: [
-    { id: 'gruyeres', name: 'Gruyères', lat: 46.584, lng: 7.082, m: 830, ev: 'd1-gruyeres' }] },
   'Gornergrat': { stand: 3089, top: { name: 'Matterhorn', m: 4478 }, valley: 'Zermatt', rungs: [
     { id: 'gornergrat', name: 'Gornergrat', lat: 45.9832, lng: 7.7843, m: 3089, ev: 'd2-gornergrat' },
     { id: 'riffelberg', name: 'Riffelberg', lat: 45.9929, lng: 7.7551, m: 2582, ev: 'd2-riffelberg' },
@@ -43,9 +41,9 @@ export const LADDER: Record<string, Ladder> = {
   'Mürren': { stand: 1638, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [
     { id: 'allmendhubel', name: 'Allmendhubel', lat: 46.5642, lng: 7.8891, m: 1907, ev: 'd6-allmendhubel' },
     { id: 'murren', name: 'Mürren', lat: 46.5598, lng: 7.8925, m: 1638, ev: 'd6-murren' },
+    { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.5475, lng: 7.8912, m: 1364, ev: 'd6-gimmelwald' },
     { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.5936, lng: 7.9091, m: 796, ev: 'd6-lauterbrunnen' }] },
-  'Rigi Kulm': { stand: 1797, top: { name: 'Titlis', m: 3238 }, valley: 'Luzern', rungs: [
-    { id: 'rigi', name: 'Rigi Kulm', lat: 47.0568, lng: 8.4851, m: 1797, ev: 'd7-rigi' }] },
+  'Niederhorn': { stand: 1950, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
 }
 /** every stop once, for the fine Swiss model */
 export const RUNGS: Rung[] = Object.values(LADDER).flatMap((l) => l.rungs)
@@ -59,6 +57,6 @@ export const STATIONS: Record<string, Station> = {
 }
 /** by region id, highest first */
 export const STATIONS_OF: Record<string, string[]> = {
-  gornergrat: ['gor', 'zer'], oeschinen: ['jun', 'abo', 'fru'], jungfrau: ['jun', 'int'], murren: ['jun', 'int'], rigi: ['pil', 'luz'], gruyeres: ['mls'],
+  gornergrat: ['gor', 'zer'], oeschinen: ['jun', 'abo', 'fru'], jungfrau: ['jun', 'int'], murren: ['jun', 'int'], niederhorn: ['jun', 'int'],
   bern: ['ber'], interlaken: ['jun', 'int'], luzern: ['pil', 'luz'], thun: ['thu'], spiez: ['thu'], iseltwald: ['brz'], brienz: ['brz'],
 }

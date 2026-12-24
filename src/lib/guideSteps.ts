@@ -14,22 +14,19 @@ export const sources: Record<string, string> = {
   Zermatt: 'https://www.gornergrat.ch/en/stories/travelling-to-zermatt-gornergrat',
   Kandersteg: 'https://www.oeschinensee.ch/en/',
   'Kleine Scheidegg': 'https://www.jungfrau.ch/en-gb/arrival-at-station-car-parks/kleine-scheidegg-railway-station/',
-  'Arth-Goldau': 'https://www.rigi.ch/en/inform/arrival/arrival-parking-goldau',
   VAT: 'https://www.flughafen-zuerich.ch/en/passengers/practical/services/services-for-travellers/value-added-tax',
   Colmar: 'https://www.ter.sncf.com/grand-est/se-deplacer/prochains-departs/colmar-87182014',
 }
 const stationByEvent: Record<string, string> = {
   'd1-arrive': 'Zürich Flughafen',
-  'd1-bags': 'Bern',
+  'd1-bags': 'Luzern',
+  'd1-lock': 'Bern',
   'd2-ticket': 'Zermatt',
   'd3-wait': 'Colmar',
   'd4-bags': 'Spiez',
   'd4-lift': 'Kandersteg',
   'd4-down': 'Kandersteg',
   'd4-lake': 'Kandersteg',
-  'd6-lock': 'Interlaken Ost',
-  'd6-bags': 'Interlaken Ost',
-  'd7-checkout': 'Luzern',
   'd7-airport': 'VAT',
 }
 export const stationKey = (ev: TripEvent) => stationByEvent[ev.id] || ev.from || ''
@@ -38,12 +35,10 @@ const tips: Record<string, string[]> = {
   'd1-arrive': [
     'ตาม Arrivals ผ่านจุดตรวจและดูหมายเลขสายพานจากเที่ยวบินของเรา',
     'นับกระเป๋าให้ครบ ผ่านศุลกากร แล้วตามป้าย Bahn / Train ไป Airport Centre',
-    'เปิด SBB เลือก Zürich Flughafen → Bern ตรวจ Gleis ที่จอแล้วลงไปที่ชานชาลา',
+    'เปิด SBB เลือก Zürich Flughafen → Luzern ตรวจ Gleis ที่จอแล้วลงไปที่ชานชาลา',
   ],
-  'd1-t2': [
-    'ที่ Bulle ตรวจขบวนต่อไป Gruyères เมื่อถึงสถานีรถไฟให้หา Bus 260 ไป Gruyères, ville',
-    'ดูชื่อป้ายบนรถก่อนลง จุดขึ้นกลับคือป้ายในหมู่บ้าน',
-  ],
+  'd1-t2': ['หยิบกระเป๋าจากตู้ให้ครบก่อน 13:45', 'ชานชาลา 8 หาขบวน IR 15 ที่มี Bern ในรายชื่อสถานี ไม่ต้องเปลี่ยนรถ'],
+  'd1-t3': ['ยืนฝั่งที่ป้ายเขียนทาง Bahnhof ขึ้นบัส 15', 'ลงป้าย Bern, Bahnhof แล้วไปที่ล็อกเกอร์ก่อนเข้าที่พัก'],
   'd2-t2': ['เปลี่ยนรถแค่ 5 นาที ลงที่ Visp แล้วดูจอขบวนไป Zermatt ตามเลขชานชาลาล่าสุด เดินทางลอดหากต้องข้ามฝั่ง'],
   'd2-ticket': [
     'ออกหน้าสถานีหลัก Zermatt แล้วมองข้ามลานไปยังป้าย Gornergrat Bahn',
@@ -72,16 +67,16 @@ const tips: Record<string, string[]> = {
   'd6-t1': ['เช็กป้ายบนตู้โดยสารว่าไป Lauterbrunnen ก่อนนั่ง'],
   'd6-blm': ['ตามป้าย Grütschalp ขึ้นกระเช้าแล้วเดินต่อเข้ารถไฟไป Mürren BLM'],
   'd6-allmendhubel': [
-    'เริ่มที่ Allmendhubelbahn ใน Mürren ซื้อตั๋วไปกลับ ตรวจเที่ยวลง',
-    'จากสถานีบนเดินเฉพาะทางเปิด กลับมาขึ้นรถรางลงสถานีเดิมแล้วเดินกลับ BLM',
+    'เริ่มที่ Allmendhubelbahn ใน Mürren ดูป้ายว่าทาง Bob Run เปิดไหมก่อนซื้อตั๋ว',
+    'ขึ้นไปชมวิวและกินกลางวันก่อน แล้วค่อยเลื่อนลง คนที่ไม่เล่นนั่งรถรางลง เจอกันที่สถานีล่าง',
+    'เลื่อนลง: นั่งตัวตรง เหยียบส้นสองข้างเพื่อเบรก ชิดขวา อยากพักให้ลากเลื่อนออกข้างทาง',
   ],
-  'd6-t2': ['จาก Mürren BLM นั่งรถไฟไป Grütschalp ต่อกระเช้าลง Lauterbrunnen แล้วต่อรถไฟไป Interlaken Ost'],
-  'd6-bags': ['ใช้รูปเลขตู้หาจุดฝากใน Interlaken Ost นำหลักฐานเปิดตู้ให้ตรงช่อง', 'นับกระเป๋าให้ครบก่อนเดินไปดูจอรถไป Luzern'],
-  'd7-t1': ['ลง Arth-Goldau แล้วตามป้าย Rigi Bahnen อย่าเพิ่งออกไปไกลจากสถานี'],
-  'd7-t2': ['ผ่านลานหน้าสถานีไปทางเข้า Hochperron ที่ปลายชานชาลา 5 ดูป้ายปลายทาง Rigi Kulm'],
-  'd7-t3': ['อ่านป้าย Arth-Goldau ก่อนขึ้น อย่าใช้สีรถอย่างเดียว หากเขียน Vitznau ให้ถามเจ้าหน้าที่'],
-  'd7-t4': ['ที่ Luzern กลับไปยังตู้ตามรูป ใช้หลักฐานเปิดตู้ ตรวจทุกใบก่อนออก'],
-  'd7-t5': ['ค้น Zürich Flughafen และดูว่าต้องเปลี่ยนที่ Zürich HB หรือไม่', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
+  'd6-gimmel': ['ในสถานี Schilthornbahn ตามป้าย Gimmelwald / Stechelberg ไม่ใช่ทางขึ้น Birg และ Schilthorn'],
+  'd6-t2': ['ขึ้นกระเช้าลง Stechelberg ออกหน้าสถานีแล้วต่อบัส 141', 'ลงหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2 ลง Wilderswil แล้วต่อบัส 105 ไป Interlaken West'],
+  'd7-t1': ['ป้ายบัส D หน้าสถานี Interlaken West ดูหน้ารถว่าเขียน Iseltwald', 'กดกริ่งก่อนถึงป้าย Dorfplatz'],
+  'd7-t2': ['ขึ้นที่ป้ายเดิมที่ลงเมื่อเช้า ฝั่งไป Interlaken', 'นั่งเลย Ost ไปจนถึง Interlaken West'],
+
+  'd7-t5': ['ชานชาลา 1 ที่ Interlaken West ดูจอว่าเป็น IC 81 ผ่าน Zürich Flughafen ไม่ต้องเปลี่ยนรถ', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
   'd7-flight': ['เช็กประตูและเวลาขึ้นเครื่องจากจอเทียบกับ boarding pass', 'เมื่อถึง Muscat เปิดบัตรขาต่อไป ตรวจวัน เวลา และประตูอีกครั้ง'],
 }
 
@@ -92,7 +87,7 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
     steps.push('เริ่มที่ ' + (ev.from || ev.title) + ' · ดูเวลาและปลายทางบนจอจริง เทียบกับตั๋วหรือแอปผู้ให้บริการ')
     if (ev.kind === 'train') steps.push('ดู Gleis / Voie (ชานชาลา) ตรวจชั้นโดยสารตามตั๋ว และดูว่าขบวนแรกจอดที่สถานีลงหรือจุดเปลี่ยนรถ')
   }
-  if (ev.kind === 'bags' && !['d6-bags', 'd4-checkout', 'd6-checkout'].includes(ev.id))
+  if (ev.kind === 'bags' && !['d4-checkout', 'd7-checkout', 'd7-bags'].includes(ev.id))
     steps.push(
       'มองหาป้าย Lockers / Schliessfächer เลือกตู้ที่ใส่ของได้ครบและตรวจราคา',
       'ทำตามจอจนล็อกแล้ว ลองดึงประตู เก็บใบเปิดตู้และถ่ายรูปเลขตู้พร้อมโซน',
@@ -183,7 +178,6 @@ export const stepKey = (e: TripEvent & { s: number }, aboard: boolean) =>
   'guide2:' + e.id + ':' + e.s + ':' + (aboard ? 'ride' : 'start') + ':'
 
 export const observe: Record<string, string> = {
-  gruyeres: 'มองย้อนตามแนวถนนจากหน้าปราสาท ลองหาจุดที่แนวหลังคาเปิดให้เห็นภูเขา',
   'bern-night': 'ลองเดินใต้ซุ้มโค้งแล้วสังเกตว่าร้านค้าและทางเดินเชื่อมต่อกันอย่างไร',
   'zermatt-transfer': 'แยกสองสถานีจากชื่อบนอาคาร ป้าย Gornergrat Bahn คือฝั่งขึ้นเขา ถ่ายรูปฝั่งที่ต้องกลับไว้',
   gornergrat: 'ลองเทียบทรงพีระมิดของ Matterhorn กับแนวยอดเขารอบด้านโดยใช้ป้ายพาโนรามาบนจุดชมวิว',
@@ -200,8 +194,11 @@ export const observe: Record<string, string> = {
   wengen: 'ลองมองลงไปในหุบเขาจากจุดชมวิวใกล้โบสถ์ เทียบตำแหน่งกับเส้นทางรถไฟขาลง',
   interlaken: 'ลองใช้ลานกว้าง Höhematte เป็นฉากหน้าให้แนวยอดเขาแทนการซูมจนเต็มภาพ',
   lauterbrunnen: 'สังเกตพื้นหุบเขาที่กว้างและกำแพงผาสองด้าน ลองเทียบขนาดกับยอดโบสถ์',
+  gimmelwald: 'มองกลับทางที่เดินขึ้นมา ให้หลังคาไม้เรียงลงไปหาผาอีกฝั่งหุบ',
+  iseltwald: 'ย่อตัวลงใกล้น้ำ แล้วถ่ายให้เงาเขาอยู่ครึ่งล่างของภาพ',
+  unterseen: 'ยืนกลางลานแล้วหมุนตัวช้า ๆ นับว่าบ้านเก่าล้อมอยู่กี่ด้าน',
+  'bern-east': 'ไล่สายตาตามแม่น้ำ แล้วหาว่าเมืองเก่าถูกล้อมไว้กี่ด้าน',
   murren: 'มองแนวหมู่บ้านที่เกาะไหล่เขาเทียบกับแนวผาฝั่งตรงข้ามจากทางเดินหลัก',
   allmendhubel: 'ใช้ป้ายบอกยอดเขาเทียบกับเส้นขอบฟ้า หากมองไม่เห็นให้เก็บภาพแนวรถรางแทน',
-  'luzern-nye': 'บนสะพานไม้ลองเงยดูภาพใต้หลังคา แล้วมองกลับจากริมแม่น้ำเพื่อเห็นแนวสะพานทั้งเส้น',
-  rigi: 'หากฟ้าเปิด ลองหาทะเลสาบจากหลายด้านของจุดชมวิว เทียบกับแผนผังบนยอด',
+  'luzern-town': 'บนสะพานไม้ลองเงยดูภาพใต้หลังคา แล้วมองกลับจากริมแม่น้ำเพื่อเห็นแนวสะพานทั้งเส้น',
 }

@@ -99,7 +99,7 @@ export function rate(place: string, d: DayFx): Rating {
 }
 
 /** The place whose sky decides whether each plan is worth it (null = a town day, weather matters less). */
-export const VIEW_PLACE: Record<number, string> = { 1: 'Gruyères', 2: 'Gornergrat', 3: 'Colmar', 4: 'Oeschinensee', 5: 'Kleine Scheidegg', 6: 'Mürren', 7: 'Rigi Kulm' }
+export const VIEW_PLACE: Record<number, string> = { 1: 'Luzern', 2: 'Gornergrat', 3: 'Colmar', 4: 'Oeschinensee', 5: 'Kleine Scheidegg', 6: 'Mürren', 7: 'Iseltwald' }
 
 let board: Board = (() => {
   try {
