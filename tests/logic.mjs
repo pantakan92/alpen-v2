@@ -486,6 +486,44 @@ try {
       for (const q of ['ห้องน้ำ', 'กลับที่พัก', 'ซูเปอร์', 'ที่อุ่น', 'ตู้ฝากใกล้ฉัน', 'หิว ร้านใกล้ ๆ']) for (const d of daysFor(false)) for (let h = 0; h < 24; h += 2) assert(!/undefined|NaN|null|Invalid/.test(A.offlineAnswer(q, zEpoch(d.date, `${String(h).padStart(2, '0')}:05`))), `${q} ${d.date} ${h}`)
     })
   }
+  {
+    const [O, D, G, P, { MAPS }, E2] = await Promise.all(['lib/onward', 'data/onward', 'lib/geo', 'lib/path', 'data/maps', 'lib/engine'].map(load))
+    const { existsSync } = await import('node:fs')
+    const plan = (d) => E2.timedEvents(d, { planB: {}, adjust: {} })
+    t('every walk hands over to something, and ends where that ride leaves', () => {
+      for (const swap of [false, true]) for (const d of daysFor(swap)) for (const w of d.walks) {
+        const o = O.afterWalk(plan(d), w.id); assert.ok(o, w.id)
+        const at = O.stopAt(o), end = w.stops.at(-1)
+        if (o.is === 'ride') { assert.ok(at, `${w.id} has no stop`); assert.ok(G.distance(at, end) < 80, `${w.id} ends ${Math.round(G.distance(at, end))} m from ${o.ev.title}`); assert.ok(O.bySoon(o) < o.ev.s) }
+        if (o.is === 'walk') assert.ok(w.id !== o.walkId)
+      }
+    })
+    t('every ride has a place to board and something to do after it', () => {
+      for (const d of daysFor(false)) { const ev = plan(d); for (const e of ev) { if (!e.depart) continue; if (e.kind !== 'taxi') assert.ok(G.boardAt(e), e.id); const line = O.offThen(d, ev, e, { checks: {} }); assert.ok(line && !/undefined/.test(line), e.id) } }
+    })
+    t('the way to each bed starts at the station and ends at its door, on a map we carry', () => {
+      const ids = daysFor(false).flatMap((d) => d.events.map((e) => e.id))
+      for (const id of Object.keys(D.WAY_OF)) {
+        assert.ok(ids.includes(id), id)
+        const w = O.wayWalk(id), l = w.legs[0], m = MAPS[w.way.sheet]
+        assert.ok(m && existsSync(`public/maps/${m.file}.webp`), id)
+        let sum = 0; for (let i = 1; i < l.pts.length; i++) sum += G.distance({ lat: l.pts[i - 1][0], lng: l.pts[i - 1][1] }, { lat: l.pts[i][0], lng: l.pts[i][1] })
+        assert.ok(Math.abs(sum - l.m) < 40, `${id} ${sum} ${l.m}`)
+        for (const [a, b] of l.pts) assert.ok(a >= m.bounds[0][0] && a <= m.bounds[1][0] && b >= m.bounds[0][1] && b <= m.bounds[1][1], `${id} leaves its map`)
+        assert.ok(G.distance(w.list[w.out ? 0 : 1].s, w.way.b) < 1 && G.distance(w.list[w.out ? 1 : 0].s, w.way.a) < 1)
+      }
+      for (const d of daysFor(false)) if (d.n < 7) assert.ok(d.events.some((e) => D.WAY_OF[e.id] && !D.WAY_OF[e.id].out) || d.walks.some((w) => O.afterWalk(plan(d), w.id).is === 'stay'), `day ${d.n} never reaches the bed`)
+    })
+    t('lifts and the taxi know their place, and the last moment down leaves time for the bus', () => {
+      const d4 = daysFor(false)[3], down = O.downBy(plan(d4), 'd4-down'); assert.equal(down.for.id, 'd4-bus1'); assert.equal(Math.round((down.for.s - down.at) / 60000), 45)
+      for (const [id, l] of Object.entries(D.LIFTS)) { assert.ok(daysFor(false).some((d) => d.events.some((e) => e.id === id)), id); assert.equal(new URL(l.url).protocol, 'https:') }
+      for (const c of D.TAXI_CALL) assert.match(c.tel, /^\+33 \d( \d\d){4}$/)
+      for (const id of Object.keys(D.TAXI)) assert.ok(daysFor(false)[2].events.some((e) => e.id === id && e.kind === 'taxi'))
+      const h = WPath(P)
+      assert.equal(h, 'lift,path')
+      function WPath(Q) { const w = daysFor(false)[5].walks.find((x) => x.id === 'allmendhubel'); return [Q.leg(w, 3, 4).kind, Q.leg(w, 4, 5).kind].join() }
+    })
+  }
   console.log(`logic: ${n} groups passed`)
 } finally { await vite.close() }
 process.exit(0)

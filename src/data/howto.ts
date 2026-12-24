@@ -61,7 +61,7 @@ export function lessonsFor(ev: { id: string; kind: EventKind }): Lesson[] {
   if (ev.kind === 'bus') out.push('bus')
   if (ev.id === 'd1-t2') out.push('bus')
   if (ev.kind === 'lift') out.push('gondola')
-  if (ev.kind === 'bags' || ev.id === 'd6-checkout') out.push('locker')
+  if (ev.kind === 'bags' && !['d4-checkout', 'd6-checkout'].includes(ev.id)) out.push('locker')
   if (ev.kind === 'train') out.push('train', 'pass')
   return [...new Set(out)].map(byId)
 }

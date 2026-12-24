@@ -10,6 +10,7 @@ import { gWalk, gTransitHere, tel } from '../lib/links'
 import { setState, toggleCheck, uid, useStore } from '../lib/store'
 import { copy, open } from '../lib/bus'
 import { CheckRow, CopyBtn, cx, Ext, Fold, Note, Page, Pills, Say, Sec, ShowBtn } from '../components/ui'
+import { TaxiCard } from '../components/Onward'
 import { readiness } from './Today'
 
 /* ------------------------------------------------------------- wallet */
@@ -17,6 +18,8 @@ const DOC: Record<DocStatus, { t: string; c: string }> = { done: { t: 'พร้
 export function WalletView() {
   const checks = useStore((s) => s.checks)
   const refs = useStore((s) => s.bookingRefs)
+  const taxi = useStore((s) => s.taxi)
+  const taxiDay = useDays().find((d) => d.cid === 3)
   const setRef = (k: string, v: string) => setState((s) => ({ ...s, bookingRefs: { ...s.bookingRefs, [k]: v } }))
   return (
     <Page title="เอกสารและการจอง" sub="ตั๋ว ที่พัก และเที่ยวบิน" fallback="guide">
@@ -45,6 +48,7 @@ export function WalletView() {
         ))}
         <p className="t-note text-mute">เวลาทั้งหมดเป็นเวลาท้องถิ่นของสนามบินนั้น · เลขจองเก็บในเครื่องนี้ ไม่อยู่ในไฟล์สำรอง</p>
       </Sec>
+      <Sec title="แท็กซี่วัน Colmar"><div className="card"><Fold title={taxi.phone ? `${taxi.name || 'คนขับ'} ${taxi.phone}` : 'ยังไม่มีเบอร์คนขับ'} sub={taxi.phone ? 'แตะเพื่อโทร แก้เบอร์ หรือดูจุดนัด' : 'จองและใส่เบอร์ไว้ก่อนเดินทาง'}>{taxiDay && <TaxiCard id="d3-taxi1" day={taxiDay} flat />}</Fold></div></Sec>
       <Sec title="รายการเอกสาร">
         <div className="card rows">
           {DOCUMENTS.map((d, i) => {

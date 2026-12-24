@@ -25,6 +25,8 @@ import { setFocusWalk } from '../components/ArrivalAgent'
 import Activities from '../components/Activities'
 import LeafMap, { type Line, type Pin } from '../components/LeafMap'
 import Follow from '../components/Follow'
+import { OnwardPanel } from '../components/Onward'
+import { afterWalk, stopAt, type Onward } from '../lib/onward'
 import { useAwake } from '../lib/awake'
 import { askCompass, useHeading } from '../lib/heading'
 import SpotFacts from '../components/SpotFacts'
@@ -88,6 +90,8 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   useEffect(() => setPlay(false), [mode])
   const day = days.find((d) => d.cid === found?.day.n)
   const live = !!day && tripStatus(now).day?.n === day.n
+  const events = useMemo(() => (day ? timedEvents(day, { planB, adjust }) : []), [day, planB, adjust])
+  const onward = useMemo(() => afterWalk(events, id), [events, id])
   const next = at >= 0 ? list[at] : undefined
   const watching = tab === 'walk' && gps && live
   useAwake(watching && !follow)
@@ -109,7 +113,7 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   const startFollow = async () => { stopPlay(); void askCompass(); setFollow(true); if (!gps && can.geo) await enableGps((v) => setSetting('gps', v)) }
   return (
     <Page title={walk.title} sub={`วันที่ ${day.n} · ${walk.subtitle}`} fallback={`day/${day.n}--walk`}>
-      {follow && <Follow walk={walk} list={list} legs={legs} pins={pins} at={at} last={last} relaxed={mode === 'easy'} onClose={() => setFollow(false)} />}
+      {follow && <Follow walk={walk} list={list} legs={legs} pins={pins} at={at} last={last} relaxed={mode === 'easy'} onClose={() => setFollow(false)} day={day} live={live} onward={onward} />}
       <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 bg-bg/95 px-4 pb-2 pt-1 backdrop-blur"><Seg<Tab> label="มุมมอง" value={tab} onChange={pick} options={[{ v: 'know', label: 'รู้จักที่นี่' }, { v: 'walk', label: 'เดิน' }, { v: 'act', label: 'กิจกรรม' }]} /></div>
       {tab === 'know' && <Know id={walk.id} onStop={openStop} onMore={() => pick('act')} onStart={() => pick('walk')} />}
       {tab === 'act' && (
@@ -125,7 +129,8 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
           {!play && next && <button className="btn btn-main mt-3 w-full" onClick={() => void startFollow()}><LocateFixed size={18} /> เดินตามแผนที่เต็มจอ</button>}
           {play && <WalkPlayer walk={walk} list={list} legs={legs} drive={drive} onEnd={() => setPlay(false)} />}
           {!play && last >= 0 && STORIES[list[last].key] && <section className="card mt-3 p-4"><p className="t-note text-mute">ตอนนี้อยู่ที่</p><h2 className="t-head mb-3">{list[last].s.name}</h2><StoryCard k={list[last].key} /></section>}
-          {play ? null : next ? <NextStop n={at + 1} total={list.length} x={next} leg={at > 0 ? legs[at - 1] : undefined} live={live} gps={gps} fix={fix} relaxed={mode === 'easy'} onFocus={() => setFocus({ lat: next.s.lat, lng: next.s.lng })} /> : <div className="mt-4 rounded-card bg-ok-bg p-5 text-center"><p className="t-head">{done === list.length ? 'ครบทุกจุดแล้ว' : 'ถึงจุดสุดท้ายแล้ว'}</p><button className="btn btn-sm mt-3" onClick={() => back(`day/${day.n}`)}>กลับไปแผนวันนี้</button></div>}
+          {play ? null : next ? <NextStop n={at + 1} total={list.length} x={next} leg={at > 0 ? legs[at - 1] : undefined} live={live} gps={gps} fix={fix} relaxed={mode === 'easy'} onFocus={() => setFocus({ lat: next.s.lat, lng: next.s.lng })} /> : <div className="mt-4 rounded-card bg-ok-bg p-5 text-center"><p className="t-head">{done === list.length ? 'ครบทุกจุดแล้ว' : 'ถึงจุดสุดท้ายแล้ว'}</p>{!onward && <button className="btn btn-sm mt-3" onClick={() => back(`day/${day.n}`)}>กลับไปแผนวันนี้</button>}</div>}
+          {!play && onward && (!next || (live && at === list.length - 1)) && <section className="card mt-3 p-5" aria-label="เที่ยวต่อไป"><OnwardPanel o={onward} day={day} events={events} live={live} away={gap(onward, list[list.length - 1]?.s, me)} /></section>}
           <GuideSwitch className="mt-3" />
 
           <Sec title="จุดแวะ" note="แตะเพื่ออ่านเรื่องของแต่ละจุด" action={done > 0 ? <button className="btn btn-sm btn-text" onClick={() => { reset(); toast('เริ่มนับใหม่แล้ว') }}><RotateCcw size={16} /> เริ่มใหม่</button> : undefined}>
@@ -153,6 +158,13 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   )
 }
 
+/** How far the next ride leaves from here: from where we stand, else from the last stop of the walk. */
+function gap(o: Onward, end: Stop | undefined, me: { lat: number; lng: number } | null) {
+  const to = stopAt(o), from = me ?? end
+  if (!to || !from) return null
+  const m = distance(from, to)
+  return m < 5000 ? m : end ? distance(end, to) : null
+}
 const legText = (l: Leg | undefined, s: Stop) => (l?.kind === 'lift' || s.liftUrl ? `กระเช้า ${s.walk} นาที` : l && l.m > 14 ? `เดิน ${fmtM(l.m)}${s.walk ? ` · ${s.walk} นาที` : ''}` : s.walk ? `เดิน ${s.walk} นาที` : '')
 
 function NextStop({ n, total, x, leg, live, gps, fix, relaxed, onFocus }: { n: number; total: number; x: { s: Stop; key: string }; leg?: Leg; live: boolean; gps: boolean; fix: ReturnType<typeof useGeo>['fix']; relaxed: boolean; onFocus: () => void }) {

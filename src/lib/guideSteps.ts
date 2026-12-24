@@ -27,7 +27,7 @@ const stationByEvent: Record<string, string> = {
   'd4-lift': 'Kandersteg',
   'd4-down': 'Kandersteg',
   'd4-lake': 'Kandersteg',
-  'd6-checkout': 'Interlaken Ost',
+  'd6-lock': 'Interlaken Ost',
   'd6-bags': 'Interlaken Ost',
   'd7-checkout': 'Luzern',
   'd7-airport': 'VAT',
@@ -65,7 +65,7 @@ const tips: Record<string, string[]> = {
   'd4-lake': ['ชมจากฝั่งตามป้ายเปิดจริง งดลงบนน้ำแข็ง', 'ตรวจเวลาเดินกลับขึ้นเนินและรอบลงก่อนแวะพัก'],
   'd4-down': ['เดินกลับสถานีบนตามทางที่เปิด เผื่อทางขึ้นและคิว', 'ใช้ตั๋วขาลงที่สถานีบน ลงกระเช้าแล้วเดินกลับ Kandersteg Bahnhof ไปป้ายบัส'],
   'd4-bus2': ['จาก Blausee ให้เช็กป้ายทิศ Frutigen แล้วต่อรถไฟที่ Frutigen กลับ Spiez เพื่อรับกระเป๋า'],
-  'd5-out': ['ตรวจชื่อสถานีบนแผนที่ ต้องไป Interlaken Ost', 'หากเริ่มที่ West ให้ดูจอหารอบที่จอด Ost แล้วลงที่ Ost'],
+  'd5-out': ['เดินจาก Happy Inn ไป Interlaken West ราว 8 นาที', 'ไปชานชาลา 1 ดูจอว่ารอบ 07:53 จอด Interlaken Ost'],
   'd5-t1': ['ดูป้ายข้างตู้โดยสารให้เขียนว่า Grindelwald ก่อนขึ้น อย่าดูเฉพาะป้ายชานชาลา'],
   'd5-t3': ['ตรวจขบวนฝั่ง Wengen / Lauterbrunnen แล้วลง Wengen ก่อนถึงปลายสาย'],
   'd5-t4': ['ขึ้นรถลง Lauterbrunnen จากนั้นดูจอหาขบวน Interlaken Ost แล้วตรวจป้ายบนตู้'],
@@ -92,7 +92,7 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
     steps.push('เริ่มที่ ' + (ev.from || ev.title) + ' · ดูเวลาและปลายทางบนจอจริง เทียบกับตั๋วหรือแอปผู้ให้บริการ')
     if (ev.kind === 'train') steps.push('ดู Gleis / Voie (ชานชาลา) ตรวจชั้นโดยสารตามตั๋ว และดูว่าขบวนแรกจอดที่สถานีลงหรือจุดเปลี่ยนรถ')
   }
-  if (ev.kind === 'bags' && ev.id !== 'd6-bags')
+  if (ev.kind === 'bags' && !['d6-bags', 'd4-checkout', 'd6-checkout'].includes(ev.id))
     steps.push(
       'มองหาป้าย Lockers / Schliessfächer เลือกตู้ที่ใส่ของได้ครบและตรวจราคา',
       'ทำตามจอจนล็อกแล้ว ลองดึงประตู เก็บใบเปิดตู้และถ่ายรูปเลขตู้พร้อมโซน',
@@ -168,6 +168,7 @@ export function pocketPhrase(kind: string, target: string): [string, string, str
       `Wie komme ich nach ${target}?`,
       `Quelle correspondance pour ${target} ?`,
     ]
+  if (kind === 'taxi') return ['Where is the taxi rank, please?', 'Wo ist der Taxistand, bitte?', 'Où est la station de taxis, s’il vous plaît ?']
   if (kind === 'lift')
     return [
       'Is the lift running? Where can I buy a return ticket?',

@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { BedDouble, BookOpen, Bus, CableCar, CarTaxiFront, ChevronDown, Clock3, Footprints, HandHelping, Luggage, MapPin, Navigation, Plane, Sunrise, TrainFront, Undo2, Users, type LucideIcon } from 'lucide-react'
 import { walkById, type Day, type EventKind } from '../data'
 import { rideFor } from '../lib/days'
-import type { TimedEvent } from '../lib/engine'
+import { timedEvents, type TimedEvent } from '../lib/engine'
 import { guideSteps, pocketPhrase, stationFor, stepKey } from '../lib/guideSteps'
 import { headwayMin, HEADWAY_NOTE } from '../lib/replan'
 import { gTransitHere, gWalk } from '../lib/links'
-import { placeCoord } from '../lib/geo'
+import { boardAt } from '../lib/geo'
+import { LIFTS, TAXI, WAY_OF } from '../data/onward'
 import { rail } from '../lib/tour'
 import { SIGHTS } from '../data/sights'
 import { seatFor } from '../lib/seat'
@@ -14,6 +15,7 @@ import { clearAdjust, markBoard, markDone, toggleCheck, useStore } from '../lib/
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
 import { LiveLine, RideList, Services } from './Board'
+import { LiftCard, openWay, TaxiCard } from './Onward'
 import { BriefCard, SightList } from './RideGuide'
 import { CheckRow, cx, Ext, Plate, Say, ShowBtn } from './ui'
 
@@ -50,7 +52,8 @@ export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: num
   const seat = seatFor(day, ev)
   const board = useStore((s) => s.board[ev.id])
   const done = useStore((s) => !!s.done[ev.id])
-  const at = placeCoord(ev.from)
+  const adjust = useStore((s) => s.adjust)
+  const at = boardAt(ev)
   const phrase = pocketPhrase(ev.kind, ev.to ?? ev.title)
   const today = now >= ev.s - 12 * 3600000 && now <= ev.e + 12 * 3600000
   return (
@@ -61,11 +64,14 @@ export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: num
       {!ev.planB && <SightList ev={ev} />}
       {rail[ev.id] && !cuesKnown(ev.id) && <p className="t-body text-mute">{rail[ev.id]}</p>}
       {!ev.planB && <BriefCard id={ev.id} fold />}
+      {TAXI[ev.id] && <TaxiCard id={ev.id} day={day} flat />}
+      {LIFTS[ev.id] && <LiftCard id={ev.id} events={timedEvents(day, { planB: {}, adjust })} now={today ? now : undefined} flat />}
+      {WAY_OF[ev.id] && <button className="btn w-full" onClick={() => openWay(ev.id)}><Footprints size={18} /> {WAY_OF[ev.id].out ? 'เดินตามไปสถานี' : 'เดินตามเข้าที่พัก'}</button>}
       {walk && (
         <div className="grid grid-cols-2 gap-2"><button className="btn btn-main" onClick={() => go(`walk/${walk.id}/know`)}><BookOpen size={18} /> รู้จักที่นี่</button><button className="btn" onClick={() => go(`walk/${walk.id}/walk`)}><Footprints size={18} /> เดิน {walk.stops.length} จุด</button></div>
       )}
       <div><p className="t-note font-semibold">ทำตามนี้</p><Steps ev={ev} day={day} /></div>
-      {ev.depart && (
+      {ev.depart && ev.kind !== 'taxi' && (
         <div className="rounded-xl bg-surface-2 p-3.5">
           <p className="t-item mb-2">ถ้าพลาดคันนี้</p>
           <Services ev={ev} now={now} />

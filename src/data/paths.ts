@@ -33,8 +33,8 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
  },
  "bern-night": {
   "0-1": [
-   486,
-   "cyp}Gcbll@FBRPRR@B@B@DDb@HCCSCY@CAKCKAEEY?M?IAMACCW@IGE@M@QBU?CDm@DMDULmBLuBJ@Dk@@WNcAHk@RyA\\LNDZ??C?GAEB@D?D?B??c@Da@@M"
+   264,
+   "_zp}G_vll@Hi@V_BHc@BUJBCN?@HDB@NHLFRJ\\PJD@@HBFD@?\\LNDZ??C?GAEB@D?D?B??c@Da@@M??"
   ],
   "1-2": [
    87,
@@ -57,20 +57,20 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "eop}Gubnl@@X?fAA`@?pAC?M??JMAC?g@CQAKAAbA?R?NAJ?J?L?LCFEF?DCAAAGh@Er@APGAAB?B?BF@H@"
   ],
   "6-7": [
-   809,
-   "ksp}Gqrml@fAPB@B?F@?D???D@PB?B@@@@@@@@B@@?@?@???@?X?hACjAAv@?j@Cb@AR?PGn@Gj@Gt@OnB?L?JAVAV?T?R@TE?CA@D?F?B[?OE]MSxAIj@ObAAVEj@KAMtBMlBETELEl@?BCTAPALFDAHBV@B@L?H?LDX@DBJ@JABBXBRIBEc@AEACACSSSQGC"
+   491,
+   "ksp}Gqrml@fAPB@B?F@?D???D@PmAQa@GCACTGr@AHCN@@?@?@?BQnCIbA@JAP?LAJCZk@tECP[z@KCCTIb@W~AIh@"
   ],
   "1-3": [
    216,
    "cqp}Gs{ll@@M?G?E@E?EN?fA@Z?N?ZE?VHCHADfA`AKEgA"
   ],
-  "3-0": [
-   657,
-   "iip}Gy|ll@AEFABv@@P?J?F?N?DOBAA?A?AA??AA?M@i@DI@?DAlG@J@bA?B?F?H?L@BDfC?B?B??EFGHG@EFKN?@KNGBK^c@TUBYCo@Pa@LMKW?g@HI@[LOD@HA??D??KBIB@B@FEFDCFj@DJBRIBEc@AEACACSSSQGC"
+  "0-3": [
+   427,
+   "_zp}G_vll@Hi@V_BHc@BUJBCN?@HDB@NHLFRJ\\PJD@@HBFD@?\\LNDZ??C?GAEB@D?D?B?B?D?B?@?B?fCQD?B?H@@IfAIH?D?B??G?KAQCw@G@@D"
   ],
-  "0-4": [
-   765,
-   "cyp}Gcbll@FBRPRR@B@B@DDb@HCCSCY@CAKCKAEEY?M?IAMACCW@IGE@M@QBU?CDm@DMDULmBLuBJ@Dk@@WNcAHk@RyA\\LNDZ??C?GAEB@D?AU?S?U@W@W?K?MNoBFu@Fk@Fo@?Q@SBc@?k@@w@BkA?iA?Y?A???A?AAAACAAAAAACAC?AQ?E???E@?D@@?"
+  "4-7": [
+   447,
+   "ipp}Gyqml@A?EAA??D???D@PmAQa@GCACTGr@AHCN@@?@?@?BQnCIbA@JAP?LAJCZk@tECP[z@KCCTIb@W~AIh@"
   ]
  },
  "zermatt-village-pm": {

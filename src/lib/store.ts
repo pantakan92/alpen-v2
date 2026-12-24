@@ -116,6 +116,8 @@ export interface State {
   custom: CustomItem[]
   /** planned photos already taken */
   shots: Record<string, boolean>
+  /** the taxi driver we booked for Eguisheim; stays on this phone */
+  taxi: { name: string; phone: string; price: string }
 }
 
 const KEY = 'alpen:v1'
@@ -157,6 +159,7 @@ const initial: State = {
   rates: null,
   custom: [],
   shots: {},
+  taxi: { name: '', phone: '', price: '' },
 }
 
 /** Keep a saved field only when it has the shape we expect, so one damaged value can never stop the app from opening. */
@@ -165,6 +168,7 @@ function clean(p: Partial<State>): Partial<State> {
   for (const [k, def] of Object.entries(initial)) {
     const v = (p as Record<string, unknown>)[k]
     if (v === undefined) continue
+    if (k === 'taxi') { const t = v as Partial<State['taxi']> | null; if (t && typeof t === 'object') out[k] = { name: String(t.name ?? '').slice(0, 40), phone: String(t.phone ?? '').replace(/[^\d+ ]/g, '').slice(0, 24), price: String(t.price ?? '').slice(0, 20) }; continue }
     if (k === 'rates') { if (v === null || (typeof v === 'object' && Number.isFinite((v as { chf: number }).chf) && Number.isFinite((v as { eur: number }).eur))) out[k] = v; continue }
     if (Array.isArray(def) ? Array.isArray(v) : typeof def === 'object' ? v && typeof v === 'object' && !Array.isArray(v) : typeof v === typeof def) out[k] = v
   }

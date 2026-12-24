@@ -23,6 +23,7 @@ import { fxFor, MODELS, rate, swapAdvice, wmo } from '../lib/weather'
 import { CheckRow, Cover, cx, Ext, Fold, Note, Pills, Row, Say, Sec, Sheet, ShowBtn } from './ui'
 import SkySheet, { Source } from './SkySheet'
 import { HomeSheet, NearSheet } from './Here'
+import { WayMap } from './Onward'
 import { fxStamp, ScoreDot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
 export default function Overlays() {
@@ -44,6 +45,7 @@ function One({ o }: { o: NonNullable<Overlay> }) {
     case 'search': return <SearchSheet />
     case 'fx': return <SkySheet date={o.date} />
     case 'swap': return <SwapSheet />
+    case 'way': return <WayMap id={o.id} />
   }
 }
 const useToday = () => { const now = useNow(60); const days = useDays(); return { now, day: tripStatus(now).day ?? days[0], live: !!tripStatus(now).day } }

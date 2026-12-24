@@ -15,7 +15,7 @@ import { addAdjust, clearAdjust, dismiss, getState, markBoard, markDone, setPlan
 import { crossing } from '../lib/sun'
 import { bkkClock, daysBetween, fmtClock, fmtDur, thDate, zEpoch, zParts } from '../lib/time'
 import { gWalk } from '../lib/links'
-import { distance, enableGps, fmtDist, freshFix, placeCoord, useGeoWhen, walkMinutes } from '../lib/geo'
+import { boardAt, distance, enableGps, fmtDist, freshFix, useGeoWhen, walkMinutes } from '../lib/geo'
 import { go } from '../lib/router'
 import { can } from '../lib/env'
 import { askCompass } from '../lib/heading'
@@ -37,6 +37,9 @@ import { whereAt } from '../lib/where'
 import { SPOTS } from '../data/spots'
 import { photoFor } from '../data/townPhoto'
 import DepartureBoard, { RideList, Services } from '../components/Board'
+import { hasWay, LiftCard, OutBtn, TaxiCard, ToStay } from '../components/Onward'
+import { LIFTS } from '../data/onward'
+import { offThen, wayDone } from '../lib/onward'
 import EventItem, { KIND, Steps } from '../components/EventItem'
 import TopBar from '../components/TopBar'
 import { DayWeather, SwapHint, useBoard, WeatherStrip } from '../components/WeatherBits'
@@ -63,7 +66,11 @@ function TripDay({ day, now }: { day: Day; now: number }) {
   const sum = summarize(v.events, s.adjust[day.n])
   const pb = s.planB[day.n] ? PLAN_B.find((p) => p.id === s.planB[day.n]) : undefined
   const missed = v.events.find((e) => s.board[e.id] === 'missed' && !s.dismissed[`miss:${e.id}`])
-  const cur = v.current
+  // between two steps nothing is "now": after getting off, what comes next starts right away
+  const soon = v.events.find((e) => !v.past.has(e.id))
+  // on board counts from the moment we say so, also while it still stands in the station
+  const riding = v.events.find((e) => e.depart && s.board[e.id] === 'boarded' && !v.past.has(e.id) && e.s - now < 30 * MIN)
+  const cur = riding ?? v.current ?? (v.past.size && soon && !soon.depart && soon.kind !== 'meet' && soon.s > now && soon.s - now < 30 * MIN ? soon : undefined)
   const aboard = cur?.depart && s.board[cur.id] === 'boarded' ? cur : undefined
   const dep = v.events.find((e) => e.depart && !v.past.has(e.id) && e.s > now && e !== cur)
   const evening = fmtClock(now) >= '18:00' || fmtClock(now) < '04:00'
@@ -71,6 +78,10 @@ function TripDay({ day, now }: { day: Day; now: number }) {
   const toEvent = (id: string) => { go(`day/${day.n}`); setTimeout(() => document.getElementById(`ev-${id}`)?.scrollIntoView({ block: 'center' }), 80) }
   // while we are out in a town, the town comes first; the day's picture and light follow below
   const visiting = !missed && !v.confirm && !v.finished && !!cur && !cur.depart && !cur.planB && !!cur.walkId && !!GUIDE[cur.walkId]
+  // off the last ride with the bags: first to the bed
+  const homeward = cur && !cur.planB && hasWay(cur.id, false) && !s.checks[wayDone(cur.id)] && now < cur.s + 100 * MIN ? cur.id : undefined
+  const ahead = v.events.find((e) => !v.past.has(e.id) && e !== cur && e.kind !== 'meet')
+  const lift = !cur || cur.planB || aboard ? undefined : LIFTS[cur.id] ? cur.id : ahead && LIFTS[ahead.id] && ahead.s - now < 150 * MIN ? ahead.id : undefined
   const upcoming = v.events.filter((e) => !v.past.has(e.id) && e !== cur && e !== dep).slice(0, 4)
   return (
     <>
@@ -85,10 +96,13 @@ function TripDay({ day, now }: { day: Day; now: number }) {
           {missed ? <Missed day={day} ev={missed} now={now} />
             : v.confirm && !aboard ? <Confirm ev={v.confirm} now={now} />
             : aboard ? <><Riding day={day} ev={aboard} now={now} />{!aboard.planB && <WindowGuide ev={aboard} now={now} />}</>
+            : homeward && cur?.kind === 'stay' ? <ToStay id={homeward} now={now} />
             : v.finished || cur?.kind === 'stay' ? <Tonight day={day} now={now} />
-            : cur && !cur.depart ? <><Here day={day} v={v} ev={cur} now={now} />{cur.walkId && GUIDE[cur.walkId] && !cur.planB && <GuideSwitch />}</> : null}
+            : cur && !cur.depart ? <>{homeward && <ToStay id={homeward} now={now} />}{lift === cur.id && <LiftCard id={lift} events={v.events} now={now} />}<Here day={day} v={v} ev={cur} now={now} />{cur.walkId && GUIDE[cur.walkId] && !cur.planB && <GuideSwitch />}</> : null}
+          {!missed && !v.confirm && lift && lift !== cur?.id && <LiftCard id={lift} events={v.events} now={now} />}
           {!missed && !aboard && dep && v.target?.ev.kind === 'meet' && v.target.ev.s < dep.s && <Meet ev={v.target.ev} now={now} />}
           {!missed && dep && !v.confirm && <Board day={day} ev={dep} now={now} soon={dep.s - now < 90 * MIN} big={!aboard} />}
+          {!missed && !aboard && !v.confirm && dep?.kind === 'taxi' && dep.s - now < 90 * MIN && <TaxiCard id={dep.id} day={day} />}
           {!missed && !aboard && (dep ?? cur) && <FirstTime ev={dep && dep.s - now < 45 * MIN ? dep : cur ?? dep!} />}
           {aboard && !aboard.planB && <BriefCard id={aboard.id} />}
           {aboard && <RideMap day={day} ev={aboard} now={now} />}
@@ -143,7 +157,7 @@ function DayBanner({ day, now }: { day: Day; now: number }) {
 function Board({ day, ev, now, soon, big }: { day: Day; ev: TimedEvent; now: number; soon: boolean; big: boolean }) {
   const { fix } = useGeoWhen(useStore((s) => s.settings.gps && !s.sim.on))
   const relaxed = useStore((s) => s.settings.energy === 'relax')
-  const at = placeCoord(ev.from)
+  const at = boardAt(ev)
   const m = at && freshFix(fix) ? distance(fix, at) : null
   const st = useStore((s) => s)
   const plat = platformBuffer(ev, timedEvents(day, st))
@@ -235,6 +249,7 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
         )}
         <div className="mt-4 flex gap-2">
           <button className="btn btn-main flex-1" onClick={() => { markDone(ev.id); toast('ไปต่อ') }}><Check size={18} /> เสร็จแล้ว ไปต่อ</button>
+          {hasWay(ev.id, true) && <OutBtn id={ev.id} />}
           {walk && <button className="btn" onClick={() => { void askCompass(); if (!getState().settings.gps && can.geo) void enableGps((x) => setSetting('gps', x)); go(`walk/${walk.id}/go`) }}><LocateFixed size={18} /> เดินตาม</button>}
         </div>
       </div>
@@ -246,11 +261,11 @@ function Here({ day, v, ev, now }: { day: Day; v: TodayView; ev: TimedEvent; now
 function Confirm({ ev, now }: { ev: TimedEvent; now: number }) {
   return (
     <section className="rounded-card bg-glow p-5 text-[#2a0a02]" role="alert">
-      <p className="t-body">รถ {ev.start} ออกมา {Math.max(1, Math.round((now - ev.s) / MIN))} นาทีแล้ว</p>
-      <h2 className="t-title mt-0.5">ขึ้น {ev.title} ทันไหม</h2>
+      <p className="t-body">{ev.kind === 'taxi' ? `นัดไว้ ${ev.start} เลยมา` : `รถ ${ev.start} ออกมา`} {Math.max(1, Math.round((now - ev.s) / MIN))} นาทีแล้ว</p>
+      <h2 className="t-title mt-0.5">{ev.kind === 'taxi' ? 'แท็กซี่มาหรือยัง' : `ขึ้น ${ev.title} ทันไหม`}</h2>
       <div className="mt-4 grid grid-cols-2 gap-2">
         <button className="btn bg-[#2a0a02] text-white" onClick={() => { markBoard(ev.id, 'boarded'); toast('เดินทางปลอดภัย') }}><Check size={18} /> ขึ้นแล้ว</button>
-        <button className="btn bg-white text-[#2a0a02]" onClick={() => markBoard(ev.id, 'missed')}><X size={18} /> ไม่ทัน</button>
+        <button className="btn bg-white text-[#2a0a02]" onClick={() => markBoard(ev.id, 'missed')}><X size={18} /> {ev.kind === 'taxi' ? 'ยังไม่มา' : 'ไม่ทัน'}</button>
       </div>
     </section>
   )
@@ -264,6 +279,8 @@ function Riding({ day, ev, now }: { day: Day; ev: TimedEvent; now: number }) {
   const nextStop = flat?.find((x) => x.t > now)
   const change = flat?.find((x) => x.t > now && x.end)
   const leg = change && legs?.[change.i + 1]
+  const st = useStore((s) => s)
+  const then = ev.planB ? null : offThen(day, timedEvents(day, st), ev, st)
   return (
     <section className="card overflow-hidden">
       <div className="bg-[#0b3a3d] p-5 text-white dark:bg-[#0f464b]">
@@ -271,9 +288,10 @@ function Riding({ day, ev, now }: { day: Day; ev: TimedEvent; now: number }) {
         <h2 className="t-title mt-1">{ev.title}</h2>
         <p className="num mt-2 text-[1.1875rem] font-semibold">{change ? <>{leg ? 'เปลี่ยนรถที่' : 'ลงที่'} {change.n} อีก {fmtDur((change.t - now) / MIN)}</> : <>ถึง {ev.end ?? fmtClock(ev.e)} อีก {fmtDur(left)}</>}</p>
         {leg && <p className="t-body text-white/85">แล้วต่อ {leg.line}{leg.pl ? ` ที่ชานชาลา ${leg.pl}` : ''} ไป {leg.stops[leg.stops.length - 1][0]}</p>}
-        {nextStop && change && nextStop.n !== change.n && <p className="t-note text-white/75">สถานีหน้า {nextStop.n} {fmtClock(nextStop.t)}</p>}
+        {now < ev.s ? <p className="num t-note text-white/75">รถออก {ev.start}</p> : nextStop && change && nextStop.n !== change.n && <p className="t-note text-white/75">สถานีหน้า {nextStop.n} {fmtClock(nextStop.t)}</p>}
+        {then && !leg && <p className="t-body mt-1 text-white/90">ลงแล้ว{then}</p>}
         <div className="mt-3 flex flex-wrap gap-2">
-          <button className="btn btn-sm bg-white text-[#0b3a3d]" onClick={() => { markBoard(ev.id, null); markDone(ev.id); toast('ถึงแล้ว') }}><Check size={16} /> ถึงแล้ว</button>
+          <button className="btn btn-sm bg-white text-[#0b3a3d]" onClick={() => { markBoard(ev.id, null); markDone(ev.id); toast('ถึงแล้ว'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><Check size={16} /> ถึงแล้ว</button>
           <button className="btn btn-sm bg-white/15 text-white" onClick={() => markBoard(ev.id, null)}><Undo2 size={16} /> ยังไม่ได้ขึ้น</button>
         </div>
       </div>
@@ -302,6 +320,13 @@ function Missed({ day, ev, now }: { day: Day; ev: TimedEvent; now: number }) {
     toast(`ปรับแผนแล้ว ขึ้นรอบ ${c.depHM}`)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
+  if (ev.kind === 'taxi') return (
+    <div className="space-y-3">
+      <TaxiCard id={ev.id} day={day} trouble />
+      <div className="grid grid-cols-2 gap-2"><button className="btn btn-main" onClick={() => { if (now < ev.e) markBoard(ev.id, 'boarded'); else { markBoard(ev.id, null); markDone(ev.id) } }}><Check size={18} /> รถมาแล้ว</button><button className="btn" onClick={() => { dismiss(`miss:${ev.id}`); toast('ไปต่อตามแผน') }}>ไปวิธีอื่นแล้ว</button></div>
+      <button className="btn w-full" onClick={() => open({ kind: 'offplan' })}><Shuffle size={18} /> เปลี่ยนแผนวันนี้</button>
+    </div>
+  )
   return (
     <section className="card p-5" role="alert">
       <p className="t-note text-mute">ไม่ทันรถ {ev.shift?.orig.start ?? ev.start} · ไม่เป็นไร</p>

@@ -1,6 +1,6 @@
 import type { Day } from './types'
 
-const BERN = { lat: 46.94946, lng: 7.43985 }
+const BERN = { lat: 46.94961, lng: 7.44304 }
 
 export const DAY1: Day = {
   n: 1,
@@ -1140,7 +1140,7 @@ export const DAY4: Day = {
       seat: 'ซ้าย',
       from: 'Spiez',
       to: 'Interlaken West',
-      steps: ['ลง Interlaken West (ป้ายแรกของ Interlaken)', 'เดิน 5 นาทีถึง Happy Inn เช็กอินได้ถึง 23:00'],
+      steps: ['ลง Interlaken West (ป้ายแรกของ Interlaken)', 'เดินราว 8 นาทีถึง Happy Inn เช็กอินได้ถึง 23:00'],
       missed: 'รอบถัดไป ~19:35 (ทุก ~30 นาที) · Happy Inn เช็กอินได้ถึง 23:00',
     },
     {

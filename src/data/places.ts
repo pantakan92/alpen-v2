@@ -17,9 +17,8 @@ export const STAYS: Stay[] = [
     fromStation: 'จากสถานี Bern เดินราว 5 นาที (~400 ม.) ออกฝั่งเมืองเก่าด้านเหนือ',
     station: 'Bern',
     notes: 'เช็กอินเองด้วย smart lock (ดู Check-in guide ในแอป Airbnb) · ห้องส่วนตัว 2 เตียง · ห้ามสูบบุหรี่',
-    lat: 46.94946,
-    lng: 7.43985,
-    approx: true,
+    lat: 46.94961,
+    lng: 7.44304,
   },
   {
     id: 'interlaken',
@@ -38,8 +37,7 @@ export const STAYS: Stay[] = [
     station: 'Interlaken West',
     notes: 'โฮสเทล ห้อง 4 เตียง ห้องน้ำรวม · อาหารเช้า CHF 8/คน · ฝากกระเป๋าฟรี · Wi-Fi ฟรี',
     lat: 46.68371,
-    lng: 7.8555,
-    approx: true,
+    lng: 7.85545,
   },
   {
     id: 'luzern',
@@ -56,9 +54,8 @@ export const STAYS: Stay[] = [
     fromStation: 'ทางใต้ของสถานี Luzern ~1 กม. เดิน 10–12 นาที (ลากกระเป๋า 15–20 นาที)',
     station: 'Luzern',
     notes: 'ห้อง 3 คน ห้องน้ำในตัว · ต้อนรับ 24 ชม. · อาหารเช้า CHF 15/คน · แขกได้ตั๋วรถในเมืองฟรี',
-    lat: 47.0424,
-    lng: 8.3083,
-    approx: true,
+    lat: 47.04362,
+    lng: 8.31145,
   },
 ]
 

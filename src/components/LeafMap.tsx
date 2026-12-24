@@ -87,7 +87,7 @@ export default function LeafMap({ pins, lines, drive, sheets, className, me, foc
     if (!size.x || !size.y) return
     const pts: [number, number][] = [...latest.current.pins.map((p) => [p.lat, p.lng] as [number, number]), ...(latest.current.lines ?? []).flatMap((l) => l.pts)]
     if (pts.length === 1) m.setView(pts[0], 16, { animate: false })
-    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [24, (lead.current?.top ?? 0) + (can.net ? 62 : 26)], paddingBottomRight: [66, (lead.current?.bottom ?? 0) + 30], maxZoom: 16.9, animate: false })
+    else if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, (lead.current?.top ?? 0) + (can.net ? 62 : 26)], paddingBottomRight: [66, (lead.current?.bottom ?? 0) + 30], maxZoom: 16.9, animate: false })
   }
 
   useEffect(() => {

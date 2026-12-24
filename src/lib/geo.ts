@@ -157,20 +157,21 @@ export function fmtDist(m: number) {
   return `${(m / 1000).toFixed(m < 10_000 ? 1 : 0)} กม.`
 }
 
-/** Departure points we know. Stations come from the guide; the rest are the stop or platform used in the plan (approximate). */
+/** Where we board. Positions of the stops themselves, from the Swiss timetable (transport.opendata.ch), 24 Dec 2026. */
 const EXTRA: Record<string, LatLng> = {
-  'Gruyères, ville': { lat: 46.5841, lng: 7.0803 },
-  Gornergrat: { lat: 45.98324, lng: 7.78219 },
-  Riffelberg: { lat: 45.9895, lng: 7.7518 },
-  Colmar: { lat: 48.0735, lng: 7.347 },
-  Kandersteg: { lat: 46.4953, lng: 7.6741 },
-  Blausee: { lat: 46.5331, lng: 7.665 },
-  Grindelwald: { lat: 46.6243, lng: 8.0345 },
-  'Kleine Scheidegg': { lat: 46.5853, lng: 7.9613 },
-  Wengen: { lat: 46.6058, lng: 7.9218 },
-  Mürren: { lat: 46.5604, lng: 7.8937 },
-  'Rigi Kulm': { lat: 47.056, lng: 8.4846 },
-  'Interlaken West': { lat: 46.6833, lng: 7.8513 },
+  'Gruyères, ville': { lat: 46.5823, lng: 7.08025 },
+  'Zermatt GGB': { lat: 46.02394, lng: 7.74867 },
+  Gornergrat: { lat: 45.98332, lng: 7.7822 },
+  Riffelberg: { lat: 45.99295, lng: 7.75509 },
+  Colmar: { lat: 48.07247, lng: 7.34655 },
+  Kandersteg: { lat: 46.49539, lng: 7.67181 },
+  Blausee: { lat: 46.53431, lng: 7.66825 },
+  Grindelwald: { lat: 46.62436, lng: 8.03331 },
+  'Kleine Scheidegg': { lat: 46.58479, lng: 7.96012 },
+  Wengen: { lat: 46.6049, lng: 7.921 },
+  Mürren: { lat: 46.56411, lng: 7.89724 },
+  'Rigi Kulm': { lat: 47.05518, lng: 8.48524 },
+  'Interlaken West': { lat: 46.68263, lng: 7.85146 },
 }
 
 export function placeCoord(name: string | undefined): LatLng | null {
@@ -179,6 +180,10 @@ export function placeCoord(name: string | undefined): LatLng | null {
   if (st) return { lat: st.lat, lng: st.lng }
   return EXTRA[name] ?? null
 }
+
+/** Rides that leave from another door than the station they are named after. */
+const BOARD: Record<string, LatLng> = { 'd2-t3': EXTRA['Zermatt GGB'], 'd6-blm': { lat: 46.59876, lng: 7.90718 }, 'd7-t2': { lat: 47.04889, lng: 8.54778 } }
+export const boardAt = (ev: { id: string; from?: string }): LatLng | null => BOARD[ev.id] ?? placeCoord(ev.from)
 
 /** The nearest known place (station, stay) — for the assistant's context. */
 export function nearestPlace(p: LatLng): { name: string; m: number } | null {

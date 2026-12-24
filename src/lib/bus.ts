@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 import type { NearKind } from '../data/near'
 import type { OffPlanId } from '../data/planb'
 
-export type Overlay = null | { kind: 'sos' } | { kind: 'ask'; q?: string } | { kind: 'offplan'; why?: OffPlanId } | { kind: 'near'; what?: NearKind; day?: number } | { kind: 'home'; day?: number } | { kind: 'family' } | { kind: 'show'; text: string; title?: string } | { kind: 'webcams'; ids: string[] } | { kind: 'sim' } | { kind: 'search' } | { kind: 'fx'; date?: string } | { kind: 'swap' }
+export type Overlay = null | { kind: 'sos' } | { kind: 'ask'; q?: string } | { kind: 'offplan'; why?: OffPlanId } | { kind: 'near'; what?: NearKind; day?: number } | { kind: 'home'; day?: number } | { kind: 'family' } | { kind: 'show'; text: string; title?: string } | { kind: 'webcams'; ids: string[] } | { kind: 'sim' } | { kind: 'search' } | { kind: 'fx'; date?: string } | { kind: 'swap' } | { kind: 'way'; id: string }
 
 let overlay: Overlay = null
 const subs = new Set<() => void>()

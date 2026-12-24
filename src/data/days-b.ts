@@ -1,6 +1,6 @@
 import type { Day } from './types'
 
-const HAPPY = { lat: 46.68371, lng: 7.8555 }
+const HAPPY = { lat: 46.68371, lng: 7.85545 }
 const OST = { lat: 46.69037, lng: 7.86902 }
 
 export const DAY5: Day = {
@@ -65,10 +65,23 @@ export const DAY5: Day = {
     {
       id: 'd5-out',
       start: '07:35',
-      end: '07:55',
+      end: '07:45',
       kind: 'walk',
-      title: 'Happy Inn → Interlaken Ost',
-      detail: 'รถ 07:53 จาก West ถึง Ost 07:59 ต่อ 08:04 ทันพอดี · อยากเผื่อเวลาขึ้น 07:23 · หรือเดิน Höheweg ~20 นาที',
+      title: 'เดินไปสถานี Interlaken West',
+      detail: 'ราว 8 นาที ไปชานชาลา 1 · อยากเผื่อเวลาเปลี่ยนรถ ออกให้ทันรอบ 07:23',
+    },
+    {
+      id: 'd5-t0',
+      start: '07:53',
+      end: '07:59',
+      kind: 'train',
+      depart: true,
+      title: 'Interlaken West → Interlaken Ost',
+      detail: 'นั่ง 6 นาที แล้วมีเวลา 5 นาทีไปต่อรถที่ชานชาลา 2B',
+      from: 'Interlaken West',
+      to: 'Interlaken Ost',
+      steps: ['ขึ้น IC 61 ที่ชานชาลา 1 ยืนใกล้ประตูไว้ ไม่ต้องหาที่นั่ง', 'ลง Ost แล้วตามป้ายไปชานชาลา 2B ขบวน Grindelwald'],
+      missed: 'รอบ 08:22 ต่อ Grindelwald 08:34 ได้ · หรือเดิน Höheweg ไป Ost ราว 25 นาที',
     },
     {
       id: 'd5-t1',
@@ -378,15 +391,33 @@ export const DAY6: Day = {
     {
       id: 'd6-checkout',
       start: '07:10',
+      end: '07:20',
+      kind: 'bags',
+      title: 'เช็กเอาต์ เดินไป Interlaken West',
+      detail: 'คืนกุญแจ ตรวจของในห้อง ลากกระเป๋าไปสถานีราว 8 นาที',
+      steps: ['คืนกุญแจและตรวจใต้เตียงกับปลั๊กไฟ', 'ออกจาก Happy Inn 07:10 เดินไปชานชาลา 1 ของ Interlaken West'],
+    },
+    {
+      id: 'd6-t0',
+      start: '07:23',
+      end: '07:28',
+      kind: 'train',
+      depart: true,
+      title: 'Interlaken West → Interlaken Ost',
+      detail: 'อย่ารอ 07:53 เพราะจะเหลือเวลาฝากกระเป๋าแค่ 5 นาที',
+      from: 'Interlaken West',
+      to: 'Interlaken Ost',
+      steps: ['ขึ้น IC 61 ที่ชานชาลา 1 วางกระเป๋าใกล้ประตู นั่งแค่ 5 นาที', 'ลง Ost แล้วตามป้าย Schliessfächer'],
+      missed: 'บัส 103 หน้าสถานี 07:27 ถึง Ost 07:46 ยังฝากกระเป๋าทัน',
+    },
+    {
+      id: 'd6-lock',
+      start: '07:28',
       end: '07:50',
       kind: 'bags',
-      title: 'เช็กเอาต์ + ฝากกระเป๋าที่ Ost',
-      detail: 'รถ 07:23 จาก West ถึง Ost 07:28 · อย่ารอ 07:53 เพราะจะเหลือเวลาฝากกระเป๋าแค่ 5 นาที',
-      steps: [
-        'ออกจาก Happy Inn 07:10 เดินไป Interlaken West ขึ้น IC 61 เวลา 07:23 (ชานชาลา 1) · พลาดให้ขึ้นบัส 103 เวลา 07:27 หน้าสถานี ถึง Ost 07:46',
-        'ฝากกระเป๋าตู้ใหญ่ที่ Ost ถ่ายรูปเลขตู้ + ใบเสร็จ',
-        'ตู้เต็ม: กลับไปฝาก Happy Inn แล้วต้องกลับมา West ก่อน 14:30',
-      ],
+      title: 'ฝากกระเป๋าที่ Interlaken Ost',
+      detail: 'ตู้ใบใหญ่ ถ่ายรูปเลขตู้และใบเสร็จ',
+      steps: ['ฝากกระเป๋าตู้ใหญ่ที่ Ost ถ่ายรูปเลขตู้ + ใบเสร็จ', 'ตู้เต็ม: กลับไปฝาก Happy Inn แล้วต้องกลับมา West ก่อน 14:30'],
     },
     {
       id: 'd6-t1',
@@ -562,14 +593,17 @@ export const DAY6: Day = {
         ['10:55', 'ชมวิว'],
         ['11:30', 'กลางวัน'],
         ['13:00', 'ลงรถราง'],
+        ['13:40', 'นัดที่สถานี BLM'],
       ],
-      totals: { walk: 12, stay: 75, buffer: 38 },
+      totals: { walk: 28, stay: 73, buffer: 64 },
       area: 'Allmendhubel Mürren',
       stops: [
         { name: 'สถานีบน Allmendhubel', lat: 46.56384, lng: 7.88911, at: '10:55', walk: 0, stay: 3, imp: 'must', note: 'ทางคนเดินหน้าหนาวป้ายชมพู' },
         { name: 'ลานชมวิว', lat: 46.56423, lng: 7.88909, at: '11:05', walk: 4, stay: 20, imp: 'must', note: 'Eiger · Mönch · Jungfrau ข้ามหุบ', lens: '16–35mm' },
         { name: 'Panorama Restaurant', lat: 46.56387, lng: 7.88922, at: '11:29', walk: 4, stay: 50, imp: 'should', note: '+41 33 855 25 12 · เปิด 09:00–16:00' },
         { name: 'สถานีบน (ลง)', lat: 46.56384, lng: 7.88911, at: '12:22', walk: 4, stay: 0, imp: 'must', note: 'ลงภายใน 13:00 แล้วเดินกลับสถานี BLM' },
+        { name: 'สถานีล่าง Allmendhubelbahn', liftUrl: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lat: 46.56116, lng: 7.89223, at: '12:27', walk: 4, stay: 0, imp: 'must', note: 'ออกแล้วเดินไปทางเหนือตามถนนหลัก ไม่ใช่ไปทาง Schilthornbahn' },
+        { name: 'สถานี BLM Mürren', lat: 46.56381, lng: 7.89727, at: '12:41', walk: 13, stay: 0, imp: 'must', note: 'นัด 13:40 · รถ 13:58 · มีห้องรอในสถานี' },
       ],
       story: {
         title: 'รถรางสายสั้นที่สุดในหุบ',

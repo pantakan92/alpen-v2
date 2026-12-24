@@ -20,12 +20,12 @@ const FROM: Record<string, { stop: string; pre?: string }> = {
 /** Minutes to allow from places that need a taxi or a gondola before the first stop. */
 const LEAD: Record<string, number> = { eguisheim: 30, oeschinensee: 60 }
 /** Stops that are not at the middle of their town. */
-const STOP_AT: Record<string, LatLng> = { colmar: { lat: 48.07266, lng: 7.3465 }, murren: { lat: 46.56381, lng: 7.89727 }, gruyeres: { lat: 46.5841, lng: 7.0803 }, blausee: { lat: 46.5331, lng: 7.665 } }
+const STOP_AT: Record<string, LatLng> = { colmar: { lat: 48.07266, lng: 7.3465 }, murren: { lat: 46.56381, lng: 7.89727 }, gruyeres: { lat: 46.5823, lng: 7.08025 }, blausee: { lat: 46.53431, lng: 7.66825 } }
 export const stopOf = (t: Town) => FROM[t.id].stop
 
 /** Bags wait in a locker on moving days: dropped at one step of the plan, collected at another. */
 const BAGS: Record<number, { town: string; drop: string; pick: string }> = {
-  1: { town: 'bern', drop: 'd1-bags', pick: 'd1-t3' }, 4: { town: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }, 6: { town: 'ost', drop: 'd6-checkout', pick: 'd6-t3' }, 7: { town: 'luzern', drop: 'd7-checkout', pick: 'd7-t5' },
+  1: { town: 'bern', drop: 'd1-bags', pick: 'd1-t3' }, 4: { town: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }, 6: { town: 'ost', drop: 'd6-lock', pick: 'd6-t3' }, 7: { town: 'luzern', drop: 'd7-checkout', pick: 'd7-t5' },
 }
 type Plan = Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'luggage'>
 export interface BagStop { town: Town; stop: string; /** still before the planned pick-up, or written down as not collected */ sure: boolean; noted: boolean }

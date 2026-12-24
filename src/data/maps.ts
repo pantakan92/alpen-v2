@@ -19,6 +19,8 @@ export const MAPS: Record<string, OfflineMap> = {
   murren: { file: 'murren', bounds: [[46.558887, 7.882401], [46.567081, 7.901272]], credit: 'swisstopo' },
   luzern: { file: 'luzern', bounds: [[47.046249, 8.298491], [47.054367, 8.31747]], credit: 'swisstopo' },
   rigi: { file: 'rigi', bounds: [[47.051945, 8.474793], [47.060036, 8.493745]], credit: 'swisstopo' },
+  'luzern-ibis': { file: 'luzern-ibis', bounds: [[47.042664, 8.302232], [47.051735, 8.318368]], credit: 'swisstopo' },
+  'interlaken-west': { file: 'interlaken-west', bounds: [[46.680643, 7.848829], [46.686157, 7.858571]], credit: 'swisstopo' },
   colmar: { file: 'colmar', bounds: [[48.070996, 7.343854], [48.079903, 7.361946]], credit: 'IGN' },
   eguisheim: { file: 'eguisheim', bounds: [[48.040992, 7.302121], [48.044288, 7.311679]], credit: 'IGN' },
 }
