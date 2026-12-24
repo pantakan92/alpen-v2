@@ -10,7 +10,7 @@ const jobs={
   async now(){for(const s of ['gor','zer','int','jun','mls','luz','ber','abo','pil']){for(const k of ['t_now','h_now','h_recent']){try{const {h,rows}=await csv(`${SMN}${s}/ogd-smn_${s}_${k}.csv`);if(s==='gor')say(k,h.join('|'));const L=rows[rows.length-1];const pick=['sre000z0','ure200s0','tre200s0','sre000h0','ure200h0','fkl010z1','fu3010z1'].filter(x=>h.includes(x)).map(x=>x+'='+L[h.indexOf(x)]);say(s,k,rows.length,rows[0][1],L[1],pick.join(' '))}catch(e){say(s,k,'ERR',String(e))}}}},
 };
 const PR='https://previous-runs-api.open-meteo.com/v1/forecast',HF='https://historical-forecast-api.open-meteo.com/v1/forecast',FC='https://api.open-meteo.com/v1/forecast';
-const get=async(u)=>{const r=await fetch(u);const j=await r.json();if(!r.ok)throw new Error(r.status+' '+(j.reason||''));return j};
+const get=async(u)=>{const C=await caches.open('om').catch(()=>null);const hit=C&&await C.match(u);if(hit)return hit.json();const r=await fetch(u);if(r.ok&&C)await C.put(u,r.clone()).catch(()=>{});const j=await r.json();if(!r.ok)throw new Error(r.status+' '+(j.reason||''));return j};
 const count=(a)=>a?a.filter(x=>x!=null).length+'/'+a.length:'none';
 const pool=async(xs,n,f)=>{const out=[];let i=0;await Promise.all(Array.from({length:n},async()=>{while(i<xs.length){const k=i++;try{out[k]=await f(xs[k])}catch(e){out[k]='ERR '+String(e.message).slice(0,90)}}}));return out};
 Object.assign(jobs,{
@@ -99,6 +99,55 @@ Object.assign(jobs,{
       for(const m of all){const row=L.map(l=>{const x=[],y=[];for(const s of grp)for(const d of days){const o=obs(s,d),f=F(m,s,d,l);if(o==null||f==null)continue;x.push(f);y.push(o)}if(!x.length)return '--';const hit=x.filter((v,i)=>(v>=.5)===(y[i]>=.5)).length/x.length;const mae=x.reduce((a,v,i)=>a+Math.abs(v-y[i]),0)/x.length;return `${f2(cor(x,y))}/${f2(mae)}/${(hit*100).toFixed(0)}(${x.length})`});say(m.padEnd(22),row.join('  '))}}
     // reliability of the mean at 2 days: forecast bin -> how often the day was open
     say('reliability mean4 lead 2,3 (mountains):');for(const l of [2,3]){const bins=[[0,.2],[.2,.4],[.4,.6],[.6,.8],[.8,1.01]];say('lead',l,bins.map(([a,b])=>{const y=[];for(const s of ['gor','jun','pil','mls','zer','abo'])for(const d of days){const f=F('mean4',s,d,l),o=obs(s,d);if(f!=null&&o!=null&&f>=a&&f<b)y.push(o)}return `${a}-${b}: n${y.length} mean${f2(y.reduce((p,q)=>p+q,0)/y.length)} open${f2(y.filter(o=>o>=.5).length/y.length)}`}).join(' | '))}
+  },
+});
+
+const lvsOf={icon_seamless:LV,ecmwf_ifs025:[1000,925,850,700,600,500],gfs_seamless:LV};
+const clamp=(x,a=0,b=100)=>Math.max(a,Math.min(b,x));
+const avg=a=>{const v=a.filter(x=>x!=null&&!Number.isNaN(x));return v.length?v.reduce((p,q)=>p+q,0)/v.length:null};
+const TOPS={gor:4400,jun:4100,pil:3200,mls:3000,zer:4400,abo:3000,plf:2100};
+const UPF={gor:[600],jun:[500],pil:[700],mls:[700],zer:[700,600],abo:[800,700],plf:[850,800]};
+async function loadHF(){for(const m in lvsOf)store[m]??=await pull(HF,m,s=>[...near(s,lvsOf[m]).flatMap(l=>['cloud_cover_'+l+'hPa','geopotential_height_'+l+'hPa']),'cloud_cover','cloud_cover_low','sunshine_duration','relative_humidity_2m']);
+  store.ch??=await pull(HF,'meteoswiss_icon_seamless',['cloud_cover','cloud_cover_low','cloud_base','sunshine_duration','relative_humidity_2m'])}
+Object.assign(jobs,{
+  async bt3(){T=T||await truth();await loadHF();
+    const hi=['gor','jun','pil','mls','zer','abo'];const H=[9,10,11,12,13,14];
+    const lev=(m,s,t,h)=>{const x=store[m][s].get(t);return x?at(x,h,lvsOf[m]):null};
+    const M3=['icon_seamless','ecmwf_ifs025','gfs_seamless'];
+    const band=(ms,s,t)=>{const h=ST[s][2],top=TOPS[s];const hs=[];for(let z=h+250;z<=top;z+=400)hs.push(z);return avg(ms.map(m=>avg(hs.map(z=>lev(m,s,t,z)))))};
+    const rhc=(m,s,t)=>{const r=store[m][s].get(t)?.relative_humidity_2m;return r==null?null:clamp((r-75)*4)};
+    const sun=(m,s,t)=>{const v=store[m][s].get(t)?.sunshine_duration;return v==null?null:v/36};
+    const top={};for(const s of hi){top[s]={};for(const h of H)top[s][h]=Math.max(...[...T[s]].filter(([t])=>+t.slice(11,13)===h&&store.ch[s].has(t)).map(x=>x[1].sun??0))}
+    const C={
+      'old: icon fixed':(s,t)=>{const x=store.icon_seamless[s].get(t);if(!x)return null;const shut=Math.max(x['cloud_cover_'+FIX[s]+'hPa'],avg(UPF[s].map(l=>x['cloud_cover_'+l+'hPa'])));return 100-.65*shut-.25*(100-sun('icon_seamless',s,t))},
+      'icon true alt':(s,t)=>100-.65*Math.max(lev('icon_seamless',s,t,ST[s][2]),band(['icon_seamless'],s,t))-.25*(100-sun('icon_seamless',s,t)),
+      'mean3 true alt':(s,t)=>100-.65*Math.max(avg(M3.map(m=>lev(m,s,t,ST[s][2]))),band(M3,s,t))-.25*(100-avg(['icon_seamless','ecmwf_ifs025'].map(m=>sun(m,s,t)))),
+      'mean3 + ch sun':(s,t)=>100-.65*Math.max(avg(M3.map(m=>lev(m,s,t,ST[s][2]))),band(M3,s,t))-.25*(100-sun('ch',s,t)),
+      'mean3+rh + ch sun':(s,t)=>100-.65*Math.max(avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t)]),band(M3,s,t))-.25*(100-sun('ch',s,t)),
+      'same, sun .45':(s,t)=>100-.5*Math.max(avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t)]),band(M3,s,t))-.45*(100-sun('ch',s,t)),
+      'same, sun mix .45':(s,t)=>100-.5*Math.max(avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t)]),band(M3,s,t))-.45*(100-(.6*sun('ch',s,t)+.25*sun('icon_seamless',s,t)+.15*sun('ecmwf_ifs025',s,t))),
+      'ch sun only':(s,t)=>sun('ch',s,t),'sun mix only':(s,t)=>.6*sun('ch',s,t)+.25*sun('icon_seamless',s,t)+.15*sun('ecmwf_ifs025',s,t),
+      'sun .6':(s,t)=>100-.35*Math.max(avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t)]),band(M3,s,t))-.6*(100-sun('ch',s,t)),
+    };
+    const days=[...new Set([...store.ch.gor.keys()].map(t=>t.slice(0,10)))];
+    say('day score 9-14 UTC vs measured sun share: corr per station | all corr, AUC(open>=.5), hit at best cut, hit with 65/40 words');say(hi.join(' '));
+    for(const n in C){const A=[],B=[];const row=hi.map(s=>{const p=[],y=[];for(const d of days){let a=[],o=0,b=0,ok=true;for(const h of H){if(top[s][h]<20)continue;const t=`${d}T${String(h).padStart(2,'0')}:00`;const v=T[s].get(t)?.sun;const q=C[n](s,t);if(v==null||q==null||Number.isNaN(q)){ok=false;break}a.push(q);o+=v;b+=top[s][h]}if(!ok||!a.length)continue;p.push(avg(a));y.push(o/b)}A.push(...p);B.push(...y);return f2(cor(p,y))});
+      const Y=B.map(v=>v>=.5?1:0);let best=[0,0];for(let c=10;c<95;c+=2){const k=A.filter((v,i)=>(v>=c?1:0)===Y[i]).length/A.length;if(k>best[0])best=[k,c]}
+      const go=A.map((v,i)=>[v,B[i]]).filter(x=>x[0]>=65),wait=A.map((v,i)=>[v,B[i]]).filter(x=>x[0]>=40&&x[0]<65),stop=A.map((v,i)=>[v,B[i]]).filter(x=>x[0]<40);
+      const g=l=>`n${l.length} sun${f2(avg(l.map(x=>x[1])))} open${f2(l.filter(x=>x[1]>=.5).length/l.length)}`;
+      say(n.padEnd(20),row.join(' '),'|',f2(cor(A,B)),f2(auc(A,Y)),(best[0]*100).toFixed(0)+'%@'+best[1],'| go',g(go),'| wait',g(wait),'| stop',g(stop))}
+    // in-cloud probability from the blend
+    say('in-cloud calibration of blend at our height (mean3 & ch rh):');const bins=[0,10,20,30,40,50,60,70,80,90,101];const cnt=bins.map(()=>[0,0]);
+    for(const s of [...hi,'plf'])for(const [t,v] of T[s])if(H.includes(+t.slice(11,13))&&store.ch[s].has(t)&&v.rh!=null&&v.sun!=null){const c=avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t)]);if(c==null)continue;const k=bins.findIndex((b,i)=>c>=b&&c<bins[i+1]);cnt[k][0]++;cnt[k][1]+=v.rh>=93&&v.sun<5?1:0}
+    say(cnt.slice(0,-1).map((c,i)=>`${bins[i]}-${bins[i+1]}: ${c[0]}h ${(100*c[1]/c[0]).toFixed(0)}%`).join(' | '));
+    const show=(n,f)=>{const P=[],Y=[];const row=[...hi,'plf'].map(s=>{const p=[],y=[];for(const [t,v] of T[s])if(H.includes(+t.slice(11,13))&&store.ch[s].has(t)&&v.rh!=null&&v.sun!=null){const q=f(s,t);if(q==null)continue;p.push(q);y.push(v.rh>=93&&v.sun<5?1:0)}P.push(...p);Y.push(...y);return f2(auc(p,y))});say(n.padEnd(20),row.join(' '),'|',f2(auc(P,Y)))};
+    show('blend .5/.5',(s,t)=>avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t)]));show('blend .3/.7',(s,t)=>.3*avg(M3.map(m=>lev(m,s,t,ST[s][2])))+.7*rhc('ch',s,t));show('+icon rh',(s,t)=>avg([avg(M3.map(m=>lev(m,s,t,ST[s][2]))),rhc('ch',s,t),rhc('icon_seamless',s,t)]));show('levels only',(s,t)=>avg(M3.map(m=>lev(m,s,t,ST[s][2]))));show('ch rh only',(s,t)=>rhc('ch',s,t))
+  },
+  async bt4(){T=T||await truth();const names=['gor','jun','pil','mls','zer','abo','plf'];const L=[1,2,3,5];const P={};
+    P.ch=await pull(PR,'meteoswiss_icon_seamless',[1,2,3].flatMap(l=>['relative_humidity_2m_previous_day'+l,'cloud_cover_previous_day'+l]),names);
+    for(const m of ['icon_seamless','ecmwf_ifs025'])P[m]=await pull(PR,m,L.map(l=>'relative_humidity_2m_previous_day'+l),names);
+    const H=[9,10,11,12,13,14];say('in-cloud AUC by lead from 2m humidity',names.join(' '));
+    for(const m of ['ch','icon_seamless','ecmwf_ifs025','ch+icon','ch+icon+ec'])for(const l of L){const set=m.split('+').map(x=>({ch:'ch',icon:'icon_seamless',ec:'ecmwf_ifs025'})[x]??x);const A=[],Y=[];const row=names.map(s=>{const p=[],y=[];for(const [t,v] of T[s])if(H.includes(+t.slice(11,13))&&P.ch[s].has(t)&&v.rh!=null&&v.sun!=null){const q=avg(set.map(k=>P[k][s].get(t)?.['relative_humidity_2m_previous_day'+l]));if(q==null)continue;p.push(q);y.push(v.rh>=93&&v.sun<5?1:0)}A.push(...p);Y.push(...y);return p.length?f2(auc(p,y)):'--'});say(m.padEnd(16),'lead',l,row.join(' '),'|',A.length?f2(auc(A,Y)):'--')}
   },
 });
 (async()=>{const q=location.hash.slice(1).split(',');try{for(const j of q)await jobs[j]();say('DONE')}catch(e){say('FAIL',String(e&&e.stack||e))}})();
