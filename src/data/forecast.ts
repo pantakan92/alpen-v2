@@ -27,6 +27,11 @@ export const FX_PLACES: Record<string, [number, number, number]> = {
   'Mürren': [46.5598, 7.8925, 1638],
   'Luzern': [47.0502, 8.3093, 436],
   'Niederhorn': [46.7108, 7.7755, 1950],
+  // mountains kept in reserve
+  'Sulwald': [46.6234, 7.8881, 1520],
+  'Männlichen': [46.6112, 7.9427, 2222],
+  'First': [46.6599, 8.0538, 2166],
+  'Schilthorn': [46.5573, 7.8353, 2970],
   // the towns kept in reserve
   'Thun': [46.7578, 7.6299, 560],
   'Spiez': [46.6885, 7.6806, 628],

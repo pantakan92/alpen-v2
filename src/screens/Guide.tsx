@@ -199,10 +199,11 @@ export function PlanBPage({ id }: { id: string }) {
   const p = PLAN_B.find((x) => x.id === id) ?? PLAN_B[0]
   const days = useDays()
   const on = useStore((s) => s.planB)
-  const photo = { B1: 'oeschinensee', B2: 'iseltwald', B3: 'bern-bundeshaus', B4: 'blausee', B5: 'unterseen', B6: 'murren' }[p.id] ?? 'bern-bundeshaus'
+  const photo = { B1: 'oeschinensee', B2: 'iseltwald', B3: 'bern-bundeshaus', B4: 'blausee', B5: 'unterseen', B6: 'murren', B7: 'lauterbrunnen', B8: 'jungfrau', B9: 'eiger-grindelwald', B10: 'murren', B11: 'iseltwald' }[p.id] ?? 'bern-bundeshaus'
   return (
     <Page title={p.title} sub={p.when} fallback="trip">
       <img src={img(photo)} alt="" className="h-44 w-full rounded-card object-cover" />
+      {['B6', 'B7', 'B8', 'B9', 'B10', 'B11'].includes(p.id) && <p className="t-tiny mt-1 text-mute">ภาพจากบริเวณใกล้เคียง ไม่ใช่จุดนี้</p>}
       <dl className="t-body mt-4 grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2"><dt className="text-mute">ใช้กับ</dt><dd>{p.days}</dd><dt className="text-mute">กระเป๋า</dt><dd>{p.bags}</dd><dt className="text-mute">ค่าใช้จ่าย</dt><dd>{p.cost}</dd><dt className="text-mute">ผลต่อทริป</dt><dd>{p.impact}</dd></dl>
       <Sec title="ลำดับ" note="เวลาโดยประมาณ ตรวจรถจริงก่อนออก"><ol className="card rows">{p.steps.map(([t, x], i) => <li key={i} className="flex gap-4 px-4 py-3"><b className="num w-16 shrink-0">{t}</b><span className="t-body">{x}</span></li>)}</ol></Sec>
       <div className="mt-4 flex flex-wrap gap-2">{p.links.map((l) => <Ext key={l.q} href={gSearch(l.q)} className="btn btn-sm">{l.label}</Ext>)}</div>

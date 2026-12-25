@@ -8,9 +8,9 @@ import { FRAME, MINUTES, REGIONS } from '../data/regions'
  */
 export interface Stay { from: string; to: string; plan: boolean }
 
-/** the visits that make up each place, by walk id */
+/** The visits that make up each place, by walk id. Only those at the height that is scored: Riffelberg lies 500 m lower and is judged on its own. */
 const VISITS: Record<string, string[]> = {
-  gornergrat: ['gornergrat', 'riffelberg'], oeschinen: ['oeschinensee'], jungfrau: ['kleine-scheidegg'], murren: ['murren', 'allmendhubel'],
+  gornergrat: ['gornergrat'], oeschinen: ['oeschinensee'], jungfrau: ['kleine-scheidegg'], murren: ['murren', 'allmendhubel'],
   luzern: ['luzern-town'], iseltwald: ['iseltwald'], colmar: ['eguisheim', 'colmar'],
 }
 /** out of the door; on the first day the train leaves the airport */

@@ -24,9 +24,13 @@ export function reach({ rh, mm, snow, m }: { rh: number; mm: number; snow: boole
 export const LOOK: Record<string, { name: string; km: number }> = {
   Gornergrat: { name: 'Matterhorn', km: 9.8 }, Zermatt: { name: 'Matterhorn', km: 8.6 }, Oeschinensee: { name: 'Blüemlisalphorn', km: 4.6 },
   'Kleine Scheidegg': { name: 'Jungfrau', km: 5.4 }, Grindelwald: { name: 'Eiger', km: 5.6 }, Mürren: { name: 'Jungfrau', km: 5.9 }, Niederhorn: { name: 'Jungfrau', km: 24 },
+  Sulwald: { name: 'Jungfrau', km: 11.2 }, Männlichen: { name: 'Jungfrau', km: 8.4 }, First: { name: 'Eiger', km: 9.9 }, Schilthorn: { name: 'Jungfrau', km: 10 },
 }
 /** How well a summit shows at that distance, 0–100: gone when it is as far as we can see, plain from about two and a half times that. */
 export const shows = (v: number, km: number) => Math.round(Math.max(0, Math.min(1, (v / km - 1) / 1.4)) * 100)
+
+/** Do our figure and the American one lead to opposite answers about the summit? A big gap that changes nothing is no reason to doubt. */
+export const clash = (place: string, d?: { vis?: number; us?: number }) => { const k = LOOK[place]?.km; return !!k && d?.vis != null && d.us != null && Math.abs(shows(d.vis, k) - shows(d.us, k)) >= 60 }
 
 export const farTh = (v: number) => (v < 0.2 ? 'ไม่ถึง 200 ม.' : v < 1 ? 'ไม่ถึง 1 กม.' : v < 4 ? 'ราว 1–4 กม.' : v < 10 ? 'ราว 4–10 กม.' : v < 30 ? 'ราว 10–30 กม.' : 'เกิน 30 กม.')
 /** for a narrow column, km */

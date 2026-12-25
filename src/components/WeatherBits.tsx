@@ -96,7 +96,7 @@ export function SwapHint({ quiet }: { quiet?: boolean }) {
   return (
     <button className="block w-full rounded-card border-0 bg-[#0b3a3d] p-4 text-left text-white dark:bg-[#0f464b]" onClick={() => open({ kind: 'swap' })}>
       <span className="flex items-center gap-2 text-[1.0625rem] font-semibold"><ArrowLeftRight size={20} className="shrink-0 text-[#ff9c84]" /> สลับ Zermatt ไปวันที่ {other} {a.safer ? 'ปลอดภัยกว่า' : a.split ? 'อาจดีกว่า' : 'ดีกว่า'}</span>
-      <span className="t-body mt-1 block text-white/85">Gornergrat {swap ? a.d28 : a.d27} → {swap ? a.d27 : a.d28} · Colmar {swap ? a.c27 : a.c28} → {swap ? a.c28 : a.c27}{a.safer ? ' · วันเดิมโมเดลยังขัดกัน' : a.split ? ' · แต่โมเดลยังขัดกัน' : ''} · แตะเพื่อดูผลต่อตั๋วและแผน</span>
+      <span className="t-body mt-1 block text-white/85">Gornergrat {swap ? a.d28 : a.d27} → {swap ? a.d27 : a.d28} · Colmar {swap ? a.c27 : a.c28} → {swap ? a.c28 : a.c27}{a.safer ? ' · วันเดิมโมเดลยังขัดกัน' : a.split ? ' · แต่โมเดลยังขัดกัน' : ''}{a.risk && ` · ${a.risk}`} · แตะเพื่อดูผลต่อตั๋วและแผน</span>
     </button>
   )
 }

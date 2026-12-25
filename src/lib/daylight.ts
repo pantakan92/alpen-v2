@@ -54,6 +54,10 @@ export const LAYERS: Record<string, { at: number; up: number[]; valley?: string 
   'Grindelwald': { at: 850, up: [800, 700] },
   'Mürren': { at: 800, up: [700, 600], valley: 'Interlaken' },
   'Niederhorn': { at: 800, up: [700, 600], valley: 'Interlaken' },
+  'Sulwald': { at: 850, up: [700, 600], valley: 'Interlaken' },
+  'Männlichen': { at: 800, up: [700, 600], valley: 'Grindelwald' },
+  'First': { at: 800, up: [700, 600], valley: 'Grindelwald' },
+  'Schilthorn': { at: 700, up: [600], valley: 'Interlaken' },
 }
 export const LEVELS = [925, 900, 850, 800, 700, 600]
 /** How high each level lies on an ordinary day, m; the forecast sends the real height with it. */
@@ -312,9 +316,8 @@ export function skyWord(place: string, d?: DayFx, valley?: DayFx): SkyWord | nul
   return 'mixed'
 }
 
-/** The best three hours in the light, for a view (least blocked) or a town (least chance of rain). */
-export function bestPart(hours: Hour[] | undefined, town: boolean): { from: string; to: string; v: number; flat: boolean; th: string } | null {
-  const val = (x: Hour) => closed(x, town)
+/** The best three hours in the light. `val` says how bad an hour is, 0–100: by default cloud for a view and the chance of rain for a town. */
+export function bestPart(hours: Hour[] | undefined, town: boolean, val: (x: Hour) => number | undefined = (x) => closed(x, town)): { from: string; to: string; v: number; flat: boolean; th: string } | null {
   const h = (hours ?? []).filter((x) => { const n = Number(x.t.slice(0, 2)); return n >= LIGHT.from && n < LIGHT.to && fin(val(x)) })
   const runs = h.slice(0, -2).map((x, i) => ({ from: x.t, end: Number(h[i + 2].t.slice(0, 2)) + 1, v: mean([h[i], h[i + 1], h[i + 2]].map((y) => val(y)!)) }))
   if (!runs.length) return null
@@ -330,11 +333,10 @@ export function bestPart(hours: Hour[] | undefined, town: boolean): { from: stri
 }
 
 /** Is our time slot the good one, or does the best window fall before or after it? Null when there is nothing to choose. */
-export function timing(hours: Hour[] | undefined, stay: { from: string; to: string } | null, want: number[], town: boolean): string | null {
-  const best = bestPart(hours, town)
+export function timing(hours: Hour[] | undefined, stay: { from: string; to: string } | null, want: number[], town: boolean, val: (x: Hour) => number | undefined = (x) => closed(x, town)): string | null {
+  const best = bestPart(hours, town, val)
   // a day that is the same throughout has no good part to praise
   if (!best || !stay || best.flat) return null
-  const val = (x: Hour) => closed(x, town)
   const ours = (hours ?? []).filter((x) => want.includes(hourNo(x))).map(val).filter(fin)
   if (!ours.length || best.v >= 70) return null
   if (mean(ours) <= best.v + 12) return 'เวลาที่เราอยู่เป็นช่วงที่ดีแล้ว'

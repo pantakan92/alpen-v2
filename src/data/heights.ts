@@ -44,6 +44,10 @@ export const LADDER: Record<string, Ladder> = {
     { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.5475, lng: 7.8912, m: 1364, ev: 'd6-gimmelwald' },
     { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.5936, lng: 7.9091, m: 796, ev: 'd6-lauterbrunnen' }] },
   'Niederhorn': { stand: 1950, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
+  'Sulwald': { stand: 1520, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
+  'Männlichen': { stand: 2222, top: { name: 'Jungfrau', m: 4158 }, valley: 'Grindelwald', rungs: [] },
+  'First': { stand: 2166, top: { name: 'Eiger', m: 3967 }, valley: 'Grindelwald', rungs: [] },
+  'Schilthorn': { stand: 2970, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
 }
 /** every stop once, for the fine Swiss model */
 export const RUNGS: Rung[] = Object.values(LADDER).flatMap((l) => l.rungs)
@@ -57,6 +61,6 @@ export const STATIONS: Record<string, Station> = {
 }
 /** by region id, highest first */
 export const STATIONS_OF: Record<string, string[]> = {
-  gornergrat: ['gor', 'zer'], oeschinen: ['jun', 'abo', 'fru'], jungfrau: ['jun', 'int'], murren: ['jun', 'int'], niederhorn: ['jun', 'int'],
+  gornergrat: ['gor', 'zer'], oeschinen: ['jun', 'abo', 'fru'], jungfrau: ['jun', 'int'], murren: ['jun', 'int'], niederhorn: ['jun', 'int'], isenfluh: ['jun', 'int'], maennlichen: ['jun', 'int'], first: ['jun', 'int'], schilthorn: ['jun', 'int'],
   bern: ['ber'], interlaken: ['jun', 'int'], luzern: ['pil', 'luz'], thun: ['thu'], spiez: ['thu'], iseltwald: ['brz'], brienz: ['brz'],
 }

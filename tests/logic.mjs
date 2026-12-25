@@ -373,13 +373,13 @@ try {
         for (const d of days_) assert.equal(!!P.DAY_PAY[d.cid], ev(d).some((e) => { const k = LP.eventPass(e); return k && k !== 'free' }) || d.walks.some((w) => ['blausee', 'iseltwald'].includes(w.id)), 'day ' + d.n)
       })
       t('the towns in reserve are rated like the others and belong to a backup plan', () => {
-        const spare = R.REGIONS.filter((r) => r.spare); assert.deepEqual(spare.map((r) => r.name), ['Thun', 'Spiez', 'Niederhorn', 'Brienz'])
+        const spare = R.REGIONS.filter((r) => r.spare); assert.deepEqual(spare.map((r) => r.name), ['Thun', 'Spiez', 'Niederhorn', 'Isenfluh · Sulwald', 'Männlichen', 'Grindelwald First', 'Schilthorn · Birg', 'Brienz'])
         for (const r of spare.filter((x) => x.kind === 'town')) { assert.equal(r.kind, 'town'); assert.equal(W.rate(r.fx, { hi: 5, lo: 1, code: 3, rain: 5, wind: 5, snow: 0, sun: 0, cloud: 100 }).tone, 'go'); assert.equal(K.fitOf(r, '2026-12-30', false, '2026-12-26'), 'easy') }
       })
     }
     t('the line between planning and trend sits after five days', () => {
       const from = (today) => F.FX_DATES.find((d) => K.isTrend(d, today)); assert.equal(from('2026-12-22'), '2026-12-28'); assert.equal(from('2026-12-25'), '2026-12-31'); assert.equal(from('2026-12-27'), undefined)
-      assert.match(K.trust('2026-12-28', '2026-12-22'), /แนวโน้ม/); assert.match(K.trust('2026-12-27', '2026-12-22'), /วางแผนได้/); assert.match(K.trust('2026-12-27', '2026-12-26'), /ตัดสินใจ/)
+      assert.match(K.trust('2026-12-28', '2026-12-22'), /แนวโน้ม/); assert.match(K.trust('2026-12-27', '2026-12-22'), /คร่าว/); assert.match(K.trust('2026-12-27', '2026-12-25'), /เลือกวันได้/); assert.match(K.trust('2026-12-27', '2026-12-26'), /ตัดสินใจ/)
     })
     t('whole-day numbers that came with the app: sun outweighs cloud, and the picture is not the worst hour', () => {
       const f = (p, d) => F.FX_SAVED[p][d]
@@ -395,7 +395,7 @@ try {
     }
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
-      is('gornergrat', '2026-12-27', '10:05', '13:15', true); is('gornergrat', '2026-12-28', '10:05', '13:15', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
+      is('gornergrat', '2026-12-27', '10:05', '12:05', true); is('gornergrat', '2026-12-28', '10:05', '12:05', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
       is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-31', '10:10', '13:40', true); is('iseltwald', '2027-01-01', '09:21', '10:20', true); is('luzern', '2026-12-26', '11:05', '13:40', true)
       is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:50', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
@@ -560,8 +560,32 @@ try {
       const o = K.optionsFor(b, '2026-12-28', true).find((x) => x.r.id === 'gornergrat'); assert.match(o.timing, /ช่วงดีสุด/); assert.equal(o.sky.id, 'in')
       assert.match(K.optionsFor(b, '2026-12-27', false).find((x) => x.r.id === 'gornergrat').timing, /ดีแล้ว/)
       Store.setSetting('skyBy', 'day'); assert.equal(W.basisNow(), 'day'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 8); assert.equal(K.optionsFor(b, '2026-12-28', true)[0].timing, null)
-      Store.setSetting('skyBy', 'stay'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 3)
+      Store.setSetting('skyBy', 'stay'); assert.equal(W.fxFor(b, 'Gornergrat', '2026-12-28').day.n, 2)
       assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][5]) < 40); assert.ok(W.hourScore('Gornergrat', b.hours.Gornergrat['2026-12-28'][2]) > 90)
+    })
+    t('swap advice doubts Colmar too, and says so', () => {
+      const pts = (g27, g28, c27, c28) => { const by = {}; ['ch', 'de', 'eu', 'us'].forEach((m, i) => { by[m] = { Gornergrat: { '2026-12-27': { stay: g27[i], day: g27[i] }, '2026-12-28': { stay: g28[i], day: g28[i] } }, Colmar: { '2026-12-27': { stay: c27[i], day: c27[i] }, '2026-12-28': { stay: c28[i], day: c28[i] } } } }); return { ...boardOf({ 'Gornergrat|2026-12-27': { cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, sunshine_duration: 0, weather_code: 73 } }), models: { at: 0, by } } }
+      const [no, yes, dry] = [[20, 15, 20, 25], [85, 70, 85, 86], [96, 95, 96, 95]]
+      const torn = W.swapAdvice(pts(no, yes, [96, 65, 29, 54], dry), false); assert.equal(torn.better, true); assert.equal(torn.sure, false); assert.match(torn.risk, /Colmar วันที่ 27 .*29–96.*ร่ม/)
+      const calm = W.swapAdvice(pts(no, yes, dry, dry), false); assert.equal(calm.better, true); assert.equal(calm.sure, true); assert.equal(calm.risk, null)
+      assert.match(K.verdict(K.optionsFor(pts(no, yes, [96, 65, 29, 54], dry), '2026-12-27', false), torn).text, /เตรียมร่ม/)
+    })
+    t('two sources that disagree about the summit lower the confidence, a gap that changes nothing does not', () => {
+      assert.equal(Vz.clash('Gornergrat', { vis: 60, us: 0.6 }), true); assert.equal(Vz.clash('Gornergrat', { vis: 60, us: 24.1 }), false); assert.equal(Vz.clash('Gornergrat', { vis: 4.6, us: 0.2 }), false); assert.equal(Vz.clash('Bern', { vis: 60, us: 0.1 }), false)
+      const v = { list: ['ch', 'de', 'eu', 'us'].map((id) => ({ id, n: 90, vote: id !== 'us' })), agree: 'same', spread: 0, range: [90, 90] }
+      assert.equal(K.sureness(v, DATE, '2026-12-27', null, 90, false), 'high'); assert.equal(K.sureness(v, DATE, '2026-12-27', null, 90, true), 'mid')
+    })
+    t('a round made of other services gives no arrow', () => {
+      const H = 3600000, by = (ids) => ({ at: 0, by: Object.fromEntries(ids.map((i) => [i, {}])) }), b = { ...boardOf({}, 10 * H), models: by(['ch', 'de', 'eu', 'us']) }, snap = (m) => ({ at: H, m, n: { 'Mürren': { [DATE]: 10 } }, s: { 'Mürren': { [DATE]: 10 } } })
+      assert.equal(W.trend(b, 'Mürren', DATE, [snap('ch,de,eu')], 'day'), null); assert.ok(W.trend(b, 'Mürren', DATE, [snap('ch,de,eu,us')], 'day').by > 6); assert.ok(W.trend(b, 'Mürren', DATE, [snap(undefined)], 'day').by > 6)
+    })
+    t('a town says how grey it is, a village says what a cloudy summit does not', () => {
+      assert.match(K.townSky({ day: { open: 5 } }), /ฟ้าครึ้ม แดดราว 5%/); assert.equal(K.townSky({}), null)
+      const b = boardOf({ 'Mürren|2026-12-31': { weather_code: 73, snowfall: 1, precipitation_probability: 90, cloud_cover_800hPa: 100, sunshine_duration: 0 } }); assert.match(K.villageTh(b, 'murren', '2026-12-31'), /^Mürren และ Lauterbrunnen: หิมะตก/); assert.match(K.villageTh(b, 'murren', '2026-12-30'), /สบาย/); assert.equal(K.villageTh(b, 'colmar', '2026-12-30'), null)
+    })
+    t('the mountains in reserve have a plan, cameras and a way back in time for the flight', () => {
+      for (const id of ['isenfluh', 'maennlichen', 'first', 'schilthorn']) { const r = R.REGIONS.find((x) => x.id === id); assert.ok(r.cams.every((c) => WEBCAMS.some((w) => w.id === c)), id); assert.ok(PB.PLAN_B.find((p) => p.id === r.spare).applies.includes(5), id); assert.notEqual(K.fitOf(r, '2026-12-30', false), 'far'); assert.equal(K.fitOf(r, '2026-12-26', false), 'far') }
+      for (const id of ['B7', 'B11']) { const st = PB.planStepsForDay(PB.PLAN_B.find((p) => p.id === id), 7); assert.equal(st.at(-1)[0], '14:04'); assert.ok(st.every((x, i) => !i || x[0] > st[i - 1][0]), id) }
     })
     t('models are read alike and compared in words', () => {
       const rows = (o) => W.readModel([{ hourly: { ...raw(o), precipitation: raw(o).snowfall } }], ['Gornergrat'])
@@ -612,7 +636,7 @@ try {
         assert.ok(!/undefined|NaN|null|Infinity/.test(JSON.stringify(x)), JSON.stringify(x)); assert.ok(!/[°–]/.test(x.say))
       }
       const now_ = (b) => ({ ...b, v: W.VERSION, at: Date.now() }), calm = B.skyBrief(now_(boardOf()), daysFor(false)[1], false, '2026-12-27'), storm = B.skyBrief(now_(boardOf(bad)), daysFor(false)[1], false, '2026-12-27')
-      assert.equal(calm.tone, 'ok'); assert.match(B.skyBrief(boardOf(), daysFor(false)[1], false, '2026-12-27').title, /เก่า/); assert.match(calm.sky, /10:05–13:15/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
+      assert.equal(calm.tone, 'ok'); assert.match(B.skyBrief(boardOf(), daysFor(false)[1], false, '2026-12-27').title, /เก่า/); assert.match(calm.sky, /10:05–12:05/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
       assert.match(storm.wear, /4 ชั้น.*ลมกระโชกถึง 72.*คุณแม่/); assert.match(storm.photo, /หิมะ/); assert.doesNotMatch(storm.photo, /Riedweg/)
     })
   }

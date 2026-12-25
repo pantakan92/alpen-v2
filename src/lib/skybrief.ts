@@ -1,7 +1,7 @@
 import type { Day } from '../data'
 import { FRAME, REGIONS } from '../data/regions'
 import { hourNo } from './daylight'
-import { optionsFor, SURE_TH, sureness, trust, verdict } from './skyplan'
+import { optionsFor, SURE_TH, sureOf, trust, verdict } from './skyplan'
 import { ageTh, agreeTh, isOld, sides, swapAdvice, temps, type Board } from './weather'
 
 /**
@@ -48,7 +48,7 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const wet = f.rain >= 50 || out.some((o) => o.x.wet)
   const late = (b.hours?.[region.fx]?.[day.date] ?? []).filter((x) => [15, 16].includes(hourNo(x)))
   const pink = region.id === 'gornergrat' && late.length === 2 && late.every((x) => (x.shut ?? 100) < 40)
-  const sure = sureness(plan.views, day.date, today, plan.trend, town ? undefined : plan.s.n)
+  const sure = sureOf(plan, today)
   const time = plan.stay?.plan ? `${plan.stay.from}–${plan.stay.to} ` : ''
   const sky = `${time}${plan.r.name} ${plan.sky?.th ?? plan.s.th} ${plan.s.n} คะแนน${plan.timing ? ` ${plan.timing}` : ''}`
   const trusty = plan.views ? `${plan.views.agree === 'split' ? sides(plan.views, town) : agreeTh(plan.views)}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''

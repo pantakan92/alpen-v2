@@ -8,7 +8,7 @@ import { getState } from './store'
 import { fmtClock, zParts } from './time'
 import { days } from './days'
 import { ageTh, currentBoard, isOld, temps, tempTh, type Board } from './weather'
-import { optionsFor, sureness, SURE_TH, trust } from './skyplan'
+import { optionsFor, sureOf, SURE_TH, townSky, trust, villageTh } from './skyplan'
 import { farTh, LOOK, showsTh } from './visibility'
 
 const thaiAt = new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -24,7 +24,7 @@ export function skyAt(date: string, regionId: string, now: number): Reply | null
   const o = optionsFor(board, date, getState().swap23).find((x) => x.r.id === regionId)
   if (!o) return null
   const town = o.r.kind === 'town', c = town ? null : climbOf(board, o.r.fx, date, today)
-  const sure = sureness(o.views, date, today, o.trend, town ? undefined : o.s.n)
+  const sure = sureOf(o, today)
   const d = days().find((x) => x.date === date)
   return {
     text: [
@@ -33,6 +33,7 @@ export function skyAt(date: string, regionId: string, now: number): Reply | null
       `${o.r.name} ${d?.dateTh ?? ''}${o.stay?.plan ? ` ช่วง ${o.stay.from}–${o.stay.to}` : ''}${c || o.sky ? `: ${c ? climbLine(c) : o.sky!.th}` : ''}`,
       ...(c?.steps ?? []).map((x) => `@ ${x.g.m.toLocaleString()} ม. | ${x.g.name} ${chanceTh(x.p)} เสี่ยงอยู่ในเมฆ ${x.p}%`),
       o.f.day?.vis != null && `เห็นไกล${farTh(o.f.day.vis)}ถ้าไม่ได้อยู่ในเมฆ${LOOK[o.r.fx] && o.f.day.see != null ? ` ${LOOK[o.r.fx].name} ห่าง ${Math.round(LOOK[o.r.fx].km)} กม. ${showsTh(o.f.day.see)}` : ''}`,
+      town ? townSky(o.f) : villageTh(board, o.r.id, date) && `ข้างล่าง ${villageTh(board, o.r.id, date)}`,
       temps(o.f).own && `อุณหภูมิช่วงนั้น ${tempTh(o.f)}${temps(o.f).feel != null ? ` รู้สึกเหมือน ${temps(o.f).feel}°` : ''}`,
       'คะแนนบอกว่าน่าไปแค่ไหน ไม่ใช่เปอร์เซ็นต์ที่จะเห็นยอด',
       [sure && SURE_TH[sure], trust(date, today)].filter(Boolean).join(' · '),

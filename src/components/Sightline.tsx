@@ -1,7 +1,7 @@
 import { Eye } from 'lucide-react'
 import type { DayFx } from '../data/forecast'
 import { cloudChance } from '../lib/daylight'
-import { FAR, farTh, LOOK, showsTh } from '../lib/visibility'
+import { clash, FAR, farShort, farTh, LOOK, showsTh } from '../lib/visibility'
 import { cx } from './ui'
 import { TONE_BG } from './WeatherBits'
 
@@ -24,6 +24,7 @@ export function Sightline({ d, place, date, today }: { d: NonNullable<DayFx['day
       </div>
       {look && <p className="t-tiny mt-1.5 text-mute">ขีดเข้มคือ {look.name} ห่างราว <span className="num">{Math.round(look.km)}</span> กม.</p>}
       <p className="t-tiny mt-1 text-mute">{p != null && p >= 10 ? <>ตัวเลขนี้คือตอนไม่ได้อยู่ในเมฆ เสี่ยงอยู่ในเมฆ <span className="num font-semibold text-ink">{p}%</span> ซึ่งจะเห็นไม่ถึง 200 ม.</> : 'คิดจากหิมะหรือฝนที่ตกกับความชื้นของอากาศ'}{d.us != null && <> · แบบจำลองสหรัฐฯ บอก <span className="num">{d.us >= 10 ? Math.round(d.us) : d.us}</span> กม.</>}</p>
+      {clash(place, d) && <p className="t-note mt-1.5 font-semibold text-warn">สองแหล่งขัดกัน ค่าจริงอยู่ได้ตั้งแต่ <span className="num">{farShort(Math.min(v, d.us!))}</span> ถึง <span className="num">{farShort(Math.max(v, d.us!))}</span> กม. ดูกล้องสดก่อนจ่ายค่าขึ้นเขา</p>}
     </section>
   )
 }

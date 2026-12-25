@@ -26,7 +26,7 @@ export interface Board {
   /** which way of scoring made these numbers */
   v?: number
   /** places and dates the last download did not bring; older numbers stand in */
-  missing?: number
+  missing?: number; /** when the numbers that filled the gaps were made */ oldAt?: number
   /** weather services that did not answer in the download these numbers come from */
   lost?: ModelId[]
   error?: string
@@ -223,8 +223,8 @@ export async function loadForecast(force = false): Promise<Board> {
     if (!Array.isArray(rows) || rows.length !== names.length) throw new Error('format')
     let others = await models
     let lost = NEED.filter((m) => !others[m])
-    if (lost.length) {
-      others = { ...others, ...(await askModels(MODELS.filter((m) => lost.includes(m.id)))) }
+    if (MODELS.some((m) => !others[m.id])) {
+      others = { ...others, ...(await askModels(MODELS.filter((m) => !others[m.id]))) }
       lost = NEED.filter((m) => !others[m])
     }
     // numbers made without one of the main services are not comparable with the ones on screen: keep a good recent set instead
@@ -236,9 +236,10 @@ export async function loadForecast(force = false): Promise<Board> {
     const total = names.length * FX_DATES.length
     const missing = total - names.reduce((n, p) => n + Object.keys(got.fx[p] ?? {}).length, 0)
     if (missing > total / 2) throw new Error('empty')
+    const oldAt = missing ? board.at : 0
     if (missing) keepOld(got, board)
     const by = Object.fromEntries(MODELS.flatMap((m) => (others[m.id] ? [[m.id, readModel(SCORED.flatMap((p) => (others[m.id]![p] ? [{ hourly: others[m.id]![p] }] : [])), SCORED, m.id, undefined, (p) => ({ main: rows[names.indexOf(p)].hourly, ...Object.fromEntries(MODELS.flatMap((q) => (others[q.id]?.[p] ? [[q.id, others[q.id]![p]]] : []))) }))]] : [])))
-    board = { source: 'live', v: VERSION, at: Date.now(), ...got, ...(missing && { missing }), ...(lost.length && { lost }), ...(Object.keys(by).length ? { models: { at: Date.now(), by } } : board.models && { models: board.models }) }
+    board = { source: 'live', v: VERSION, at: Date.now(), ...got, ...(missing && { missing, oldAt }), ...(lost.length && { lost }), ...(Object.keys(by).length ? { models: { at: Date.now(), by } } : board.models && { models: board.models }) }
     save()
     if (!lost.length) remember(board)
   } catch (e) {
@@ -336,6 +337,9 @@ export function hourScore(place: string, x: Hour): number {
   return rate(place, { hi: x.temp, lo: x.temp, ...c }).n
 }
 
+/** How bad one hour is at a viewpoint, by the same rules as the score: cloud around us, on the summits, falling snow and wind. Towns go by rain. */
+export const hourBad = (place: string) => (TOWN.has(place) ? undefined : (x: Hour) => 100 - hourScore(place, x))
+
 export type Agree = 'same' | 'near' | 'split' | 'one'
 export interface Views { list: { id: ModelId; n: number | null; /** counts when we say they agree or not */ vote: boolean }[]; agree: Agree; spread: number; range: [number, number] }
 /** Do the models tell the same story for this place and date? Null until at least two of them reach that far. */
@@ -368,7 +372,7 @@ export function agreeTh(v: Views): string {
 
 /* ------------------------------------------------------------------ better or worse than last time */
 /** `n` = score by all daylight, `s` = by the hours we are there */
-export interface Snap { at: number; n: Record<string, Record<string, number>>; s?: Record<string, Record<string, number>> }
+export interface Snap { at: number; n: Record<string, Record<string, number>>; s?: Record<string, Record<string, number>>; /** the services it was made of */ m?: string }
 const GAP = 3 * 60 * 60 * 1000
 let log: Snap[] = (() => {
   try {
@@ -379,7 +383,8 @@ let log: Snap[] = (() => {
   }
 })()
 const table = (b: Board, basis: Basis) => Object.fromEntries(Object.entries(b.fx).map(([p, days]) => [p, Object.fromEntries(Object.keys(days).map((d) => [d, rate(p, fxFor(b, p, d, basis)!).n]))]))
-const scores = (b: Board): Snap => ({ at: b.at, n: table(b, 'day'), s: table(b, 'stay') })
+const madeOf = (b: Board) => (b.models ? MODELS.filter((m) => b.models!.by[m.id]).map((m) => m.id).join() : undefined)
+const scores = (b: Board): Snap => ({ at: b.at, m: madeOf(b), n: table(b, 'day'), s: table(b, 'stay') })
 /** The models run every few hours: keep one snapshot per three hours, enough for the whole trip. */
 export const addSnap = (list: Snap[], s: Snap): Snap[] => (list.length && s.at - list[list.length - 1].at < GAP ? list : [...list, s].slice(-40))
 function remember(b: Board) {
@@ -392,7 +397,10 @@ export interface Trend { by: number; since: number; /** highest minus lowest ove
 export function history(b: Board, place: string, date: string, list: Snap[] = log, basis: Basis = basisNow()): { at: number; n: number }[] {
   const f = b.fx[place]?.[date]
   if (!f?.day) return []
-  const old = list.flatMap((s) => { const n = (basis === 'stay' ? s.s : s.n)?.[place]?.[date]; return b.at - s.at >= GAP && n != null ? [{ at: s.at, n }] : [] })
+  const now = madeOf(b)
+  // a round made of other services moves the number without any change in the weather; and until 25 Dec Gornergrat was judged with the hour at Riffelberg
+  const fair = (s: Snap) => (s.m ? !now || s.m === now : !(place === 'Gornergrat' && basis === 'stay' && now))
+  const old = list.filter(fair).flatMap((s) => { const n = (basis === 'stay' ? s.s : s.n)?.[place]?.[date]; return b.at - s.at >= GAP && n != null ? [{ at: s.at, n }] : [] })
   return [...old, { at: b.at, n: rate(place, fxFor(b, place, date, basis)!).n }]
 }
 /** Change against the last forecast that is at least three hours older. Null until there is one. */
@@ -475,6 +483,11 @@ export function swapAdvice(b: Board, swapped: boolean, today = zParts(nowMs()).d
   const known = there?.list.filter((x) => x.n != null && x.vote).length ?? 0
   /** who says the other date is clear; a model that does not reach that far has no vote */
   const backers = known >= 3 ? `ทั้ง ${known} โมเดลที่ใช้คิดคะแนน` : `${known} โมเดลที่ทำนายไปถึงแล้ว`
+  // Colmar has to hold up too: the date it would move to, and what the services say about rain there
+  const wetDay = swapped ? B : A
+  const cv = modelViews(b, 'Colmar', wetDay)
+  const doubt = !!cv && (cv.agree === 'split' || cv.spread >= 35)
+  const risk = doubt ? `Colmar วันที่ ${wetDay.slice(8)} แต่ละเจ้าให้ ${cv!.range.join('–')} ยังไม่ชัดว่าฝนตกไหม เตรียมร่ม` : (swapped ? c28 : c27) < 65 ? `Colmar วันที่ ${wetDay.slice(8)} อาจเปียก เตรียมร่ม` : null
   const split = !safer && (here?.agree === 'split' || there?.agree === 'split')
-  return { d27, d28, c27, c28, views, safer, backers, split, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
+  return { d27, d28, c27, c28, views, safer, backers, split, risk, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split && !doubt }
 }

@@ -131,6 +131,108 @@ export const PLAN_B: PlanB[] = [
     ],
     applies: [5, 7],
   },
+  {
+    id: 'B7',
+    title: 'Isenfluh + Sulwald',
+    when: 'อยากเห็นสามยอดแบบคนน้อย หรือเลื่อนหิมะทางป่า',
+    days: '30 · 31 ธ.ค. · 1 ม.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'บัส 142 รวมในพาส · กระเช้าไปกลับ CHF 16 ขึ้นอย่างเดียว 10 · เลื่อน CHF 7',
+    impact: 'ข้ามที่เที่ยวเดิมของวันนั้น ได้หมู่บ้านเงียบตรงข้าม Eiger Mönch Jungfrau แทน',
+    steps: [
+      ['09:57', 'บัส 105 จาก Interlaken West → รถไฟ → บัส 142 ถึง Isenfluh 10:47'],
+      ['11:00', 'กระเช้าแดงเล็กขึ้น Sulwald 5 นาที ออกทุก 15 นาที · ถามที่สถานีว่าทางเลื่อนเปิดไหม'],
+      ['11:10', 'ชมวิวและกินกลางวันที่ Sulwald Stübli เปิดทุกวันตั้งแต่ 26 ธ.ค.'],
+      ['12:10', 'เลื่อนลง Isenfluh ราว 4 กม. ทางถนนป่า คนที่ไม่เล่นนั่งกระเช้าลง'],
+      ['13:13', 'บัส 142 กลับ ถึง Interlaken West 14:01 · พลาดแล้วรอถึง 15:13 คันสุดท้าย 17:13'],
+    ],
+    links: [
+      { label: 'กระเช้า Isenfluh–Sulwald', q: 'Luftseilbahn Isenfluh-Sulwald' },
+      { label: 'Sulwald Stübli', q: 'Sulwald Stübli' },
+    ],
+    applies: [5, 6, 7],
+  },
+  {
+    id: 'B8',
+    title: 'Männlichen ลงทาง Wengen',
+    when: 'ฟ้าเปิด อยากได้วิวสามยอดกว้างสุดแบบเดินน้อย',
+    days: '30 · 31 ธ.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'ขึ้น Grindelwald ลง Wengen มีพาสราว CHF 33.50',
+    impact: 'ข้าม Kleine Scheidegg หรือ Mürren ของวันนั้น ยังได้เดินหมู่บ้าน Wengen',
+    steps: [
+      ['08:57', 'บัส 105 จาก Interlaken West → รถไฟลง Grindelwald Terminal → กอนโดลา ถึง Männlichen 10:01'],
+      ['10:10', 'Royal Walk เดินขึ้นยอด 2,343 ม. ราว 30–40 นาทีต่อเที่ยว ใครไม่อยากเดินชมวิวหน้าสถานีได้เลย'],
+      ['11:40', 'กลางวันที่ Berghaus Männlichen ข้างสถานี'],
+      ['12:45', 'กระเช้าลง Wengen ออกทุก 15 นาที แล้วเดินหมู่บ้าน'],
+      ['14:11', 'รถไฟ Wengen → Interlaken West ถึง 15:01 มีทุก 30 นาที'],
+    ],
+    links: [
+      { label: 'สถานี Männlichen', q: 'Männlichen Bergstation' },
+      { label: 'Royal Walk', q: 'Royal Walk Männlichen' },
+    ],
+    applies: [5, 6],
+  },
+  {
+    id: 'B9',
+    title: 'Grindelwald First',
+    when: 'ฟ้าเปิด อยากเดินสะพานริมผา หรือทะเลสาบหิมะ',
+    days: '30 · 31 ธ.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'กอนโดลาไปกลับมีพาส CHF 38 รวม Cliff Walk',
+    impact: 'ข้าม Kleine Scheidegg หรือ Mürren ของวันนั้น ได้ผา Eiger จากฝั่งตรงข้ามแทน',
+    steps: [
+      ['08:57', 'บัส 105 จาก Interlaken West → รถไฟ → บัส 122 → กอนโดลา ถึง First 10:18'],
+      ['10:30', 'First Cliff Walk สะพานเลียบผา ราว 20 นาที เปิดเมื่อกอนโดลาเปิดและอากาศไม่แรง'],
+      ['11:15', 'กลางวันบนยอด · ใครแรงดีเดินไป Bachalpsee ราว 1 ชม.ต่อเที่ยว ช่วงแรกชัน'],
+      ['13:00', 'กอนโดลาลง Grindelwald 25 นาที · เที่ยวลงสุดท้ายราว 16:15'],
+      ['13:47', 'รถไฟ Grindelwald → Interlaken West ถึง 14:31 มีทุก 30 นาที'],
+    ],
+    links: [
+      { label: 'สถานีกอนโดลา First', q: 'Firstbahn Grindelwald' },
+      { label: 'First Cliff Walk', q: 'First Cliff Walk' },
+    ],
+    applies: [5, 6],
+  },
+  {
+    id: 'B10',
+    title: 'Schilthorn + Birg',
+    when: 'Mürren อยู่ในเมฆ แต่กล้องบนยอดเห็นแดด',
+    days: '30 · 31 ธ.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'ถึง Mürren รวมในพาส · ขึ้นยอดไปกลับมีพาส CHF 45.70',
+    impact: 'ได้วิวจาก 2,970 ม. แล้วยังเดิน Mürren ต่อได้',
+    steps: [
+      ['08:20', 'เปิดกล้อง Schilthorn ก่อน ถ้าขาวทั้งภาพให้ไปแผนอื่น'],
+      ['08:57', 'บัส 105 จาก Interlaken West → รถไฟ → บัส 141 → กระเช้า ถึง Schilthorn 10:15'],
+      ['10:20', 'ชมวิวบนยอด Piz Gloria'],
+      ['11:20', 'ลงแวะ Birg · Thrill Walk ทางเหล็กริมผา ข้ามได้ถ้ากลัวความสูง'],
+      ['12:15', 'กลางวันและเดินหมู่บ้าน Mürren'],
+      ['14:21', 'กระเช้าจาก Mürren → Interlaken West ถึง 15:31 มีทุก 30 นาที'],
+    ],
+    links: [
+      { label: 'Piz Gloria', q: 'Piz Gloria, Schilthorn' },
+      { label: 'Birg Thrill Walk', q: 'Thrill Walk Birg' },
+    ],
+    applies: [5, 6],
+  },
+  {
+    id: 'B11',
+    title: 'ถ้ำ St. Beatus',
+    when: 'ฝนหรือหิมะตกหนัก ภูเขาปิดหมด',
+    days: '30 · 31 ธ.ค. · 1 ม.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'บัส 21 รวมในพาส · ค่าเข้าถ้ำ CHF 22 จ่ายเอง',
+    impact: 'ข้ามวิวภูเขาของวันนั้น ได้ถ้ำหินย้อยริมทะเลสาบ Thun ห่างเมือง 17 นาที',
+    steps: [
+      ['10:16', 'บัส 21 Interlaken West → Beatushöhlen ถึง 10:33'],
+      ['10:45', 'เดินขึ้นปากถ้ำ 5–10 นาที · ในถ้ำราว 1 ชม. บันได 297 ขั้น อุ่นคงที่ 8–10° คุณแม่รอที่ร้านอาหารได้'],
+      ['12:05', 'กลางวันที่ร้านหน้าถ้ำ'],
+      ['13:33', 'บัส 21 กลับ Interlaken West ถึง 13:50'],
+    ],
+    links: [{ label: 'St. Beatus-Höhlen', q: 'St. Beatus-Höhlen, Sundlauenen' }],
+    applies: [5, 6, 7],
+  },
 ]
 
 /** Approximate activity times, not confirmed public transport departures. */
@@ -164,6 +266,21 @@ export function planStepsForDay(plan: PlanB, n: number): PlanB['steps'] {
     steps.shift()
     steps.splice(-2, 2, ['13:30', 'บ่ายว่าง · Unterseen หรือพักที่ Happy Inn'])
   }
+  // the first of January ends at the airport: everything an hour or two earlier, back for the 14:04
+  if (plan.id === 'B7' && n === 7) return [
+    ['07:30', 'เช็กเอาต์ ฝากกระเป๋าที่ Happy Inn'],
+    ['07:57', 'บัส 105 จาก Interlaken West → รถไฟ → บัส 142 ถึง Isenfluh 08:47'],
+    ['09:00', 'กระเช้าขึ้น Sulwald ชมวิวเช้า ร้านเปิด 09:00'],
+    ['10:15', 'เลื่อนลง หรือนั่งกระเช้าลง ถึง Isenfluh ก่อน 11:05'],
+    ['11:13', 'บัส 142 กลับ ถึง Interlaken West 12:01 · ห้ามพลาด คันถัดไป 13:13 ถึง 14:01 ไม่ทันรับกระเป๋า'],
+    ['13:30', 'หยิบกระเป๋าที่ Happy Inn'],
+    ['14:04', 'IC 81 ไปสนามบิน ถึง 16:14 · เครื่องออก 20:35'],
+  ]
+  if (plan.id === 'B11' && n === 7) {
+    steps.unshift(['09:30', 'เช็กเอาต์ ฝากกระเป๋าที่ Happy Inn · ถ้ำเปิดตามตารางวันศุกร์ เช็กเว็บอีกทีว่าวันปีใหม่ไม่ปิด'])
+    steps.splice(-2, 2, ['11:55', 'ออกจากถ้ำ ของว่างที่ร้านหน้าถ้ำ'], ['12:33', 'บัส 21 กลับ Interlaken West ถึง 12:50'], ['13:30', 'หยิบกระเป๋าที่ Happy Inn'], ['14:04', 'IC 81 ไปสนามบิน ถึง 16:14 · เครื่องออก 20:35'])
+  }
+  if ([7, 8, 9, 10, 11].includes(Number(plan.id.slice(1))) && n === 6) steps.push(['18:30', 'มื้อเย็นส่งท้ายปี แล้วเดิน Höheweg'])
   if (plan.id === 'B4') steps.unshift(['08:00', 'เช็กเอาต์ Bern → Spiez · ตรวจเวลาเดินทางใน SBB'])
   return steps
 }
