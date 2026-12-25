@@ -14,16 +14,17 @@ import { climbOf } from '../lib/heights'
 import { HIT, WORTH } from '../data/skill'
 import { STATIONS_OF } from '../data/heights'
 import { Heights, LiveHeights } from './Heights'
+import { Spread } from './Spread'
 import { Sightline } from './Sightline'
 import { farShort } from '../lib/visibility'
 import { FINE_DAYS, FIT_TH, fitOf, isTrend, optionsFor, RANGE, streak, SURE_TH, sureness, trendTh, trust, verdict, when, type Option } from '../lib/skyplan'
 import { stayHours } from '../lib/stay'
 import { setSetting, useStore } from '../lib/store'
 import { zParts } from '../lib/time'
-import { AGREE_TH, fxFor, history, hourScore, isDaylight, loadForecast, MODELS, modelViews, MOVE, nameOf, rate, scoreTone, sides, swapAdvice, swapOpen, trend, wmo, type Basis, type Board, type Views } from '../lib/weather'
+import { AGREE_TH, ageTh, agreeTh, fxFor, isLoading, isOld, temps, tempTh, history, hourScore, isDaylight, loadForecast, MODELS, modelViews, MOVE, nameOf, rate, scoreTone, sides, swapAdvice, swapOpen, trend, wmo, type Basis, type Board, type Views } from '../lib/weather'
 import { PassLine, PassTag } from './PassTag'
 import { cx, Ext, Fold, Note, Row, Sec, Seg, Sheet } from './ui'
-import { FAR_NOTE, fxStamp, Move, ScoreDot, slot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
+import { FAR_NOTE, fxStamp, Move, OLD_BG, ScoreDot, slot, SkyIcon, TONE_BG, useBoard } from './WeatherBits'
 
 const dayNo = (date: string) => String(Number(date.slice(8)))
 const DOW = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.']
@@ -62,7 +63,8 @@ export default function SkySheet({ date: start }: { date?: string }) {
 
 function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { board: Board; date: string; setDate: (d: string) => void; swap: boolean; today: string; openId: string | null; setOpenId: (id: string | null) => void }) {
   const list = optionsFor(board, date, swap)
-  const v = verdict(list, swapAdvice(board, swap))
+  const old = isOld(board)
+  const v = old ? { tone: 'warn' as const, title: isLoading() ? 'กำลังโหลดพยากรณ์ล่าสุด' : `พยากรณ์ชุดนี้เก่า ${ageTh(board)}`, text: isLoading() ? `ตัวเลขสีเทาคือชุดเก่า ${ageTh(board)} รอสักครู่ คะแนนอาจเปลี่ยนมาก` : 'ตัวเลขสีเทาคือชุดเก่า ต่อเน็ตแล้วกดโหลดใหม่ก่อนตัดสินใจ' } : verdict(list, swapAdvice(board, swap))
   const plan = list.find((o) => o.fit === 'plan')
   const part = plan && bestPart(board.hours?.[plan.r.fx]?.[date], plan.r.kind === 'town')
   const sure = plan && sureness(plan.views, date, today, plan.trend, plan.r.kind === 'view' ? plan.s.n : undefined)
@@ -76,7 +78,7 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
       <div className="grid grid-cols-7 gap-1" role="group" aria-label="เลือกวันที่">
         {FX_DATES.map((d) => <button key={d} aria-pressed={d === date} onClick={() => setDate(d)} className={cx('flex min-h-14 flex-col items-center justify-center rounded-2xl px-0', isTrend(d, today) ? 'border-[1.5px] border-dashed border-mute/60' : 'border-0', d === date ? 'bg-brand text-white' : 'bg-surface')}><span className={cx('t-tiny', d !== date && 'text-mute')}>{dow(d)}</span><b className="num text-[1.0625rem]">{dayNo(d)}</b></button>)}
       </div>
-      <div aria-live="polite"><Note tone={v.tone} title={v.title}>{v.text}{v.text && <br />}{plan?.sky && <>{plan.stay?.plan && basisLabel(plan, date)}{plan.sky.th}{` · ${plan.timing ?? part?.th ?? ''}`.replace(/ · $/, '')}<br /></>}{!plan?.sky && plan && (plan.timing ?? part?.th) && <>{basisLabel(plan, date)}{plan.timing ?? part?.th}<br /></>}{plan?.trend && <>{trendTh(plan.trend)}<br /></>}{plan?.views && <>{plan.views.agree === 'split' ? sides(plan.views, plan.r.kind === 'town') : AGREE_TH[plan.views.agree]}{sure && ` · ${SURE_TH[sure]}`}<br /></>}<span className="text-mute">{trust(date, today)}</span></Note></div>
+      <div aria-live="polite"><Note tone={v.tone} title={v.title}>{v.text}{v.text && <br />}{!old && <>{plan?.sky && <>{plan.stay?.plan && basisLabel(plan, date)}{plan.sky.th}{` · ${plan.timing ?? part?.th ?? ''}`.replace(/ · $/, '')}<br /></>}{!plan?.sky && plan && (plan.timing ?? part?.th) && <>{basisLabel(plan, date)}{plan.timing ?? part?.th}<br /></>}{plan?.trend && <>{trendTh(plan.trend)}<br /></>}{plan?.views && <>{plan.views.agree === 'split' ? sides(plan.views, plan.r.kind === 'town') : agreeTh(plan.views)}{sure && ` · ${SURE_TH[sure]}`}<br /></>}</>}<span className="text-mute">{trust(date, today)}</span></Note></div>
       {!!board.missing && <p className="t-note text-mute">รอบนี้โหลดมาไม่ครบ {board.missing} ช่อง ช่องที่ขาดใช้พยากรณ์ชุดก่อน</p>}
       {board.error && board.source !== 'bundled' && !board.lost?.length && <p className="t-note text-warn">{board.error}</p>}
       {!!board.lost?.length && <p className="t-note text-warn">รอบนี้ข้อมูลจาก{board.lost.map(nameOf).join('และ')}โหลดไม่มา คะแนนคิดจากแหล่งที่เหลือ กดโหลดใหม่อีกครั้งได้</p>}
@@ -114,21 +116,26 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
           <PassTag k={r.pass} className="mt-1" />
           {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split} <span className="num">{o.views.range.join('–')}</span></span>}
         </span>
-        <span className="flex shrink-0 flex-col items-center"><SkyIcon code={f.code} size={20} className="text-link" /><span className="num t-tiny text-mute">{f.hi}°</span></span>
+        <span className="flex shrink-0 flex-col items-center"><SkyIcon code={f.code} size={20} className="text-link" /><span className="num t-tiny text-mute">{temps(f).hi}°</span></span>
         <ChevronDown size={18} className={cx('shrink-0 text-mute transition-transform', on && 'rotate-180')} />
       </button>
       {on && (
         <div className="rise space-y-3 px-4 pb-4">
           <p className="t-note"><b>{s.th}{o.sky && s.th !== o.sky.th ? ` · ${o.sky.th}` : ''}</b>{o.sky && !climb && <span className="block">{o.sky.more}</span>}{o.trend && <span className="block text-mute">{trendTh(o.trend)}</span>}</p>
-          <p className="num t-note">{d ? `${slot(r.fx, date)} ` : 'ทั้งวันทั้งคืน '}{wmo(f.code).th} · {d?.open != null ? <>แดดน่าจะออก <b>{d.open}%</b> ของเวลา</> : <>แดด {f.sun} ชม. · เมฆ {f.cloud}%</>} · โอกาสฝนหรือหิมะ {f.rain}% · ลม {f.wind} กม./ชม.{f.snow ? ` · หิมะใหม่ ${f.snow} ซม.` : ''} · {f.lo}° ถึง {f.hi}°</p>
+          <p className="num t-body"><b>{tempTh(f)}</b>{temps(f).feel != null && <> · รู้สึกเหมือน <b>{temps(f).feel}°</b></>} <span className="t-note text-mute">{temps(f).own ? `ช่วง ${slot(r.fx, date)}` : 'ทั้งวันทั้งคืน'}</span></p>
+          <dl className="t-note space-y-1.5">
+            <div><dt className="t-tiny text-mute">ตัวเลขจากพยากรณ์ตรง ๆ</dt><dd className="num">{wmo(f.code).th} · โอกาสฝนหรือหิมะ {f.rain}% · เมฆรวม {f.cloud}% · ลม {f.wind} กม./ชม.{f.snow ? ` · หิมะใหม่ ${f.snow} ซม.` : ''}</dd></div>
+            <div><dt className="t-tiny text-mute">แอปประเมินเอง</dt><dd className="num">{d?.open != null && <>แดดน่าจะออก {d.open}% ของเวลา · </>}{s.n} คะแนนคือน่าไปแค่ไหน ไม่ใช่เปอร์เซ็นต์ที่จะ{town ? 'แห้ง' : 'เห็นยอด'}{!town && s.n < 10 && ' เมฆยังอาจเปิดเป็นช่วงสั้น ๆ'}</dd></div>
+          </dl>
           {on && date === today && STATIONS_OF[r.id] && <LiveHeights ids={STATIONS_OF[r.id]} className="!bg-surface-2" />}
           {climb ? <Heights c={climb} date={date} /> : d?.at != null && d.up != null && <Layers at={d.at} up={d.up} high={d.high} />}
           {d?.vis != null && <Sightline d={d} place={r.fx} date={date} today={today} />}
           {hours && hours.length > 5 && <Hours h={hours} town={town} mine={mine} />}
           {best && <p className="t-note"><b>{o.timing ?? best.th}</b> <span className="text-mute">{town ? 'แท่งสูงคือโอกาสแห้ง' : 'แท่งสูงคือแดดน่าจะออก'}{mine && ` เส้นใต้คือเวลาที่เราอยู่ ${o.stay!.from}–${o.stay!.to}${o.stay!.plan ? '' : ' (ถ้าออกจากที่พัก 07:30)'}`}</span></p>}
           {gust >= 50 && <p className="t-note font-semibold text-warn">ลมกระโชกถึง {gust} กม./ชม. เช็กก่อนว่ากระเช้าหรือรถไฟเขาเปิด</p>}
+          <Spread place={r.fx} date={date} town={town} />
           <div className="divide-y divide-line rounded-2xl bg-surface-2">
-            {o.views && <Fold title={AGREE_TH[o.views.agree]} sub={`เทียบพยากรณ์ ${o.views.agree === 'one' ? 'ยังไม่ได้' : '4 เจ้า'}${sure ? ` · ${SURE_TH[sure]}` : ''}`}><Models v={o.views} town={town} got={board.models?.by} /></Fold>}
+            {o.views && <Fold title={agreeTh(o.views)} sub={`มีข้อมูล ${o.views.list.filter((x) => x.n != null).length} จาก 4 เจ้า${sure ? ` · ${SURE_TH[sure]}` : ''}`}><Models v={o.views} town={town} got={board.models?.by} /></Fold>}
             {hours && hours.some((x) => x.feel != null) && <Fold title="ดูรายชั่วโมง" sub="วิว เห็นไกลแค่ไหน ลมกระโชก และอุณหภูมิที่รู้สึกจริง"><Table h={hours} fx={r.fx} town={town} mine={mine} /></Fold>}
             {d && <Fold title="คะแนนเปลี่ยนไปแค่ไหน" sub={streak(past) || (past.length > 1 ? `เก็บไว้ ${past.length} รอบ` : 'เริ่มเก็บรอบแรกแล้ว')}><Past h={past} /></Fold>}
           </div>
@@ -183,7 +190,7 @@ function Models({ v, town, got }: { v: Views; town: boolean; got?: Partial<Recor
     <div className="space-y-2">
       <dl className="rows">{MODELS.map((m) => { const n = v.list.find((x) => x.id === m.id)!.n; return <div key={m.id} className="flex items-center gap-3 py-2"><dt className="min-w-0 flex-1"><b className="t-note block">{m.name}</b><span className="t-tiny block text-mute">{m.org}{!v.list.find((x) => x.id === m.id)!.vote && ' · ดูไว้เทียบ ไม่นับ'}</span></dt><dd>{n == null ? <span className="t-note text-mute">{got && !got[m.id] ? 'รอบนี้โหลดไม่มา' : 'ทำนายไม่ถึงวันนี้'}</span> : <ScoreDot n={n} th={`${m.org} ${n} คะแนน`} />}</dd></div> })}</dl>
       <p className="t-note text-mute">{v.agree === 'one' ? 'เจ้าอื่นที่แม่นในแถบนี้ยังทำนายไม่ถึงวันนี้ เทียบกันไม่ได้ ใช้ดูแนวโน้มเท่านั้น' : v.agree === 'split' ? `${sides(v, town)} อย่าเพิ่งเปลี่ยนตั๋วหรือจ่ายเงินที่คืนไม่ได้` : v.agree === 'near' ? 'ทิศทางใกล้กัน แต่ยังไม่ชัด ดูอีกครั้งคืนก่อนไป' : 'ทุกเจ้าไปทางเดียวกัน เชื่อได้มากขึ้น'}</p>
-      <p className="t-tiny text-mute">{town ? 'คิดจากจำนวนชั่วโมงที่ฝนหรือหิมะตก จึงไม่เท่าคะแนนหลัก' : 'แต่ละเจ้าปรับเทียบกับแดดที่วัดได้จริงแล้ว คะแนนหลักรวมสวิส เยอรมนี ยุโรปตามความแม่น สหรัฐฯ แม่นน้อยสุดในแถบนี้จึงไม่นับ'}</p>
+      <p className="t-tiny text-mute">{town ? 'คิดจากจำนวนชั่วโมงที่ฝนหรือหิมะตก จึงไม่เท่าคะแนนหลัก' : 'แต่ละเจ้าปรับเทียบกับแดดที่วัดได้จริงแล้ว สวิสไม่ให้เมฆแยกตามความสูง จึงใช้ชั้นเมฆกับความชื้นของสวิสเอง ไม่ยืมเจ้าอื่น คะแนนหลักรวมสวิส เยอรมนี ยุโรปตามความแม่น สหรัฐฯ แม่นน้อยสุดในแถบนี้จึงไม่นับ'}</p>
     </div>
   )
 }
@@ -232,6 +239,9 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
   const cut = FX_DATES.findIndex((d) => isTrend(d, today))
   /** a dashed rule down the table where the fine forecast ends */
   const edge = (i: number) => i === cut && i > 0 && 'relative before:absolute before:-inset-y-0.5 before:-left-[3px] before:border-l-2 before:border-dashed before:border-mute/70 before:content-[""]'
+  const old = isOld(board)
+  /** services with numbers for that date, the American one included */
+  const reachOf = (d: string) => MODELS.filter((m) => board.models?.by[m.id]?.Gornergrat?.[d]?.day != null).length
   let moved = false
   let torn = false
   return (
@@ -246,6 +256,7 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
             </>}
             <b className="t-note col-span-7 @[21.5rem]:col-span-1">{k === 'view' ? 'วิวภูเขา' : k === 'town' ? 'เดินเมือง' : 'สำรอง'}</b>
             {FX_DATES.map((d, i) => <span key={d} className={cx('num t-tiny text-center text-mute', edge(i))}>{dayNo(d)}</span>)}
+            {k === 'view' && board.models && <><span className="t-tiny col-span-7 text-mute @[21.5rem]:col-span-1">มีข้อมูลกี่เจ้า</span>{FX_DATES.map((d, i) => <span key={d} className={cx('num t-tiny text-center text-mute', edge(i))}>{reachOf(d)}/4</span>)}</>}
             {REGIONS.filter((r) => (r.spare ? 'spare' : r.kind) === k).map((r) => (
               <div key={r.id} className="contents">
                 <span className="t-tiny col-span-7 mt-1.5 flex items-center gap-2 font-semibold leading-tight @[21.5rem]:col-span-1 @[21.5rem]:mt-0 @[21.5rem]:block @[21.5rem]:py-0.5"><span className="@[21.5rem]:hidden">{r.name}</span><span className="hidden @[21.5rem]:block">{r.name.replace('Kleine', 'Kl.').split(' · ').map((x) => <span key={x} className="block truncate">{x}</span>)}</span><PassTag k={r.pass} short className="@[21.5rem]:mt-0.5" /></span>
@@ -259,13 +270,14 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
                   if (mv) moved = true
                   const split = modelViews(board, r.fx, d)?.agree === 'split'
                   if (split) torn = true
-                  return <span key={d} className={cx('block', edge(i))}><button onClick={() => pick(d, r.id)} aria-label={`${r.name} วันที่ ${dayNo(d)} ${s.th} ${s.n} คะแนน${mv ? ` ${t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} ${Math.abs(t.by)}` : ''} ${FIT_TH[fit]}${split ? ' โมเดลขัดกัน' : ''}${isTrend(d, today) ? ' เป็นแค่แนวโน้ม' : ''}`} className={cx('num relative flex h-11 w-full flex-col items-center justify-center rounded-xl border-0 p-0 text-[0.875rem] font-bold leading-none', TONE_BG[s.tone], fit === 'plan' && 'ring-[2.5px] ring-ink', fit === 'far' && 'opacity-45')}>{s.n}<Move t={t} size={12} />{split && <span className="absolute right-[3px] top-[3px] h-[7px] w-[7px] rounded-full border-2 border-current" />}</button></span>
+                  return <span key={d} className={cx('block', edge(i))}><button onClick={() => pick(d, r.id)} aria-label={`${r.name} วันที่ ${dayNo(d)} ${s.th} ${s.n} คะแนน${mv ? ` ${t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} ${Math.abs(t.by)}` : ''} ${FIT_TH[fit]}${split ? ' โมเดลขัดกัน' : ''}${isTrend(d, today) ? ' เป็นแค่แนวโน้ม' : ''}`} className={cx('num relative flex h-11 w-full flex-col items-center justify-center rounded-xl p-0 text-[0.875rem] font-bold leading-none', old ? OLD_BG : cx('border-0', TONE_BG[s.tone]), fit === 'plan' && 'ring-[2.5px] ring-ink', fit === 'far' && 'opacity-45')}>{s.n}<Move t={t} size={12} />{split && <span className="absolute right-[3px] top-[3px] h-[7px] w-[7px] rounded-full border-2 border-current" />}</button></span>
                 })}
               </div>
             ))}
           </div>
         </div>
       ))}
+      {old && <p className="t-note mb-2 font-semibold text-warn">ตัวเลขสีเทาคือพยากรณ์ชุดเก่า {ageTh(board)} ยังไม่ควรใช้ตัดสินใจ</p>}
       <p className="t-note text-mute">ป้ายใต้ชื่อคือ Swiss Travel Pass ใช้ได้แค่ไหนที่นั่น แตะช่องเพื่อดูว่าต้องจ่ายอะไรเพิ่ม</p>
       <p className="t-note mt-1.5 text-mute">สำรองคือเมืองในแผนสำรอง ไปแทนได้เมื่อยอดเขาปิด</p>
       <p className="t-note mt-1.5 text-mute">กรอบเข้มคือแผนของเรา สีจางคือไกลเกินไปจากที่พักคืนนั้น แตะช่องไหนก็ได้เพื่อดูวิธีไป</p>
@@ -291,6 +303,7 @@ export function Source({ board }: { board: Board }) {
           <p>ถ้าเมฆอยู่สูงเหนือยอด ฟ้าขาวแต่ยังเห็นเขา คะแนนได้เพิ่ม แต่ไม่ทำให้ขึ้นสีเขียวจากเหตุนี้อย่างเดียว ถ้าเมฆบังจุดที่ยืนหรือทางมองไปยอด คะแนนถูกกดลงแม้มีแดด</p>
           <p>เทียบกับแดดที่ MeteoSwiss วัดได้ 9 สถานี 85 วัน ทายถูกว่าฟ้าเปิดหรือปิดกี่วันใน 100 (เดิมคือใช้เยอรมนีเจ้าเดียว)</p>
           <dl className="rows">{HIT.map((x) => <div key={x.days} className="flex items-baseline gap-3 py-1.5"><dt className="flex-1">ล่วงหน้า {x.days}</dt><dd className="num"><b>{x.now}</b> <span className="text-mute">เดิม {x.old}</span></dd></div>)}</dl>
+          <p>ผลนี้มาจากการทดสอบที่ผู้ทำแอปทำเองครั้งเดียวเมื่อ 24 ธ.ค. ยังไม่มีคนอื่นตรวจซ้ำ และวัดว่าแดดออกไหม ไม่ได้วัดว่าเห็นยอดเขาไหม</p>
           <p>เปอร์เซ็นต์แดดที่แอปคาด แล้วแดดออกจริงเกินครึ่งเวลากี่วันใน 100 นับจาก 6 สถานีบนเขา ล่วงหน้า 1–3 วัน</p>
           <dl className="rows">{WORTH.map((x) => <div key={x.score} className="flex items-baseline gap-3 py-1.5"><dt className="num flex-1">{x.score}</dt><dd className="num"><b>{x.open}</b></dd></div>)}</dl>
           <p>ตัวเลขสูงมากหรือต่ำมากจึงเชื่อได้ ส่วน 40–64 คือโยนเหรียญ ต้องรอดูกล้องสด</p>

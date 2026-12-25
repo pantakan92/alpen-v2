@@ -2,7 +2,7 @@ import type { Day } from '../data'
 import { FRAME, REGIONS } from '../data/regions'
 import { hourNo } from './daylight'
 import { optionsFor, SURE_TH, sureness, trust, verdict } from './skyplan'
-import { AGREE_TH, sides, swapAdvice, type Board } from './weather'
+import { ageTh, agreeTh, isOld, sides, swapAdvice, temps, type Board } from './weather'
 
 /**
  * The day in half a minute: go as planned or not, what the sky will do while we are there, what to wear, what to photograph.
@@ -34,7 +34,8 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const plan = list.find((o) => o.fit === 'plan')
   const region = REGIONS.find((r) => r.cid === (day.cid ?? day.n))
   if (!plan || !region || !FRAME[day.date]) return null
-  const v = verdict(list, swapAdvice(b, swap))
+  // an old forecast gives no advice
+  const v = isOld(b) ? { tone: 'info' as const, title: `พยากรณ์ชุดนี้เก่า ${ageTh(b)} ยังไม่ควรใช้ตัดสินใจ` } : verdict(list, swapAdvice(b, swap))
   const town = region.kind === 'town'
   const f = plan.f
   // everything outdoors that day: the main place and the other forecast points in the plan, 08–18
@@ -42,7 +43,7 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const out = places.flatMap((p) => (b.hours?.[p]?.[day.date] ?? []).filter((x) => hourNo(x) >= 8 && hourNo(x) <= 18).map((x) => ({ p, x })))
   const felt = out.filter((o) => o.x.feel != null)
   const cold = felt.length ? felt.reduce((a, c) => (c.x.feel! < a.x.feel! ? c : a)) : null
-  const feel = cold ? cold.x.feel! : f.lo
+  const feel = cold ? cold.x.feel! : temps(f).lo
   const gust = Math.max(0, ...out.map((o) => o.x.gust ?? 0))
   const wet = f.rain >= 50 || out.some((o) => o.x.wet)
   const late = (b.hours?.[region.fx]?.[day.date] ?? []).filter((x) => [15, 16].includes(hourNo(x)))
@@ -50,7 +51,7 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const sure = sureness(plan.views, day.date, today, plan.trend, town ? undefined : plan.s.n)
   const time = plan.stay?.plan ? `${plan.stay.from}–${plan.stay.to} ` : ''
   const sky = `${time}${plan.r.name} ${plan.sky?.th ?? plan.s.th} ${plan.s.n} คะแนน${plan.timing ? ` ${plan.timing}` : ''}`
-  const trusty = plan.views ? `${plan.views.agree === 'split' ? sides(plan.views, town) : AGREE_TH[plan.views.agree]}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
+  const trusty = plan.views ? `${plan.views.agree === 'split' ? sides(plan.views, town) : agreeTh(plan.views)}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
   const wear = `${cold ? `หนาวสุดรู้สึกเหมือน ${feel}° ที่ ${cold.p} ` : `ต่ำสุด ${feel}° `}${wearFor(feel, wet, gust)}`
   const photo = photoFor(plan.sky?.id, town, wet, f.day?.lit ?? Math.min(1, f.sun / 7.5), pink)
   const note = [trusty, trust(day.date, today)].filter(Boolean).join(' · ')

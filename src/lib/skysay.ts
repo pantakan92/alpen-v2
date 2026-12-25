@@ -7,10 +7,14 @@ import type { Reply } from './reply'
 import { getState } from './store'
 import { fmtClock, zParts } from './time'
 import { days } from './days'
-import { currentBoard } from './weather'
+import { ageTh, currentBoard, isOld, temps, tempTh, type Board } from './weather'
 import { optionsFor, sureness, SURE_TH, trust } from './skyplan'
 import { farTh, LOOK, showsTh } from './visibility'
 
+const thaiAt = new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+/** when the forecast behind an answer was fetched, with its date: yesterday's must not pass for today's */
+const made = (b: Board) => `พยากรณ์ ${thaiAt.format(b.at)} (ไทย)`
+const aged = (b: Board) => isOld(b) && `พยากรณ์ชุดนี้เก่า ${ageTh(b)} ต่อเน็ตแล้วโหลดใหม่ก่อนตัดสินใจ`
 export const regionOf = (day: Day) => REGIONS.find((r) => r.cid === (day.cid ?? day.n))
 const camsOf = (id: string) => REGIONS.find((r) => r.id === id)?.cams ?? []
 
@@ -25,14 +29,17 @@ export function skyAt(date: string, regionId: string, now: number): Reply | null
   return {
     text: [
       `# ${o.s.th} ${o.s.n} คะแนน`,
+      aged(board),
       `${o.r.name} ${d?.dateTh ?? ''}${o.stay?.plan ? ` ช่วง ${o.stay.from}–${o.stay.to}` : ''}${c || o.sky ? `: ${c ? climbLine(c) : o.sky!.th}` : ''}`,
       ...(c?.steps ?? []).map((x) => `@ ${x.g.m.toLocaleString()} ม. | ${x.g.name} ${chanceTh(x.p)} เสี่ยงอยู่ในเมฆ ${x.p}%`),
       o.f.day?.vis != null && `เห็นไกล${farTh(o.f.day.vis)}ถ้าไม่ได้อยู่ในเมฆ${LOOK[o.r.fx] && o.f.day.see != null ? ` ${LOOK[o.r.fx].name} ห่าง ${Math.round(LOOK[o.r.fx].km)} กม. ${showsTh(o.f.day.see)}` : ''}`,
+      temps(o.f).own && `อุณหภูมิช่วงนั้น ${tempTh(o.f)}${temps(o.f).feel != null ? ` รู้สึกเหมือน ${temps(o.f).feel}°` : ''}`,
+      'คะแนนบอกว่าน่าไปแค่ไหน ไม่ใช่เปอร์เซ็นต์ที่จะเห็นยอด',
       [sure && SURE_TH[sure], trust(date, today)].filter(Boolean).join(' · '),
       '> วันไหนฟ้าดีสุดในทริป', town ? '> ใส่เสื้อกี่ชั้นดี' : '> ถ้าฟ้าปิดทำไงดี',
     ].filter(Boolean).join('\n'),
     acts: [...(camsOf(regionId).length ? [{ t: 'ดูกล้องสด', o: { kind: 'webcams' as const, ids: camsOf(regionId) } }] : []), { t: 'ดูพยากรณ์ละเอียด', o: { kind: 'fx' as const, date } }],
-    used: [`พยากรณ์ ${fmtClock(board.at)} น.`],
+    used: [made(board)],
   }
 }
 export function bestDays(now: number): Reply {
@@ -42,8 +49,8 @@ export function bestDays(now: number): Reply {
   if (!list.length) return { text: '# ยังไม่มีพยากรณ์ของทริป' }
   const top = view[0] ?? list[0]
   return {
-    text: [`# วันที่ ${top.d.dateTh} ที่ ${top.o.r.name}`, 'คะแนนตามแผน ยอดเขาดูฟ้าเปิด เมืองดูฝน', ...list.map(({ d, o }) => `@ ${d.dateTh} | ${o.r.name} ${o.s.n} ${o.s.th}`), 'ไกลเกิน 5 วันเป็นแค่แนวโน้ม', '> ควรสลับวันไหม'].join('\n'),
-    acts: [{ t: 'ดูตารางทั้งทริป', o: { kind: 'fx' } }], used: [`พยากรณ์ ${fmtClock(board.at)} น.`],
+    text: [`# วันที่ ${top.d.dateTh} ที่ ${top.o.r.name}`, ...(aged(board) ? [aged(board)] : []), 'คะแนนตามแผน ยอดเขาดูฟ้าเปิด เมืองดูฝน', ...list.map(({ d, o }) => `@ ${d.dateTh} | ${o.r.name} ${o.s.n} ${o.s.th}`), 'ไกลเกิน 5 วันเป็นแค่แนวโน้ม', '> ควรสลับวันไหม'].join('\n'),
+    acts: [{ t: 'ดูตารางทั้งทริป', o: { kind: 'fx' } }], used: [made(board)],
   }
 }
 /** What the mountain stations measure right now. */

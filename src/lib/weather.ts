@@ -44,6 +44,13 @@ const LOG = 'alpen:fxlog6'
 /** all models weighed by last winter's record, cloud at the true height of each stop, no steps in the score, and how far one can see */
 export const VERSION = 6
 const TTL = 60 * 60 * 1000
+/** After this the numbers are shown in grey and give no advice: two model runs have come out since. */
+const STALE = 12 * 60 * 60 * 1000
+/** Too old, or worked out another way than now: not to be read as today's forecast. */
+export const isOld = (b: Board, now = Date.now()) => b.source === 'bundled' || b.v !== VERSION || now - b.at > STALE
+export const isLoading = () => loading
+/** "2 วัน" / "14 ชม." since these numbers were fetched */
+export const ageTh = (b: Board, now = Date.now()) => { const h = Math.max(0, Math.round((now - b.at) / 3600_000)); return h < 1 ? 'ไม่ถึงชั่วโมง' : h < 48 ? `${h} ชม.` : `${Math.round(h / 24)} วัน` }
 const bundled: Board = { source: 'bundled', at: FX_SAVED_AT, fx: FX_SAVED }
 
 export function wmo(code: number): { th: string; icon: Sky } {
@@ -116,6 +123,8 @@ let board: Board = (() => {
   }
 })()
 let loading = false
+/** last failed try: do not ask a service that just refused on every screen we open */
+let failed = 0
 let snap = { board, loading }
 const subs = new Set<() => void>()
 const emit = () => { snap = { board, loading }; subs.forEach((f) => f()) }
@@ -185,6 +194,7 @@ export async function loadForecast(force = false): Promise<Board> {
   if (loading || !can.net || getState().settings.saver) return board
   // a download made before daylight scores existed is due for a new one straight away
   if (!force && board.source !== 'bundled' && detailed(board) && Date.now() - board.at < (board.lost?.length ? 10 * 60_000 : TTL)) return board
+  if (!force && Date.now() - failed < 60_000) return board
   if (navigator.onLine === false) {
     board = { ...board, error: 'ออฟไลน์' }
     emit()
@@ -232,6 +242,7 @@ export async function loadForecast(force = false): Promise<Board> {
     save()
     if (!lost.length) remember(board)
   } catch (e) {
+    failed = Date.now()
     // the free service counts requests per connection: a shared Wi-Fi can use up its share for the day
     board = { ...board, error: (e as Error)?.message === 'limit' ? 'เน็ตนี้ขอพยากรณ์ครบโควตาแล้ว ลองสลับ Wi-Fi กับเน็ตมือถือ' : 'โหลดพยากรณ์ใหม่ไม่สำเร็จ' }
   } finally {
@@ -345,6 +356,15 @@ export function sides(v: Views, town = false): string {
   return [up && `${up} ว่า${town ? 'แห้ง' : 'เปิด'}`, mid && `${mid} ว่าก้ำกึ่ง`, down && `${down} ว่า${town ? 'เปียก' : 'ปิด'}`].filter(Boolean).join(' · ')
 }
 export const AGREE_TH: Record<Agree, string> = { same: 'ทุกโมเดลเห็นตรงกัน', near: 'โมเดลเห็นต่างกันบ้าง', split: 'โมเดลขัดกัน', one: 'มีโมเดลเดียวที่ทำนายไปถึงวันนั้น' }
+/** how many of the services that count reach this date */
+export const voters = (v: Views) => ({ have: v.list.filter((x) => x.vote && x.n != null).length, all: v.list.filter((x) => x.vote).length })
+/** The same, but never "every model" when some have nothing for that date. */
+export function agreeTh(v: Views): string {
+  const { have, all } = voters(v)
+  if (v.agree === 'one' || v.agree === 'split') return AGREE_TH[v.agree]
+  if (v.agree === 'near') return have < all ? `${AGREE_TH.near} มีข้อมูล ${have} จาก ${all} เจ้า` : AGREE_TH.near
+  return have < all ? `${have} เจ้าที่ทำนายถึงเห็นตรงกัน อีก ${all - have} ยังไม่ถึง` : `ทั้ง ${all} เจ้าเห็นตรงกัน`
+}
 
 /* ------------------------------------------------------------------ better or worse than last time */
 /** `n` = score by all daylight, `s` = by the hours we are there */
@@ -395,6 +415,20 @@ export function layerWord(b: Board, place: string, date: string) {
   return w && { id: w, ...SKY_TH[w] }
 }
 
+/** An installed app stays open for days: look for a newer forecast whenever it comes back to the front or online. */
+if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  const wake = () => { if (document.visibilityState === 'visible' && subs.size) void loadForecast() }
+  document.addEventListener('visibilitychange', wake)
+  window.addEventListener('online', () => { failed = 0; wake() })
+}
+
+/** Temperatures for the hours the score is about; whole-day ones when the hours are not known. */
+export function temps(d: DayFx): { lo: number; hi: number; feel?: number; own: boolean } {
+  const [t, f] = [d.day?.t, d.day?.feel]
+  return t ? { lo: t[0], hi: t[1], ...(f && { feel: f[0] }), own: true } : { lo: d.lo, hi: d.hi, own: false }
+}
+export const tempTh = (d: DayFx) => { const { lo, hi } = temps(d); return lo === hi ? `${hi}°` : `${lo}° ถึง ${hi}°` }
+
 export function useForecast() {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => snap)
 }
@@ -413,9 +447,10 @@ export function fxFor(b: Board, place: string, date: string, basis: Basis = basi
   const st = basis === 'stay' ? stayFor(place, date) : null
   return (st ? within(b, place, date, stayHours(st)) : b.fx[place]?.[date]) ?? FX_SAVED[place]?.[date]
 }
-export const dayScore = (b: Board, d: Day): number | null => {
-  const fx = fxFor(b, VIEW_PLACE[d.cid ?? d.n], d.date)
-  return fx ? rate(VIEW_PLACE[d.cid ?? d.n], fx).n : null
+export const dayRate = (b: Board, d: Day): Rating | null => {
+  const p = VIEW_PLACE[d.cid ?? d.n]
+  const fx = fxFor(b, p, d.date)
+  return fx ? rate(p, fx) : null
 }
 
 /** The two days can trade places until the first of them has begun. */
@@ -439,7 +474,7 @@ export function swapAdvice(b: Board, swapped: boolean, today = zParts(nowMs()).d
   const safer = here?.agree === 'split' && !!there?.list.every((x) => x.n == null || !x.vote || x.n >= 65)
   const known = there?.list.filter((x) => x.n != null && x.vote).length ?? 0
   /** who says the other date is clear; a model that does not reach that far has no vote */
-  const backers = known >= 3 ? 'ทุกโมเดล' : `${known} โมเดลที่ทำนายไปถึงแล้ว`
+  const backers = known >= 3 ? `ทั้ง ${known} โมเดลที่ใช้คิดคะแนน` : `${known} โมเดลที่ทำนายไปถึงแล้ว`
   const split = !safer && (here?.agree === 'split' || there?.agree === 'split')
   return { d27, d28, c27, c28, views, safer, backers, split, plain: Math.round(plain / 2), traded: Math.round(traded / 2), gain, better: swapOpen(today) && gain >= 15 && up >= 10, sure: Math.abs(gain) >= 35 && !split }
 }

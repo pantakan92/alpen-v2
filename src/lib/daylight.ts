@@ -188,7 +188,7 @@ export function openShare(raws: Raws, date: string, h: number, ahead: number, on
  */
 export function blend(place: string, hours: Hour[], date: string, raws: Raws, ahead: number, spots: Record<string, Raws> = {}, only?: ModelId): Hour[] {
   const lad = LADDER[place]
-  // one service on its own keeps to its own numbers; the Swiss one has no cloud by level, so it borrows that of the others
+  // one service on its own keeps to its own numbers
   const pick = (ids: ModelId[]) => (only && ids.includes(only) ? [only] : ids).flatMap((m) => (raws[m] ? [reader(raws[m]!, date)] : []))
   const levels = pick(['de', 'eu', 'us'])
   const main = raws.main && reader(raws.main, date)
@@ -202,12 +202,25 @@ export function blend(place: string, hours: Hour[], date: string, raws: Raws, ah
     const falls = votes.length >= (only ? 1 : 2) ? votes.filter((v) => v >= 0.1).length / votes.length >= 0.5 : !!x.wet
     const air = rh(raws, h)
     const seen = votes.filter((v) => v >= 0.1)
-    const far = air == null ? null : reach({ rh: air, mm: falls ? (seen.length ? mean(seen) : 0.5) : 0, snow: x.temp <= 1, m: lad?.stand ?? 500 })
+    // a single service is not asked for its temperature: take that of the main forecast, or rain would be taken for snow
+    const temp = only ? main?.('temperature_2m', h) ?? x.temp : x.temp
+    const far = air == null ? null : reach({ rh: air, mm: falls ? (seen.length ? mean(seen) : 0.5) : 0, snow: temp <= 1, m: lad?.stand ?? 500 })
     const vis = far == null ? null : x.fog && !lad ? Math.min(far, 0.5) : far
     const look = LOOK[place]
     const usa = raws.us && reader(raws.us, date)('visibility', h)
     const out: Hour = { ...x, ...(open != null && { open }), ...(vis != null && { vis }), ...(vis != null && look && { see: shows(vis, look.km) }), ...(usa != null && { us: Math.round(usa / 100) / 10 }) }
     if (!lad) return out
+    // high cloud takes the sun, not the view. The further ahead, the less we know about its height
+    const veilOf = (at: number, up: number) => (open == null || falls ? 0 : Math.round((100 - clamp(open)) * 0.35 * Math.max(0, (60 - Math.max(at, up)) / 60) * (ahead <= 3 ? 1 : ahead === 4 ? 0.6 : 0.3)))
+    if (only === 'ch') {
+      // no cloud by level here. Borrowing it from the others would make them agree with themselves: use its own cloud layers and humidity
+      const own = lad.stand < 2000 ? x.low : raws.ch && reader(raws.ch, date)('cloud_cover_mid', h)
+      const mid = raws.ch && reader(raws.ch, date)('cloud_cover_mid', h)
+      if (own == null || mid == null) return out
+      const at = Math.round(air == null ? own : (own + damp(air)) / 2)
+      const veil = veilOf(at, mid)
+      return { ...out, at, up: Math.round(mid), shut: Math.max(at, Math.round(mid), falls ? 85 : 0), ...(veil && { veil }) }
+    }
     const lev = (m: number) => { const v = levels.map((g) => cloudAt(m, (l) => g(`cloud_cover_${l}hPa`, h), (l) => main?.(`geopotential_height_${l}hPa`, h))).filter(fin); return v.length ? mean(v) : null }
     /** in cloud at this height? levels alone miss shallow valley fog, humidity alone misses thin layers aloft */
     const inside = (m: number, r: Raws) => { const [a, d] = [lev(m), rh(r, h)]; const b = d == null ? null : damp(d); return a != null && b != null ? (m < 1100 ? a * 0.3 + b * 0.7 : (a + b) / 2) : m < 1100 ? b : a }
@@ -216,8 +229,7 @@ export function blend(place: string, hours: Hour[], date: string, raws: Raws, ah
     if (at == null || !peaks.length) return out
     const up = mean(peaks)
     const shut = Math.max(at, up, falls ? 85 : 0)
-    // high cloud takes the sun, not the view. The further ahead, the less we know about its height
-    const veil = open == null || falls ? 0 : Math.round((100 - clamp(open)) * 0.35 * Math.max(0, (60 - Math.max(at, up)) / 60) * (ahead <= 3 ? 1 : ahead === 4 ? 0.6 : 0.3))
+    const veil = veilOf(at, up)
     const rungs = lad.rungs.map((g) => { const v = g.m === lad.stand ? at : inside(g.m, spots[g.id] ?? {}); return v == null ? null : Math.round(v) })
     const fix = lad.rungs.flatMap((g, i) => { const a = lev(g.m); return a != null && rungs[i] != null ? [[g.m, rungs[i]! - a]] : [] }).sort((a, b) => a[0] - b[0])
     // the drawing must agree with the stops: carry the difference at each stop to the heights around it
@@ -253,10 +265,11 @@ export function condense(hours: Hour[], want: number[]): Omit<DayFx, 'hi' | 'lo'
   const mid = (k: 'vis' | 'us') => { const v = h.flatMap((x) => (x[k] != null ? [x[k]!] : [])).sort((a, b) => a - b); return v.length === n ? v[Math.floor(n / 2)] : undefined }
   const [vis, us] = [mid('vis'), mid('us')]
   const see = h.every((x) => x.see != null) ? Math.round(mean(h.map((x) => x.see!))) : undefined
+  const felt = h.flatMap((x) => (x.feel != null ? [x.feel] : []))
   return {
     code, cloud, snow: Math.round(h.reduce((a, x) => a + (x.snow ?? 0), 0)), wind: Math.max(...h.map((x) => x.wind)),
     rain: Math.max(0, ...h.map((x) => x.pop ?? 0)), sun: open != null ? Math.round((open * could) / 600) / 10 : sun == null ? 0 : Math.round(sun / 6) / 10,
-    day: { n, shut: Math.round(mean(h.map((x) => x.shut ?? x.cloud))), wet: wet.length, fog, ...(lit != null && { lit: Math.round(lit * 100) / 100 }), ...(at != null && up != null && { at, up }), ...(low != null && { low }), ...(high != null && { high }), ...(vis != null && { vis }), ...(see != null && { see }), ...(us != null && { us }), ...(open != null && { open, ...(h.some((x) => x.veil) && { veil: Math.round(mean(h.map((x) => x.veil ?? 0))) }) }) },
+    day: { n, t: [Math.min(...h.map((x) => x.temp)), Math.max(...h.map((x) => x.temp))], ...(felt.length === n && { feel: [Math.min(...felt), Math.max(...felt)] as [number, number] }), shut: Math.round(mean(h.map((x) => x.shut ?? x.cloud))), wet: wet.length, fog, ...(lit != null && { lit: Math.round(lit * 100) / 100 }), ...(at != null && up != null && { at, up }), ...(low != null && { low }), ...(high != null && { high }), ...(vis != null && { vis }), ...(see != null && { see }), ...(us != null && { us }), ...(open != null && { open, ...(h.some((x) => x.veil) && { veil: Math.round(mean(h.map((x) => x.veil ?? 0))) }) }) },
   }
 }
 export const LIGHT_HOURS = Array.from({ length: LIGHT.to - LIGHT.from }, (_, i) => LIGHT.from + i)

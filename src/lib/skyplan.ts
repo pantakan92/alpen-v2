@@ -5,7 +5,7 @@ import { daysFor } from './days'
 import { timing } from './daylight'
 import { stayHours, stayOf, type Stay } from './stay'
 import { zParts } from './time'
-import { basisNow, fxFor, layerWord, modelViews, MOVE, rate, swapAdvice, swapOpen, trend, type Board, type Rating, type Trend, type Views } from './weather'
+import { basisNow, fxFor, layerWord, modelViews, MOVE, rate, swapAdvice, swapOpen, trend, voters, type Board, type Rating, type Trend, type Views } from './weather'
 
 /**
  * "Where is the sky good on the 28th?": every place we could go, rated for one date, with what it takes to go there.
@@ -108,6 +108,8 @@ export function sureness(views: Views | null, date: string, today: string, t: Tr
   if (!views) return null
   const d = ahead(date, today)
   let n = views.agree === 'same' ? 2 : views.agree === 'near' ? 1 : 0
+  // two services saying the same is less than three saying it
+  if (voters(views).have < 3) n = Math.min(n, 1)
   if (d > FINE_DAYS) n = 0
   else if (d > 2) n = Math.min(n, 1)
   if (t && t.swing >= 25) n--

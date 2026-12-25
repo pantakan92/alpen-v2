@@ -21,7 +21,7 @@ import { getState } from './store'
 import { seatFor } from './seat'
 import { latestFor } from './sbb'
 import { currentFix, freshFix, nearestPlace } from './geo'
-import { fxFor, currentBoard, basisNow, isDaylight, layerWord, rate, swapAdvice, VIEW_PLACE, wmo } from './weather'
+import { tempTh, fxFor, currentBoard, basisNow, isDaylight, layerWord, rate, swapAdvice, VIEW_PLACE, wmo } from './weather'
 import { FIT_TH as GO_TH, optionsFor, trust, verdict } from './skyplan'
 import { ratesOf } from './money'
 import { fold } from './field'
@@ -207,7 +207,7 @@ function byRules(qRaw: string, now: number, about?: number): Reply | string | nu
   }
   if (has(q, 'อากาศ', 'หนาว', 'weather', 'องศา', 'หิมะ')) {
     const board = currentBoard()
-    const rows = target.weather.map((w) => ({ w, f: fxFor(board, w.place, target.date) })).map(({ w, f }) => (f ? `• ${w.place}: ${wmo(f.code).th} ${f.lo}° ถึง ${f.hi}° แดด ${f.sun} ชม. ลม ${f.wind} กม./ชม.${f.snow ? ` หิมะ ${f.snow} ซม.` : ''}` : `• ${w.place}: ปกติ ${w.lo}° ถึง ${w.hi}°`))
+    const rows = target.weather.map((w) => ({ w, f: fxFor(board, w.place, target.date) })).map(({ w, f }) => (f ? `• ${w.place}: ${wmo(f.code).th} ${tempTh(f)} แดด ${f.sun} ชม. ลม ${f.wind} กม./ชม.${f.snow ? ` หิมะ ${f.snow} ซม.` : ''}` : `• ${w.place}: ปกติ ${w.lo}° ถึง ${w.hi}°`))
     const view = fxFor(board, VIEW_PLACE[target.cid ?? target.n], target.date)
     return `วันที่ ${target.n} (${target.dateTh})\n${rows.join('\n')}${view ? `\n${VIEW_PLACE[target.cid ?? target.n]}: ${rate(VIEW_PLACE[target.cid ?? target.n], view).th} (${rate(VIEW_PLACE[target.cid ?? target.n], view).n} คะแนน)` : ''}\nพยากรณ์จาก Open-Meteo.com เมื่อ ${thDate(zParts(board.at).date)} · อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set}`
   }
@@ -347,7 +347,7 @@ function liveContext(now: number, about?: number): string {
     }
   }
   const board = currentBoard()
-  lines.push(`Forecast (${board.source}, fetched ${new Date(board.at).toISOString().slice(0, 16)}Z; score 0-100, computed by this app from ${isDaylight(board) ? basisNow() === 'stay' ? 'the hours we are at each place' : 'the hours 08-16 only' : 'whole-day values'}: open sky for mountains, no rain for towns; not a probability; dates more than 5 days ahead are only a trend): ${days().map((d) => { const f = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date); return f ? `day ${d.n} ${VIEW_PLACE[d.cid ?? d.n]} ${wmo(f.code).th} cloud ${f.cloud}% sun ${f.sun}h ${f.lo}..${f.hi}C score ${rate(VIEW_PLACE[d.cid ?? d.n], f).n}${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date) ? ` (${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date)!.th})` : ''}` : '' }).join('; ')}`)
+  lines.push(`Forecast (${board.source}, fetched ${new Date(board.at).toISOString().slice(0, 16)}Z; score 0-100 = how worth going, NOT a probability of seeing the summit, computed by this app from ${isDaylight(board) ? basisNow() === 'stay' ? 'the hours we are at each place' : 'the hours 08-16 only' : 'whole-day values'}: open sky for mountains, no rain for towns; not a probability; dates more than 5 days ahead are only a trend): ${days().map((d) => { const f = fxFor(board, VIEW_PLACE[d.cid ?? d.n], d.date); return f ? `day ${d.n} ${VIEW_PLACE[d.cid ?? d.n]} ${wmo(f.code).th} cloud ${f.cloud}% sun ${f.sun}h ${f.lo}..${f.hi}C score ${rate(VIEW_PLACE[d.cid ?? d.n], f).n}${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date) ? ` (${layerWord(board, VIEW_PLACE[d.cid ?? d.n], d.date)!.th})` : ''}` : '' }).join('; ')}`)
   lines.push(`Scores of every place we could go, per date (source Open-Meteo.com): ${days().map((d) => `${d.date}: ${optionsFor(board, d.date, s.swap23).map((o) => `${o.r.name} ${o.s.n} (${o.fit}${o.views ? `, models ${o.views.agree}` : ''})`).join(', ')}`).join('; ')}. Fit: plan = that day's plan, swap = can be traded inside the app, easy/day/long = reachable from where we sleep, far = not realistic. models same/near/split = whether MeteoSwiss, DWD, ECMWF and GFS agree; split means do not change tickets yet.`)
   lines.push(`Zermatt/Colmar days ${s.swap23 ? 'ARE swapped (Colmar 27 Dec, Zermatt 28 Dec)' : 'are in the original order (Zermatt 27 Dec, Colmar 28 Dec); swapping is possible but TER tickets and the taxi must be booked for the new date'}.`)
   lines.push(`Energy mode: ${s.settings.energy}.`)

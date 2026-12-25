@@ -3,7 +3,7 @@ import { ArrowDown, ArrowLeftRight, ArrowUp, Cloud, CloudFog, CloudLightning, Cl
 import type { Day } from '../data'
 import { FX_PLACES } from '../data/forecast'
 import { daysFor } from '../lib/days'
-import { basisNow, fxFor, isDaylight, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
+import { basisNow, fxFor, isDaylight, isLoading, isOld, temps, tempTh, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
 import { FINE_DAYS, isTrend, trendTh } from '../lib/skyplan'
 import { climbLine, climbOf } from '../lib/heights'
 import { stayFor } from '../lib/stay'
@@ -31,11 +31,15 @@ export function useBoard() {
 
 const fmtAt = new Intl.DateTimeFormat('th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
 /** Always says who made the forecast and when it was fetched. */
-export const fxStamp = (b: Board, short?: boolean) => `${short ? '' : 'จาก Open-Meteo · '}${b.source === 'live' ? 'โหลดสด' : b.source === 'saved' ? 'โหลดไว้' : 'มากับแอป'} ${fmtAt.format(b.at)} (ไทย)`
+export const fxStamp = (b: Board, short?: boolean) => `${short ? '' : 'จาก Open-Meteo · '}${b.source === 'bundled' ? 'มากับแอป' : b.source === 'live' && Date.now() - b.at < 3600_000 ? 'โหลดสด' : 'โหลดไว้'} ${fmtAt.format(b.at)} (ไทย)${isLoading() ? ' · กำลังโหลดชุดใหม่' : isOld(b) ? ' · ชุดเก่า' : ''}`
 
 export const TONE_BG = { go: 'bg-ok-bg text-ok', wait: 'bg-warn-bg text-warn', stop: 'bg-stop-bg text-stop dark:text-ink' } as const
+/** colours for numbers that are too old to act on */
+export const OLD_BG = 'border-[1.5px] border-dashed border-mute/70 bg-surface-2 text-mute'
 export function ScoreDot({ n, th }: { n: number; th?: string }) {
   const t = scoreTone(n)
+  const { board, loading } = useForecast()
+  if (isOld(board)) return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', OLD_BG, loading && 'motion-safe:animate-pulse')} title={`ชุดเก่า ${th ?? SCORE_TH[t]}`}>{n}</span>
   return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', TONE_BG[t])} title={th ?? SCORE_TH[t]}>{n}</span>
 }
 
@@ -87,7 +91,7 @@ export function SwapHint({ quiet }: { quiet?: boolean }) {
   const a = swapAdvice(board, swap)
   if (!a || (!a.better && quiet)) return null
   // an old forecast is no basis for changing tickets
-  if (!a.better || Date.now() - board.at > 18 * 3600000) return null
+  if (!a.better || isOld(board)) return null
   const other = swap ? '27' : '28'
   return (
     <button className="block w-full rounded-card border-0 bg-[#0b3a3d] p-4 text-left text-white dark:bg-[#0f464b]" onClick={() => open({ kind: 'swap' })}>
@@ -112,14 +116,14 @@ export function DayWeather({ day }: { day: Day }) {
     <div className="card p-4">
       <div className="flex items-center gap-3">
         <ScoreDot n={score.n} th={score.th} />
-        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
+        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{temps(main).feel != null && ` · รู้สึกเหมือน ${temps(main).feel}°`}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
       </div>
       {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{climb?.wet ? 'ตกเกือบทั้งช่วง มองได้ไม่ไกลไม่ว่าสูงแค่ไหน' : climb ? climbLine(climb) : sky.more}</span></p>}
       {tr && <p className="t-note mt-1 text-mute">{trendTh(tr)}</p>}
       <dl className="rows mt-3">
         {places.map((p) => {
           const f = fxFor(board, p, day.date)
-          return f && <div key={p} className="flex items-center gap-3 py-2"><dt className="t-note min-w-0 flex-1">{p}</dt><SkyIcon code={f.code} size={18} className="text-link" /><dd className="num t-body w-24 text-right font-semibold">{f.lo}° ถึง {f.hi}°</dd></div>
+          return f && <div key={p} className="flex items-center gap-3 py-2"><dt className="t-note min-w-0 flex-1">{p}</dt><SkyIcon code={f.code} size={18} className="text-link" /><dd className="num t-body w-24 text-right font-semibold">{tempTh(f)}</dd></div>
         })}
       </dl>
       <div className="mt-2 flex flex-wrap gap-2">

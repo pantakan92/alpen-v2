@@ -4,7 +4,7 @@ import type { Day } from '../data'
 import { altAt, altPath } from '../lib/profile'
 import { savePoster } from '../lib/poster'
 import { fmtClock, zEpoch } from '../lib/time'
-import { fxFor, VIEW_PLACE, wmo } from '../lib/weather'
+import { tempTh, fxFor, VIEW_PLACE, wmo } from '../lib/weather'
 import { whereAt } from '../lib/where'
 import DaySky from './DaySky'
 import Relief from './Relief'
@@ -40,7 +40,7 @@ export default function DayStory({ day, now }: { day: Day; now?: number }) {
     <section>
       <Scene day={day} at={Math.round(t / 240000) * 240000} fx={fx} live id="story" vt={`day-${day.n}`} className="h-[23rem] rounded-b-[1.75rem] text-white">
         <div className="hero-top absolute inset-x-0 top-0 bg-gradient-to-b from-[#04181a]/80 via-[#04181a]/45 to-transparent p-5 pb-16">
-          <p className="flex items-end justify-between gap-3"><span className="clock text-[3rem]">{fmtClock(t)}</span><span className="num t-note text-right font-semibold">{alt.toLocaleString()} ม.{fx ? <><br />{wmo(fx.code).th} {fx.lo}° ถึง {fx.hi}°</> : null}</span></p>
+          <p className="flex items-end justify-between gap-3"><span className="clock text-[3rem]">{fmtClock(t)}</span><span className="num t-note text-right font-semibold">{alt.toLocaleString()} ม.{fx ? <><br />{wmo(fx.code).th} {tempTh(fx)}</> : null}</span></p>
           <h2 className="t-head mt-1.5 line-clamp-2">{w.ev?.title}</h2>
         </div>
       </Scene>

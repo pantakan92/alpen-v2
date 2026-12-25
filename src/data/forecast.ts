@@ -8,7 +8,7 @@ export interface DayFx {
    * `vis` how far one can see between the clouds, km, `see` how well the summit shows at that distance (0–100), `us` what the American model says itself;
    * `wet` and `fog` count hours out of `n`, `lit` is the share of possible sunshine (0–1).
    */
-  day?: { n?: number; shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number; open?: number; veil?: number; vis?: number; see?: number; us?: number }
+  day?: { n?: number; shut: number; wet: number; fog: number; lit?: number; at?: number; up?: number; low?: number; high?: number; open?: number; veil?: number; vis?: number; see?: number; us?: number; /** lowest and highest °C, and what it feels like, in the same hours */ t?: [number, number]; feel?: [number, number] }
 }
 
 export const FX_SAVED_AT = Date.UTC(2026, 11, 24, 2, 11)

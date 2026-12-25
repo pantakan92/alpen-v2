@@ -453,7 +453,7 @@ try {
       const wrapped = { ...veil, ...Object.fromEntries(L.LEVELS.map((l) => [`cloud_cover_${l}hPa`, 100])) }
       const [high, shut, clear] = [score(veil), score(wrapped), score({})]
       assert.ok(high >= 40 && high <= 64, 'worth a trip, never a promise: ' + high); assert.ok(shut < 20, String(shut)); assert.ok(clear >= 90, String(clear))
-      for (const m of ['ch', 'de', 'eu', 'us']) assert.ok(score({}, m) > score(veil, m) && score(veil, m) > score(wrapped, m), m)
+      for (const m of ['ch', 'de', 'eu', 'us']) assert.ok(score({}, m) > score(veil, m) && score({ ...veil, cloud_cover_low: 0, cloud_cover_mid: 0 }, m) > score({ ...wrapped, cloud_cover_low: 100, cloud_cover_mid: 100 }, m), m)
       const fx = { hi: 0, lo: 0, wind: 10, ...L.condense(L.blend('Gornergrat', L.hoursOf('Gornergrat', mainOf(veil), DATE), DATE, { main: mainOf(veil), ...four(veil) }, 2), [10, 11, 12]) }; assert.equal(L.skyWord('Gornergrat', fx), 'high')
     })
     const Vz = await load('lib/visibility'), Pk = await load('data/peaks'), Gg = await load('lib/geo')
@@ -498,6 +498,29 @@ try {
         assert.equal(W.keepsOld(bare, ['de'], before + 3600_000), true); assert.equal(W.keepsOld(bare, [], before), false); assert.equal(W.keepsOld(bare, ['de'], before + 20 * 3600_000), false); assert.equal(W.keepsOld({ ...bare, v: 5 }, ['de'], before), false); assert.equal(W.keepsOld({ ...bare, lost: ['ch'] }, ['de'], before), false)
       })
     }
+    const En = await load('lib/ensemble'), Sp = await load('lib/skyplan')
+    t('old numbers are marked, and temperatures are those of our own hours', () => {
+      const now = Date.UTC(2026, 11, 25, 6), b = (o) => ({ source: 'saved', v: W.VERSION, at: now - 3600_000, fx: {}, ...o })
+      assert.equal(W.isOld(b({}), now), false); assert.equal(W.isOld(b({ at: now - 13 * 3600_000 }), now), true); assert.equal(W.isOld(b({ v: 5 }), now), true); assert.equal(W.isOld(b({ source: 'bundled' }), now), true)
+      assert.equal(W.ageTh(b({ at: now - 50 * 3600_000 }), now), '2 วัน')
+      const h = (t, temp, feel) => ({ t, temp, feel, code: 0, cloud: 0, wind: 5, sun: 60, pop: 0 })
+      const d = { hi: 9, lo: -20, ...L.condense([h('09:00', -12, -20), h('10:00', -9, -17), h('11:00', -8, -15), h('12:00', 1, 0)], [10, 11]) }
+      assert.deepEqual(W.temps(d), { lo: -9, hi: -8, feel: -17, own: true }); assert.equal(W.tempTh(d), '-9° ถึง -8°'); assert.equal(W.tempTh({ ...d, day: undefined }), '-20° ถึง 9°')
+    })
+    t('the Swiss view stands on its own, and agreement counts who has a say', () => {
+      const of = (levels) => { const raws = { main: mainOf(), ch: svc({}), de: svc({ cloud_cover_800hPa: levels, cloud_cover_700hPa: levels, cloud_cover_600hPa: levels }), eu: svc({ cloud_cover_800hPa: levels, cloud_cover_700hPa: levels, cloud_cover_600hPa: levels }) }; return L.blend('Gornergrat', L.hoursOf('Gornergrat', raws.ch, DATE, true), DATE, raws, 1, {}, 'ch').map((x) => [x.at, x.up]) }
+      assert.deepEqual(of(0), of(100), 'other services change nothing')
+      const v = (ns, agree) => ({ list: ['ch', 'de', 'eu', 'us'].map((id, i) => ({ id, n: ns[i], vote: id !== 'us' })), agree, spread: 0, range: [0, 0] })
+      assert.equal(W.agreeTh(v([90, 90, 90, 90], 'same')), 'ทั้ง 3 เจ้าเห็นตรงกัน'); assert.match(W.agreeTh(v([null, 90, 90, 90], 'same')), /2 เจ้าที่ทำนายถึงเห็นตรงกัน อีก 1/)
+      assert.equal(Sp.sureness(v([90, 90, 90, 90], 'same'), '2026-12-27', '2026-12-26', null, 90), 'high'); assert.equal(Sp.sureness(v([null, 90, 90, 90], 'same'), '2026-12-27', '2026-12-26', null, 90), 'mid')
+    })
+    t('51 runs are counted for our own hours', () => {
+      const time = Array.from({ length: 24 }, (_, i) => `2026-12-28T${String(i).padStart(2, '0')}:00`), hourly = { time }
+      for (let i = 0; i <= 50; i++) { const k = i ? `_member${String(i).padStart(2, '0')}` : ''; hourly[`cloud_cover${k}`] = time.map((_, j) => (i < 30 ? (j < 9 ? 100 : 20) : 90)); hourly[`precipitation${k}`] = time.map((_, j) => (i >= 45 && j >= 11 ? 0.4 : 0)) }
+      const r = En.readRuns(hourly, 0); assert.equal(r.cloud.length, 51); assert.equal(r.rain.length, 51)
+      assert.deepEqual(En.spreadOf(r, '2026-12-28', [10, 11, 12], false), { n: 51, good: 30, wet: 6, mid: 15 }); assert.deepEqual(En.spreadOf(r, '2026-12-28', [10, 11, 12], true), { n: 51, good: 45, wet: 6, mid: 0 })
+      assert.equal(En.spreadOf(r, '2026-12-29', [10], false), null, 'no data is not a clear sky')
+    })
     t('every stop is judged at the time we are there', () => {
       const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 20 }, D31 = '2026-12-31'
       const sh = (r) => ({ ...r, time: r.time.map((x) => x.replace(DATE, D31)) }), s4 = (o) => sh(svc(o))
@@ -561,7 +584,7 @@ try {
       const both = (n27, n28) => ({ ...boardOf({ 'Gornergrat|2026-12-27': fog }), models: { at: 0, by: Object.fromEntries(W.MODELS.map((m, i) => [m.id, { Gornergrat: { '2026-12-27': { stay: n27[i] }, '2026-12-28': { stay: n28[i] } } }])) } })
       const safe = both([95, 10, 87, 30], [92, 90, 88, 75]), sa = W.swapAdvice(safe, false), sv = K.verdict(K.optionsFor(safe, '2026-12-27', false), sa)
       assert.equal(sa.safer, true); assert.equal(sa.split, false); assert.match(sv.title, /วันที่ 28 ปลอดภัยกว่า/); assert.match(sv.text, /วันที่ 28 เปิด แต่วันที่ 27 ยังขัดกัน/); assert.match(K.verdict(K.optionsFor(safe, '2026-12-28', false), sa).title, /วันที่ 28 ปลอดภัยกว่า/)
-      assert.match(sv.text, /^ทุกโมเดลว่า/); const three = both([95, 10, 87, 30], [null, 100, 98, 97]); assert.match(K.verdict(K.optionsFor(three, '2026-12-27', false), W.swapAdvice(three, false)).text, /^2 โมเดลที่ทำนายไปถึงแล้วว่าวันที่ 28 เปิด/)
+      assert.match(sv.text, /^ทั้ง 3 โมเดลที่ใช้คิดคะแนนว่า/); const three = both([95, 10, 87, 30], [null, 100, 98, 97]); assert.match(K.verdict(K.optionsFor(three, '2026-12-27', false), W.swapAdvice(three, false)).text, /^2 โมเดลที่ทำนายไปถึงแล้วว่าวันที่ 28 เปิด/)
       assert.equal(W.swapAdvice(both([95, 10, 87, 30], [92, 20, 88, 75]), false).safer, false)
       assert.equal(W.sides(W.modelViews(safe, 'Gornergrat', '2026-12-27')), 'สวิส ยุโรป ว่าเปิด · เยอรมนี ว่าปิด')
       const v = K.verdict(K.optionsFor(b, '2026-12-27', false), W.swapAdvice(b, false)); assert.equal(v.tone, 'info'); assert.match(v.title, /ขัดกัน/); assert.equal(W.swapAdvice(b, false).sure, false)
@@ -587,8 +610,8 @@ try {
         const x = B.skyBrief(b, d, swap, '2026-12-25'); assert.ok(x && x.title && x.sky && x.wear && x.photo && x.say, d.date)
         assert.ok(!/undefined|NaN|null|Infinity/.test(JSON.stringify(x)), JSON.stringify(x)); assert.ok(!/[°–]/.test(x.say))
       }
-      const calm = B.skyBrief(boardOf(), daysFor(false)[1], false, '2026-12-27'), storm = B.skyBrief(boardOf(bad), daysFor(false)[1], false, '2026-12-27')
-      assert.equal(calm.tone, 'ok'); assert.match(calm.sky, /10:05–13:15/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
+      const now_ = (b) => ({ ...b, v: W.VERSION, at: Date.now() }), calm = B.skyBrief(now_(boardOf()), daysFor(false)[1], false, '2026-12-27'), storm = B.skyBrief(now_(boardOf(bad)), daysFor(false)[1], false, '2026-12-27')
+      assert.equal(calm.tone, 'ok'); assert.match(B.skyBrief(boardOf(), daysFor(false)[1], false, '2026-12-27').title, /เก่า/); assert.match(calm.sky, /10:05–13:15/); assert.match(calm.photo, /70–200/); assert.match(calm.photo, /Riedweg/); assert.doesNotMatch(calm.wear, /ลมกระโชก/)
       assert.match(storm.wear, /4 ชั้น.*ลมกระโชกถึง 72.*คุณแม่/); assert.match(storm.photo, /หิมะ/); assert.doesNotMatch(storm.photo, /Riedweg/)
     })
   }
