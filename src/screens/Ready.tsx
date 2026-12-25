@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Check, CircleAlert, CircleMinus, Loader2, RefreshCw } from 'lucide-react'
 import { MAPS } from '../data/maps'
 import { can, isPreview } from '../lib/env'
@@ -7,6 +7,10 @@ import { isStandalone } from '../lib/pwa'
 import { setSetting, useStore } from '../lib/store'
 import { toast } from '../lib/bus'
 import { go } from '../lib/router'
+import { DAYS } from '../data'
+import { legsOf } from '../lib/path'
+import { keepStreets, wants } from '../lib/route'
+import { defaultMode, walkPlan } from '../lib/walkPlan'
 import { cx, Note, Page, Sec } from '../components/ui'
 
 type S = 'wait' | 'ok' | 'fix' | 'opt'
@@ -45,6 +49,9 @@ const live = async (url: string, good: string): Promise<R> => {
   try { return (await ask(url)).ok ? { s: 'ok', t: good } : { s: 'opt', t: 'บริการไม่ตอบ แอปใช้ข้อมูลที่บันทึกไว้แทน' } } catch { return { s: 'opt', t: 'ต่อไม่ได้ แอปใช้ข้อมูลที่บันทึกไว้แทน' } }
 }
 
+/** Street names and junctions for the lines of our walks that are not on the phone yet. */
+const streets = (energy: Parameters<typeof defaultMode>[0]) => DAYS.flatMap((d) => d.walks.flatMap((w) => wants(w, legsOf(w, walkPlan(w, defaultMode(energy)).list)).map((l) => ({ w, l }))))
+
 export default function ReadyView() {
   const set = useStore((s) => s.settings)
   const { fix, error } = useGeoWhen(set.gps)
@@ -72,11 +79,18 @@ export default function ReadyView() {
   const bell: R = !set.notify ? { s: 'opt', t: 'ยังไม่ได้เปิด', act: ['ไปตั้งค่า', () => go('settings')] }
     : can.notify && Notification.permission === 'granted' ? { s: 'ok', t: 'เปิดแล้ว ทำงานขณะเปิดแอป' } : { s: 'opt', t: 'เตือนในแอปเท่านั้น เพราะเครื่องไม่อนุญาตการแจ้งเตือน' }
   const home: R = isStandalone() ? { s: 'ok', t: 'เปิดจากหน้าจอโฮมอยู่' } : { s: 'opt', t: 'iPhone: แชร์ แล้วเพิ่มไปยังหน้าจอโฮม · Android: เมนูสามจุด แล้วติดตั้งแอป' }
+  const [got, setGot] = useState<{ n: number; of: number } | null>(null)
+  const lack = streets(set.energy)
+  const alive = useRef(true)
+  useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+  const names: R = got ? { s: 'wait', t: `กำลังเก็บ ${got.n} จาก ${got.of} ช่วง เปิดหน้านี้ไว้` }
+    : !lack.length ? { s: 'ok', t: 'เก็บครบทุกเส้นทางแล้ว แผนที่บอกชื่อถนนได้แม้ไม่มีเน็ต' }
+    : { s: 'opt', t: `ยังไม่ได้เก็บ ${lack.length} ช่วง บอกเลี้ยวซ้ายขวาได้อยู่แล้ว แต่จะไม่มีชื่อถนนตอนไม่มีเน็ต`, act: ['เก็บไว้', async () => { setGot({ n: 0, of: lack.length }); const n = await keepStreets(lack, () => alive.current, (k) => setGot({ n: k, of: lack.length })); setGot(null); toast(n === lack.length ? 'เก็บชื่อถนนครบแล้ว' : `เก็บได้ ${n} จาก ${lack.length} ช่วง กดอีกครั้งเพื่อเก็บต่อ`) }] }
   const key = set.aiProvider === 'claude' ? set.apiKey : set.orKey
   const ai: R = key ? { s: 'ok', t: 'ใส่รหัสแล้ว' } : { s: 'opt', t: 'ยังไม่ใส่รหัส ตอบได้เฉพาะเรื่องในแผน', act: ['ใส่รหัส', () => go('settings')] }
   const groups: [string, [string, R][]][] = [
     ['ต้องพร้อมก่อนบิน', [['ใช้ได้ไม่ต้องมีเน็ต', r.off ?? WAIT], ['รุ่นของแอป', r.ver ?? WAIT], ['นาฬิกาของเครื่อง', r.clock ?? WAIT], ['ติดตั้งบนหน้าจอโฮม', home], ['การเก็บข้อมูล', r.keep ?? WAIT]]],
-    ['ช่วยให้ใช้ดีขึ้น', [['ตำแหน่ง GPS', gps], ['เวลารถสด', r.sbb ?? WAIT], ['พยากรณ์สด', r.fx ?? WAIT], ['เตือนก่อนรถออก', bell], ['ถาม ALPEN', ai]]],
+    ['ช่วยให้ใช้ดีขึ้น', [['ตำแหน่ง GPS', gps], ['ชื่อถนนในแผนที่เดินตาม', names], ['เวลารถสด', r.sbb ?? WAIT], ['พยากรณ์สด', r.fx ?? WAIT], ['เตือนก่อนรถออก', bell], ['ถาม ALPEN', ai]]],
   ]
   const all = groups.flatMap(([, x]) => x.map(([, v]) => v))
   const bad = all.filter((x) => x.s === 'fix').length

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BookOpen, Check, ChevronRight, Compass, Footprints, LocateFixed, MapPin, MountainSnow, Navigation, Play, RotateCcw, UtensilsCrossed } from 'lucide-react'
+import { BookOpen, Check, ChevronRight, Compass, Footprints, LocateFixed, MapPin, MountainSnow, Navigation, Play, RotateCcw, Snowflake, UtensilsCrossed } from 'lucide-react'
 import { walkById, type Importance, type Stop } from '../data'
 import { GUIDE } from '../data/guide'
 import { STORIES } from '../data/stories'
@@ -29,6 +29,7 @@ import { OnwardPanel } from '../components/Onward'
 import Arrive from '../components/Arrive'
 import { PassTag } from '../components/PassTag'
 import { STOP_PASS } from '../data/pass'
+import { TRAILS } from '../data/trails'
 import { arrivalOf, arriveTags } from '../lib/arrive'
 import { afterWalk, stopAt, type Onward } from '../lib/onward'
 import { useAwake } from '../lib/awake'
@@ -79,9 +80,10 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
   const [sun, setSun] = useState(false)
   const now = useNow(60)
   const { fix } = useGeo()
-  useEffect(() => { setFocusWalk(id); return () => { setFocusWalk(null); if (!nowPlaying()?.startsWith('guide:')) stopSpeak() } }, [id])
+  useEffect(() => () => { setFocusWalk(null); if (!nowPlaying()?.startsWith('guide:')) stopSpeak() }, [id])
   useEffect(() => { if (picked && tab === 'walk') setTimeout(() => document.getElementById(`stop-${picked.key}`)?.scrollIntoView({ block: 'start' }), 60) }, [picked, tab])
   const list = useMemo(() => (found ? walkPlan(found.walk, mode).list : []), [found, mode])
+  useEffect(() => { setFocusWalk(id, list.map((x) => x.key), follow) }, [id, list, follow])
   const { last, next: at } = progress(list, stops)
   const day = days.find((d) => d.cid === found?.day.n)
   const events = useMemo(() => (day ? timedEvents(day, { planB, adjust }) : []), [day, planB, adjust])
@@ -149,6 +151,7 @@ export default function WalkView({ id, tab: start, stop }: { id: string; tab?: s
           {play ? null : next ? <NextStop n={at + 1} total={list.length} x={next} leg={at > 0 ? legs[at - 1] : undefined} live={live} gps={gps} fix={fix} relaxed={mode === 'easy'} onFocus={() => setFocus({ lat: next.s.lat, lng: next.s.lng })} /> : <div className="mt-4 rounded-card bg-ok-bg p-5 text-center"><p className="t-head">{done === list.length ? 'ครบทุกจุดแล้ว' : 'ถึงจุดสุดท้ายแล้ว'}</p>{!onward && <button className="btn btn-sm mt-3" onClick={() => back(`day/${day.n}`)}>กลับไปแผนวันนี้</button>}</div>}
           {!play && onward && (!next || (live && at === list.length - 1)) && <section className="card mt-3 p-5" aria-label="เที่ยวต่อไป"><OnwardPanel o={onward} day={day} events={events} live={live} away={gap(onward, list[list.length - 1]?.s, me)} /></section>}
           <GuideSwitch className="mt-3" />
+          {TRAILS[walk.id] && <div className="card mt-3"><Ext href={TRAILS[walk.id]} className="flex w-full items-center gap-3 px-4 py-3"><Snowflake size={20} className="shrink-0 text-link" /><span className="min-w-0 flex-1"><span className="t-item block">เช็กทางเดินที่เปิดวันนี้</span><span className="t-note block text-mute">ประกาศจากผู้ดูแลเส้นทาง ดูก่อนออกเดินบนหิมะ</span></span><ChevronRight size={18} className="shrink-0 text-mute" /></Ext></div>}
 
           <Sec title="จุดแวะ" note="แตะเพื่ออ่านเรื่องของแต่ละจุด" action={done > 0 ? <button className="btn btn-sm btn-text" onClick={() => { reset(); toast('เริ่มนับใหม่แล้ว') }}><RotateCcw size={16} /> เริ่มใหม่</button> : undefined}>
             <ol className="card rows">{list.map((x, k) => <StopRow key={`${x.key}:${picked?.key === x.key ? picked.at : ''}`} openAt={picked?.key === x.key} k={x.key} n={k + 1} s={x.s} leg={k > 0 ? legs[k - 1] : undefined} done={!!stops[x.key]} next={k === at} onFocus={() => { setFocus({ lat: x.s.lat, lng: x.s.lng }); window.scrollTo({ top: 0, behavior: 'smooth' }) }} />)}</ol>

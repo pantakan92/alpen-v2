@@ -1,5 +1,6 @@
 import type { LatLng, Walk } from '../data'
 import { PATHS } from '../data/paths'
+import { cut } from './follow'
 import { distance } from './geo'
 
 /** Real walking paths between the stops of a walk, from OpenStreetMap; straight and marked when none is known. */
@@ -59,12 +60,8 @@ export function along(pts: Pt[], t: number): Pt {
   }
   return pts[pts.length - 1]
 }
-/** Metres still to walk on this leg from where the phone is; null when the phone is well off the path. */
+/** Metres still to walk on this leg from where the phone is, the same sum as on the full-screen map; null when the phone is well off the path. */
 export function remaining(l: Leg, me: LatLng): number | null {
-  let best = Infinity, at = 0
-  l.pts.forEach((p, i) => { const d = D(p, [me.lat, me.lng]); if (d < best) { best = d; at = i } })
-  if (best > 150) return null
-  let m = best
-  for (let i = at; i < l.pts.length - 1; i++) m += D(l.pts[i], l.pts[i + 1])
-  return m
+  const c = cut(l.pts, me)
+  return c.off >= 150 ? null : c.m + (c.off > 25 ? c.off : 0)
 }

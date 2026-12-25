@@ -329,16 +329,16 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "oee{Gceeo@^f@\\h@Z`@VRbAj@ZPPPnAdA\\XFPFp@@L@DDX"
   ],
   "0-3": [
-   692,
-   "yne{G}leo@H@b@FH@DDFDDHDFBH@PWEUCWHRJ|CvAVJNH\\TPPl@x@\\h@Z`@VRbAj@ZPPPnAdA\\XFPFp@@L@DFb@HX@B@BTb@HFa@\\]NG@MGMCOA]TEDUJ"
+   647,
+   "yne{G}leo@H@b@FH@DDFDDHDFBH@PWEUCWHRJ|CvAVJNH\\TPPl@x@\\h@Z`@VRbAj@ZPPPnAdA\\XFPFp@@L@DFb@HX@B@BTb@HFHLDFk@r@MPKD"
   ],
   "3-1": [
    420,
    "a~d{Gwrdo@??TKDE\\UN@LBLFFA\\O`@]IGUc@ACACIYGc@AEAMGq@GQ]YoAeAQQ[QcAk@WS[a@]i@_@g@"
   ],
   "2-3": [
-   150,
-   "czd{Gywdo@@HHX@B@BTb@HFa@\\]NG@MGMCOA]TEDUJ"
+   105,
+   "czd{Gywdo@@HHX@B@BTb@HFHLDFk@r@MPKD"
   ]
  },
  "luzern-town": {
@@ -403,8 +403,8 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
  },
  "allmendhubel": {
   "4-5": [
-   463,
-   "a~d{Gwrdo@TKDE\\UN@LBLFFA\\O`@]HLDFPb@NZHAH?P@JPHBZDJVJT@@\\ZFHDLDJVxABFFFd@TJFJNHJHFHDP@D?LBN@`ATh@J?K"
+   394,
+   "izd{G_rdo@??JELQj@s@Pb@NZHAH?P@JPHBZDJVJT@@\\ZFHDLDJVxABFFFd@TJFJNHJHFHDP@D?LBN@`ATh@J?K"
   ]
  },
  "gimmelwald": {

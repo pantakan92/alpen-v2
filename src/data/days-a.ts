@@ -326,7 +326,7 @@ export const DAY2: Day = {
       area: 'Zermatt',
       stops: [
         { name: 'Kirchbrücke (จุดตัดสินใจ)', lat: 46.01893, lng: 7.74806, at: '15:30', walk: 0, stay: 4, imp: 'must', note: 'เช็กพื้น แบต ไฟฉาย · ลื่นหรือหิมะตก → อยู่ที่สะพาน ไม่ขึ้นเนิน' },
-        { name: 'ย่าน Sunnegga (ทางแยกขึ้นเนิน)', lat: 46.0219, lng: 7.75253, at: '15:44', walk: 10, stay: 3, imp: 'should', note: 'เดินเลียบฝั่งตะวันออกของลำน้ำ ตามป้ายถนน Riedweg ไม่ต้องขึ้นรถราง' },
+        { name: 'ย่าน Sunnegga (ทางแยกขึ้นเนิน)', lat: 46.0216, lng: 7.75261, at: '15:44', walk: 10, stay: 3, imp: 'should', note: 'เดินเลียบฝั่งตะวันออกของลำน้ำ ตามป้ายถนน Riedweg ไม่ต้องขึ้นรถราง' },
         { name: 'Riedweg · จุดชมวิว', lat: 46.0223, lng: 7.75506, at: '16:12', walk: 25, stay: 45, imp: 'should', note: 'จุดชมวิวตามข้อมูล Zermatt Tourism · เดินบนถนนสาธารณะ · ไปเมื่อทางปลอดภัย', lens: '70–200mm + ขาตั้ง' },
         { name: 'สถานี Zermatt (นัด 17:45)', lat: 46.0241, lng: 7.74815, at: '17:33', walk: 36, stay: 0, imp: 'must', note: 'กลับทางสว่างผ่านย่าน Sunnegga ข้ามแม่น้ำเข้าสถานี' },
       ],

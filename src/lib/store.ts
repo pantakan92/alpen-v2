@@ -84,6 +84,8 @@ export interface State {
     gps: boolean
     /** read the stop story aloud on automatic arrival */
     voice: boolean
+    /** say the turns on the walking map; follows the spoken guide until chosen */
+    sayTurns?: boolean
     aiProvider: AiProvider
     orKey: string
     orModel: string

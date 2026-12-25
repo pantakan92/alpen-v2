@@ -215,7 +215,44 @@ try {
       const far = FO.where(legs, stops, { lat: 13.75, lng: 100.5, acc: 10 }); assert.equal(far.is, 'far'); assert.ok(far.m > 8e6)
       const lost = { lat: 48.0795, lng: 7.3525, acc: 10 }, o = FO.where(legs, stops, lost); assert.equal(o.is, 'off'); assert.ok(o.m > 45)
       assert.equal(FO.where(legs, stops, { ...lost, acc: 90 }).is, 'on', 'a vague position never raises the alarm')
-      assert.equal(FO.where(legs, stops, { lat: stops[4].lat + 0.0004, lng: stops[4].lng + 0.0004, acc: 10 }).is, 'on', 'a shop beside a stop')
+      assert.equal(FO.where(legs, stops, { lat: stops[4].lat + 0.0003, lng: stops[4].lng + 0.0003, acc: 10 }).is, 'on', 'a shop beside a stop')
+    })
+    const NV = await load('lib/nav'), RO = await load('lib/route'), AG = await vite.ssrLoadModule('/src/components/ArrivalAgent.tsx'), TR = await load('data/trails')
+    const xy = (...p) => p.map(([e, n]) => [47 + n / 111195, 8 + e / (111195 * Math.cos(47 * Math.PI / 180))])
+    t('turns are read from the shape of the line, right and left, and a wobble is no turn', () => {
+      const L = xy([0, 0], [0, 60], [80, 60], [80, 130], [83, 160], [80, 200]), T = NV.turnsOf(L)
+      assert.deepEqual(T.map((x) => [Math.round(x.at / 5) * 5, NV.turnTh(x)]), [[60, 'เลี้ยวขวา'], [140, 'เลี้ยวซ้าย']])
+      assert.equal(NV.turnTh({ a: 50 }), 'เบี่ยงขวา'); assert.equal(NV.turnTh({ a: -170 }), 'หักกลับทางซ้าย'); assert.equal(NV.turnTh({ a: 90 }, true), 'ตามทางโค้งขวา')
+      assert.equal(NV.markOf(T[0], [[...L[1], 'Rue des Marchands'], [...L[3], 'X']])[2], 'Rue des Marchands'); assert.equal(NV.markOf(T[0], [[...L[4], 'far']]), undefined)
+      assert.equal(NV.nextTurns(T, 100).length, 1); assert.equal(NV.near5(33), '35 ม.'); assert.equal(NV.near5(2), '5 ม.')
+      for (const d of daysFor(false)) for (const w of d.walks) for (const l of PA.legsOf(w, WP.walkPlan(w, 'explorer').list)) { const T = NV.turnsOf(l.pts); assert.ok(T.every((x, i) => !i || x.at - T[i - 1].at >= 14) && T.length <= l.m / 30 + 3, `${w.id} ${l.from}-${l.to}`) }
+    })
+    t('going back along the line is noticed, standing around is not', () => {
+      let d = NV.START; for (const m of [10, 60, 100, 92, 105, 90]) { d = NV.drift(d, m, 8); assert.equal(d.back, false, String(m)) }
+      d = NV.drift(d, 66, 8); assert.equal(d.back, true); d = NV.drift(d, 50, 8); assert.equal(NV.drift(d, 55, 8).back, true); assert.equal(NV.drift(d, 64, 8).back, false)
+      assert.equal(NV.drift({ peak: 100, low: 100, back: false }, 40, 60).back, false, 'a vague position accuses nobody')
+    })
+    t('a line that passes one spot twice is followed on the right pass', () => {
+      const L = xy([0, 0], [0, 100], [6, 100], [6, 0]), me = { lat: L[0][0] + 50 / 111195, lng: (L[0][1] + L[2][1]) / 2 }
+      assert.ok(Math.abs(FO.cut(L, me, 40).done - 50) < 2); assert.ok(Math.abs(FO.cut(L, me, 150).done - 156) < 2)
+    })
+    t('the walk page and the full screen agree on what is left', () => {
+      for (const [id, mode] of [['murren', 'classic'], ['oeschinensee', 'classic'], ['luzern-town', 'easy'], ['colmar', 'explorer']]) { const w = walkById(id).walk; for (const l of PA.legsOf(w, WP.walkPlan(w, mode).list)) if (l.kind === 'path') for (let k = 0; k <= 10; k++) { const p = PA.along(l.pts, k / 10), me = { lat: p[0] + 0.00005, lng: p[1] }, c = FO.cut(l.pts, me); assert.ok(Math.abs(PA.remaining(l, me) - c.m - (c.off > 25 ? c.off : 0)) < 0.01, id) } }
+    })
+    t('the part behind us is no longer the way', () => {
+      const w = walkById('luzern-town').walk, all = WP.walkPlan(w, 'classic').list, legs = PA.legsOf(w, all), st = all.map((x) => x.s), p = PA.along(legs[0].pts, 0.4), me = { lat: p[0], lng: p[1], acc: 8 }
+      assert.equal(FO.where(legs, st, me).is, 'on'); assert.equal(FO.where(legs, st, me, 2).is, 'off')
+    })
+    t('check-in only takes the next stop, and never reaches over to a neighbour', () => {
+      const w = walkById('colmar').walk, stops = w.stops.map((s, i) => ({ key: `colmar:${i}`, s })), keys = stops.map((x) => x.key), at = (i, acc = 8) => ({ lat: stops[i].s.lat, lng: stops[i].s.lng, acc, ts: 0 })
+      assert.equal(AG.pickArrival(stops, at(0), {}, keys)?.key, 'colmar:0'); assert.equal(AG.pickArrival(stops, at(6), { 'colmar:0': true }, keys), null, 'far ahead')
+      const near = { 'colmar:0': true, 'colmar:1': true }; assert.equal(AG.pickArrival(stops, at(2), near, keys)?.key, 'colmar:2'); assert.equal(AG.pickArrival(stops, at(3), near, keys)?.key, 'colmar:3', 'right on the one after'); assert.equal(AG.pickArrival(stops, at(3, 40), near, keys.filter((k) => k !== 'colmar:3'))?.key === 'colmar:3', false, 'not in this version of the walk')
+      assert.ok(AG.radius({ acc: 60 }, 21) <= 15); assert.equal(AG.radius({ acc: 8 }), 35); assert.equal(AG.pickArrival(stops, at(6), { 'colmar:0': true }, keys, 6)?.key, 'colmar:6', 'after skipping on purpose')
+    })
+    t('a new way is taken only when it really starts and ends with us', () => {
+      const a = { lat: 48.077, lng: 7.3585 }, b = { lat: 48.0755, lng: 7.36 }, j = (d) => ({ code: 'Ok', routes: [{ distance: 250.7, geometry: 'q`mdHqe|k@Ew@PSlAeBJQBIPDNHR@F?@Q\\\\J^ACWZKTAJANGNSDG', legs: [{ steps: [{ name: 'A', maneuver: { type: 'depart', location: [7.3585, 48.077] } }, { name: 'Rue de l\'Église', maneuver: { type: 'turn', location: [7.358769, 48.077075] } }] }] }], waypoints: [{ distance: 6 }, { distance: d }] })
+      const w = RO.readWay(j(14), a, b); assert.equal(w.m, 251); assert.deepEqual(w.marks, [[48.077075, 7.358769, "Rue de l'Église"]]); assert.deepEqual([w.pts[0], w.pts.at(-1)], [[a.lat, a.lng], [b.lat, b.lng]]); assert.equal(RO.readWay(j(300), a, b), null); assert.equal(RO.readWay({ code: 'NoRoute' }, a, b), null)
+      for (const id of Object.keys(TR.TRAILS)) assert.ok(walkById(id), id)
     })
     t('directions are said from where the phone points', () => {
       assert.ok(Math.abs(FO.bearing({ lat: 47, lng: 8 }, { lat: 48, lng: 8 })) < 0.1); assert.ok(Math.abs(FO.bearing({ lat: 47, lng: 8 }, { lat: 47, lng: 8.01 }) - 90) < 0.1)

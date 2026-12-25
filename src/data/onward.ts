@@ -54,7 +54,7 @@ export const LIFTS: Record<string, Lift> = {
     do: ['ใช้ตั๋วไปกลับใบเดิม', 'ถึงข้างล่างแล้วเดินย้อนทางเช้าไปป้ายบัสหน้าสถานี ราว 22 นาที'],
   },
   'd6-allmendhubel': {
-    name: 'รถราง Allmendhubel', dir: 'up', at: { lat: 46.56116, lng: 7.89223 }, q: 'Allmendhubelbahn, Mürren', station: 'สถานีล่าง Mürren', ride: 'ราว 4 นาที', every: 'ทุก 15–20 นาที', hours: '9:00–17:00', last: '17:00',
+    name: 'รถราง Allmendhubel', dir: 'up', at: { lat: 46.56053, lng: 7.89296 }, q: 'Allmendhubelbahn, Mürren', station: 'สถานีล่าง Mürren', ride: 'ราว 4 นาที', every: 'ทุก 15–20 นาที', hours: '9:00–17:00', last: '17:00',
     fare: 'ราว CHF 16 ไปกลับ ยื่นพาสจ่ายราว CHF 8', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lead: 35,
     do: ['คนที่จะเลื่อนลงถามตั๋วขาเดียว คนอื่นซื้อไปกลับ ยื่นพาสทุกคน', 'เลื่อนหรือนั่งรถรางลง มาเจอกันที่สถานีล่าง แล้วเดินไปสถานี Schilthornbahn ราว 9 นาที'],
   },

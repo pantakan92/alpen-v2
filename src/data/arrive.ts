@@ -23,7 +23,7 @@ export interface HopData {
 }
 export const HOPS: Record<string, HopData> = {
   'bern-night': { by: 'walk', name: 'สถานี Bern', icon: 'train', at: WAYS.bern.a, enc: WAYS.bern.enc, m: WAYS.bern.m },
-  allmendhubel: { by: 'lift', name: 'สถานีล่าง Allmendhubel', icon: 'lift', at: { lat: 46.56116, lng: 7.89223 }, m: 390, where: 'สถานีรถรางกลางหมู่บ้าน', ride: 'ราว 4 นาที' },
+  allmendhubel: { by: 'lift', name: 'สถานีล่าง Allmendhubel', icon: 'lift', at: { lat: 46.56053, lng: 7.89296 }, m: 390, where: 'สถานีรถรางกลางหมู่บ้าน', ride: 'ราว 4 นาที' },
 }
 
 /** A step on foot, or an errand, between the last vehicle and the first stop. */

@@ -253,7 +253,7 @@ export const DAY6: Day = {
         { name: 'สถานี BLM Mürren', lat: 46.56381, lng: 7.89727, at: '10:10', walk: 0, stay: 2, imp: 'must', note: 'ขามาถึงที่นี่ ขากลับออกอีกฝั่งที่สถานี Schilthornbahn' },
         { name: 'Sportzentrum', lat: 46.56232, lng: 7.89602, at: '10:21', walk: 6, stay: 5, imp: 'should', note: 'ระเบียงมองข้ามหุบเห็นสามยอด', lens: '16–35mm' },
         { name: 'Dorfstrasse · เช่าเลื่อน', lat: 46.5605, lng: 7.89389, at: '10:34', walk: 6, stay: 10, imp: 'should', note: 'เช่าที่ร้านกีฬาในหมู่บ้าน เช่น Salomon Station · Café LIV อยู่ถนนเดียวกัน' },
-        { name: 'Allmendhubelbahn', lat: 46.56116, lng: 7.89223, at: '10:46', walk: 5, stay: 3, imp: 'must', note: 'ดูป้ายว่าทาง Bob Run เปิดไหม แล้วซื้อตั๋ว ลด 50% ด้วยพาส' },
+        { name: 'Allmendhubelbahn', lat: 46.56053, lng: 7.89296, at: '10:46', walk: 5, stay: 3, imp: 'must', note: 'ดูป้ายว่าทาง Bob Run เปิดไหม แล้วซื้อตั๋ว ลด 50% ด้วยพาส' },
       ],
       story: {
         title: 'หมู่บ้านบนขอบหน้าผา 800 เมตร',
@@ -280,7 +280,7 @@ export const DAY6: Day = {
         { name: 'ลานชมวิว', lat: 46.56423, lng: 7.88909, at: '11:02', walk: 4, stay: 23, imp: 'must', note: 'Eiger · Mönch · Jungfrau ข้ามหุบ', lens: '16–35mm' },
         { name: 'Panorama Restaurant', lat: 46.56387, lng: 7.88922, at: '11:29', walk: 4, stay: 50, imp: 'should', note: '+41 33 855 25 12 · เปิด 09:00–16:00' },
         { name: 'จุดเริ่ม Bob Run', lat: 46.56384, lng: 7.88911, at: '12:23', walk: 4, stay: 12, imp: 'must', note: 'ใครไม่เล่นนั่งรถรางลงจากสถานีเดียวกัน 4 นาที' },
-        { name: 'สถานีล่าง Allmendhubelbahn', liftUrl: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lat: 46.56116, lng: 7.89223, at: '13:05', walk: 30, stay: 12, imp: 'must', note: 'จุดนัดเจอกันครบทุกคน คืนเลื่อน เข้าห้องน้ำ' },
+        { name: 'สถานีล่าง Allmendhubelbahn', liftUrl: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lat: 46.56053, lng: 7.89296, at: '13:05', walk: 30, stay: 12, imp: 'must', note: 'จุดนัดเจอกันครบทุกคน คืนเลื่อน เข้าห้องน้ำ' },
         { name: 'สถานี Schilthornbahn Mürren', lat: 46.55773, lng: 7.89128, at: '13:26', walk: 9, stay: 0, imp: 'must', note: 'สุดหมู่บ้านด้านใต้ · กระเช้าไป Gimmelwald 13:51' },
       ],
       story: {
