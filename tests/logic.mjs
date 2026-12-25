@@ -589,6 +589,7 @@ try {
       assert.equal(W.sides(W.modelViews(safe, 'Gornergrat', '2026-12-27')), 'สวิส ยุโรป ว่าเปิด · เยอรมนี ว่าปิด')
       const v = K.verdict(K.optionsFor(b, '2026-12-27', false), W.swapAdvice(b, false)); assert.equal(v.tone, 'info'); assert.match(v.title, /ขัดกัน/); assert.equal(W.swapAdvice(b, false).sure, false)
     })
+    t('no mountain within reach is not the same as clouded mountains', () => { const x = K.verdict(K.optionsFor(boardOf(), '2026-12-26', false)); assert.equal(x.tone, 'ok'); assert.doesNotMatch(x.text, /ปิด/) })
     t('once the 27th has begun nobody is told to swap', () => {
       const b = boardOf({ 'Gornergrat|2026-12-27': { cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, sunshine_duration: 0 } })
       assert.equal(W.swapAdvice(b, false, '2026-12-26').better, true); assert.equal(W.swapAdvice(b, false, '2026-12-27').better, false); assert.equal(W.swapAdvice(b, false, '2026-12-28').better, false)

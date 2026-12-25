@@ -78,10 +78,10 @@ export function verdict(list: Option[], sw?: ReturnType<typeof swapAdvice>): { t
     if (sw.split) return { tone: 'info', title: 'สลับวันที่ 27 กับ 28 อาจดีกว่า แต่โมเดลยังขัดกัน', text: `${nums} · รอดูคืนวันที่ 26 ก่อนเปลี่ยนตั๋ว`, best: pair }
     return { tone: 'warn', title: 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: nums, best: pair }
   }
-  const alt = view && view.s.tone !== 'stop' ? `ถ้าอยากเห็นวิวเขา ดีสุดคือ ${view.r.name} ${view.s.n} คะแนน` : 'ยอดเขาวันนี้ฟ้าปิดเกือบหมดอยู่แล้ว'
-  if (plan.s.tone === 'go') return { tone: 'ok', title: `ไป ${plan.r.name} ตามแผนได้`, text: plan.r.kind === 'town' ? `${plan.s.th} เมฆไม่ค่อยมีผลเพราะเที่ยวในเมือง ${alt}` : `${plan.s.th} ${plan.s.n} คะแนน`, best: plan.r.kind === 'town' ? view : undefined }
+  const alt = view && view.s.tone !== 'stop' ? `ถ้าอยากเห็นวิวเขา ดีสุดคือ ${view.r.name} ${view.s.n} คะแนน` : view ? 'ยอดเขาที่ไปถึงได้วันนี้ฟ้าปิดเกือบหมดอยู่แล้ว' : ''
+  if (plan.s.tone === 'go') return { tone: 'ok', title: `ไป ${plan.r.name} ตามแผนได้`, text: plan.r.kind === 'town' ? `${plan.s.th} เมฆไม่ค่อยมีผลเพราะเที่ยวในเมือง ${alt}`.trim() : `${plan.s.th} ${plan.s.n} คะแนน`, best: plan.r.kind === 'town' ? view : undefined }
   if (view && view.s.tone !== 'stop' && view.s.n - plan.s.n >= 15) return { tone: 'warn', title: `${view.r.name} ฟ้าดีกว่าแผนเดิม`, text: `${view.s.n} คะแนน เทียบกับ ${plan.r.name} ${plan.s.n} คะแนน · ${FIT_TH[view.fit]}`, best: view }
-  if (plan.s.tone === 'stop' && town && town.s.tone !== 'stop') return { tone: 'warn', title: 'ฟ้าปิดเกือบทุกยอด', text: `เที่ยวเมืองคุ้มกว่า ดีสุดคือ ${town.r.name}${town.s.tone === 'wait' ? ' แต่อาจเปียก' : ''}`, best: town }
+  if (plan.s.tone === 'stop' && town && town.s.tone !== 'stop') return { tone: 'warn', title: !view ? `${plan.r.name} ไม่น่าไปวันนี้` : view.s.tone === 'stop' ? 'ฟ้าปิดเกือบทุกยอด' : 'ยอดเขาวันนี้ยังไม่น่าเสี่ยง', text: `เที่ยวเมืองคุ้มกว่า ดีสุดคือ ${town.r.name}${town.s.tone === 'wait' ? ' แต่อาจเปียก' : ''}`, best: town }
   return { tone: 'info', title: plan.s.tone === 'stop' ? 'วันนี้ฟ้าไม่ดีทุกที่' : 'ที่อื่นไม่ดีกว่าแผนเดิมชัดเจน', text: plan.s.tone === 'stop' ? 'ใช้แผนสำรองในร่มหรือริมทะเลสาบแทน' : `${plan.r.name} ${plan.s.n} คะแนน ยังลุ้นได้ ดูกล้องสดเช้าวันจริง` }
 }
 
