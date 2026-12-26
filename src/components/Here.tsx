@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { BedDouble, Clock3, Footprints, Loader2, LocateFixed, Luggage, MapPin, Navigation, Phone, Plane, RefreshCw, ShoppingBasket, Sofa, Toilet, TrainFront, UtensilsCrossed, type LucideIcon } from 'lucide-react'
 import { LAST_CHECKED } from '../data/lastrides'
 import { NEAR_CHECKED, NEAR_Q, NEAR_TH, TOWNS, type NearKind } from '../data/near'
+import { toAirport } from '../data/flight'
 import { stayById } from '../data/places'
 import { close, toast } from '../lib/bus'
-import { servicesFor } from '../lib/days'
 import { can } from '../lib/env'
 import { todayView } from '../lib/engine'
 import { enableGps, fmtDist } from '../lib/geo'
@@ -154,7 +154,7 @@ export function HomeSheet({ day }: { day?: number }) {
             : busy || !trips ? <p className="card t-body flex items-center gap-2 px-4 py-5 text-mute"><Loader2 size={18} className="animate-spin" /> กำลังถามตารางรถ</p>
             : <Note tone="warn" title={trips.ok ? 'ไม่พบรถจากตรงนี้แล้วคืนนี้' : `${REASON_TH[trips.reason].split(' · ')[0]} และไม่มีรอบที่บันทึกไว้จากตรงนี้`} action={<Ext href={gTransitHere(p.first)} className="btn btn-sm"><TrainFront size={16} /> เปิด Google Maps</Ext>}>ถามเจ้าหน้าที่สถานี หรือให้โรงแรมใกล้ ๆ เรียกแท็กซี่</Note>}
           {by && firstArr != null && p.first === p.to && <div className="mt-3"><Note tone={firstArr <= by[0] ? 'ok' : firstArr <= by[1] ? 'warn' : 'stop'} title={firstArr <= by[0] ? `ถึงสนามบิน ${fmtClock(firstArr)} ทัน` : firstArr <= by[1] ? `ถึงสนามบิน ${fmtClock(firstArr)} กระชั้น` : `ถึงสนามบิน ${fmtClock(firstArr)} เสี่ยงตกเครื่อง`}>ควรถึงก่อน {AIRPORT_BY} อย่างช้า {AIRPORT_LAST}</Note></div>}
-          {by && p.first !== p.to && <div className="mt-3"><Note title={`จาก ${p.first} ไปสนามบิน`}>รถออก {servicesFor('d7-t5').map((x) => x[0]).join(' ')} ขบวนตรงใช้ 2 ชม. 10 นาที ควรถึงก่อน {AIRPORT_BY} อย่างช้า {AIRPORT_LAST}</Note></div>}
+          {by && p.first !== p.to && <div className="mt-3"><Note title={`จาก ${p.first} ไปสนามบิน`}>{toAirport(p.first).map((x) => `${x[0]} ถึง ${x[1]}`).join(' · ')} ควรถึงก่อน {AIRPORT_BY} อย่างช้า {AIRPORT_LAST}</Note></div>}
         </section>}
 
         {need && !airport && last && <div className="card flex items-start gap-3 p-4" data-home="last"><Clock3 size={20} className="mt-0.5 shrink-0 text-link" /><div className="min-w-0 flex-1"><p className="num t-item">รอบสุดท้ายจาก {p.from} {last.depHM} ถึง {last.arrHM}{same(h.day.date, last.arr) ? '' : ' หลังเที่ยงคืน'}</p><p className="t-note text-mute">{last.line} · เปลี่ยน {last.changes} ครั้ง</p>{p.last.length > 1 && <p className="num t-note text-mute">ก่อนหน้านั้น {p.last.slice(0, -1).map((r) => r.depHM).join(' ')}</p>}{lastBag && <p className="num t-note mt-1 font-semibold">ถ้าแวะรับกระเป๋า รอบสุดท้ายจาก {p.bag!.stop} คือ {lastBag.depHM}</p>}<p className="t-note mt-1 text-mute">ตารางที่บันทึกไว้ {LAST_CHECKED}</p></div></div>}

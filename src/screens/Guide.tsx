@@ -199,7 +199,7 @@ export function PlanBPage({ id }: { id: string }) {
   const p = PLAN_B.find((x) => x.id === id) ?? PLAN_B[0]
   const days = useDays()
   const on = useStore((s) => s.planB)
-  const photo = { B1: 'oeschinensee', B2: 'iseltwald', B3: 'bern-bundeshaus', B4: 'blausee', B5: 'unterseen', B6: 'murren', B7: 'lauterbrunnen', B8: 'jungfrau', B9: 'eiger-grindelwald', B10: 'murren', B11: 'iseltwald' }[p.id] ?? 'bern-bundeshaus'
+  const photo = { B1: 'oeschinensee', B2: 'iseltwald', B3: 'bern-bundeshaus', B4: 'blausee', B5: 'unterseen', B6: 'murren', B7: 'lauterbrunnen', B8: 'jungfrau', B9: 'eiger-grindelwald', B10: 'murren', B11: 'iseltwald', B12: 'lauterbrunnen', B13: 'murren', B14: 'bern-zytglogge', B15: 'luzern-kapellbrucke' }[p.id] ?? 'bern-bundeshaus'
   return (
     <Page title={p.title} sub={p.when} fallback="trip">
       <img src={img(photo)} alt="" className="h-44 w-full rounded-card object-cover" />

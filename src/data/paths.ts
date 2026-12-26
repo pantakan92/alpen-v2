@@ -455,6 +455,42 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "_pb|G_uro@N^h@tABNTHRFF?d@Id@M?d@@v@?\\"
   ]
  },
+ "sulwald": {
+  "3-4": [
+   142,
+   "spp{Gw_eo@C?CACGCMAK`@w@@KGBIDYJKBE@OKKAGBYZACACCIGF"
+  ]
+ },
+ "thun": {
+  "0-1": [
+   435,
+   "syj|Ggeqm@y@pAASKOCEGQCOESCQ?CIBGBE@G?cAAMAMEQICCEEEEEEUIEAE@G?C?EDq@WOQQQCGQ]Wi@CEKK]CIAKHOC?FADGLCPC\\Kr@CLET?BA?"
+  ],
+  "1-2": [
+   144,
+   "qkk|Gegqm@g@A_@~@CFWd@CEQSORi@rA??"
+  ],
+  "2-3": [
+   150,
+   "eqk|Gkaqm@Ob@w@dCMKOLOa@A@ACAB??GD?AA@?@GB??A??@??GD?AA@?@EB?ACB??CBA?A@??"
+  ],
+  "3-4": [
+   185,
+   "qvk|G}{pm@@B?ABHGDCBIm@Gs@AMEk@AIPICOKC@WMQc@AG??IG?E??C?OA@GAAGECCEB@"
+  ],
+  "4-5": [
+   456,
+   "izk|Gedqm@CABDDB@FF@@A?N?BD?F??HF?b@@LPAVJBBNQH@HDj@BAl@WBNVQFGPUJSFOFMVs@f@aAf@w@FMFHXb@FHXs@Na@Ry@@IBICA?ABO@M[ECAE?"
+  ],
+  "5-6": [
+   426,
+   "mmk|Gulqm@D?B@ZD@?F@b@FNB@E?GNBJIH@\\BJJBDVh@P\\BFPPNPp@VDEB?F?DAD@THDDDDDDBBPHLDL@bA@F?DAFCHC?BBPDRBNFPBDJN@Rx@qA"
+  ],
+  "3-5": [
+   336,
+   "qvk|G}{pm@??@A@?BC??BC?@DC?A@A?@FE???A@???FC?A@A?@FE??@C@B@AN`@NMLJv@eCNc@h@sANSNYLYXs@Na@Ry@@IBICA?ABO@M[ECAE?"
+  ]
+ },
  "unterseen": {
   "0-2": [
    731,

@@ -20,6 +20,8 @@ export const MAPS: Record<string, OfflineMap> = {
   'bern-east': { file: 'bern-east', bounds: [[46.943314, 7.437311], [46.954998, 7.464284]], credit: 'swisstopo' },
   gimmelwald: { file: 'gimmelwald', bounds: [[46.545334, 7.887451], [46.549423, 7.896882]], credit: 'swisstopo' },
   iseltwald: { file: 'iseltwald', bounds: [[46.709942, 7.959144], [46.714031, 7.968598]], credit: 'swisstopo' },
+  sulwald: { file: 'sulwald', bounds: [[46.617279, 7.880138], [46.625465, 7.899029]], credit: 'swisstopo' },
+  thun: { file: 'thun', bounds: [[46.754448, 7.618408], [46.762688, 7.637388]], credit: 'swisstopo' },
   unterseen: { file: 'unterseen', bounds: [[46.681072, 7.844266], [46.689266, 7.863185]], credit: 'swisstopo' },
   'interlaken-west': { file: 'interlaken-west', bounds: [[46.680643, 7.848829], [46.686157, 7.858571]], credit: 'swisstopo' },
   colmar: { file: 'colmar', bounds: [[48.070996, 7.343854], [48.079903, 7.361946]], credit: 'IGN' },
@@ -29,7 +31,7 @@ export const MAPS: Record<string, OfflineMap> = {
 /** What is drawn on top when there is a connection: IGN in Alsace, the Swiss OpenStreetMap style in villages and towns
  *  (its houses are pale, so the route stands out), and swisstopo where the ground matters more than the streets. */
 export type Base = 'ign' | 'town' | 'alps'
-const ALPS = ['gornergrat', 'riffelberg', 'oeschinensee', 'scheidegg']
+const ALPS = ['gornergrat', 'riffelberg', 'oeschinensee', 'scheidegg', 'sulwald']
 export const baseOf = (sheet?: string): Base => (sheet === 'colmar' || sheet === 'eguisheim' ? 'ign' : !sheet || ALPS.includes(sheet) ? 'alps' : 'town')
 
 export const OVERVIEW: OfflineMap = { file: 'overview', bounds: [[45.86, 6.935], [48.26, 8.735]], credit: 'swisstopo' }
@@ -41,6 +43,8 @@ export const WALK_MAP: Record<string, string> = {
   'gimmelwald': 'gimmelwald',
   'iseltwald': 'iseltwald',
   'unterseen': 'unterseen',
+  'sulwald': 'sulwald',
+  'thun': 'thun',
   'zermatt-transfer': 'zermatt',
   'zermatt-village-pm': 'zermatt',
   'riedweg': 'zermatt',

@@ -4,7 +4,7 @@ const MURREN = 'https://muerren.swiss/en/service/operational-status/winter-sport
 const ZERMATT = 'https://zermatt.swiss/en/activities/snowsports/winter-hiking-snowshoe-tours/winter-hiking-trails'
 export const TRAILS: Record<string, string> = {
   oeschinensee: 'https://www.oeschinensee.ch/en/live', murren: MURREN, allmendhubel: MURREN, gimmelwald: MURREN,
-  'kleine-scheidegg': JUNGFRAU, wengen: JUNGFRAU, gornergrat: ZERMATT, riffelberg: ZERMATT, riedweg: ZERMATT,
+  'kleine-scheidegg': JUNGFRAU, wengen: JUNGFRAU, gornergrat: ZERMATT, riffelberg: ZERMATT, riedweg: ZERMATT, sulwald: 'https://www.isenfluh.ch/',
 }
 /** Paths in the snow without streets: the way bends, it does not turn into one. */
-export const HILLS = new Set(['oeschinensee', 'gornergrat', 'riffelberg', 'riedweg', 'allmendhubel', 'kleine-scheidegg'])
+export const HILLS = new Set(['oeschinensee', 'gornergrat', 'riffelberg', 'riedweg', 'allmendhubel', 'kleine-scheidegg', 'sulwald'])

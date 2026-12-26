@@ -43,7 +43,9 @@ export const LADDER: Record<string, Ladder> = {
     { id: 'murren', name: 'Mürren', lat: 46.5598, lng: 7.8925, m: 1638, ev: 'd1-murren' },
     { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.5936, lng: 7.9091, m: 796, ev: 'd1-lauterbrunnen' }] },
   'Niederhorn': { stand: 1950, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
-  'Sulwald': { stand: 1520, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
+  'Sulwald': { stand: 1520, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [
+    { id: 'sulwald', name: 'Sulwald', lat: 46.6234, lng: 7.8881, m: 1520, ev: 'd6-sulwald' },
+    { id: 'isenfluh', name: 'Isenfluh', lat: 46.621, lng: 7.8955, m: 1081, ev: 'd6-isenfluh' }] },
   'Männlichen': { stand: 2222, top: { name: 'Jungfrau', m: 4158 }, valley: 'Grindelwald', rungs: [] },
   'First': { stand: 2166, top: { name: 'Eiger', m: 3967 }, valley: 'Grindelwald', rungs: [] },
   'Schilthorn': { stand: 2970, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },

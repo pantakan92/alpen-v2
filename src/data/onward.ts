@@ -21,7 +21,7 @@ export const WAYS: Record<string, Way> = {
 /** Which step of the plan needs which walk: home with the bags, or out to the station in the morning. */
 export const WAY_OF: Record<string, { way: string; out?: boolean; first?: string }> = {
   'd1-bern': { way: 'bern', first: 'กระเป๋าวางไว้ที่ห้องตั้งแต่เช้าแล้ว เดินตัวเปล่าได้เลย' }, 'd1-drop': { way: 'bern' }, 'd2-sleep': { way: 'bern' }, 'd3-sleep': { way: 'bern' }, 'd4-checkin': { way: 'happy' }, 'd6-rest': { way: 'happy' }, 'd6-sleep': { way: 'nye' },
-  'd2-prep': { way: 'bern', out: true }, 'd3-prep': { way: 'bern', out: true }, 'd4-checkout': { way: 'bern', out: true }, 'd5-out': { way: 'happy', out: true }, 'd6-out': { way: 'happy', out: true }, 'd7-checkout': { way: 'happy', out: true }, 'd7-bags': { way: 'happy', out: true },
+  'd2-prep': { way: 'bern', out: true }, 'd3-prep': { way: 'bern', out: true }, 'd4-checkout': { way: 'bern', out: true }, 'd5-out': { way: 'happy', out: true }, 'd6-out': { way: 'happy', out: true }, 'd7-checkout': { way: 'happy', out: true },
 }
 
 /** Lifts that run all day without a timetable of their own. Hours and fares from the operators, 21–22 Dec 2026. */

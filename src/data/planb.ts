@@ -30,7 +30,7 @@ export const PLAN_B: PlanB[] = [
     days: '30 · 31 ธ.ค.',
     bags: 'ไม่กระทบ',
     cost: 'บัส/เรือรวมในพาส · ท่าเรือ Iseltwald ~CHF 5',
-    impact: 'ข้าม Kleine Scheidegg / Mürren ได้ทะเลสาบสีเขียวมรกตแทน · วันที่ 1 จะว่างให้ไป Niederhorn หรือเดินในเมือง',
+    impact: 'ข้าม Kleine Scheidegg หรือ Sulwald ได้ทะเลสาบสีเขียวมรกตแทน · วันที่ 1 จะว่างให้ไป Niederhorn หรือเดินในเมือง',
     steps: [
       ['09:00', 'บัส 103 จาก Interlaken Ost → Iseltwald (~20 นาที)'],
       ['09:30', 'ท่าเรือ Iseltwald + คาบสมุทรเล็ก (ค่าเข้าท่า ~CHF 5)'],
@@ -49,10 +49,10 @@ export const PLAN_B: PlanB[] = [
     id: 'B3',
     title: 'Bern ในร่ม',
     when: 'ฝนตกหนัก / พายุ',
-    days: '26–29 ธ.ค.',
-    bags: 'วันที่ 29: เก็บกระเป๋าที่ Bern แล้วไป Interlaken ตรง',
+    days: '26–29 · 31 ธ.ค.',
+    bags: 'วันที่ 31 ไม่กระทบ · วันที่ 29: เก็บกระเป๋าที่ Bern แล้วไป Interlaken ตรง',
     cost: 'พิพิธภัณฑ์รวมในพาส',
-    impact: 'วันที่ 29 จะข้าม Oeschinensee + Blausee',
+    impact: 'วันที่ 26 ย้าย Mürren ไปวันที่ 31 ได้ (B13) · วันที่ 29 จะข้าม Oeschinensee + Blausee · วันที่ 31 ข้าม Sulwald ต่อด้วย Thun',
     steps: [
       ['10:00', 'Bern Historical Museum + Einstein Museum (อาคารเดียวกัน)'],
       ['12:30', 'กลางวันใต้ซุ้มโค้งเมืองเก่า'],
@@ -63,7 +63,7 @@ export const PLAN_B: PlanB[] = [
       { label: 'Bernisches Historisches Museum', q: 'Bernisches Historisches Museum' },
       { label: 'Zentrum Paul Klee', q: 'Zentrum Paul Klee' },
     ],
-    applies: [1, 2, 3, 4],
+    applies: [1, 2, 3, 4, 6],
   },
   {
     id: 'B4',
@@ -159,7 +159,7 @@ export const PLAN_B: PlanB[] = [
     days: '30 · 31 ธ.ค.',
     bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
     cost: 'ขึ้น Grindelwald ลง Wengen มีพาสราว CHF 33.50',
-    impact: 'ข้าม Kleine Scheidegg หรือ Mürren ของวันนั้น ยังได้เดินหมู่บ้าน Wengen',
+    impact: 'ข้าม Kleine Scheidegg หรือ Sulwald ของวันนั้น ยังได้เดินหมู่บ้าน Wengen',
     steps: [
       ['08:57', 'บัส 105 จาก Interlaken West → รถไฟลง Grindelwald Terminal → กอนโดลา ถึง Männlichen 10:01'],
       ['10:10', 'Royal Walk เดินขึ้นยอด 2,343 ม. ราว 30–40 นาทีต่อเที่ยว ใครไม่อยากเดินชมวิวหน้าสถานีได้เลย'],
@@ -180,7 +180,7 @@ export const PLAN_B: PlanB[] = [
     days: '30 · 31 ธ.ค.',
     bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
     cost: 'กอนโดลาไปกลับมีพาส CHF 38 รวม Cliff Walk',
-    impact: 'ข้าม Kleine Scheidegg หรือ Mürren ของวันนั้น ได้ผา Eiger จากฝั่งตรงข้ามแทน',
+    impact: 'ข้าม Kleine Scheidegg หรือ Sulwald ของวันนั้น ได้ผา Eiger จากฝั่งตรงข้ามแทน',
     steps: [
       ['08:57', 'บัส 105 จาก Interlaken West → รถไฟ → บัส 122 → กอนโดลา ถึง First 10:18'],
       ['10:30', 'First Cliff Walk สะพานเลียบผา ราว 20 นาที เปิดเมื่อกอนโดลาเปิดและอากาศไม่แรง'],
@@ -233,6 +233,91 @@ export const PLAN_B: PlanB[] = [
     links: [{ label: 'St. Beatus-Höhlen', q: 'St. Beatus-Höhlen, Sundlauenen' }],
     applies: [5, 6, 7],
   },
+  {
+    id: 'B12',
+    title: 'บ่ายหิมะที่ Lauterbrunnen',
+    when: 'หิมะตกสวย อยากอยู่ในหุบต่อ ไม่อยากนั่งรถไป Thun',
+    days: '31 ธ.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'รวมในพาส',
+    impact: 'เช้าไป Sulwald เหมือนเดิม ข้าม Thun ได้โบสถ์กับน้ำตก Staubbach กลางหิมะแทน',
+    steps: [
+      ['08:35', 'เช้าตามแผนเดิม บัส 142 ขึ้น Isenfluh และ Sulwald'],
+      ['13:13', 'บัส 142 ลง Lauterbrunnen ถึง 13:25'],
+      ['13:30', 'กลางวันใกล้สถานี โทรถามร้านก่อน วันนี้ปิดเร็ว'],
+      ['14:15', 'เดินถนนหมู่บ้านไปโบสถ์ ถ่ายโบสถ์กับน้ำตก'],
+      ['15:00', 'ใต้น้ำตก Staubbach ดูจากทางเดิน ไม่ยืนใต้ผา'],
+      ['16:01', 'รถไฟกลับ ถึง Interlaken Ost 16:24 มีทุก 30 นาที'],
+      ['16:50', 'พักที่ Happy Inn'],
+    ],
+    links: [
+      { label: 'น้ำตก Staubbach', q: 'Staubbachfall, Lauterbrunnen' },
+      { label: 'โบสถ์ Lauterbrunnen', q: 'Reformierte Kirche Lauterbrunnen' },
+    ],
+    applies: [6],
+  },
+  {
+    id: 'B13',
+    title: 'ย้าย Mürren มาวันที่ 31',
+    when: 'วันที่ 26 ขาวทั้งวัน แต่วันที่ 31 ฟ้าเปิด',
+    days: '31 ธ.ค.',
+    bags: 'ไม่กระทบ กระเป๋าอยู่ที่ Happy Inn',
+    cost: 'ถึง Mürren รวมในพาส · รถราง Allmendhubel มีพาสราว CHF 8',
+    impact: 'ข้าม Sulwald และ Thun ได้ Mürren, Allmendhubel และ Gimmelwald แทน',
+    steps: [
+      ['08:04', 'Interlaken Ost → Lauterbrunnen ถึง 08:26'],
+      ['08:40', 'กระเช้าขึ้น Grütschalp แล้วต่อรถไฟเลียบผา ถึง Mürren ราว 09:00'],
+      ['09:15', 'เดินหมู่บ้าน แล้วขึ้น Allmendhubel ถ้าฟ้าเปิด'],
+      ['12:00', 'กลางวันใน Mürren'],
+      ['13:30', 'กระเช้าลง Gimmelwald เดินหมู่บ้านครึ่งชั่วโมง'],
+      ['14:58', 'กระเช้าลง Stechelberg ต่อบัส 141 กลับ Lauterbrunnen'],
+      ['16:01', 'รถไฟกลับ ถึง Interlaken Ost 16:24'],
+    ],
+    links: [
+      { label: 'Mürren', q: 'Mürren BLM' },
+      { label: 'Gimmelwald', q: 'Gimmelwald Schilthornbahn' },
+    ],
+    applies: [6],
+  },
+  {
+    id: 'B14',
+    title: 'ไปสนามบินผ่าน Bern',
+    when: 'ฝนหรือหิมะหนัก สาย Brünig หยุด หรือไม่อยากเสี่ยงต่อรถ',
+    days: '1 ม.ค.',
+    bags: 'ถือไปด้วย ฝากตู้ใหญ่ที่สถานี Bern แล้วหยิบก่อนขึ้นรถ',
+    cost: 'รวมในพาส + ค่าตู้ฝาก',
+    impact: 'ข้าม Iseltwald กับ Luzern ได้เดินใต้ซุ้มโค้งที่ Bern และนั่งขบวนตรงถึงสนามบิน',
+    steps: [
+      ['09:30', 'มื้อเช้าสาย ๆ แล้วเช็กเอาต์ก่อน 10:00'],
+      ['10:04', 'IC 81 จาก Interlaken West ถึง Bern ราว 11:00'],
+      ['11:20', 'ฝากกระเป๋า เดินใต้ซุ้มโค้งไปหอนาฬิกา กินกลางวันแถวสถานี'],
+      ['14:40', 'กลับสถานีหยิบกระเป๋า'],
+      ['15:02', 'IC 81 จาก Bern ขบวนตรง ถึงสนามบิน 16:14 · เช็กอินก่อน 17:35'],
+    ],
+    links: [
+      { label: 'Zytglogge', q: 'Zytglogge, Bern' },
+      { label: 'ตู้ฝากสถานี Bern', q: 'Schliessfächer Bahnhof Bern' },
+    ],
+    applies: [7],
+  },
+  {
+    id: 'B15',
+    title: 'ข้าม Iseltwald ไป Luzern เลย',
+    when: 'ตื่นสาย เหนื่อย หรือพลาดบัสเช้า',
+    days: '1 ม.ค.',
+    bags: 'ถือไป Luzern เลย ฝากตู้ครั้งเดียว',
+    cost: 'รวมในพาส + ค่าตู้ฝาก',
+    impact: 'ข้ามท่าน้ำ Iseltwald ได้เวลาที่ Luzern นานขึ้นและถึงสนามบินเร็วขึ้น',
+    steps: [
+      ['09:30', 'มื้อเช้า แล้วเช็กเอาต์ก่อน 10:00'],
+      ['10:30', 'รถไฟหรือบัสจาก West ไป Interlaken Ost ดูรอบในแอปเช้านั้น'],
+      ['11:04', 'Luzern–Interlaken Express ชานชาลา 4 ถึง Luzern ราว 12:55 นั่งขวา'],
+      ['13:10', 'ฝากกระเป๋า เดินสะพานไม้กับเมืองเก่า'],
+      ['14:35', 'รถตรงจาก Luzern ถึงสนามบิน 15:44 หรือรอ 15:35 ถึง 16:44'],
+    ],
+    links: [{ label: 'Kapellbrücke', q: 'Kapellbrücke, Luzern' }],
+    applies: [7],
+  },
 ]
 
 /** Approximate activity times, not confirmed public transport departures. */
@@ -258,6 +343,15 @@ export function planStepsForDay(plan: PlanB, n: number): PlanB['steps'] {
     steps[steps.length - 1] = ['15:00', 'กลับ Interlaken West · พักที่ Happy Inn']
     steps.push(['18:30', 'มื้อเย็นส่งท้ายปี แล้วเดิน Höheweg'])
   }
+  if (plan.id === 'B3' && n === 6) return [
+    ['09:04', 'Interlaken West → Bern ราว 1 ชม.'],
+    ['10:15', 'พิพิธภัณฑ์ Bern และ Einstein รวมในพาส เช็กเว็บก่อนว่าวันที่ 31 เปิดกี่โมง'],
+    ['12:30', 'กลางวันใต้ซุ้มโค้งเมืองเก่า'],
+    ['13:34', 'Bern → Thun ราว 20–30 นาที'],
+    ['14:10', 'ประตูน้ำไม้ แล้วขึ้น Schloss Thun เปิด 13:00–16:00'],
+    ['16:54', 'Thun → Interlaken West ถึง 17:22'],
+    ['18:30', 'มื้อเย็นส่งท้ายปี แล้วเดิน Höheweg'],
+  ]
   if (plan.id === 'B3' && n === 1) steps.unshift(['08:00', 'ถึง ZRH · ผ่าน ตม. รับกระเป๋า นั่งรถตรงไป Bern · ฝากกระเป๋าก่อนเที่ยว'])
   if (plan.id === 'B3' && n === 1) steps[1] = ['11:30', steps[1][1]]
   if (plan.id === 'B3' && n === 4) steps.unshift(['08:30', 'เช็กเอาต์ Bern · ฝากกระเป๋าก่อนเที่ยว'])
@@ -280,7 +374,7 @@ export function planStepsForDay(plan: PlanB, n: number): PlanB['steps'] {
     steps.unshift(['09:30', 'เช็กเอาต์ ฝากกระเป๋าที่ Happy Inn · ถ้ำเปิดตามตารางวันศุกร์ เช็กเว็บอีกทีว่าวันปีใหม่ไม่ปิด'])
     steps.splice(-2, 2, ['11:55', 'ออกจากถ้ำ ของว่างที่ร้านหน้าถ้ำ'], ['12:33', 'บัส 21 กลับ Interlaken West ถึง 12:50'], ['13:30', 'หยิบกระเป๋าที่ Happy Inn'], ['14:04', 'IC 81 ไปสนามบิน ถึง 16:14 · เครื่องออก 20:35'])
   }
-  if ([7, 8, 9, 10, 11].includes(Number(plan.id.slice(1))) && n === 6) steps.push(['18:30', 'มื้อเย็นส่งท้ายปี แล้วเดิน Höheweg'])
+  if ([7, 8, 9, 10, 11, 12, 13].includes(Number(plan.id.slice(1))) && n === 6) steps.push(['18:30', 'มื้อเย็นส่งท้ายปี แล้วเดิน Höheweg'])
   if (plan.id === 'B4') steps.unshift(['08:00', 'เช็กเอาต์ Bern → Spiez · ตรวจเวลาเดินทางใน SBB'])
   return steps
 }
@@ -288,8 +382,8 @@ export function planStepsForDay(plan: PlanB, n: number): PlanB['steps'] {
 export const SWAPS: { title: string; text: string }[] = [
   { title: '27 ↔ 28 (Zermatt ↔ Colmar)', text: 'สลับได้เมื่อยืนยันเปลี่ยนตั๋ว TER และนัดแท็กซี่ใหม่ได้แล้วเท่านั้น' },
   { title: '30 ↔ 31 (Kleine Scheidegg ↔ Sulwald)', text: 'สลับได้อิสระ เพราะนอน Interlaken ทั้งสามคืน วันไหนฟ้าดีกว่าให้ไป Kleine Scheidegg' },
-  { title: '26 → 31 (ย้าย Mürren)', text: 'ถ้าวันที่ 26 ขาวทั้งวัน อยู่ Bern กับ Thun แล้วไป Mürren วันที่ 31 แทน Sulwald' },
-  { title: '1 ม.ค. Iseltwald ↔ Niederhorn', text: 'ฟ้าปิดไป Iseltwald ตามแผน ฟ้าเปิดไปเลื่อนหิมะที่ Niederhorn (แผน B6) · ทั้งสองแบบขึ้นรถ 14:04 ไปสนามบิน' },
+  { title: '26 → 31 (ย้าย Mürren)', text: 'ถ้าวันที่ 26 ขาวทั้งวัน อยู่ Bern (B3) แล้วไป Mürren วันที่ 31 แทน Sulwald (B13) กดเลือกเองในหน้าวัน แอปไม่ย้ายให้' },
+  { title: '1 ม.ค. Iseltwald ↔ Niederhorn', text: 'ฟ้าปิดไป Iseltwald ตามแผน ฟ้าเปิดไปเลื่อนหิมะที่ Niederhorn (แผน B6) แล้วขึ้นขบวนตรง 14:04 ไปสนามบิน ข้าม Luzern' },
 ]
 
 export const SKY_RULES: { sky: string; action: string; tone: 'go' | 'wait' | 'swap' }[] = [
@@ -325,8 +419,10 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
   { day: 6, dep: '08:35', label: 'บัส 142 → Isenfluh', next: '10:35 ช้าไปสองชั่วโมง · เดิน Lauterbrunnen แทนได้' },
   { day: 6, dep: '13:13', label: 'Isenfluh → Thun', next: '15:13 ถึง Thun 16:34 · ตัด Thun กลับ Interlaken แทน' },
   { day: 6, dep: '16:54', label: 'Thun → Interlaken West', next: '17:01 ถึง 17:43 เปลี่ยนที่ Spiez' },
-  { day: 7, dep: '10:29', label: 'บัส 103 จาก Iseltwald', next: '10:50 ถึง West 11:24' },
-  { day: 7, dep: '14:04', label: 'Interlaken West → สนามบิน', next: '14:34 ถึง 16:41 · 15:04 ถึง 17:14 หลังจากนั้นเสี่ยงเลยเวลาเช็กอิน' },
+  { day: 7, dep: '09:05', label: 'บัส 103 ไป Iseltwald', next: '09:35 ถึง 09:51 · ช้ากว่านั้นให้ข้ามไป' },
+  { day: 7, dep: '10:50', label: 'บัส 103 จาก Iseltwald', next: '11:25 ถึง Ost 11:47 ยังทัน 12:04' },
+  { day: 7, dep: '12:04', label: 'Interlaken Ost → Luzern', next: '13:04 ถึง 14:55 ตัดเดินเมือง · 12:29 ผ่าน Bern ถึงสนามบิน 14:41' },
+  { day: 7, dep: '15:35', label: 'Luzern → สนามบิน', next: '16:09 ถึง 17:11 คันสุดท้ายที่ปลอดภัย' },
 ]
 
 /** reasons shown in the "แผนไม่เป็นไปตามคาด" sheet */
@@ -351,5 +447,5 @@ export type OffPlanId = (typeof OFF_PLAN)[number]['id']
 export const NO_LOCKER: Record<number, { th: string; stay?: string }> = {
   1: { th: 'โฮสต์ยืนยันแล้วว่าวางกระเป๋าก่อนเช็กอินได้ ถ้าเข้าไม่ได้ให้ใช้ตู้ใหญ่ในสถานี Bern แล้วขึ้นรอบ 11:04', stay: 'bern' },
   4: { th: 'ถือไปฝาก Happy Inn ที่ Interlaken ก่อน ฝากฟรี แล้วเลือกเที่ยวทะเลสาบเดียว', stay: 'interlaken' },
-  7: { th: 'ปกติฝากที่ Happy Inn ได้ฟรี ถ้าเคาน์เตอร์ปิด ใช้ตู้ในสถานี Interlaken Ost แล้วขึ้นรถไปสนามบินจาก Ost แทน', stay: 'interlaken' },
+  7: { th: 'ตู้ที่ Interlaken Ost เต็ม ให้ข้าม Iseltwald ถือกระเป๋าขึ้นรถไป Luzern เลย · ตู้ที่ Luzern เต็ม ให้ผลัดกันเฝ้ากระเป๋าหน้าสถานี หรือขึ้น 14:35 ไปสนามบิน' },
 }

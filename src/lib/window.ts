@@ -16,7 +16,8 @@ export const NODES: Record<string, [number, number]> = {
   'Lauterbrunnen BLM': [46.59876, 7.90718], Grütschalp: [46.59652, 7.89087], Winteregg: [46.5818, 7.89605], 'Mürren BLM': [46.56411, 7.89724],
   'Mürren (Schilthornbahn)': [46.55773, 7.89128], Gimmelwald: [46.54714, 7.89349], Stechelberg: [46.55516, 7.90172], 'Stechelberg, Schilthornbahn': [46.55516, 7.90172], Trümmelbachfälle: [46.5687, 7.9102], 'Lauterbrunnen, Kirche': [46.59268, 7.90806], 'Lauterbrunnen, Bahnhof': [46.59843, 7.90809], 'Wilderswil, Bahnhof': [46.6657, 7.86947],
   'Interlaken West': [46.68263, 7.85146], 'Bönigen Dorf': [46.6866, 7.8935], 'Bönigen See': [46.6879, 7.8975], 'Iseltwald, Dorfplatz': [46.71159, 7.96386], Luzern: [47.05018, 8.31018],
-  Zug: [47.17371, 8.51505],
+  Zug: [47.17371, 8.51505], Rotkreuz: [47.14157, 8.43092], Baar: [47.19538, 8.52363], Thalwil: [47.29582, 8.56475],
+  Brienz: [46.754845, 8.038943], Meiringen: [46.727334, 8.184254], 'Brünig-Hasliberg': [46.757763, 8.138656], Lungern: [46.786354, 8.163566], 'Kaiserstuhl OW': [46.81437, 8.175522], Giswil: [46.836534, 8.18632], Sachseln: [46.870961, 8.238306], Sarnen: [46.894606, 8.247496],
 }
 
 const R = Math.PI / 180

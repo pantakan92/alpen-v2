@@ -97,14 +97,14 @@ export const STATIONS: Station[] = [
     name: 'Luzern',
     lat: 47.05105,
     lng: 8.31022,
-    dates: '26 ธ.ค.',
+    dates: '1 ม.ค.',
     title: 'ฝากกระเป๋า แล้วเดินไปสะพานไม้',
     steps: [
-      'ล็อกเกอร์และร้านค้าอยู่ชั้นล่างสถานี · ห้องน้ำชั้น −1',
+      'ล็อกเกอร์อยู่ระดับชานชาลา ใกล้ชานชาลา 14/15 · ห้องน้ำชั้น −1',
       'จุดนัด: ซุ้มประตูหน้าสถานี (Torbogen)',
     ],
     signs: ['Schliessfächer', 'Ausgang', 'Europaplatz'],
-    note: '26 ธ.ค. วันหยุด ร้านในเมืองปิด ร้านในสถานีเปิด · รับกระเป๋าก่อน 13:45',
+    note: 'วันปีใหม่ร้านในเมืองปิด ร้านในสถานีเปิด · รับกระเป๋า 15:20 แล้วไปชานชาลา 5',
   },
   {
     id: 'bern',
@@ -187,11 +187,11 @@ export const STATIONS: Station[] = [
     lat: 46.68263,
     lng: 7.85146,
     dates: '29 ธ.ค.–1 ม.ค.',
-    title: 'สถานีประจำที่พัก · รถตรงไปสนามบิน',
+    title: 'สถานีประจำที่พัก',
     steps: [
       'เดินจาก Happy Inn ราว 8 นาที',
-      'รถไป Interlaken Ost และรถตรงไปสนามบิน (1 ม.ค. 14:04) ออกชานชาลา 1',
-      'บัส 103 ไป Iseltwald จอดหน้าสถานี ช่อง D',
+      'รถไป Interlaken Ost ออกชานชาลา 1 (1 ม.ค. 08:22 พร้อมกระเป๋า)',
+      'รถตรงไปสนามบินทาง Bern ก็ผ่านที่นี่ ใช้เมื่อเปลี่ยนแผน',
     ],
     signs: ['Interlaken Ost', 'Zürich Flughafen', 'Bus'],
     note: 'Interlaken มีสองสถานี ที่พักเราอยู่ใกล้ West',
@@ -201,15 +201,15 @@ export const STATIONS: Station[] = [
     name: 'Interlaken Ost',
     lat: 46.69037,
     lng: 7.86902,
-    dates: '30–31 ธ.ค.',
-    title: 'ขึ้นตู้ให้ถูกส่วน',
+    dates: '30 ธ.ค.–1 ม.ค.',
+    title: 'ขึ้นตู้ให้ถูกส่วน · ตู้ฝากวันที่ 1',
     steps: [
       'มาจาก Interlaken West ข้ามไปชานชาลา 2A มีเวลา 5 นาที',
       'รถไป Grindelwald / Lauterbrunnen เป็นขบวนเดียวที่แยกตู้ที่ Zweilütschinen',
       'อ่านป้ายข้างตู้ก่อนขึ้นทุกครั้ง',
     ],
     signs: ['Grindelwald', 'Lauterbrunnen'],
-    note: 'กระเป๋าอยู่ที่ Happy Inn ไม่ต้องฝากที่นี่',
+    note: '30–31 ธ.ค. กระเป๋าอยู่ที่ Happy Inn · 1 ม.ค. ฝากตู้ที่นี่ แล้วขึ้น 12:04 ไป Luzern ชานชาลา 4',
   },
   {
     id: 'lauterbrunnen',
@@ -262,7 +262,7 @@ export const DAY_ROUTES: Record<number, string[]> = {
   4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Blausee', 'Spiez', 'Interlaken'],
   5: ['Interlaken', 'Grindelwald', 'Kleine Scheidegg', 'Wengen', 'Lauterbrunnen', 'Interlaken'],
   6: ['Interlaken', 'Lauterbrunnen', 'Isenfluh', 'Lauterbrunnen', 'Interlaken', 'Thun', 'Interlaken'],
-  7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Bern', 'ZRH'],
+  7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Luzern', 'ZRH'],
 }
 
 export interface Webcam {
@@ -299,7 +299,7 @@ export const WEBCAMS: Webcam[] = [
   { id: 'first', name: 'First (Schreckfeld)', m: 1955, use: 'แผนสำรอง B9 · ฝั่ง Cliff Walk', url: 'https://www.jungfrau.ch/en-gb/live/webcams/first-schreckfeld/', tag: 'grindelwaldfirst' },
   { id: 'sulwald', name: 'กระเช้า Isenfluh–Sulwald', m: 1520, use: 'แผนสำรอง B7 · ภาพสดจากสถานีกระเช้า', url: 'https://player.castr.com/live_0b5aabc0a2e811f1869863dcd3e73cbf', tag: 'isenfluh' },
   { id: 'interlaken', name: 'Interlaken (Harder Kulm)', m: 1322, use: 'วันที่ 4–7 · เมืองและทะเลสาบสองฝั่ง', url: 'https://jungfrau.roundshot.com/interlaken-harderkulm/', tag: 'interlaken' },
-  { id: 'luzern', name: 'Luzern', m: 436, use: 'วันที่ 1 · สะพานไม้และทะเลสาบ', url: 'https://luzerntourismus.roundshot.com/', tag: 'luzern' },
+  { id: 'luzern', name: 'Luzern', m: 436, use: 'วันที่ 7 · สะพานไม้และทะเลสาบ', url: 'https://luzerntourismus.roundshot.com/', tag: 'luzern' },
   { id: 'lakes', name: 'รวมกล้องทะเลสาบ Thun และ Brienz', use: 'วันที่ 7 · ทะเลสาบแถว Iseltwald และเมืองสำรอง Thun Spiez Brienz', url: 'https://www.interlaken.swiss/en/webcam' },
   { id: 'meteoswiss', name: 'MeteoSwiss', use: 'พยากรณ์ทางการของสวิส', url: 'https://www.meteoswiss.admin.ch/' },
 ]
@@ -327,5 +327,6 @@ export const PHOTO_CREDITS: { file: string; title: string; by: string; lic: stri
   { file: 'bern-rosengarten', title: 'Bern Altstadt von Rosengarten', by: 'Daniel Kraft', lic: 'CC BY-SA 3.0' },
   { file: 'gimmelwald', title: 'Gimmelwald (ครอบตัด)', by: 'edwin.11', lic: 'CC BY 2.0' },
   { file: 'iseltwald', title: 'Iseltwald am Brienzersee', by: 'Fanny88 und Sheepy86', lic: 'CC BY-SA 3.0' },
+  { file: 'thun', title: 'Mühleschleusenbrücke über die innere Aare, Thun (ครอป)', by: 'Jag9889', lic: 'CC BY-SA 4.0' },
   { file: 'unterseen', title: 'Stedtli Unterseen', by: 'Roland Zumbühl', lic: 'CC BY-SA 3.0' },
 ]

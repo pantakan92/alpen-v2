@@ -95,7 +95,7 @@ export const scoreTone = (n: number): 'go' | 'wait' | 'stop' => (n >= 65 ? 'go' 
 export const SCORE_TH = { go: 'น่าจะเห็นวิว', wait: 'ลุ้น', stop: 'วิวน่าจะปิด' } as const
 
 /** Forecast points where we walk in a town: cloud hardly matters there, rain does. */
-const TOWN = new Set(['Colmar', 'Bern', 'Luzern', 'Interlaken', 'Thun', 'Spiez', 'Iseltwald', 'Brienz'])
+const TOWN = new Set(['Colmar', 'Bern', 'Luzern', 'Interlaken', 'Thun', 'Spiez', 'Iseltwald', 'Brienz', 'Zürich Airport', 'Lauterbrunnen'])
 export function townScore(d: DayFx): number {
   const s = 100 - d.rain * 0.75 - Math.min(15, d.snow * 2) - Math.max(0, d.wind - 35) * 0.8 - (d.hi < -3 ? 10 : 0)
   return Math.round(Math.max(0, Math.min(100, s)))

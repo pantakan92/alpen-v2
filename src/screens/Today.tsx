@@ -26,6 +26,7 @@ import Relief from '../components/Relief'
 import Scene from '../components/Scene'
 import SpotFacts from '../components/SpotFacts'
 import SkyBrief from '../components/SkyBrief'
+import FlightGuard from '../components/FlightGuard'
 import StoryCard from '../components/StoryCard'
 import { GuideSwitch, Listen, TownCard } from '../components/TownGuide'
 import { GUIDE } from '../data/guide'
@@ -92,6 +93,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
 
         <div className={cx('space-y-4', aboard ? 'mt-1' : 'mt-4')}>
           {day.n === 6 && now > zEpoch(day.date, '21:00') && <NewYear now={now} />}
+          {day.cid === 7 && <FlightGuard day={day} now={now} live />}
           {pb && <Note tone="warn" title={`ใช้แผนสำรอง ${pb.title}`} action={<button className="btn btn-sm" onClick={() => setPlanB(day.n, null)}><Undo2 size={16} /> กลับแผนหลัก</button>}>{pb.bags}</Note>}
           {missed ? <Missed day={day} ev={missed} now={now} />
             : v.confirm && !aboard ? <Confirm ev={v.confirm} now={now} />

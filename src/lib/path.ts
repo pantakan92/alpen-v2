@@ -39,6 +39,11 @@ export function leg(w: Walk, from: number, to: number): Leg {
     // Oeschinensee gondola base ↔ Kandersteg station is the morning walk of the walk next door
     if (!out && w.id === 'oeschinensee' && from === 5) { const p = PATHS.kandersteg['0-2']; out = { from, to, pts: decode(p[1]).reverse(), m: p[0], kind: 'path' } }
   }
+  // stops left out in a shorter mode: the way still runs past them
+  if (!out && !b.liftUrl && to - from > 1) {
+    const parts = Array.from({ length: to - from }, (_, k) => leg(w, from + k, from + k + 1))
+    if (parts.every((l) => l.kind === 'path')) out = { from, to, pts: parts.flatMap((l) => l.pts), m: parts.reduce((s, l) => s + l.m, 0), kind: 'path' }
+  }
   const straight: Pt[] = [[a.lat, a.lng], [b.lat, b.lng]]
   out = out ? { ...out, pts: [straight[0], ...out.pts, straight[1]] } : { from, to, pts: straight, m: Math.round(distance(a, b)), kind: b.liftUrl ? 'lift' : 'guess' }
   cache.set(key, out)

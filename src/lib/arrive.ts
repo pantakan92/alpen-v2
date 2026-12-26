@@ -21,7 +21,7 @@ export interface Arrival {
 }
 
 const vehicle = (line: string, kind: EventKind): EventKind => (/^B \d/.test(line) ? 'bus' : line === 'กระเช้า' ? 'lift' : kind === 'taxi' ? 'taxi' : 'train')
-export const lineTh = (l: { line: string; kind: EventKind }) => (l.kind === 'bus' ? l.line.replace(/^B /, 'บัส ') : l.line || (l.kind === 'taxi' ? 'แท็กซี่' : 'รถไฟ'))
+export const lineTh = (l: { line: string; kind: EventKind }) => (l.kind === 'bus' ? l.line.replace(/^B /, 'บัส ') : l.line || (l.kind === 'taxi' ? 'แท็กซี่' : l.kind === 'lift' ? 'กระเช้า' : 'รถไฟ'))
 
 /** How we get to the first stop of a walk: every vehicle since the last place or locker we were at, and the hop at the end. */
 export function arrivalOf(events: TimedEvent[], walkId: string): Arrival | null {

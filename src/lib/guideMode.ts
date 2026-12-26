@@ -57,7 +57,7 @@ const TH: Record<string, string[]> = {
  'bern-night': ['เบิร์น', 'เบิน'], gornergrat: ['กอร์เนอร์แกรท', 'กอร์เนอร์กราท'], riffelberg: ['ริฟเฟลแบร์ก'], 'zermatt-village-pm': ['เซอร์แมท', 'เซอร์แมต', 'เซอร์มัท', 'zermatt'],
   eguisheim: ['เอกิสไฮม์', 'เอกิไซม์'], colmar: ['กอลมาร์', 'โคลมาร์'], kandersteg: ['คันเดอร์สเตก'], oeschinensee: ['เออชิเนน', 'โอเอสชิเนน', 'oeschinen'], blausee: ['เบลาเซ', 'บลาวเซ'],
   grindelwald: ['กรินเดลวาลด์', 'กรินเดิลวัลด์', 'กรินเดลวัลด์'], 'kleine-scheidegg': ['ไคลเนอไชเดค', 'scheidegg'], wengen: ['เวงเงิน', 'เว็งเง็น'], interlaken: ['อินเทอร์ลาเคน', 'อินเตอร์ลาเคน'],
-  lauterbrunnen: ['เลาเทอร์บรุนเนน', 'เลาเทอบรุนเนิน'], murren: ['มูร์เรน', 'มือเรน', 'murren'], allmendhubel: ['อัลเมนด์ฮูเบล'], 'bern-east': ['โรเซนการ์เทน', 'rosengarten'], gimmelwald: ['กิมเมลวาลด์', 'กิมเมลวัลด์', 'gimmelwald'], iseltwald: ['อิเซลท์วัลด์', 'อีเซลท์วาลด์', 'iseltwald'], unterseen: ['อุนเทอร์เซน', 'unterseen'], 'luzern-town': ['ลูเซิร์น', 'ลูเซิน', 'lucerne', 'luzern'],
+  lauterbrunnen: ['เลาเทอร์บรุนเนน', 'เลาเทอบรุนเนิน'], murren: ['มูร์เรน', 'มือเรน', 'murren'], allmendhubel: ['อัลเมนด์ฮูเบล'], 'bern-east': ['โรเซนการ์เทน', 'rosengarten'], gimmelwald: ['กิมเมลวาลด์', 'กิมเมลวัลด์', 'gimmelwald'], iseltwald: ['อิเซลท์วัลด์', 'อีเซลท์วาลด์', 'iseltwald'], sulwald: ['ซุลวัลด์', 'ซูลวาลด์', 'อิเซนฟลู', 'isenfluh', 'sulwald'], thun: ['ทูน เมือง', 'เมืองทูน', 'thun'], unterseen: ['อุนเทอร์เซน', 'unterseen'], 'luzern-town': ['ลูเซิร์น', 'ลูเซิน', 'lucerne', 'luzern'],
 }
 /** The place a question names, if any. */
 export function townIn(q: string): string | undefined {

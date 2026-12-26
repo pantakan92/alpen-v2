@@ -15,6 +15,7 @@ import { open } from '../lib/bus'
 import DayStory from '../components/DayStory'
 import EventItem from '../components/EventItem'
 import SkyBrief from '../components/SkyBrief'
+import FlightGuard from '../components/FlightGuard'
 import { DayWeather } from '../components/WeatherBits'
 import { CheckRow, cx, img, Note, Page, Pills, Row, Sec, Stat } from '../components/ui'
 import { photoFor } from '../data/townPhoto'
@@ -65,6 +66,7 @@ function Plan({ day, now, live, pb }: { day: Day; now: number; live: boolean; pb
   return (
     <>
       <section className="card mt-3 p-5"><h2 className="t-item mb-2">สามอย่างที่ห้ามพลาด</h2><ol className="space-y-3">{day.priorities.map((p, i) => <li key={p.title} className="flex gap-3"><span className="clock w-6 shrink-0 text-[1.375rem] text-glow-ink">{i + 1}</span><span><b className="t-item block">{p.title}</b><span className="t-body text-mute">{p.text}</span></span></li>)}</ol></section>
+      {day.cid === 7 && <Sec title="ไปสนามบินให้ทัน"><FlightGuard day={day} now={now} live={live} /></Sec>}
       {towns.length > 0 && <Sec title="ไกด์ของวันนี้" note="ฟังเรื่องเมือง และดูว่ามีอะไรน่าทำ"><div className="card rows">{towns.map((w) => <TownCard key={w.id} id={w.id} />)}</div></Sec>}
       {pb && <div className="mt-3"><Note tone="warn" title={`ใช้แผนสำรอง ${PLAN_B.find((p) => p.id === pb)?.title}`} action={<button className="btn btn-sm" onClick={() => setPlanB(day.n, null)}>กลับแผนหลัก</button>} /></div>}
       <Sec title="ลำดับเวลา" note="แตะเพื่อดูสถานีย่อย ชานชาลา และวิธีไป"><ol className="card py-1 pl-2 pr-4">{list.map((e) => <EventItem key={e.id} ev={e} day={day} now={now} state={v ? (v.past.has(e.id) ? 'past' : v.current?.id === e.id ? 'now' : undefined) : undefined} />)}</ol></Sec>

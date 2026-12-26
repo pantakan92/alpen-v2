@@ -68,13 +68,15 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
   'bern-east': { k: 'free', t: 'บัส 15 และรถรางในเมือง สวนหมีกับ Rosengarten เข้าฟรี' },
   gimmelwald: { k: 'free', t: 'กระเช้า Mürren–Gimmelwald–Stechelberg และบัส 141' },
   iseltwald: { k: 'free', t: 'บัส 103 จาก Interlaken · ท่าน้ำจ่ายเองราว CHF 5' },
+  sulwald: { k: 'part', t: 'รถไฟและบัส 142 ฟรี · กระเช้าไปกลับ CHF 16 และค่าเลื่อนจ่ายเอง' },
+  thun: { k: 'free', t: 'รถไฟ และปราสาท Schloss Thun' },
   unterseen: { k: 'open', t: 'เดินในเมือง ไม่ต้องใช้ตั๋ว' },
 }
 
 /** Stops where a ticket is asked for. */
 export const STOP_PASS: Record<string, PassKind> = {
  'zermatt-transfer:1': 'half', 'gornergrat:0': 'half', 'kandersteg:2': 'half', 'oeschinensee:1': 'half', 'blausee:1': 'none',
-  'grindelwald:2': 'half', 'grindelwald:4': 'quarter', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none',
+  'grindelwald:2': 'half', 'grindelwald:4': 'quarter', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'sulwald:3': 'none',
 }
 
 /** Things to do in town, by their name in the list of activities. */
@@ -85,10 +87,10 @@ export const ACTIVITY_PASS: Record<string, PassKind> = {
   'กระเช้าขึ้น Oeschinensee': 'half', 'Oeschiland ลานหัดเล่นหิมะ': 'open', 'ตกปลาบนน้ำแข็ง และเดินบนทะเลสาบ': 'none', 'Path of 1000 Lights': 'none',
   'First Cliff Walk': 'half', 'เลื่อนหิมะ Eiger Run': 'ask', 'กระเช้าขึ้น Männlichen': 'half', 'ทำช็อกโกแลต Funky Chocolate Club': 'none', 'ลานสเก็ต Magic Park': 'none',
   'น้ำตก Staubbach': 'open', 'Schilthorn · Piz Gloria': 'half', 'รถราง Allmendhubel': 'half', 'ลานน้ำแข็งริมทะเลสาบ': 'open', 
-  'สิงโตหิน Löwendenkmal': 'open', 'พระอาทิตย์ตกที่ Rosengarten': 'open', 'Honesty Shop': 'none', 'ท่าน้ำ Iseltwald': 'none', 'Touch the Mountains': 'open', 'เลื่อนหิมะ Niederhorn': 'half', 'เลื่อนหิมะ Bob Run': 'half',
+  'สิงโตหิน Löwendenkmal': 'open', 'พระอาทิตย์ตกที่ Rosengarten': 'open', 'Honesty Shop': 'none', 'ท่าน้ำ Iseltwald': 'none', 'Touch the Mountains': 'open', 'เลื่อนหิมะ Niederhorn': 'half', 'เลื่อนหิมะ Bob Run': 'half', 'เลื่อนหิมะ Sulwald → Isenfluh': 'none', 'เดินหิมะรอบสถานี Sulwald': 'open', 'Schloss Thun': 'free', 'ดูคลื่นเซิร์ฟในแม่น้ำ Aare': 'open',
 }
 
 /** What still costs money each day of the plan, by content id. Days without a line are free from morning to night. */
 export const DAY_PAY: Record<number, string> = {
-  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ท่าน้ำ Iseltwald ราว CHF 5',
+  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ตู้ฝากกระเป๋าสองที่ และท่าน้ำ Iseltwald ราว CHF 5',
 }

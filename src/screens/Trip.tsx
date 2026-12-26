@@ -1,7 +1,8 @@
 import { Fragment } from 'react'
-import { ArrowLeftRight, BedDouble, CalendarPlus, Download, FileDown, Plane, Shuffle, Video } from 'lucide-react'
+import { ArrowLeftRight, BedDouble, CalendarPlus, Download, FileDown, Footprints, Plane, Shuffle, Video } from 'lucide-react'
 import { FLIGHTS, STAYS } from '../data/places'
 import { PLAN_B } from '../data/planb'
+import { EXPLORE } from '../data/explore'
 import { useNow } from '../lib/clock'
 import { useDays } from '../lib/days'
 import { tripStatus } from '../lib/engine'
@@ -85,6 +86,8 @@ export default function Trip() {
         <Sec title="เที่ยวบิน"><div className="card rows">{[...FLIGHTS.out.legs, ...FLIGHTS.back.legs].map((l) => <Row key={l.no} icon={Plane} title={<span className="num">{l.from} {l.dep} ไป {l.to} {l.arr}</span>} sub={`${l.no} · ${l.date}`} />)}</div></Sec>
 
         <Sec title="แผนสำรอง" note="ใช้เมื่อฟ้าปิด ลมแรง หรือเหนื่อย"><div className="card rows">{PLAN_B.map((p) => <Row key={p.id} icon={Shuffle} title={p.title} sub={`${p.when} · ${p.days}`} onClick={() => go(`planb/${p.id}`)} />)}</div></Sec>
+
+        <Sec title="ที่เที่ยวเก็บไว้" note="ไม่อยู่ในแผนแล้ว แต่ไกด์ แผนที่ และมุมถ่ายรูปยังใช้ได้ครบ"><div className="card rows">{EXPLORE.map((x) => <Row key={x.walk.id} icon={Footprints} title={x.walk.title} sub={x.why} onClick={() => go(`walk/${x.walk.id}`)} />)}</div></Sec>
 
         <Sec title="เก็บแผนไว้นอกแอป">
           <div className="card rows">

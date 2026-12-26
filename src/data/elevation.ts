@@ -8,7 +8,7 @@ export const ALT: Record<string, number> = {
   'Interlaken West': 563, 'Interlaken Ost': 567, Matten: 570, Wilderswil: 584, Zweilütschinen: 652, Lütschental: 714, Burglauenen: 896, Schwendi: 928, 'Grindelwald Terminal': 943, Grindelwald: 1034, 'Grindelwald Grund': 944,
   Brandegg: 1332, Alpiglen: 1616, 'Kleine Scheidegg': 2061, Wengen: 1274, Wengwald: 1182, Lauterbrunnen: 796, 'Lauterbrunnen BLM': 796, Grütschalp: 1486, Winteregg: 1578, 'Mürren BLM': 1638,
   'Mürren (Schilthornbahn)': 1638, Gimmelwald: 1364, Stechelberg: 867, 'Stechelberg, Schilthornbahn': 867, 'Trümmelbachfälle': 819, 'Lauterbrunnen, Kirche': 796, 'Lauterbrunnen, Bahnhof': 796, 'Wilderswil, Bahnhof': 584,
-  'Bönigen Dorf': 568, 'Bönigen See': 566, 'Iseltwald, Dorfplatz': 566, Brienz: 566, Luzern: 435, Zug: 425,
+  'Bönigen Dorf': 568, 'Bönigen See': 566, 'Iseltwald, Dorfplatz': 566, Brienz: 566, Luzern: 435, Zug: 425, Rotkreuz: 429, Baar: 444, Thalwil: 435, Meiringen: 595, 'Brünig-Hasliberg': 1002, Lungern: 752, 'Kaiserstuhl OW': 698, Giswil: 485, Sachseln: 472, Sarnen: 473,
 }
 /** Highest point reached during a visit, where it differs from the station. */
 export const PEAK: Record<string, number> = {

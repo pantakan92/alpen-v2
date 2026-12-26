@@ -116,7 +116,7 @@ export const NEAR: NearSpot[] = [
   S('gimmelwald', 'hostel', 'Mountain Hostel', [46.54671, 7.89297], ['food', 'warm', 'wc'], 'บาร์กับพิซซ่า ข้างสถานีกระเช้า ห้องน้ำสำหรับลูกค้า · เช็กเวลาหน้าหนาวก่อน', { near: true, q: 'Mountain Hostel Gimmelwald' }),
 
   S('luzern', 'station-wc', 'สถานี Luzern ชั้น −1', [47.05105, 8.31022], ['wc'], 'เสียเงิน จ่ายบัตรได้', { q: 'Luzern railway station' }),
-  S('luzern', 'station', 'สถานี Luzern', [47.05105, 8.31022], ['warm', 'food', 'shop', 'locker'], 'ร้านในสถานีเปิดวันปีใหม่ · ตู้ล็อกเกอร์ชั้นล่าง', { q: 'Bahnhof Luzern' }),
+  S('luzern', 'station', 'สถานี Luzern', [47.05105, 8.31022], ['warm', 'food', 'shop', 'locker'], 'ร้านในสถานีเปิดวันปีใหม่ · ตู้ล็อกเกอร์ระดับชานชาลา ใกล้ 14/15', { q: 'Bahnhof Luzern' }),
   S('luzern', 'schwanen', 'WC Schwanenplatz', [47.05318, 8.30845], ['wc'], 'ห้องน้ำของเมือง อีกฝั่งสะพาน', { near: true, q: 'Schwanenplatz Luzern' }),
   S('luzern', 'egg', 'WC Unter der Egg', [47.05182, 8.30545], ['wc'], 'ห้องน้ำของเมือง ริมแม่น้ำใกล้ Rathaus', { near: true, q: 'Unter der Egg Luzern' }),
   S('luzern', 'rathaus', 'Rathaus Brauerei', [47.05241, 8.30663], ['food', 'warm', 'wc'], 'CHF 25–45 วันหยุดโทรถามก่อน · ห้องน้ำสำหรับลูกค้า', { open: ['08:00', '23:59'], near: true, q: 'Rathaus Brauerei Luzern' }),

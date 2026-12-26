@@ -16,6 +16,7 @@ export interface Sight {
 }
 /** The train turns round here, so everyone's left and right change. */
 export const TURNS: { ride: string; at: string; text: string }[] = [
+  { ride: 'd7-lie', at: 'Meiringen', text: 'รถกลับหัวที่นี่ นั่งที่เดิมไว้ ทะเลสาบจะยังอยู่ฝั่งเรา แค่จะกลายเป็นนั่งหันหลัง' },
   { ride: 'd5-t2', at: 'Grindelwald Grund', text: 'รถกลับหัวที่นี่ คนที่นั่งหันหน้าจะกลายเป็นหันหลัง' },
 ]
 export const SIGHTS: Sight[] = [
@@ -43,14 +44,17 @@ export const SIGHTS: Sight[] = [
   { ride: 'd5-t1', a: 'Schwendi', b: 'Grindelwald Terminal', f: 0.2, stay: 6, side: 'ขวา', name: 'Eiger ฝั่งผาเหนือ', text: 'กำแพงหินดำที่ตั้งขึ้นตรง ๆ คือผาที่เราจะไปยืนใต้มันวันนี้', geo: [[46.6235, 8.02], [46.6243, 8.0335], [46.57761, 8.00529]] },
   { ride: 'd5-t2', a: 'Alpiglen', b: 'Kleine Scheidegg', f: 0.2, stay: 9, side: 'ซ้าย', name: 'ใต้ผา Eiger', text: 'รถวิ่งเลียบใต้ผา ผาสูง 1,800 เมตรอยู่ข้างหน้าต่าง', geo: [[46.592, 7.976], [46.5848, 7.9601], [46.57761, 8.00529]] },
   { ride: 'd5-t3', a: 'Kleine Scheidegg', b: 'Wengen', f: 0.15, stay: 7, side: 'ซ้าย', name: 'Jungfrau กับน้ำแข็งห้อย', text: 'ช่วง Wengernalp อยู่ตรงหน้า Jungfrau พอดี บางวันได้ยินเสียงน้ำแข็งถล่มไกล ๆ', geo: [[46.58, 7.95], [46.5756, 7.9389], [46.53694, 7.9625]] },
-  { ride: 'd5-t3', a: 'Kleine Scheidegg', b: 'Wengen', f: 0.8, stay: 3, side: 'ซ้าย', name: 'หุบ Lauterbrunnen จากข้างบน', text: 'หุบตัวยูที่มีผาสองข้าง หมู่บ้านที่เห็นข้างล่างคือที่เราจะไปพรุ่งนี้', geo: [[46.598, 7.929], [46.6049, 7.921], [46.59, 7.903]] },
+  { ride: 'd5-t3', a: 'Kleine Scheidegg', b: 'Wengen', f: 0.8, stay: 3, side: 'ซ้าย', name: 'หุบ Lauterbrunnen จากข้างบน', text: 'หุบตัวยูที่มีผาสองข้าง หมู่บ้านที่เห็นข้างล่างคือที่เราเดินเมื่อวันแรก', geo: [[46.598, 7.929], [46.6049, 7.921], [46.59, 7.903]] },
   { ride: 'd5-t4', a: 'Wengen', b: 'Wengwald', f: 0.4, stay: 4, side: 'ซ้าย', name: 'หุบน้ำตกตอนแสงบ่าย', text: 'มองลงไปเห็นน้ำตกกับโบสถ์ Lauterbrunnen', geo: [[46.607, 7.917], [46.6092, 7.9136], [46.585, 7.903]] },
 
   { ride: 'd6-t1', a: 'Zweilütschinen', b: 'Lauterbrunnen', f: 0.88, stay: 2, side: 'ขวา', name: 'น้ำตก Staubbach', text: 'เส้นขาวข้างผาเหนือหมู่บ้าน โผล่ก่อนถึงสถานีนิดเดียว', geo: [[46.604, 7.9068], [46.5984, 7.9081], [46.5906, 7.9028]] },
   { ride: 'd6-tt', a: 'Interlaken West', b: 'Spiez', f: 0.35, stay: 9, side: 'ขวา', name: 'ทะเลสาบ Thun ตอนบ่าย', text: 'รถเลียบน้ำยาวจนถึง Spiez เขาอีกฝั่งคือ Niederhorn', geo: [[46.676, 7.74], [46.684, 7.7], [46.7, 7.74]] },
 
-  { ride: 'd7-t1', a: 'Bönigen See', b: 'Iseltwald, Dorfplatz', f: 0.4, stay: 8, side: 'ซ้าย', name: 'ทะเลสาบ Brienz', text: 'น้ำสีเขียวอมฟ้าติดข้างถนน เขาฝั่งตรงข้ามคือแนว Brienzer Rothorn', geo: [[46.69, 7.905], [46.7, 7.935], [46.712, 7.92]] },
-  { ride: 'd7-t2', a: 'Iseltwald, Dorfplatz', b: 'Bönigen See', f: 0.4, stay: 8, side: 'ขวา', name: 'ทะเลสาบ Brienz ขากลับ', text: 'คราวนี้น้ำอยู่ฝั่งขวา', geo: [[46.7, 7.935], [46.69, 7.905], [46.712, 7.92]] },
-  { ride: 'd7-t5', a: 'Interlaken West', b: 'Spiez', f: 0.35, stay: 9, side: 'ขวา', name: 'ทะเลสาบ Thun', text: 'รถเลียบน้ำยาวจนถึง Spiez เขาอีกฝั่งคือ Niederhorn', geo: [[46.676, 7.74], [46.684, 7.7], [46.7, 7.74]] },
-  { ride: 'd7-t5', a: 'Spiez', b: 'Thun', f: 0.4, stay: 5, side: 'ขวา', name: 'ลาทะเลสาบกับภูเขา', text: 'วิวภูเขาช่วงสุดท้ายของทริป หลังจากนี้เป็นที่ราบ', geo: [[46.7, 7.66], [46.735, 7.64], [46.72, 7.7]] },
+  { ride: 'd7-b1', a: 'Bönigen See', b: 'Iseltwald, Dorfplatz', f: 0.4, stay: 8, side: 'ซ้าย', name: 'ทะเลสาบ Brienz', text: 'น้ำสีเขียวอมฟ้าติดข้างถนน เขาฝั่งตรงข้ามคือแนว Brienzer Rothorn', geo: [[46.69, 7.905], [46.7, 7.935], [46.712, 7.92]] },
+  { ride: 'd7-b2', a: 'Iseltwald, Dorfplatz', b: 'Interlaken Ost', f: 0.3, stay: 7, side: 'ขวา', name: 'ทะเลสาบ Brienz ขากลับ', text: 'คราวนี้น้ำอยู่ฝั่งขวา', geo: [[46.7, 7.935], [46.69, 7.905], [46.712, 7.92]] },
+  { ride: 'd7-lie', a: 'Interlaken Ost', b: 'Brienz', f: 0.35, stay: 10, side: 'ขวา', name: 'ทะเลสาบ Brienz ยาวทั้งช่วง', text: 'รถวิ่งเลียบฝั่งเหนือ น้ำสีเขียวติดหน้าต่าง หมู่บ้านฝั่งตรงข้ามคือ Iseltwald ที่เพิ่งไปมา', geo: [[46.722, 7.96], [46.735, 7.99], [46.72, 7.99]] },
+  { ride: 'd7-lie', a: 'Brienz', b: 'Meiringen', f: 0.35, stay: 5, side: 'ขวา', name: 'ปลายทะเลสาบและผาฝั่งใต้', text: 'พ้น Brienz แล้วหุบเปิดกว้าง มองผาฝั่งใต้หาน้ำตก', geo: [[46.752, 8.06], [46.748, 8.09], [46.735, 8.07]] },
+  { ride: 'd7-lie', a: 'Meiringen', b: 'Brünig-Hasliberg', f: 0.5, stay: 6, side: 'ซ้าย', name: 'หุบ Meiringen จากข้างบน', text: 'รถกลับหัวแล้วไต่ขึ้นช่องเขา Brünig มองย้อนลงไปเห็นพื้นหุบราบ ๆ', geo: [[46.742, 8.155], [46.748, 8.147], [46.738, 8.14]] },
+  { ride: 'd7-lie', a: 'Lungern', b: 'Kaiserstuhl OW', f: 0.3, stay: 5, side: 'ซ้าย', name: 'ทะเลสาบ Lungern', text: 'ทะเลสาบสีเขียวในอ้อมเขา ช่วงถ่ายรูปที่สั้นและสวยสุดของสายนี้', geo: [[46.795, 8.168], [46.805, 8.173], [46.803, 8.16]] },
+  { ride: 'd7-lie', a: 'Giswil', b: 'Sachseln', f: 0.6, stay: 7, side: 'ซ้าย', name: 'ทะเลสาบ Sarnen', text: 'รถเลียบน้ำฝั่งตะวันออกจนถึง Sachseln', geo: [[46.858, 8.22], [46.866, 8.232], [46.87, 8.21]] },
 ]

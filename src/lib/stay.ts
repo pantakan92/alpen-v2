@@ -10,7 +10,7 @@ export interface Stay { from: string; to: string; plan: boolean }
 
 /** The visits that make up each place, by walk id. Only those at the height that is scored: Riffelberg lies 500 m lower and is judged on its own. */
 const VISITS: Record<string, string[]> = {
-  gornergrat: ['gornergrat'], oeschinen: ['oeschinensee'], jungfrau: ['kleine-scheidegg'], murren: ['murren', 'allmendhubel'], isenfluh: ['d6-sulwald'], thun: ['d6-thun'],
+  gornergrat: ['gornergrat'], oeschinen: ['oeschinensee'], jungfrau: ['kleine-scheidegg'], murren: ['murren', 'allmendhubel'], isenfluh: ['sulwald'], thun: ['thun'],
   luzern: ['luzern-town'], iseltwald: ['iseltwald'], colmar: ['eguisheim', 'colmar'],
 }
 /** out of the door; on the first day the train leaves the airport */
@@ -21,7 +21,7 @@ const min = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5))
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
 const PLAN: Record<string, { date: string; from: string; to: string }> = Object.fromEntries(REGIONS.flatMap((r) => {
-  const day = DAYS.find((d) => d.n === r.cid)
+  const day = DAYS.find((d) => d.n === r.cid) ?? DAYS.find((d) => d.walks.some((w) => VISITS[r.id]?.includes(w.id)))
   const evs = day?.events.filter((e) => e.kind === 'visit' && VISITS[r.id]?.some((v) => v === e.walkId || v === e.id)) ?? []
   if (!day || !evs.length) return []
   return [[r.id, { date: day.date, from: evs.map((e) => e.start).sort()[0], to: evs.map((e) => e.leaveBy ?? e.end ?? e.start).sort().at(-1)! }]]

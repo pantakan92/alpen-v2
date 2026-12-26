@@ -59,8 +59,8 @@ export const DOCUMENTS: { title: string; detail: string; status: DocStatus; ref?
   { title: 'ตั๋วเครื่องบินขากลับ Oman Air', detail: 'WY154 + WY817 · online check-in 31 ธ.ค.', status: 'done' },
   { title: 'Airbnb Bern', detail: 'จ่ายครบแล้ว', status: 'done' },
   { title: 'Happy Inn Lodge 29–31 ธ.ค.', detail: 'สองคืนแรกจ่ายครบแล้ว', status: 'done' },
-  { title: 'Happy Inn Lodge คืนที่ 31 ธ.ค.', detail: 'จองเพิ่มหนึ่งคืนใน Booking.com · 25 ธ.ค. เห็นว่าเหลือห้องเดียว', status: 'todo' },
-  { title: 'ยกเลิก ibis budget Luzern', detail: 'ทำหลังจอง Happy Inn ได้แล้ว · ฟรีถึง 30 ธ.ค. 23:59 เวลาสวิส หลังจากนั้นเสีย CHF 157.60', status: 'todo' },
+  { title: 'Happy Inn Lodge คืนที่ 31 ธ.ค.', detail: 'จ่ายครบแล้ว เป็นการจองคนละใบ อาจต้องย้ายห้อง ถามเคาน์เตอร์เย็นวันที่ 30', status: 'done' },
+  { title: 'ยกเลิก ibis budget Luzern', detail: 'จอง Happy Inn ได้แล้ว ยกเลิกได้เลย · ฟรีถึง 30 ธ.ค. 23:59 เวลาสวิส หลังจากนั้นเสีย CHF 157.60', status: 'todo' },
   { title: 'ตั๋ว TER Basel ↔ Colmar', detail: 'ซื้อในแอป SNCF Connect ทั้งไป-กลับ', status: 'todo' },
   { title: 'แท็กซี่ Colmar ↔ Eguisheim', detail: 'ไป 10:15 กลับ 13:00 ขอเบอร์คนขับ', status: 'todo' },
   { title: 'ยกเลิกมื้อเย็น Restaurant Des Alpes ที่ Luzern', detail: 'คืน 31 ธ.ค. ไม่ได้อยู่ Luzern แล้ว โทรหรืออีเมลบอกร้าน', status: 'todo' },
@@ -71,13 +71,11 @@ export const DOCUMENTS: { title: string; detail: string; status: DocStatus; ref?
 export const COUNTDOWN: { date: string; title: string; detail: string }[] = [
   { date: '2026-12-20', title: 'ซื้อตั๋ว TER Basel ↔ Colmar', detail: 'แอป SNCF Connect ทั้งไปและกลับ เก็บ QR ออฟไลน์' },
   { date: '2026-12-20', title: 'นัดแท็กซี่ Colmar ↔ Eguisheim', detail: 'ไป 10:15 (หรือ 09:50) กลับ 13:00 ขอเบอร์คนขับ' },
-    { date: '2026-12-21', title: 'ทักโฮสต์ Kai เรื่องกระเป๋า', detail: 'วางกระเป๋าราว 15:10 วันที่ 26 ได้ไหม' },
   { date: '2026-12-22', title: 'แลกเงิน CHF + EUR', detail: 'CHF 150–200 + EUR 80–100 ต่อคน ที่เหลือจ่ายบัตร' },
   { date: '2026-12-22', title: 'ตรวจเวลา Blausee Path of 1000 Lights', detail: 'ประกาศ 25 ธ.ค.–3 ม.ค. 16:00–20:00' },
   { date: '2026-12-23', title: '(ถ้าอยาก) จองฟองดูว์ Iglu-Dorf Zermatt', detail: 'มื้อกลางวันวันที่ 27' },
   { date: '2026-12-24', title: 'ติดตั้ง eSIM + แอป + แผนที่ออฟไลน์', detail: 'SBB Mobile · SNCF Connect · MeteoSwiss · Google Maps · Rega' },
   { date: '2026-12-24', title: 'พิมพ์ Swiss Travel Pass ใส่ A4', detail: 'พาสใส่ในแอป SBB ไม่ได้' },
-  { date: '2026-12-25', title: 'จอง Happy Inn เพิ่มคืนที่ 31 ธ.ค.', detail: 'ห้องเดิมสำหรับ 3 คนเหลือห้องเดียว จองให้ได้ก่อนยกเลิก ibis' },
   { date: '2026-12-26', title: 'ยกเลิก ibis Luzern', detail: 'ฟรีถึง 30 ธ.ค. 23:59 เวลาสวิส' },
   { date: '2026-12-26', title: 'ย้ายมื้อเย็นคืนปีใหม่มา Interlaken', detail: 'ยกเลิก Des Alpes ที่ Luzern แล้วจองร้านใหม่ ร้านเต็มเร็ว' },
 ]
@@ -87,9 +85,9 @@ export const NIGHT_CHECK: Record<string, string[]> = {
   '2026-12-26': ['ดูพยากรณ์ Zermatt vs Colmar ตอน 18:00 แล้วตัดสินใจ', 'ถ้าสลับวัน ต้องยืนยันการเปลี่ยน TER + แท็กซี่ก่อน', 'ตั้งปลุก 05:30'],
   '2026-12-27': ['ยืนยันแท็กซี่ Eguisheim (ไป 10:15 กลับ 13:00)', 'เตรียมพาสปอร์ต + ยูโร', 'เปิด QR ตั๋ว TER ออฟไลน์'],
   '2026-12-28': ['แพ็กกระเป๋า (เช็กเอาต์ 29 ธ.ค. ก่อน 11:00)', 'เช็กทางเดินหิมะ Oeschinensee ที่เปิดจริง', 'เตรียมบัตร/เหรียญตู้ Spiez'],
-  '2026-12-29': ['ตรวจเส้นทาง + พยากรณ์ Kleine Scheidegg และ Mürren', 'เลือกว่าวันที่ 30 กับ 31 ไปฝั่งไหนก่อน หรือใช้ B2 / B5', 'บอก Happy Inn ว่าอยู่ต่อคืนที่ 31'],
-  '2026-12-30': ['ดูว่าทางเลื่อน Bob Run เปิดไหม', 'ยืนยันร้านอาหารคืนข้ามปี', 'ยกเลิก ibis Luzern ก่อนเที่ยงคืน ถ้ายังไม่ได้ทำ'],
-  '2026-12-31': ['แพ็กกระเป๋า (เช็กเอาต์พรุ่งนี้ก่อน 10:00)', 'เช็กอินออนไลน์ WY154', 'ชั่งกระเป๋า 20 กก./คน · ถือขึ้น 7 กก.', 'แยกของ VAT refund + เอกสารไว้ด้านบน'],
+  '2026-12-29': ['ตรวจเส้นทาง + พยากรณ์ Kleine Scheidegg และ Sulwald', 'เลือกว่าวันที่ 30 กับ 31 ไปฝั่งไหนก่อน หรือใช้ B2 / B5', 'ลงทะเบียนบัตรแขก Interlaken จากลิงก์ในอีเมล Happy Inn'],
+  '2026-12-30': ['ดูกล้อง Sulwald และโทรถามทางเลื่อน +41 33 855 22 49', 'ถาม Happy Inn ว่าคืนพรุ่งนี้ได้ห้องเดิมไหม ถ้าไม่ได้ให้แพ็กของคืนนี้', 'ยืนยันร้านอาหารคืนข้ามปี', 'ยกเลิก ibis Luzern ก่อนเที่ยงคืน ถ้ายังไม่ได้ทำ'],
+  '2026-12-31': ['แพ็กกระเป๋า ออกจากที่พัก 08:05 พร้อมกระเป๋า', 'ซื้อของกินขึ้นรถไฟ ร้านปิดวันปีใหม่', 'เช็กอินออนไลน์ WY154', 'ชั่งกระเป๋า 20 กก./คน · ถือขึ้น 7 กก.', 'แยกของ VAT refund + เอกสารไว้ด้านบน'],
 }
 
 export const PRICES: [string, string][] = [
@@ -151,7 +149,7 @@ export const HOLIDAYS: { date: string; label: string; text: string; warn?: boole
   { date: '29', label: 'อ. · วันปกติ', text: 'ร้านเปิดราว 08:00–18:30' },
   { date: '30', label: 'พ. · วันปกติ', text: 'ร้านเปิดราว 08:00–18:30' },
   { date: '31', label: 'พฤ. · ส่งท้ายปี', text: 'ร้านปิดเร็ว ~16:00–17:00 ร้านอาหารต้องจอง', warn: true },
-  { date: '1', label: 'ศ. · ปีใหม่', text: 'เกือบทุกร้านปิด ใช้ซุ้มอาหารในงานบน Höheweg ร้านในสถานี และสนามบิน', warn: true },
+  { date: '1', label: 'ศ. · ปีใหม่', text: 'เกือบทุกร้านปิด ใช้ร้านในสถานี Interlaken Ost, Luzern และสนามบิน', warn: true },
 ]
 
 export const PHRASES: { th: string; de: string; deSay: string; fr: string; frSay: string }[] = [
@@ -284,7 +282,7 @@ export const BINGO = [
   'ถ่ายรถไฟแดงคู่ Matterhorn', 'ดูหมีที่ Zytglogge ออกมาเดิน', 'กินฟองดูว์ให้หมดหม้อ', 'ซื้อของจากร้านที่ไม่มีคนขาย',
   'ดื่มไวน์ร้อนในตลาด Colmar', 'เห็นรังนกกระสาที่ Eguisheim', 'เดินทางไฟพันดวง Blausee', 'นับสามยอด Eiger Mönch Jungfrau',
   'เห็นน้ำตกกลายเป็นน้ำแข็ง', 'พูด "Grüezi" กับคนแปลกหน้า', 'ฟรี! ได้มาเที่ยวด้วยกัน', 'ขึ้นกระเช้าครบ 3 แบบ',
-  'เลื่อนหิมะ Bob Run ลงถึงหมู่บ้าน', 'นับน้ำพุใน Bern ให้ได้ 5 อัน', 'เห็นยอดเขาสีชมพูตอนเย็น', 'ฉลองเที่ยงคืนที่ Interlaken',
+  'เลื่อนหิมะจาก Sulwald ลงถึง Isenfluh', 'นับน้ำพุใน Bern ให้ได้ 5 อัน', 'เห็นยอดเขาสีชมพูตอนเย็น', 'ฉลองเที่ยงคืนที่ Interlaken',
 ]
 
 export const SPECIAL_EVENTS = [
@@ -294,7 +292,7 @@ export const SPECIAL_EVENTS = [
   { date: '30 ธ.ค.', day: 5, title: 'ลานสเก็ต Magic Park · Interlaken', text: 'ลานน้ำแข็ง ~1,000 ตร.ม. ในสวน Kursaal เดินจากที่พัก ~10 นาที', time: '15:00–22:00 · CHF 11 + รองเท้า 9' },
   { date: '31 ธ.ค.', day: 6, title: 'พลุคืนข้ามปีที่ Interlaken', text: 'ไม่มีงานนับถอยหลังของเมืองที่หาเจอ พลุเที่ยงคืนเป็นของชาวบ้านและโรงแรม ยืนริมทุ่ง Höhematte เห็นรอบด้าน', time: '00:00 · ฟรี' },
   { date: '31 ธ.ค.', day: 6, title: 'งานส่งท้ายปี Grindelwald', text: 'ลาน Eiger+ เริ่มบ่ายสอง มีพลุเที่ยงคืน กลับด้วยบัสดึก M41 เวลา 01:07', time: '14:00–00:30 · ฟรี' },
-  { date: '1 ม.ค.', day: 7, title: 'Touch the Mountains · Interlaken', text: 'ดนตรีปีใหม่ริม Höheweg เริ่ม 13:00 วงหลัก 14:00 พลุ 19:45 เราดูได้แค่ช่วงเปิด', time: '13:00 · ฟรี' },
+  { date: '1 ม.ค.', day: 7, title: 'Touch the Mountains · Interlaken', text: 'ดนตรีปีใหม่ริม Höheweg เริ่ม 13:00 วงหลัก 14:00 พลุ 19:45 แผนเราออกจากเมืองตั้งแต่เที่ยง ดูได้เฉพาะถ้าเลือกอยู่ Interlaken ต่อ', time: '13:00 · ฟรี' },
 ]
 
 export const LEADER_NOTES = [

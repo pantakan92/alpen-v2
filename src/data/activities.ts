@@ -88,8 +88,8 @@ export const ACTIVITIES: Record<string, Activity[]> = {
     { name: 'เลื่อนหิมะ Bob Run', q: 'Allmendhubel, Mürren', min: 40, price: 'ค่าเช่าเลื่อน + รถรางขาขึ้น', ahead: false, book: 'เช่าที่ร้านกีฬาในหมู่บ้าน Mürren ก่อนขึ้นรถราง', hours: 'รายงานว่าเปิดเมื่อ 23 ธ.ค. ดูป้ายเช้านั้น', fit: 'swap', note: 'วันนี้เวลาไม่พอ · ยาว 2.86 กม. ระดับง่าย จบหน้าสถานีล่าง ใครไม่เล่นนั่งรถรางลง', url: 'https://www.interlaken.swiss/en/experiences/tour/allmendhubel-muumlrren-bob-run' },
     { name: 'รถราง Allmendhubel', q: 'Allmendhubel, Mürren', min: 30, price: 'CHF 16 ไป-กลับ · มีพาส CHF 8 (ราคาก่อนฤดูนี้)', ahead: false, book: 'ซื้อที่สถานี ยื่นพาส', hours: '9:00–17:00', fit: 'plan', note: 'ออกจากรถรางแล้ววิวอยู่ตรงหน้า ง่ายที่สุดสำหรับคุณแม่', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff' },
   ],  'luzern-town': [
-    { name: 'ลานน้ำแข็งริมทะเลสาบ', q: 'Europaplatz, Luzern', min: 15, price: 'ยืนดูฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '11:30–22:00', fit: 'plan', note: 'อยู่ก่อนถึงสถานี มีซุ้มเครื่องดื่มอุ่น', url: 'https://www.eiszauber-luzern.ch/' },
-    { name: 'สิงโตหิน Löwendenkmal', q: 'Löwendenkmal, Luzern', min: 35, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', fit: 'swap', note: 'เดินขึ้นเหนือจาก Schweizerhofquai ไปกลับราวครึ่งชั่วโมง ไปแล้วต้องกินมื้อกลางวันให้เร็วขึ้น', url: 'https://www.luzern.com/en/the-city/sights/' },
+    { name: 'ลานน้ำแข็งริมทะเลสาบ', q: 'Europaplatz, Luzern', min: 15, price: 'ยืนดูฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '11:30–22:00 · วันปีใหม่เช็กเว็บอีกครั้ง', fit: 'plan', note: 'อยู่ติดสถานี ดูได้ไม่กี่นาทีก่อนไปหยิบกระเป๋า', url: 'https://www.eiszauber-luzern.ch/' },
+    { name: 'สิงโตหิน Löwendenkmal', q: 'Löwendenkmal, Luzern', min: 35, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', fit: 'closed', note: 'ไปกลับราวครึ่งชั่วโมง วันนี้มีเวลาแค่รอบสถานี ข้ามไว้ก่อน', url: 'https://www.luzern.com/en/the-city/sights/' },
   ],
   'bern-east': [
     { name: 'พระอาทิตย์ตกที่ Rosengarten', q: 'Rosengarten, Bern', min: 35, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: 'ตะวันตก 16:46', fit: 'plan', note: 'เห็นเมืองเก่าทั้งโค้งแม่น้ำ ขากลับบัส 15 รวมในพาส', url: 'https://www.bern.com/en/' },
@@ -99,6 +99,14 @@ export const ACTIVITIES: Record<string, Activity[]> = {
   ],
   iseltwald: [
     { name: 'ท่าน้ำ Iseltwald', q: 'Iseltwald Steg', min: 20, price: 'ราว CHF 5', ahead: false, book: 'จ่ายที่ประตูหมุนหน้าท่า', fit: 'plan', note: 'ถ่ายจากฝั่งข้างท่าได้ฟรี มุมสวยไม่แพ้กัน', url: 'https://www.interlaken.swiss/en/' },
+  ],
+  sulwald: [
+    { name: 'เลื่อนหิมะ Sulwald → Isenfluh', q: 'Luftseilbahn Isenfluh-Sulwald', min: 60, price: 'เช่าเลื่อน CHF 7 ต่อวัน + กระเช้าขึ้น CHF 10', ahead: false, book: 'ถามและเช่าที่สถานีกระเช้า ถามเรื่องมัดจำกับวิธีจ่ายตรงนั้น', hours: 'กระเช้า 07:00–18:15 ทุก 15 นาที · ทางเลื่อนต้องถามวันต่อวัน', fit: 'plan', note: 'ถนนป่าราว 4 กม. ลงราว 435 ม. ระดับง่าย เปิดเมื่อเจ้าหน้าที่บอกว่าเปิดเท่านั้น หิมะตกไม่ได้แปลว่าเปิด', url: 'https://www.isenfluh.ch/', tel: '+41338552249' },
+    { name: 'เดินหิมะรอบสถานี Sulwald', q: 'Sulwald, Isenfluh', min: 30, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', fit: 'plan', note: 'ใช้แทนเมื่อทางเลื่อนปิด เดินใกล้สถานีแล้วนั่งกระเช้าลง ใส่แผ่นกันลื่น', url: 'https://www.myswitzerland.com/en/experiences/sulwald/' },
+  ],
+  thun: [
+    { name: 'Schloss Thun', q: 'Schloss Thun', min: 45, price: 'CHF 10 · มีพาสเข้าฟรี', ahead: false, book: 'ยื่นพาสที่ทางเข้า ไม่ต้องจอง', hours: '25 ธ.ค.–10 ม.ค. 13:00–16:00', fit: 'plan', note: 'ห้องโถงอัศวินกับวิวจากหอมุม ในหอมีแต่บันได', url: 'https://schlossthun.ch/en/' },
+    { name: 'ดูคลื่นเซิร์ฟในแม่น้ำ Aare', q: 'Obere Schleuse, Thun', min: 10, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', fit: 'plan', note: 'ข้างประตูน้ำบางวันมีคนเล่นเซิร์ฟคลื่นนิ่ง เป็นของแถม ไม่รับประกันว่าจะมี', url: 'https://www.interlaken.swiss/en/' },
   ],
   unterseen: [
     { name: 'Touch the Mountains', q: 'Höheweg, Interlaken', min: 20, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง', hours: '1 ม.ค. ดนตรีเริ่ม 13:00', fit: 'plan', note: 'ดูช่วงเปิดได้ราวสิบนาที วงหลักขึ้น 14:00 กับพลุ 19:45 เราไปสนามบินแล้ว', url: 'https://www.interlaken.swiss/en/' },

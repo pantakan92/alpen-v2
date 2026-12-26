@@ -37,6 +37,8 @@ export const FX_PLACES: Record<string, [number, number, number]> = {
   'Spiez': [46.6885, 7.6806, 628],
   'Iseltwald': [46.7112, 7.9634, 566],
   'Brienz': [46.7545, 8.0386, 567],
+  'Zürich Airport': [47.4504, 8.5624, 432],
+  'Lauterbrunnen': [46.5936, 7.9091, 796],
 }
 
 /** name → one row per date: [hi °C, lo °C, WMO code, rain %, wind km/h, new snow cm, sunshine h, cloud %] */

@@ -23,6 +23,8 @@ const stationByEvent: Record<string, string> = {
   'd2-ticket': 'Zermatt',
   'd3-wait': 'Colmar',
   'd4-bags': 'Spiez',
+  'd7-store': 'Interlaken Ost',
+  'd7-lock': 'Luzern',
   'd4-lift': 'Kandersteg',
   'd4-down': 'Kandersteg',
   'd4-lake': 'Kandersteg',
@@ -70,10 +72,12 @@ const tips: Record<string, string[]> = {
   'd6-cable': ['ถามเจ้าหน้าที่ว่าทางเลื่อนเปิดไหมก่อนซื้อตั๋ว'],
   'd6-tt': ['ลงบัสหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2', 'ที่ Interlaken Ost ข้ามไปชานชาลา 7 ขบวน IC 81'],
   'd6-t3': ['ชานชาลา 1 ลงที่ Interlaken West ไม่ใช่ Ost'],
-  'd7-t1': ['ป้ายบัส D หน้าสถานี Interlaken West ดูหน้ารถว่าเขียน Iseltwald', 'กดกริ่งก่อนถึงป้าย Dorfplatz'],
-  'd7-t2': ['ขึ้นที่ป้ายเดิมที่ลงเมื่อเช้า ฝั่งไป Interlaken', 'นั่งเลย Ost ไปจนถึง Interlaken West'],
+  'd7-w0': ['ขึ้นชานชาลา 1 พร้อมกระเป๋า ลง Ost สุดทาง'],
+  'd7-b1': ['ป้ายบัส 103 หน้าสถานี Interlaken Ost ดูหน้ารถว่าเขียน Iseltwald', 'กดกริ่งก่อนถึงป้าย Dorfplatz'],
+  'd7-b2': ['ขึ้นที่ป้ายเดิมที่ลงเมื่อเช้า ฝั่งไป Interlaken', 'ลง Interlaken Ost ไปเปิดตู้รับกระเป๋า'],
 
-  'd7-t5': ['ชานชาลา 1 ที่ Interlaken West ดูจอว่าเป็น IC 81 ผ่าน Zürich Flughafen ไม่ต้องเปลี่ยนรถ', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
+  'd7-lie': ['ชานชาลา 4 ที่ Interlaken Ost นั่งฝั่งขวา วางกระเป๋าใหญ่ใกล้ประตู', 'ที่ Meiringen รถกลับหัว ไม่ต้องลงและไม่ต้องย้ายที่'],
+  'd7-air': ['ชานชาลา 5 ที่ Luzern ดูจอว่าผ่าน Zürich Flughafen ไม่ต้องเปลี่ยนรถ', 'อย่าลงที่ Zürich HB', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
   'd7-flight': ['เช็กประตูและเวลาขึ้นเครื่องจากจอเทียบกับ boarding pass', 'เมื่อถึง Muscat เปิดบัตรขาต่อไป ตรวจวัน เวลา และประตูอีกครั้ง'],
 }
 
@@ -84,7 +88,7 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
     steps.push('เริ่มที่ ' + (ev.from || ev.title) + ' · ดูเวลาและปลายทางบนจอจริง เทียบกับตั๋วหรือแอปผู้ให้บริการ')
     if (ev.kind === 'train') steps.push('ดู Gleis / Voie (ชานชาลา) ตรวจชั้นโดยสารตามตั๋ว และดูว่าขบวนแรกจอดที่สถานีลงหรือจุดเปลี่ยนรถ')
   }
-  if (ev.kind === 'bags' && !['d4-checkout', 'd7-checkout', 'd7-bags'].includes(ev.id))
+  if (ev.kind === 'bags' && !['d4-checkout', 'd7-checkout', 'd7-pick', 'd7-lug'].includes(ev.id))
     steps.push(
       'มองหาป้าย Lockers / Schliessfächer เลือกตู้ที่ใส่ของได้ครบและตรวจราคา',
       'ทำตามจอจนล็อกแล้ว ลองดึงประตู เก็บใบเปิดตู้และถ่ายรูปเลขตู้พร้อมโซน',
@@ -95,7 +99,7 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
   const specific = tips[ev.id]
   if (aboard && ev.depart) {
     steps.push(ev.kind === 'taxi' ? 'ยืนยันจุดลงและนัดเวลารับกับคนขับ' : 'ดูจอในรถและเทียบสถานีที่จะลงหรือเปลี่ยนรถกับแผน', ev.detail)
-    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-bus2', 'd5-t4', 'd6-tt', 'd7-t5'].includes(ev.id))
+    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-bus2', 'd5-t4', 'd6-tt', 'd7-air'].includes(ev.id))
       steps.push(...(specific ?? []))
   } else if (specific) steps.push(...specific)
   else if (ev.steps?.length) steps.push(...ev.steps)
@@ -193,6 +197,8 @@ export const observe: Record<string, string> = {
   lauterbrunnen: 'สังเกตพื้นหุบเขาที่กว้างและกำแพงผาสองด้าน ลองเทียบขนาดกับยอดโบสถ์',
   gimmelwald: 'มองกลับทางที่เดินขึ้นมา ให้หลังคาไม้เรียงลงไปหาผาอีกฝั่งหุบ',
   iseltwald: 'ย่อตัวลงใกล้น้ำ แล้วถ่ายให้เงาเขาอยู่ครึ่งล่างของภาพ',
+  sulwald: 'เทียบสามยอดข้ามหุบกับความลึกข้างล่าง แล้วลองหาหมู่บ้าน Wengen บนชั้นผาฝั่งตรงข้าม',
+  thun: 'ยืนริมแม่น้ำแล้วไล่สายตาจากประตูน้ำขึ้นไปถึงหอปราสาท',
   unterseen: 'ยืนกลางลานแล้วหมุนตัวช้า ๆ นับว่าบ้านเก่าล้อมอยู่กี่ด้าน',
   'bern-east': 'ไล่สายตาตามแม่น้ำ แล้วหาว่าเมืองเก่าถูกล้อมไว้กี่ด้าน',
   murren: 'มองแนวหมู่บ้านที่เกาะไหล่เขาเทียบกับแนวผาฝั่งตรงข้ามจากทางเดินหลัก',

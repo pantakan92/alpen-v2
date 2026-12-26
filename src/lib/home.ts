@@ -26,7 +26,7 @@ export const stopOf = (t: Town) => FROM[t.id].stop
 /** Bags wait somewhere on moving days: dropped at one step of the plan, collected at another. `tag` is how the place is written in our own list. */
 const BAGS: Record<number, { town: string; tag: string; drop: string; pick: string; end?: boolean }[]> = {
   1: [{ town: 'bern', tag: 'bern', drop: 'd1-drop', pick: 'd1-home', end: true }],
-  4: [{ town: 'spiez', tag: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }], 7: [{ town: 'west', tag: 'happy', drop: 'd7-checkout', pick: 'd7-t5' }],
+  4: [{ town: 'spiez', tag: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }], 7: [{ town: 'ost', tag: 'ost', drop: 'd7-store', pick: 'd7-pick', end: true }, { town: 'luzern', tag: 'luzern', drop: 'd7-lock', pick: 'd7-lug', end: true }],
 }
 type Plan = Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'luggage'>
 export interface BagStop { town: Town; stop: string; /** still before the planned pick-up, or written down as not collected */ sure: boolean; noted: boolean }
@@ -59,7 +59,7 @@ function dayRides(date: string, stop: string, to: string): Ride[] {
   }))
 }
 /** Rides already in the plan data that head home from here. */
-const HOMEWARD: Record<number, string[]> = { 1: ['d1-home'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2', 'd4-t3'], 5: ['d5-t4'], 6: ['d6-t3'], 7: ['d7-t2', 'd7-t5'] }
+const HOMEWARD: Record<number, string[]> = { 1: ['d1-home'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2', 'd4-t3'], 5: ['d5-t4'], 6: ['d6-t3'], 7: ['d7-b2', 'd7-air'] }
 const SAME: Record<string, string> = { Blausee: 'Blausee BE', Mürren: 'Mürren BLM' }
 function planRides(day: Day, stop: string, to: string): Ride[] {
   return (HOMEWARD[day.cid ?? day.n] ?? []).flatMap((id) => {
@@ -91,8 +91,8 @@ export interface HomePlan {
   /** last services onward from the bags */
   lastAfterBag: Ride[]
 }
-/** At the airport by 16:30 is comfortable; after 17:35 the check-in is at risk. */
-export const AIRPORT_BY = '16:30'
+/** At the airport by 17:00 is comfortable; after 17:35 the check-in is at risk. */
+export const AIRPORT_BY = '17:00'
 export const AIRPORT_LAST = '17:35'
 
 export function homePlan(day: Day, at: LatLng, now: number, st: Plan): HomePlan {

@@ -29,6 +29,8 @@ export function after(events: TimedEvent[], i: number): Onward | null {
     if (ev.kind === 'stay') return { is: 'stay', ev }
     if (ev.kind === 'bags' && WAY_OF[ev.id]?.out) return { is: 'bags', ev }
     if (ev.walkId) return { is: 'walk', ev, walkId: ev.walkId }
+    // lunch beside the stop, or bags out of a locker in the station: the ride after it is still what comes next
+    if (ev.id === 'd6-isenfluh' || ev.kind === 'bags') continue
     return null
   }
   return null

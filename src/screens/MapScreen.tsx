@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { BedDouble, Footprints, LocateFixed, MapPin, Navigation, Toilet } from 'lucide-react'
 import { DAYS } from '../data'
+import { EXPLORE } from '../data/explore'
 import { DAY_ROUTES, STATIONS, STAYS, stayById } from '../data/places'
 import { MAPS, WALK_MAP } from '../data/maps'
 import { useNow } from '../lib/clock'
@@ -18,12 +19,12 @@ import Relief from '../components/Relief'
 import TopBar from '../components/TopBar'
 import { Pills, Row, Sec, Seg } from '../components/ui'
 
-const NAMES: Record<string, string> = { luzern: 'Luzern', bern: 'Bern เมืองเก่า', 'bern-east': 'Bern Rosengarten', zermatt: 'Zermatt', gornergrat: 'Gornergrat', riffelberg: 'Riffelberg', eguisheim: 'Eguisheim', colmar: 'Colmar', kandersteg: 'Kandersteg', oeschinensee: 'Oeschinensee', blausee: 'Blausee', grindelwald: 'Grindelwald', scheidegg: 'Kleine Scheidegg', wengen: 'Wengen', interlaken: 'Interlaken', lauterbrunnen: 'Lauterbrunnen', murren: 'Mürren', gimmelwald: 'Gimmelwald', iseltwald: 'Iseltwald', unterseen: 'Unterseen' }
+const NAMES: Record<string, string> = { luzern: 'Luzern', bern: 'Bern เมืองเก่า', 'bern-east': 'Bern Rosengarten', zermatt: 'Zermatt', gornergrat: 'Gornergrat', riffelberg: 'Riffelberg', eguisheim: 'Eguisheim', colmar: 'Colmar', kandersteg: 'Kandersteg', oeschinensee: 'Oeschinensee', blausee: 'Blausee', grindelwald: 'Grindelwald', scheidegg: 'Kleine Scheidegg', wengen: 'Wengen', interlaken: 'Interlaken', lauterbrunnen: 'Lauterbrunnen', murren: 'Mürren', gimmelwald: 'Gimmelwald', iseltwald: 'Iseltwald', unterseen: 'Unterseen', sulwald: 'Sulwald', thun: 'Thun' }
 const ORDER = Object.keys(NAMES)
 const inside = (k: string, p: { lat: number; lng: number }) => { const [[s, w], [n, e]] = MAPS[k].bounds; return p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e }
-const WALKS = DAYS.flatMap((d) => d.walks.map((w) => ({ w, cid: d.n })))
+const WALKS = [...DAYS.flatMap((d) => d.walks.map((w) => ({ w, cid: d.n }))), ...EXPLORE.map((x) => ({ w: x.walk, cid: x.day }))]
 /** node on the relief map → street map */
-const NODE: Record<string, string> = { Bern: 'bern', Interlaken: 'interlaken', Luzern: 'luzern', Colmar: 'colmar', Zermatt: 'zermatt', Gimmelwald: 'gimmelwald', Iseltwald: 'iseltwald', Mürren: 'murren', Gornergrat: 'gornergrat', Eguisheim: 'eguisheim', Kandersteg: 'kandersteg', Oeschinensee: 'oeschinensee', Blausee: 'blausee', Grindelwald: 'grindelwald', 'Kleine Scheidegg': 'scheidegg', Wengen: 'wengen', Lauterbrunnen: 'lauterbrunnen' }
+const NODE: Record<string, string> = { Bern: 'bern', Interlaken: 'interlaken', Luzern: 'luzern', Colmar: 'colmar', Zermatt: 'zermatt', Gimmelwald: 'gimmelwald', Iseltwald: 'iseltwald', Mürren: 'murren', Gornergrat: 'gornergrat', Eguisheim: 'eguisheim', Kandersteg: 'kandersteg', Oeschinensee: 'oeschinensee', Blausee: 'blausee', Grindelwald: 'grindelwald', 'Kleine Scheidegg': 'scheidegg', Wengen: 'wengen', Lauterbrunnen: 'lauterbrunnen', Thun: 'thun', Sulwald: 'sulwald' }
 
 export default function MapScreen() {
   const now = useNow(60)
