@@ -214,7 +214,7 @@ function PhotoPicker({ value, onChange }: { value?: string; onChange: (k?: strin
 }
 
 /* ------------------------------------------------------------- bags */
-const PLACES = ['Luzern สถานี', 'Bern สถานี', 'Spiez สถานี', 'Happy Inn Lodge']
+const PLACES = ['Bern ที่พัก', 'Bern สถานี', 'Spiez สถานี', 'Happy Inn Lodge']
 export function LuggageView() {
   const list = useStore((s) => s.luggage)
   const [edit, setEdit] = useState<LuggageItem | 'new' | null>(null)
@@ -223,7 +223,7 @@ export function LuggageView() {
   const flip = (l: LuggageItem) => setState((s) => ({ ...s, luggage: s.luggage.map((x) => (x.id === l.id ? { ...x, collected: !l.collected } : x)) }))
   return (
     <Page title="ฝากกระเป๋า" sub="เลขตู้ รหัส และรูปใบเสร็จ" fallback="guide" action={<Add onClick={() => setEdit('new')}>ฝาก</Add>}>
-      {on.length === 0 && <Empty icon={Luggage} title="ไม่มีกระเป๋าฝากอยู่" text="แผนฝาก 4 ครั้ง: Luzern และ Bern วัน 1, Spiez วัน 4, Happy Inn วัน 7" action={<button className="btn btn-main" onClick={() => setEdit('new')}><Plus size={18} /> จดตู้ที่ฝาก</button>} />}
+      {on.length === 0 && <Empty icon={Luggage} title="ไม่มีกระเป๋าฝากอยู่" text="แผนฝาก 3 ครั้ง: ที่พัก Bern วัน 1, Spiez วัน 4, Happy Inn วัน 7" action={<button className="btn btn-main" onClick={() => setEdit('new')}><Plus size={18} /> จดตู้ที่ฝาก</button>} />}
       <div className="space-y-3">
         {on.map((l) => (
           <section key={l.id} className="card overflow-hidden">
@@ -244,7 +244,7 @@ export function LuggageView() {
 }
 function BagSheet({ l, onClose }: { l?: LuggageItem; onClose: () => void }) {
   const day = useDayN()
-  const guess = { 1: 'Luzern สถานี', 4: 'Spiez สถานี', 7: 'Happy Inn Lodge' }[day] ?? ''
+  const guess = { 1: 'Bern ที่พัก', 4: 'Spiez สถานี', 7: 'Happy Inn Lodge' }[day] ?? ''
   const until = { 1: '13:45', 4: '19:06', 7: '13:45' }[day] ?? ''
   const [f, setF] = useState({ place: l?.place ?? guess, locker: l?.locker ?? '', code: l?.code ?? '', until: l?.until ?? until, note: l?.note ?? '' })
   const p = useDraftPhoto(l?.photo)

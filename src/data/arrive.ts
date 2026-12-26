@@ -28,5 +28,5 @@ export const HOPS: Record<string, HopData> = {
 
 /** A step on foot, or an errand, between the last vehicle and the first stop. */
 export const TAIL: Record<string, { t: string; sub: string }> = {
-  'bern-night': { t: 'เดินเข้าที่พัก 340 ม.', sub: 'รับกระเป๋าจากตู้ที่สถานีก่อน แล้ววางของที่ห้อง' },
+  'bern-night': { t: 'เดินเข้าที่พัก 340 ม.', sub: 'กระเป๋าอยู่ที่ห้องแล้ว เดินเข้าไปพักก่อน' },
 }

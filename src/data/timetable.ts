@@ -1,9 +1,9 @@
 /**
- * Real timetable for every leg of the trip, checked against the Swiss timetable (transport.opendata.ch) on 22 Dec 2026; days 1, 6 and 7 again on 25 Dec.
+ * Real timetable for every leg of the trip, checked against the Swiss timetable (transport.opendata.ch) on 22 Dec 2026; days 1 and 6 again on 26 Dec.
  * It is shipped with the app so that intermediate stops, platforms and the next services are available with no signal.
  * Platforms can still change on the day: the station board always wins.
  */
-export const TIMETABLE_CHECKED = '25 ธ.ค. 2026'
+export const TIMETABLE_CHECKED = '26 ธ.ค. 2026'
 
 export interface RideLeg {
   line: string
@@ -17,14 +17,37 @@ export interface RideLeg {
 
 /** event id → the vehicles of the planned connection, in order */
 export const RIDES: Record<string, RideLeg[]> = {
-  'd1-t1': [
-    { line: 'IR 13', pl: '3', plTo: '6', stops: [['Zürich Flughafen', '09:39'], ['Zürich Oerlikon', '09:45'], ['Zürich HB', '10:10'], ['Zug', '10:32'], ['Luzern', '10:51']] },
+  'd1-tb': [
+    { line: 'IC 81', pl: '4', plTo: '7', stops: [['Zürich Flughafen', '08:46'], ['Zürich HB', '09:02'], ['Bern', '09:58']] },
   ],
-  'd1-t2': [
-    { line: 'IR 15', pl: '8', plTo: '7', stops: [['Luzern', '14:00'], ['Sursee', '14:18'], ['Zofingen', '14:32'], ['Bern', '15:00']] },
+  'd1-ti': [
+    { line: 'IC 61', pl: '7', plTo: '5', stops: [['Bern', '10:34'], ['Thun', '10:54'], ['Spiez', '11:05'], ['Interlaken West', '11:23'], ['Interlaken Ost', '11:28']] },
   ],
-  'd1-t3': [
-    { line: 'B 15', pl: '', plTo: '', stops: [['Bern, Rosengarten', '16:58'], ['Bern, Bahnhof', '17:07']] },
+  'd1-tl': [
+    { line: 'R 62', pl: '2A', plTo: '2', stops: [['Interlaken Ost', '11:34'], ['Matten', '11:37'], ['Wilderswil', '11:40'], ['Zweilütschinen', '11:47'], ['Lauterbrunnen', '11:56']] },
+  ],
+  'd1-blm': [
+    { line: 'กระเช้า', pl: '', plTo: '', stops: [['Lauterbrunnen BLM', '12:06'], ['Grütschalp', '12:10']] },
+    { line: 'R 66', pl: '1', plTo: '1', stops: [['Grütschalp', '12:13'], ['Winteregg', '12:18'], ['Mürren BLM', '12:24']] },
+  ],
+  'd1-down': [
+    { line: 'R 66', pl: '1', plTo: '1', stops: [['Mürren BLM', '14:58'], ['Winteregg', '15:04'], ['Grütschalp', '15:09']] },
+    { line: 'กระเช้า', pl: '', plTo: '', stops: [['Grütschalp', '15:13'], ['Lauterbrunnen BLM', '15:17']] },
+  ],
+  'd1-home': [
+    { line: 'R 62', pl: '2', plTo: '2A', stops: [['Lauterbrunnen', '16:31'], ['Zweilütschinen', '16:41'], ['Wilderswil', '16:47'], ['Matten', '16:49'], ['Interlaken Ost', '16:54']] },
+    { line: 'ICE', pl: '5', plTo: '5', stops: [['Interlaken Ost', '16:59'], ['Interlaken West', '17:04'], ['Spiez', '17:23'], ['Thun', '17:34'], ['Bern', '17:56']] },
+  ],
+  'd6-bus': [
+    { line: 'B 142', pl: '', plTo: '', stops: [['Lauterbrunnen, Bahnhof', '08:35'], ['Isenfluh, Dorf', '08:47']] },
+  ],
+  'd6-tt': [
+    { line: 'B 142', pl: '', plTo: '', stops: [['Isenfluh, Dorf', '13:13'], ['Lauterbrunnen, Bahnhof', '13:25']] },
+    { line: 'R 62', pl: '2', plTo: '2A', stops: [['Lauterbrunnen', '13:31'], ['Zweilütschinen', '13:41'], ['Wilderswil', '13:47'], ['Interlaken Ost', '13:54']] },
+    { line: 'IC 81', pl: '7', plTo: '', stops: [['Interlaken Ost', '13:59'], ['Interlaken West', '14:04'], ['Spiez', '14:23'], ['Thun', '14:34']] },
+  ],
+  'd6-t3': [
+    { line: 'IC 61', pl: '1', plTo: '1', stops: [['Thun', '16:54'], ['Spiez', '17:05'], ['Interlaken West', '17:22']] },
   ],
   'd2-t1': [
     { line: 'IC 8', pl: '6', plTo: '7', stops: [['Bern', '07:07'], ['Thun', '07:27'], ['Spiez', '07:38'], ['Visp', '08:04']] },
@@ -81,16 +104,6 @@ export const RIDES: Record<string, RideLeg[]> = {
   'd6-t1': [
     { line: 'R 62', pl: '2A', plTo: '2', stops: [['Interlaken Ost', '08:04'], ['Matten', '08:07'], ['Wilderswil', '08:10'], ['Zweilütschinen', '08:17'], ['Lauterbrunnen', '08:26']] },
   ],
-  'd6-blm': [
-    { line: 'กระเช้า', pl: '', plTo: '', stops: [['Lauterbrunnen BLM', '09:51'], ['Grütschalp', '09:55']] },
-    { line: 'R 66', pl: '1', plTo: '1', stops: [['Grütschalp', '09:58'], ['Winteregg', '10:03'], ['Mürren BLM', '10:09']] },
-  ],
-  'd6-t2': [
-    { line: 'กระเช้า', pl: '', plTo: '', stops: [['Gimmelwald', '14:58'], ['Stechelberg', '15:03']] },
-    { line: 'B 141', pl: '', plTo: '', stops: [['Stechelberg, Schilthornbahn', '15:10'], ['Trümmelbachfälle', '15:14'], ['Lauterbrunnen, Kirche', '15:18'], ['Lauterbrunnen, Bahnhof', '15:23']] },
-    { line: 'R 62', pl: '2', plTo: '2', stops: [['Lauterbrunnen', '15:31'], ['Zweilütschinen', '15:41'], ['Wilderswil', '15:46']] },
-    { line: 'B 105', pl: 'A', plTo: 'E', stops: [['Wilderswil, Bahnhof', '15:51'], ['Interlaken West', '16:01']] },
-  ],
   'd7-t1': [
     { line: 'B 103', pl: 'D', plTo: '', stops: [['Interlaken West', '08:57'], ['Interlaken Ost', '09:05'], ['Bönigen Dorf', '09:09'], ['Bönigen See', '09:10'], ['Iseltwald, Dorfplatz', '09:21']] },
   ],
@@ -104,9 +117,6 @@ export const RIDES: Record<string, RideLeg[]> = {
   'd2-t5': [{ line: 'GGB', pl: '', plTo: '', stops: [['Riffelberg', '13:22'], ['Zermatt GGB', '13:51']] }],
   'd4-bus1': [{ line: 'B 230', pl: '', plTo: '', stops: [['Kandersteg, Bahnhof', '14:58'], ['Blausee BE', '15:08']] }],
   'd5-t3': [{ line: 'WAB 63', pl: '4', plTo: '2', stops: [['Kleine Scheidegg', '13:14'], ['Wengen', '13:38']] }],
-  'd6-gimmel': [
-    { line: 'กระเช้า', pl: '', plTo: '', stops: [['Mürren (Schilthornbahn)', '13:51'], ['Gimmelwald', '13:56']] },
-  ],
 }
 
 /** When days 2 and 3 are swapped, Colmar falls on a Sunday and the trains differ. */
@@ -120,9 +130,15 @@ export type Service = [string, string, string, string]
 
 /** event id → services before and after the planned one on the same day */
 export const SERVICES: Record<string, Service[]> = {
-  'd1-t1': [['09:15', '10:25', 'IR 75', '4'], ['09:39', '10:51', 'IR 13', '3'], ['09:49', '10:51', 'IC 5 + IR 70', '3'], ['10:15', '11:25', 'IR 75', '4']],
-  'd1-t2': [['12:00', '13:00', 'IR 15', '8'], ['13:00', '14:00', 'IR 15', '8'], ['14:00', '15:00', 'IR 15', '8'], ['14:05', '15:24', 'RE 24 + IR 16', '9'], ['14:30', '15:56', 'IR 27 + IC 6', '4'], ['15:00', '16:00', 'IR 15', '8']],
-  'd1-t3': [['16:52', '17:01', 'B 15', ''], ['16:58', '17:07', 'B 15', ''], ['17:04', '17:13', 'B 15', ''], ['17:10', '17:19', 'B 15', ''], ['17:16', '17:25', 'B 15', '']],
+  'd1-tb': [['08:46', '09:58', 'IC 81', '4'], ['08:49', '10:24', 'IC 5 + IR', '3'], ['09:09', '10:28', 'IC 1', '']],
+  'd1-ti': [['10:04', '10:59', 'IC 81', '7'], ['10:34', '11:28', 'IC 61', '7'], ['11:04', '11:59', 'IC 61', '7'], ['11:07', '12:26', 'IC 8 + RE 9', '6'], ['12:04', '12:59', 'IC 81', '7'], ['12:34', '13:28', 'IC 61', '7']],
+  'd1-tl': [['11:04', '11:26', 'R 62', '2A'], ['11:34', '11:56', 'R 62', '2A'], ['12:04', '12:26', 'R 62', '2A'], ['12:34', '12:56', 'R 62', '2A'], ['13:04', '13:26', 'R 62', '2A'], ['13:34', '13:56', 'R 62', '2A']],
+  'd1-blm': [['11:51', '12:09', 'กระเช้า + R 66', ''], ['12:06', '12:24', 'กระเช้า + R 66', ''], ['12:21', '12:39', 'กระเช้า + R 66', ''], ['12:36', '12:54', 'กระเช้า + R 66', ''], ['12:51', '13:09', 'กระเช้า + R 66', ''], ['13:06', '13:24', 'กระเช้า + R 66', ''], ['13:21', '13:39', 'กระเช้า + R 66', ''], ['13:36', '13:54', 'กระเช้า + R 66', '']],
+  'd1-down': [['14:28', '14:47', 'R 66 + กระเช้า', ''], ['14:43', '15:02', 'R 66 + กระเช้า', ''], ['14:58', '15:17', 'R 66 + กระเช้า', ''], ['15:13', '15:32', 'R 66 + กระเช้า', ''], ['15:28', '15:47', 'R 66 + กระเช้า', '']],
+  'd1-home': [['16:01', '17:25', 'R 62 + IC 61', '2'], ['16:31', '17:56', 'R 62 + ICE', '2'], ['17:01', '18:25', 'R 62 + RE 9 + IC', '2'], ['17:31', '18:56', 'R 62 + IC 81', '2'], ['18:01', '19:25', 'R 62 + IC 61', '2'], ['18:31', '19:56', 'R 62 + IC', '2']],
+  'd6-bus': [['07:30', '07:42', 'B 142', ''], ['08:35', '08:47', 'B 142', ''], ['10:35', '10:47', 'B 142', ''], ['12:05', '12:17', 'B 142', ''], ['13:35', '13:47', 'B 142', '']],
+  'd6-tt': [['11:13', '12:34', 'B 142 + R 62 + IC 81', ''], ['13:13', '14:34', 'B 142 + R 62 + IC 81', ''], ['15:13', '16:34', 'B 142 + R 62 + IC 81', ''], ['16:13', '17:34', 'B 142 + R 62 + ICE', '']],
+  'd6-t3': [['15:24', '15:53', 'ICE', '1'], ['16:24', '16:53', 'IC 81', '1'], ['16:54', '17:22', 'IC 61', '1'], ['17:01', '17:43', 'RE 1 + GPX', '1']],
   'd2-t1': [['07:07', '08:04', 'IC 8', '6'], ['07:34', '08:31', 'EC', '8'], ['08:07', '09:04', 'IC 6', '6'], ['09:07', '10:04', 'IC 8', '6']],
   'd2-t2': [['08:09', '09:14', 'R 41', '3'], ['08:36', '09:47', 'R 42', '3'], ['09:09', '10:14', 'R 41', '3'], ['09:36', '10:47', 'R 42', '3']],
   'd2-t3': [['09:12', '09:41', 'GGB', ''], ['09:36', '10:05', 'GGB', ''], ['10:00', '10:29', 'GGB', ''], ['10:24', '10:53', 'GGB', ''], ['10:48', '11:17', 'GGB', ''], ['11:12', '11:45', 'GGB', ''], ['11:36', '12:09', 'GGB', ''], ['12:00', '12:33', 'GGB', '']],
@@ -144,12 +160,9 @@ export const SERVICES: Record<string, Service[]> = {
   'd5-t4': [['15:11', '15:54', 'WAB 63 + R 62', '2'], ['15:41', '16:24', 'WAB 63 + R 62', '2'], ['16:11', '16:54', 'WAB 63 + R 62', '2'], ['16:41', '17:24', 'WAB 63 + R 62', '2'], ['17:11', '17:54', 'WAB 63 + R 62', '2']],
   'd6-t0': [['07:23', '07:28', 'IC 61', '1'], ['07:53', '07:59', 'IC 61', '1'], ['08:22', '08:26', 'RE 9', '1']],
   'd6-t1': [['08:04', '08:26', 'R 62', '2A'], ['08:34', '08:56', 'R 62', '2A'], ['09:04', '09:26', 'R 62', '2A'], ['09:34', '09:56', 'R 62', '2A']],
-  'd6-blm': [['09:36', '09:54', 'กระเช้า + R 66', ''], ['09:51', '10:09', 'กระเช้า + R 66', ''], ['10:06', '10:24', 'กระเช้า + R 66', ''], ['10:21', '10:39', 'กระเช้า + R 66', ''], ['10:36', '10:54', 'กระเช้า + R 66', '']],
-  'd6-t2': [['14:28', '15:31', 'กระเช้า + B 141 + R 62 + B 105', ''], ['14:58', '16:01', 'กระเช้า + B 141 + R 62 + B 105', ''], ['15:28', '16:31', 'กระเช้า + B 141 + R 62 + B 105', ''], ['15:58', '17:01', 'กระเช้า + B 141 + R 62 + B 105', ''], ['16:28', '17:31', 'กระเช้า + B 141 + R 62 + B 105', ''], ['16:58', '18:01', 'กระเช้า + B 141 + R 62 + B 105', '']],
   'd7-t1': [['08:57', '09:21', 'B 103', 'D'], ['09:27', '09:51', 'B 103', 'D'], ['09:57', '10:26', 'B 103', 'D']],
   'd7-t2': [['09:57', '10:25', 'B 103', ''], ['10:29', '10:55', 'B 103', ''], ['10:50', '11:24', 'B 103', ''], ['11:25', '11:55', 'B 103', ''], ['11:50', '12:24', 'B 103', '']],
   'd7-t5': [['12:04', '14:14', 'IC 81', '1'], ['13:04', '15:14', 'ต่อรถ', '1'], ['13:32', '15:49', 'ต่อรถ', '1'], ['14:04', '16:14', 'IC 81', '1'], ['14:34', '16:41', 'ต่อรถ', '1'], ['15:04', '17:14', 'ต่อรถ', '1']],
-  'd6-gimmel': [['13:21', '13:26', 'กระเช้า', ''], ['13:51', '13:56', 'กระเช้า', ''], ['14:21', '14:26', 'กระเช้า', ''], ['14:51', '14:56', 'กระเช้า', '']],
 }
 
 export const SERVICES_SWAPPED: Record<string, Service[]> = {

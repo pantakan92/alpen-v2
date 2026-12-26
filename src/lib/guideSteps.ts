@@ -19,8 +19,7 @@ export const sources: Record<string, string> = {
 }
 const stationByEvent: Record<string, string> = {
   'd1-arrive': 'Zürich Flughafen',
-  'd1-bags': 'Luzern',
-  'd1-lock': 'Bern',
+  'd1-drop': 'Bern',
   'd2-ticket': 'Zermatt',
   'd3-wait': 'Colmar',
   'd4-bags': 'Spiez',
@@ -35,10 +34,12 @@ const tips: Record<string, string[]> = {
   'd1-arrive': [
     'ตาม Arrivals ผ่านจุดตรวจและดูหมายเลขสายพานจากเที่ยวบินของเรา',
     'นับกระเป๋าให้ครบ ผ่านศุลกากร แล้วตามป้าย Bahn / Train ไป Airport Centre',
-    'เปิด SBB เลือก Zürich Flughafen → Luzern ตรวจ Gleis ที่จอแล้วลงไปที่ชานชาลา',
+    'เปิด SBB เลือก Zürich Flughafen → Bern ตรวจ Gleis ที่จอแล้วลงไปที่ชานชาลา',
   ],
-  'd1-t2': ['หยิบกระเป๋าจากตู้ให้ครบก่อน 13:45', 'ชานชาลา 8 หาขบวน IR 15 ที่มี Bern ในรายชื่อสถานี ไม่ต้องเปลี่ยนรถ'],
-  'd1-t3': ['ยืนฝั่งที่ป้ายเขียนทาง Bahnhof ขึ้นบัส 15', 'ลงป้าย Bern, Bahnhof แล้วไปที่ล็อกเกอร์ก่อนเข้าที่พัก'],
+  'd1-ti': ['ชานชาลา 7 ดูจอว่าไป Interlaken Ost', 'ก่อนถึง Interlaken Ost ให้ยืนรอหน้าประตู เปลี่ยนรถมีเวลา 6 นาที'],
+  'd1-tl': ['เช็กป้ายบนตู้โดยสารว่าไป Lauterbrunnen ก่อนนั่ง'],
+  'd1-blm': ['ตามป้าย Grütschalp ขึ้นกระเช้าแล้วเดินต่อเข้ารถไฟไป Mürren BLM'],
+  'd1-down': ['ที่ Grütschalp เดินต่อจากรถไฟเข้ากระเช้าลง Lauterbrunnen ในอาคารเดียวกัน'],
   'd2-t2': ['เปลี่ยนรถแค่ 5 นาที ลงที่ Visp แล้วดูจอขบวนไป Zermatt ตามเลขชานชาลาล่าสุด เดินทางลอดหากต้องข้ามฝั่ง'],
   'd2-ticket': [
     'ออกหน้าสถานีหลัก Zermatt แล้วมองข้ามลานไปยังป้าย Gornergrat Bahn',
@@ -65,14 +66,10 @@ const tips: Record<string, string[]> = {
   'd5-t3': ['ตรวจขบวนฝั่ง Wengen / Lauterbrunnen แล้วลง Wengen ก่อนถึงปลายสาย'],
   'd5-t4': ['ขึ้นรถลง Lauterbrunnen จากนั้นดูจอหาขบวน Interlaken Ost แล้วตรวจป้ายบนตู้'],
   'd6-t1': ['เช็กป้ายบนตู้โดยสารว่าไป Lauterbrunnen ก่อนนั่ง'],
-  'd6-blm': ['ตามป้าย Grütschalp ขึ้นกระเช้าแล้วเดินต่อเข้ารถไฟไป Mürren BLM'],
-  'd6-allmendhubel': [
-    'เริ่มที่ Allmendhubelbahn ใน Mürren ดูป้ายว่าทาง Bob Run เปิดไหมก่อนซื้อตั๋ว',
-    'ขึ้นไปชมวิวและกินกลางวันก่อน แล้วค่อยเลื่อนลง คนที่ไม่เล่นนั่งรถรางลง เจอกันที่สถานีล่าง',
-    'เลื่อนลง: นั่งตัวตรง เหยียบส้นสองข้างเพื่อเบรก ชิดขวา อยากพักให้ลากเลื่อนออกข้างทาง',
-  ],
-  'd6-gimmel': ['ในสถานี Schilthornbahn ตามป้าย Gimmelwald / Stechelberg ไม่ใช่ทางขึ้น Birg และ Schilthorn'],
-  'd6-t2': ['ขึ้นกระเช้าลง Stechelberg ออกหน้าสถานีแล้วต่อบัส 141', 'ลงหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2 ลง Wilderswil แล้วต่อบัส 105 ไป Interlaken West'],
+  'd6-bus': ['หาป้ายที่เขียน 142 Isenfluh หน้าสถานี ถามคนขับว่าไป Isenfluh ก่อนขึ้น'],
+  'd6-cable': ['ถามเจ้าหน้าที่ว่าทางเลื่อนเปิดไหมก่อนซื้อตั๋ว'],
+  'd6-tt': ['ลงบัสหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2', 'ที่ Interlaken Ost ข้ามไปชานชาลา 7 ขบวน IC 81'],
+  'd6-t3': ['ชานชาลา 1 ลงที่ Interlaken West ไม่ใช่ Ost'],
   'd7-t1': ['ป้ายบัส D หน้าสถานี Interlaken West ดูหน้ารถว่าเขียน Iseltwald', 'กดกริ่งก่อนถึงป้าย Dorfplatz'],
   'd7-t2': ['ขึ้นที่ป้ายเดิมที่ลงเมื่อเช้า ฝั่งไป Interlaken', 'นั่งเลย Ost ไปจนถึง Interlaken West'],
 
@@ -98,12 +95,12 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
   const specific = tips[ev.id]
   if (aboard && ev.depart) {
     steps.push(ev.kind === 'taxi' ? 'ยืนยันจุดลงและนัดเวลารับกับคนขับ' : 'ดูจอในรถและเทียบสถานีที่จะลงหรือเปลี่ยนรถกับแผน', ev.detail)
-    if (['d1-t2', 'd2-t6', 'd3-t3', 'd4-bus2', 'd5-t4', 'd6-blm', 'd6-t2', 'd7-t5'].includes(ev.id))
+    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-bus2', 'd5-t4', 'd6-tt', 'd7-t5'].includes(ev.id))
       steps.push(...(specific ?? []))
   } else if (specific) steps.push(...specific)
   else if (ev.steps?.length) steps.push(...ev.steps)
   else steps.push(ev.detail)
-  if (!aboard && specific && ['d1-t2', 'd3-t2', 'd6-blm'].includes(ev.id)) steps.push(...(ev.steps ?? []))
+  if (!aboard && specific && ['d1-blm', 'd1-home', 'd3-t2', 'd6-tt'].includes(ev.id)) steps.push(...(ev.steps ?? []))
   if (walk && !ev.depart && !specific) {
     steps.push('เริ่มที่ ' + walk.stops[0].name + ' · ' + walk.stops[0].note)
     steps.push('เปิดทัวร์เดินด้านล่าง กดถึงแล้วเมื่อถึงแต่ละจุด ถ้าเวลาไม่พอให้ข้ามจุดเสริม')

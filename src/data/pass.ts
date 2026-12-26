@@ -37,11 +37,12 @@ export const RIDE_NOTE: Record<string, string> = {
   'd4-down': 'ใช้ตั๋วไปกลับใบเดิม',
   'd5-t2': 'ซื้อตั๋ว Grindelwald–Kleine Scheidegg–Wengen ใบเดียว ลดแล้วราว CHF 52',
   'd5-t3': 'ใช้ตั๋วใบเดียวกับขาขึ้นจาก Grindelwald',
-  'd6-allmendhubel': 'ไปกลับราว CHF 16 มีพาสเหลือ 8 คนที่จะเลื่อนลงถามตั๋วขาเดียว',
+  'd6-cable': 'ขาเดียว CHF 10 ไปกลับ CHF 16 จ่ายเอง ป้ายราคาไม่ได้บอกว่าลดให้ Swiss Travel Pass',
+  'd1-allmendhubel': 'ไปกลับราว CHF 16 มีพาสเหลือ 8 ซื้อที่สถานีล่าง',
 }
 export const FREE_NOTE = 'ขึ้นได้เลย ยื่นพาสกับพาสปอร์ตเมื่อมีคนตรวจ'
 /** Steps of the plan that are a lift rather than a train. */
-export const LIFT_PASS: Record<string, PassKind> = { 'd4-lift': 'half', 'd4-down': 'half', 'd6-allmendhubel': 'half' }
+export const LIFT_PASS: Record<string, PassKind> = { 'd4-lift': 'half', 'd4-down': 'half', 'd1-allmendhubel': 'half', 'd6-cable': 'none' }
 
 /** Each town and mountain of the plan: is getting there and going in covered? By walk id. */
 export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
@@ -63,7 +64,7 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
   lauterbrunnen: { k: 'free', t: 'รถไฟ Interlaken–Lauterbrunnen' },
   murren: { k: 'free', t: 'กระเช้าและรถไฟขึ้นถึง Mürren · Schilthorn ลด 50%' },
   allmendhubel: { k: 'half', t: 'รถรางไปกลับราว CHF 16 เหลือ 8' },
-  'luzern-town': { k: 'free', t: 'รถไฟ สนามบิน–Luzern–Bern และบัสในเมือง' },
+  'luzern-town': { k: 'free', t: 'รถไฟ Interlaken–Luzern–สนามบิน และบัสในเมือง' },
   'bern-east': { k: 'free', t: 'บัส 15 และรถรางในเมือง สวนหมีกับ Rosengarten เข้าฟรี' },
   gimmelwald: { k: 'free', t: 'กระเช้า Mürren–Gimmelwald–Stechelberg และบัส 141' },
   iseltwald: { k: 'free', t: 'บัส 103 จาก Interlaken · ท่าน้ำจ่ายเองราว CHF 5' },
@@ -89,5 +90,5 @@ export const ACTIVITY_PASS: Record<string, PassKind> = {
 
 /** What still costs money each day of the plan, by content id. Days without a line are free from morning to night. */
 export const DAY_PAY: Record<number, string> = {
-  2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'รถราง Allmendhubel ลด 50% และค่าเช่าเลื่อน', 7: 'ท่าน้ำ Iseltwald ราว CHF 5',
+  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ท่าน้ำ Iseltwald ราว CHF 5',
 }

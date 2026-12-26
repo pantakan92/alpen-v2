@@ -172,6 +172,11 @@ const EXTRA: Record<string, LatLng> = {
   Mürren: { lat: 46.56411, lng: 7.89724 },
   'Mürren (Schilthornbahn)': { lat: 46.55773, lng: 7.89128 },
   Gimmelwald: { lat: 46.54714, lng: 7.89349 },
+  Isenfluh: { lat: 46.62036, lng: 7.89522 },
+  'Isenfluh, Dorf': { lat: 46.62104, lng: 7.89552 },
+  Sulwald: { lat: 46.62342, lng: 7.88807 },
+  Thun: { lat: 46.75485, lng: 7.62961 },
+  'Lauterbrunnen, Bahnhof': { lat: 46.59836, lng: 7.90799 },
   'Iseltwald, Dorfplatz': { lat: 46.71159, lng: 7.96386 },
   'Interlaken West': { lat: 46.68263, lng: 7.85146 },
 }
@@ -184,7 +189,7 @@ export function placeCoord(name: string | undefined): LatLng | null {
 }
 
 /** Rides that leave from another door than the station they are named after. */
-const BOARD: Record<string, LatLng> = { 'd2-t3': EXTRA['Zermatt GGB'], 'd6-blm': { lat: 46.59876, lng: 7.90718 } }
+const BOARD: Record<string, LatLng> = { 'd2-t3': EXTRA['Zermatt GGB'], 'd1-blm': { lat: 46.59876, lng: 7.90718 } }
 export const boardAt = (ev: { id: string; from?: string }): LatLng | null => BOARD[ev.id] ?? placeCoord(ev.from)
 
 /** The nearest known place (station, stay) — for the assistant's context. */

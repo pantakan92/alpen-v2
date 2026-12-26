@@ -46,6 +46,8 @@ const Train = ({ path, a, b, run, dur = 26 }: { path: string; a: string; b: stri
 }
 
 type Scene = (p: Pal, run: boolean, night: boolean) => ReactNode
+/** Days whose places moved borrow the drawing of what they really show. */
+const ART: Record<number, number> = { 1: 6, 6: 5 }
 const SCENES: Record<number, Scene> = {
   // Luzern: the covered bridge and the water tower
   1: (p) => (
@@ -188,7 +190,7 @@ function DayArt({ cid, mood, sun, run = false, wide, id = 'a', className }: { ci
       <rect x="-200" y="-300" width="800" height="600" fill={p.sky[0]} /><rect x="-200" width="800" height="300" fill={`url(#${g})`} />
       {(night || mood === 'dusk') && <g fill="#fff" opacity={night ? 1 : 0.45}>{STARS.map(([x, y, r]) => <circle key={x} cx={x} cy={y} r={r} opacity={0.35 + r / 2.2} />)}</g>}
       {sun && mood !== 'grey' && <g><circle cx={sun[0]} cy={sun[1]} r={night ? 26 : 46} fill={p.sun} opacity=".22" /><circle cx={sun[0]} cy={sun[1]} r={night ? 11 : 19} fill={p.sun} /></g>}
-      {(SCENES[cid] ?? SCENES[2])(p, run, night)}
+      {(SCENES[ART[cid] ?? cid] ?? SCENES[2])(p, run, night)}
     </svg>
   )
 }

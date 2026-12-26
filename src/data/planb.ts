@@ -287,7 +287,8 @@ export function planStepsForDay(plan: PlanB, n: number): PlanB['steps'] {
 
 export const SWAPS: { title: string; text: string }[] = [
   { title: '27 ↔ 28 (Zermatt ↔ Colmar)', text: 'สลับได้เมื่อยืนยันเปลี่ยนตั๋ว TER และนัดแท็กซี่ใหม่ได้แล้วเท่านั้น' },
-  { title: '30 ↔ 31 (Kleine Scheidegg ↔ Mürren)', text: 'สลับได้อิสระ เพราะนอน Interlaken ที่เดิมทั้งสามคืน วันไหนฟ้าดีกว่าให้ไป Kleine Scheidegg' },
+  { title: '30 ↔ 31 (Kleine Scheidegg ↔ Sulwald)', text: 'สลับได้อิสระ เพราะนอน Interlaken ทั้งสามคืน วันไหนฟ้าดีกว่าให้ไป Kleine Scheidegg' },
+  { title: '26 → 31 (ย้าย Mürren)', text: 'ถ้าวันที่ 26 ขาวทั้งวัน อยู่ Bern กับ Thun แล้วไป Mürren วันที่ 31 แทน Sulwald' },
   { title: '1 ม.ค. Iseltwald ↔ Niederhorn', text: 'ฟ้าปิดไป Iseltwald ตามแผน ฟ้าเปิดไปเลื่อนหิมะที่ Niederhorn (แผน B6) · ทั้งสองแบบขึ้นรถ 14:04 ไปสนามบิน' },
 ]
 
@@ -303,7 +304,7 @@ export const SKY_RULES: { sky: string; action: string; tone: 'go' | 'wait' | 'sw
 export const WHAT_IF: { q: string; a: string; icon: string }[] = [
   { icon: 'train', q: 'ขึ้นรถไฟผิดขบวน', a: 'ลงสถานีถัดไป เปิดแอป SBB ค้นจากตำแหน่งปัจจุบัน พาสใช้ได้ทุกขบวนในสวิส (ยกเว้นรถภูเขาบางช่วงและฝรั่งเศส) ไม่ต้องตกใจ' },
   { icon: 'split', q: 'ขึ้นตู้ผิดส่วนที่ Zweilütschinen', a: 'ลงที่ Zweilütschinen หรือสถานีถัดไป แล้วนั่งกลับมาต่อตู้ที่ถูก รถวิ่งทุก 30 นาที' },
-  { icon: 'locker', q: 'ตู้ล็อกเกอร์เต็ม', a: 'Luzern: รอสัก 10 นาทีมักมีตู้ว่าง หรือนั่งต่อไป Bern เลย · Bern: ถามโฮสต์ Kai · Spiez: ถือไปฝาก Happy Inn แล้วเลือกเที่ยวทะเลสาบเดียว' },
+  { icon: 'locker', q: 'ตู้ล็อกเกอร์เต็ม', a: 'Bern: วางที่ Airbnb ได้ · Spiez: ถือไปฝาก Happy Inn แล้วเลือกเที่ยวทะเลสาบเดียว' },
   { icon: 'key', q: 'ตู้เปิดไม่ออก', a: 'เปิดรูปใบเสร็จ/รหัสที่ถ่ายไว้ แล้วไปเคาน์เตอร์ SBB (ป้าย Reisezentrum / Info)' },
   { icon: 'battery', q: 'มือถือแบตหมด', a: 'ใช้พาสกระดาษ + พาสปอร์ต · เก็บพาวเวอร์แบงก์ในเสื้อด้านใน (หนาวทำแบตลดไว) · แอปนี้ทำงานออฟไลน์' },
   { icon: 'wifi', q: 'ไม่มีอินเทอร์เน็ต', a: 'ใช้แผนที่ออฟไลน์ใน Google Maps · ดูจอในสถานี · สถานีใหญ่มี Wi-Fi ฟรี (SBB-FREE)' },
@@ -314,13 +315,16 @@ export const WHAT_IF: { q: string; a: string; icon: string }[] = [
 ]
 
 export const MISSED: { day: number; dep: string; label: string; next: string }[] = [
-  { day: 1, dep: '14:00', label: 'Luzern → Bern', next: '14:05 เปลี่ยนรถหนึ่งครั้งถึง 15:24 หรือรอบตรง 15:00' },
+  { day: 1, dep: '10:34', label: 'Bern → Interlaken Ost', next: '11:04 ถึง Mürren 12:54 ยังครบ · 12:04 ถึง 13:54 ตัด Allmendhubel' },
+  { day: 1, dep: '14:58', label: 'Mürren → Lauterbrunnen', next: 'มีทุก 15 นาที 15:13 · 15:28' },
+  { day: 1, dep: '16:31', label: 'Lauterbrunnen → Bern', next: '17:01 ถึง 18:25 · 17:31 ถึง 18:56' },
   { day: 2, dep: '18:03', label: 'Zermatt → Visp', next: 'มีทุก 30 นาที · ถึง Bern ช้าลง 30–60 นาที' },
   { day: 3, dep: '19:23', label: 'TER Colmar → Basel', next: 'ถามเจ้าหน้าที่ SNCF ว่าตั๋วใช้รอบถัดไปได้ไหม · Basel → Bern ทุก 30 นาที' },
   { day: 4, dep: '18:08', label: 'บัส 230 Blausee', next: 'ชั่วโมงละเที่ยว ~19:08 แล้วรับกระเป๋าที่ Spiez' },
   { day: 4, dep: '19:06', label: 'Spiez → Interlaken West', next: '~19:35 · Happy Inn เช็กอินได้ถึง 23:00' },
-  { day: 6, dep: '13:51', label: 'กระเช้า Mürren → Gimmelwald', next: '14:21 · แล้วกลับจาก Gimmelwald รอบ 15:28' },
-  { day: 6, dep: '14:58', label: 'Gimmelwald → Interlaken West', next: '15:28 ถึง 16:31 · มีทุก 30 นาที' },
+  { day: 6, dep: '08:35', label: 'บัส 142 → Isenfluh', next: '10:35 ช้าไปสองชั่วโมง · เดิน Lauterbrunnen แทนได้' },
+  { day: 6, dep: '13:13', label: 'Isenfluh → Thun', next: '15:13 ถึง Thun 16:34 · ตัด Thun กลับ Interlaken แทน' },
+  { day: 6, dep: '16:54', label: 'Thun → Interlaken West', next: '17:01 ถึง 17:43 เปลี่ยนที่ Spiez' },
   { day: 7, dep: '10:29', label: 'บัส 103 จาก Iseltwald', next: '10:50 ถึง West 11:24' },
   { day: 7, dep: '14:04', label: 'Interlaken West → สนามบิน', next: '14:34 ถึง 16:41 · 15:04 ถึง 17:14 หลังจากนั้นเสี่ยงเลยเวลาเช็กอิน' },
 ]
@@ -345,7 +349,7 @@ export type OffPlanId = (typeof OFF_PLAN)[number]['id']
 
 /** No free locker on a moving day: what to do instead (the same fallbacks as in the day's own steps). */
 export const NO_LOCKER: Record<number, { th: string; stay?: string }> = {
-  1: { th: 'ทักหรือโทรหาโฮสต์ Kai ว่าวางกระเป๋าก่อนเช็กอิน 16:00 ได้ไหม ที่พักเดินจากสถานี Bern ราว 5 นาที ถ้าเต็มที่ Luzern ให้ไป Bern เลยแล้วเที่ยว Bern ทั้งบ่าย', stay: 'bern' },
+  1: { th: 'โฮสต์ยืนยันแล้วว่าวางกระเป๋าก่อนเช็กอินได้ ถ้าเข้าไม่ได้ให้ใช้ตู้ใหญ่ในสถานี Bern แล้วขึ้นรอบ 11:04', stay: 'bern' },
   4: { th: 'ถือไปฝาก Happy Inn ที่ Interlaken ก่อน ฝากฟรี แล้วเลือกเที่ยวทะเลสาบเดียว', stay: 'interlaken' },
   7: { th: 'ปกติฝากที่ Happy Inn ได้ฟรี ถ้าเคาน์เตอร์ปิด ใช้ตู้ในสถานี Interlaken Ost แล้วขึ้นรถไปสนามบินจาก Ost แทน', stay: 'interlaken' },
 }

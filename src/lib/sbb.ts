@@ -18,6 +18,7 @@ const QUERY: Record<string, { from: string; to: string; add?: number }> = {
   'Riffelberg|Zermatt': { from: '8501694', to: '8501690', add: 15 },
   'Kandersteg|Blausee': { from: 'Kandersteg, Bahnhof', to: 'Blausee BE' },
   'Blausee|Spiez': { from: 'Blausee BE', to: 'Spiez' },
+  'Mürren|Lauterbrunnen': { from: 'Mürren BLM', to: 'Lauterbrunnen' },
   'Lauterbrunnen|Mürren': { from: 'Lauterbrunnen', to: 'Mürren BLM' },
   'Mürren|Interlaken Ost': { from: 'Mürren BLM', to: 'Interlaken Ost' },
 }

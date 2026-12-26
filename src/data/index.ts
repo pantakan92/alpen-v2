@@ -3,6 +3,7 @@ import { DAY2, DAY3, DAY4 } from './days-a'
 import { DAY5 } from './days-b'
 import { DAY6 } from './day6'
 import { DAY7 } from './day7'
+import { EXPLORE } from './explore'
 import type { Day, Walk, TripEvent } from './types'
 
 export const DAYS: Day[] = [DAY1, DAY2, DAY3, DAY4, DAY5, DAY6, DAY7]
@@ -18,7 +19,8 @@ export function walkById(id: string): { walk: Walk; day: Day } | undefined {
     const walk = day.walks.find((w) => w.id === id)
     if (walk) return { walk, day }
   }
-  return undefined
+  const kept = EXPLORE.find((x) => x.walk.id === id)
+  return kept ? { walk: kept.walk, day: DAYS[kept.day - 1] } : undefined
 }
 
 export function eventById(id: string): { ev: TripEvent; day: Day } | undefined {
@@ -29,4 +31,5 @@ export function eventById(id: string): { ev: TripEvent; day: Day } | undefined {
   return undefined
 }
 
+export { EXPLORE }
 export * from './types'

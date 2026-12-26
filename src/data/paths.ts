@@ -303,20 +303,28 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
  },
  "lauterbrunnen": {
   "0-1": [
-   478,
-   "wfl{G}ogo@KB?Ia@D[O@VBh@TC?R^BNCd@G@Df@DTF`@TFDADFBJ?JAb@STIJEFAH?L?\\BV@rAJTBrAJ@[Dc@@C?AN@NARE"
+   457,
+   "gil{G{jgo@AU@?GQAOCIXm@TC?R^BNCd@G@Df@DTF`@TFDADFBJ?JAb@STIJEFAH?L?\\BV@rAJTBrAJ@[Dc@@C?AN@NARE"
   ],
   "1-2": [
    444,
    "otk{G{ngo@SDO@OA?@ABEb@AZd@DRAD?\\Al@EH?`@AN?tBNPBPFPJN@L?NCTEFOPULGV?P@HDHJPEXKNOJW@G@OAQAOAE@A"
   ],
-  "2-3": [
-   713,
-   "gck{Gkpgo@A@@D@N@PANAFKVONYJQDIKIEQAW?MFQTGNUDOBM?OAQKQGQCuBOO?a@@I?m@D]@E?S@e@EsAKUCsAKWA]CM?I?G@KDUHc@RK@K?GCEAIEYMWGYCy@BK@Cb@AJ"
-  ],
   "0-2": [
+   788,
+   "gil{G{jgo@AU@?GQAOCIXm@TC?R^BNCd@G@Df@DTF`@TFDADFBJ?JAb@STIJEFAH?L?\\BV@rAJTBrAJd@DRAD?\\Al@EH?`@AN?tBNPBPFPJN@L?NCTEFOPULGV?P@HDHJPEXKNOJW@G@OAQAOAE@A"
+  ],
+  "2-3": [
+   198,
+   "gck{Gkpgo@A@@D@N@PANAFKVONYJDDF@x@Ah@GFAJCPCNAv@FD?F@"
+  ],
+  "3-4": [
+   876,
+   "o}j{Gylgo@??GAE?w@GO@QBKBG@i@Fy@@GAEEQDIKIEQAW?MFQTGNUDOBM?OAQKQGQCuBOO?a@@I?m@D]@E?S@e@EsAKUCsAKWA]CM?I?G@KDUHc@RK@K?GC@EGEa@UUGg@EAEe@FOB_@C?SUBCi@AWZN`@E?HJC"
+  ],
+  "2-4": [
    809,
-   "wfl{G}ogo@KB?Ia@D[O@VBh@TC?R^BNCd@G@Df@DTF`@TFDADFBJ?JAb@STIJEFAH?L?\\BV@rAJTBrAJd@DRAD?\\Al@EH?`@AN?tBNPBPFPJN@L?NCTEFOPULGV?P@HDHJPEXKNOJW@G@OAQAOAE@A"
+   "gck{Gkpgo@A@@D@N@PANAFKVONYJQDIKIEQAW?MFQTGNUDOBM?OAQKQGQCuBOO?a@@I?m@D]@E?S@e@EsAKUCsAKWA]CM?I?G@KDUHc@RK@K?GC@EGEa@UUGg@EAEe@FOB_@C?SUBCi@AWZN`@E?HJC"
   ]
  },
  "murren": {
@@ -403,8 +411,20 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
  },
  "allmendhubel": {
   "4-5": [
-   394,
-   "izd{G_rdo@??JELQj@s@Pb@NZHAH?P@JPHBZDJVJT@@\\ZFHDLDJVxABFFFd@TJFJNHJHFHDP@D?LBN@`ATh@J?K"
+   105,
+   "izd{G_rdo@??JELQj@s@EGIMIGUc@ACACIYAI"
+  ],
+  "5-6": [
+   271,
+   "czd{Gywdo@EYAEAMGq@GQ]YoAeAQQ[QcAk@WS[a@]i@_@g@"
+  ],
+  "6-7": [
+   272,
+   "oee{Gceeo@MQQQ]UOIWK}CwASKVITBVDAQCIEGEIGEEEIAc@GIA"
+  ],
+  "4-7": [
+   647,
+   "izd{G_rdo@??JELQj@s@EGIMIGUc@ACACIYGc@AEAMGq@GQ]YoAeAQQ[QcAk@WS[a@]i@m@y@QQ]UOIWK}CwASKVITBVDAQCIEGEIGEEEIAc@GIA"
   ]
  },
  "gimmelwald": {

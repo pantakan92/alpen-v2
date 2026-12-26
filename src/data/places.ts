@@ -249,17 +249,19 @@ export const ROUTE_NODES: Record<string, [number, number]> = {
   Lauterbrunnen: [46.5984, 7.908],
   Mürren: [46.5638, 7.8973],
   Luzern: [47.0511, 8.3102],
+  Isenfluh: [46.6204, 7.8952],
+  Thun: [46.7549, 7.6296],
   Gimmelwald: [46.5471, 7.8935],
   Iseltwald: [46.7116, 7.9639],
 }
 
 export const DAY_ROUTES: Record<number, string[]> = {
-  1: ['ZRH', 'Luzern', 'Bern'],
+  1: ['ZRH', 'Bern', 'Interlaken', 'Lauterbrunnen', 'Mürren', 'Lauterbrunnen', 'Interlaken', 'Bern'],
   2: ['Bern', 'Visp', 'Zermatt', 'Gornergrat', 'Zermatt', 'Visp', 'Bern'],
   3: ['Bern', 'Basel', 'Colmar', 'Eguisheim', 'Colmar', 'Basel', 'Bern'],
   4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Blausee', 'Spiez', 'Interlaken'],
   5: ['Interlaken', 'Grindelwald', 'Kleine Scheidegg', 'Wengen', 'Lauterbrunnen', 'Interlaken'],
-  6: ['Interlaken', 'Lauterbrunnen', 'Mürren', 'Gimmelwald', 'Lauterbrunnen', 'Interlaken'],
+  6: ['Interlaken', 'Lauterbrunnen', 'Isenfluh', 'Lauterbrunnen', 'Interlaken', 'Thun', 'Interlaken'],
   7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Bern', 'ZRH'],
 }
 
@@ -289,9 +291,9 @@ export const WEBCAMS: Webcam[] = [
   { id: 'kleine-scheidegg', name: 'Kleine Scheidegg', m: 2061, use: 'วันที่ 5 · สามยอดเขา', url: 'https://webcams.jungfrau.ch/lauberhorn/', tag: 'kleinescheidegg' },
   { id: 'wengen', name: 'Wengen', m: 1274, use: 'วันที่ 5 · หมู่บ้านกลางเขา', url: 'https://wengen-tourismus.roundshot.com/talstation/', tag: 'wengen' },
   { id: 'grindelwald', name: 'Grindelwald', m: 943, use: 'วันที่ 5 · เห็นผา Eiger ไหม', url: 'https://jungfrau.roundshot.com/grindelwald-terminal/', tag: 'grindelwald' },
-  { id: 'allmendhubel', name: 'Allmendhubel', m: 1907, use: 'วันที่ 6 · คุ้มขึ้นรถรางไหม ถ่ายเฉพาะกลางวัน', url: 'https://schilthorn.roundshot.com/allmendhubel/', tag: 'allmendhubel' },
-  { id: 'murren', name: 'Mürren', m: 1638, use: 'วันที่ 6 · วิวจากหมู่บ้าน', url: 'https://schilthorn.roundshot.com/muerren/', tag: 'murren' },
-  { id: 'lauterbrunnen', name: 'Lauterbrunnen', m: 796, use: 'วันที่ 5–6 · หุบเขาและน้ำตก Staubbach', url: 'https://avisec.com/feed/lauterbrunnen', tag: 'lauterbrunnen' },
+  { id: 'allmendhubel', name: 'Allmendhubel', m: 1907, use: 'วันที่ 1 · คุ้มขึ้นรถรางไหม ถ่ายเฉพาะกลางวัน', url: 'https://schilthorn.roundshot.com/allmendhubel/', tag: 'allmendhubel' },
+  { id: 'murren', name: 'Mürren', m: 1638, use: 'วันที่ 1 · วิวจากหมู่บ้าน', url: 'https://schilthorn.roundshot.com/muerren/', tag: 'murren' },
+  { id: 'lauterbrunnen', name: 'Lauterbrunnen', m: 796, use: 'วันที่ 1 และ 6 · หุบเขาและน้ำตก Staubbach', url: 'https://avisec.com/feed/lauterbrunnen', tag: 'lauterbrunnen' },
   { id: 'schilthorn', name: 'Schilthorn และ Birg', m: 2970, use: 'แผนสำรอง B10 · ยอดพ้นเมฆไหม', url: 'https://schilthorn.roundshot.com/', tag: 'schilthorn' },
   { id: 'maennlichen', name: 'Männlichen', m: 2222, use: 'แผนสำรอง B8 · เที่ยง 25 ธ.ค. กล้องนี้ดับอยู่ ใช้ Kleine Scheidegg แทนได้', url: 'https://www.jungfrau.ch/en-gb/live/webcams/bergstation-maennlichen/', tag: 'maennlichen' },
   { id: 'first', name: 'First (Schreckfeld)', m: 1955, use: 'แผนสำรอง B9 · ฝั่ง Cliff Walk', url: 'https://www.jungfrau.ch/en-gb/live/webcams/first-schreckfeld/', tag: 'grindelwaldfirst' },

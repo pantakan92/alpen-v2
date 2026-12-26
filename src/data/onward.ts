@@ -20,7 +20,7 @@ export const WAYS: Record<string, Way> = {
 }
 /** Which step of the plan needs which walk: home with the bags, or out to the station in the morning. */
 export const WAY_OF: Record<string, { way: string; out?: boolean; first?: string }> = {
-  'd1-bern': { way: 'bern', first: 'รับกระเป๋าจากตู้ที่สถานี Bern ก่อน' }, 'd2-sleep': { way: 'bern' }, 'd3-sleep': { way: 'bern' }, 'd4-checkin': { way: 'happy' }, 'd6-rest': { way: 'happy' }, 'd6-sleep': { way: 'nye' },
+  'd1-bern': { way: 'bern', first: 'กระเป๋าวางไว้ที่ห้องตั้งแต่เช้าแล้ว เดินตัวเปล่าได้เลย' }, 'd1-drop': { way: 'bern' }, 'd2-sleep': { way: 'bern' }, 'd3-sleep': { way: 'bern' }, 'd4-checkin': { way: 'happy' }, 'd6-rest': { way: 'happy' }, 'd6-sleep': { way: 'nye' },
   'd2-prep': { way: 'bern', out: true }, 'd3-prep': { way: 'bern', out: true }, 'd4-checkout': { way: 'bern', out: true }, 'd5-out': { way: 'happy', out: true }, 'd6-out': { way: 'happy', out: true }, 'd7-checkout': { way: 'happy', out: true }, 'd7-bags': { way: 'happy', out: true },
 }
 
@@ -53,14 +53,14 @@ export const LIFTS: Record<string, Lift> = {
     name: 'กระเช้าลง Kandersteg', dir: 'down', at: { lat: 46.50206, lng: 7.69701 }, q: 'Bergstübli Oeschinensee', station: 'สถานีบน', ride: '8–10 นาที', every: 'วิ่งต่อเนื่อง ไม่มีรอบตายตัว', hours: '9:00–17:00', last: '17:00', url: OE, lead: 45,
     do: ['ใช้ตั๋วไปกลับใบเดิม', 'ถึงข้างล่างแล้วเดินย้อนทางเช้าไปป้ายบัสหน้าสถานี ราว 22 นาที'],
   },
-  'd6-allmendhubel': {
-    name: 'รถราง Allmendhubel', dir: 'up', at: { lat: 46.56053, lng: 7.89296 }, q: 'Allmendhubelbahn, Mürren', station: 'สถานีล่าง Mürren', ride: 'ราว 4 นาที', every: 'ทุก 15–20 นาที', hours: '9:00–17:00', last: '17:00',
-    fare: 'ราว CHF 16 ไปกลับ ยื่นพาสจ่ายราว CHF 8', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lead: 35,
-    do: ['คนที่จะเลื่อนลงถามตั๋วขาเดียว คนอื่นซื้อไปกลับ ยื่นพาสทุกคน', 'เลื่อนหรือนั่งรถรางลง มาเจอกันที่สถานีล่าง แล้วเดินไปสถานี Schilthornbahn ราว 9 นาที'],
+  'd1-allmendhubel': {
+    name: 'รถราง Allmendhubel', dir: 'up', at: { lat: 46.56053, lng: 7.89296 }, q: 'Allmendhubelbahn, Mürren', station: 'สถานีล่าง Mürren', ride: 'ราว 4 นาที', every: 'ทุก 15 นาที', hours: '9:00–17:00', last: '17:00',
+    fare: 'ราว CHF 16 ไปกลับ ยื่นพาสจ่ายราว CHF 8', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lead: 58,
+    do: ['ดูกล้องกับป้ายก่อน ยอดเขาหายหมดไม่ต้องขึ้น', 'ซื้อไปกลับ ยื่นพาสทุกคน', 'ขึ้น 13:00 ลง 14:00'],
   },
 }
 /** The lift that belongs to a walk, for the map that follows us. */
-export const LIFT_OF: Record<string, string> = { oeschinensee: 'd4-lift', allmendhubel: 'd6-allmendhubel' }
+export const LIFT_OF: Record<string, string> = { oeschinensee: 'd4-lift', allmendhubel: 'd1-allmendhubel' }
 
 /** The ride to Eguisheim. The numbers are on the site of the Colmar tourist office; the bus on that of the regional network (24 Dec 2026). */
 export interface TaxiStop { name: string; q: string; at: LatLng; to: string; toFr: string; here: string; look: string }

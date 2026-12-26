@@ -12,5 +12,5 @@ export const ALT: Record<string, number> = {
 }
 /** Highest point reached during a visit, where it differs from the station. */
 export const PEAK: Record<string, number> = {
-  'd1-bern-east': 560, 'd2-gornergrat': 3089, 'd2-riedweg': 1650, 'd4-lift': 1680, 'd4-lake': 1578, 'd6-allmendhubel': 1907, 'd6-gimmelwald': 1390, 'd3-eguisheim': 210,
+  'd2-gornergrat': 3089, 'd2-riedweg': 1650, 'd4-lift': 1680, 'd4-lake': 1578, 'd1-allmendhubel': 1907, 'd6-sulwald': 1520, 'd6-cable': 1520, 'd3-eguisheim': 210,
 }

@@ -39,10 +39,9 @@ export const LADDER: Record<string, Ladder> = {
   'Grindelwald': { stand: 1034, top: { name: 'Eiger', m: 3967 }, rungs: [] },
   'Zermatt': { stand: 1608, top: { name: 'Matterhorn', m: 4478 }, rungs: [] },
   'Mürren': { stand: 1638, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [
-    { id: 'allmendhubel', name: 'Allmendhubel', lat: 46.5642, lng: 7.8891, m: 1907, ev: 'd6-allmendhubel' },
-    { id: 'murren', name: 'Mürren', lat: 46.5598, lng: 7.8925, m: 1638, ev: 'd6-murren' },
-    { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.5475, lng: 7.8912, m: 1364, ev: 'd6-gimmelwald' },
-    { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.5936, lng: 7.9091, m: 796, ev: 'd6-lauterbrunnen' }] },
+    { id: 'allmendhubel', name: 'Allmendhubel', lat: 46.5642, lng: 7.8891, m: 1907, ev: 'd1-allmendhubel' },
+    { id: 'murren', name: 'Mürren', lat: 46.5598, lng: 7.8925, m: 1638, ev: 'd1-murren' },
+    { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.5936, lng: 7.9091, m: 796, ev: 'd1-lauterbrunnen' }] },
   'Niederhorn': { stand: 1950, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
   'Sulwald': { stand: 1520, top: { name: 'Jungfrau', m: 4158 }, valley: 'Interlaken', rungs: [] },
   'Männlichen': { stand: 2222, top: { name: 'Jungfrau', m: 4158 }, valley: 'Grindelwald', rungs: [] },

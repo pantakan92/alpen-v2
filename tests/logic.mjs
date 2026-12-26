@@ -8,7 +8,7 @@ globalThis.document = { addEventListener() {}, visibilityState: 'visible' }
 const vite = await createServer({ configFile: false, logLevel: 'error', optimizeDeps: { noDiscovery: true }, server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom' })
 const load = (n) => vite.ssrLoadModule(`/src/${n}.ts`)
 let n = 0
-const t = (name, f) => { f(); n++; void name }
+const t = (name, f) => { if (process.env.ALL) { try { f(); n++ } catch (e) { console.log("FAIL", name, "|", String(e.message).slice(0, 300), "|", (e.stack.match(/logic.mjs:\d+:\d+/) ?? [])[0]) } return } f(); n++ }
 try {
   const { daysFor, rideFor, servicesFor, nightList } = await load('lib/days')
   const { zEpoch, fmtClock } = await load('lib/time')
@@ -183,10 +183,10 @@ try {
       for (const d of daysFor(false)) for (const e of d.events) { if (rideFor(e.id, false)) assert.ok(BRIEFS[e.id], `brief ${e.id}`); H.lessonsFor(e).forEach((l) => assert.ok(l?.steps.length, e.id)) }
       const ids = daysFor(false).flatMap((d) => d.events.map((e) => e.id)); for (const [id, b] of Object.entries(BRIEFS)) { assert.ok(ids.includes(id), id); if (b.walk) assert.ok(walkById(b.walk), id) }
     })
-    const { GUIDE } = await load('data/guide'), GM = await load('lib/guideMode'), T = await load('lib/tour'), WP = await load('lib/walkPlan'), PH = await load('data/townPhoto')
+    const { EXPLORE } = await load('data/index'), { GUIDE } = await load('data/guide'), GM = await load('lib/guideMode'), T = await load('lib/tour'), WP = await load('lib/walkPlan'), PH = await load('data/townPhoto')
     t('every town has a guide whose pointers lead to real stops', () => {
-      const walks = daysFor(false).flatMap((d) => d.walks)
-      assert.equal(walks.length, 23)
+      const walks = [...daysFor(false).flatMap((d) => d.walks), ...EXPLORE.map((x) => x.walk)]
+      assert.equal(new Set(walks.map((w) => w.id)).size, Object.keys(GUIDE).length)
       for (const w of walks) {
         const g = GUIDE[w.id]; assert.ok(g, w.id); assert.ok(PH.photoFor(w.id), w.id)
         assert.ok(g.hook.length > 20 && g.hook.length < 95, `${w.id} hook ${g.hook.length}`); assert.ok(g.talk.length > 120 && g.talk.length < 620, `${w.id} talk ${g.talk.length}`)
@@ -194,7 +194,6 @@ try {
         for (const x of [...g.find, ...g.do]) assert.ok(x.stop == null || w.stops[x.stop], `${w.id}: ${x.t}`)
         assert.ok(!/[—;]/.test(JSON.stringify(g)), `${w.id} dash or semicolon`)
       }
-      assert.equal(Object.keys(GUIDE).length, 23)
     })
     t('the guide tells the story, and the town only once', () => {
       const first = GM.arrivalText('luzern-town:0', { 'luzern-town:0': true }), later = GM.arrivalText('luzern-town:2', { 'luzern-town:0': true, 'luzern-town:2': true })
@@ -293,6 +292,7 @@ try {
       for (const r of R.REGIONS) { assert.ok(F.FX_PLACES[r.fx], r.id); if (r.cam) assert.ok(WEBCAMS.some((c) => c.id === r.cam), r.cam); assert.ok(r.spare ? PB.PLAN_B.some((p) => p.id === r.spare) : walkById(r.walk), r.id); assert.ok(r.passNote, r.id) }
       for (const swap of [false, true]) for (const d of daysFor(swap)) {
         const list = K.optionsFor(board, d.date, swap)
+        if (!F.FX_SAVED[R.REGIONS.find((r) => r.cid === d.cid).fx]) continue // a place added later has no saved forecast, only a live one
         assert.equal(list.length, R.REGIONS.filter((r) => F.FX_SAVED[r.fx]).length)
         const plan = list.filter((o) => o.fit === 'plan'); assert.equal(plan.length, 1, d.date); assert.equal(plan[0].r.cid, d.cid)
         assert.equal(list.filter((o) => o.fit === 'swap').length, ['2026-12-27', '2026-12-28'].includes(d.date) ? 1 : 0)
@@ -316,7 +316,7 @@ try {
       assert.equal(say({ Gornergrat: { '2026-12-28': clear } }, '2026-12-28').best.fit, 'swap')
       assert.match(say({ Gornergrat: { '2026-12-28': clear } }, '2026-12-27').title, /สลับ/, 'the bad day points at the swap too')
       assert.equal(say({ Gornergrat: { '2026-12-28': clear } }, '2026-12-28', true).tone, 'ok', 'nothing to swap once swapped')
-      assert.equal(say({ 'Mürren': { '2026-12-30': clear } }, '2026-12-30').best.r.id, 'murren')
+      assert.equal(say({ 'Sulwald': { '2026-12-30': clear } }, '2026-12-30').best.r.id, 'isenfluh')
       assert.equal(say({ Bern: { '2026-12-29': { ...shut, rain: 5, snow: 0 } } }, '2026-12-29').best.r.id, 'bern')
       assert.equal(say({}, '2026-12-30').best, undefined)
       assert.equal(say({ Gornergrat: { '2026-12-29': clear } }, '2026-12-29').best, undefined, 'never sends us back to a place we have been')
@@ -391,19 +391,18 @@ try {
           if (a.hop) { const [p, q] = [a.hop.pts[0], a.hop.pts.at(-1)]; assert.ok(G.distance({ lat: p[0], lng: p[1] }, a.hop.at) < 5); assert.ok(G.distance({ lat: q[0], lng: q[1] }, w.stops[0]) < 5, w.id) }
         }
       })
-      t('Luzern starts at the train, Bern in the afternoon at the next one, Gimmelwald at the cable car', () => {
-        const a = A.arrivalOf(ev(days_[0]), 'luzern-town'); assert.deepEqual(a.legs.map((l) => [l.kind, l.dep, l.arr]), [['train', '09:39', '10:51']]); assert.equal(A.arriveTags(a).start, 'ลงรถไฟ 10:51')
-        const e = A.arrivalOf(ev(days_[0]), 'bern-east'); assert.deepEqual(e.legs.map((l) => [l.dep, l.arr]), [['14:00', '15:00']]); assert.equal(e.before.id, 'luzern-town')
-        const n = A.arrivalOf(ev(days_[0]), 'bern-night'); assert.equal(n.legs[0].kind, 'bus'); assert.equal(A.lineTh(n.legs[0]), 'บัส 15'); assert.ok(n.hop && n.hop.by === 'walk')
-        const g = A.arrivalOf(ev(days_[5]), 'gimmelwald'); assert.deepEqual(g.legs.map((l) => [l.kind, l.dep, l.arr]), [['lift', '13:51', '13:56']])
+      t('Mürren starts at the cable car, Lauterbrunnen at the way down, Bern in the evening at the train', () => {
+        const m = A.arrivalOf(ev(days_[0]), 'murren'); assert.deepEqual(m.legs.map((l) => l.arr).at(-1), '12:24')
+        const l = A.arrivalOf(ev(days_[0]), 'lauterbrunnen'); assert.equal(l.legs.at(-1).arr, '15:17')
+        const n = A.arrivalOf(ev(days_[0]), 'bern-night'); assert.equal(n.legs.at(-1).arr, '17:56'); assert.ok(n.hop && n.hop.by === 'walk')
         const i = A.arrivalOf(ev(days_[6]), 'iseltwald'); assert.deepEqual(i.legs.map((l) => [l.kind, l.dep, l.arr]), [['bus', '08:57', '09:21']])
-        const up = A.arrivalOf(ev(days_[5]), 'allmendhubel'); assert.equal(up.legs.length, 1); assert.equal(up.legs[0].kind, 'lift'); assert.equal(up.before.id, 'murren')
+        const up = A.arrivalOf(ev(days_[0]), 'allmendhubel'); assert.equal(up.legs.length, 1); assert.equal(up.legs[0].kind, 'lift'); assert.equal(up.before.id, 'murren')
         assert.equal(A.arrivalOf(ev(days_[1]), 'riedweg').legs.length, 0); assert.ok(A.arrivalOf(ev(days_[1]), 'riedweg').before.m < 5)
       })
       t('the pass has a sign on every ride, place and activity', () => {
         const all = days_.flatMap(ev), by = (id) => LP.eventPass(all.find((e) => e.id === id))
         for (const e of all) if (e.depart && e.kind !== 'flight') { const k = LP.eventPass(e); assert.ok(P.PASS_TH[k], e.id); assert.ok(LP.passNote(e.id, k), e.id) }
-        assert.deepEqual(['d1-t2', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd6-blm', 'd6-allmendhubel', 'd6-t2', 'd7-t5'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free', 'free'])
+        assert.deepEqual(['d1-ti', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd1-blm', 'd1-allmendhubel', 'd6-tt', 'd7-t5'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free', 'free'])
         for (const d of days_) for (const w of d.walks) assert.ok(P.PLACE_PASS[w.id], w.id)
         for (const a of Object.values(Act.ACTIVITIES).flat()) assert.ok(P.ACTIVITY_PASS[a.name], a.name)
         for (const k of Object.keys(P.STOP_PASS)) { const [id, i] = k.split(':'); assert.ok(walkById(id).walk.stops[+i], k) }
@@ -433,8 +432,8 @@ try {
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
       is('gornergrat', '2026-12-27', '10:05', '12:05', true); is('gornergrat', '2026-12-28', '10:05', '12:05', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
-      is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-31', '10:10', '13:40', true); is('iseltwald', '2027-01-01', '09:21', '10:20', true); is('luzern', '2026-12-26', '11:05', '13:40', true)
-      is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:50', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
+      is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:20', true)
+      is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:00', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, false) === 'plan') assert.equal(x.plan, true, r.id + d) }
     })
@@ -470,7 +469,7 @@ try {
       const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 0 }
       const dry = { ch: svc(sea), de: svc(sea), eu: svc(sea), us: svc(sea) }, wet = { ch: svc({ ...sea, relative_humidity_2m: 100 }) }
       const h = L.blend('Mürren', base(sea), DATE, { main: mainOf(sea), ...dry }, 2, { lauterbrunnen: wet, gimmelwald: dry, allmendhubel: dry, murren: dry })
-      const noon = h.find((x) => x.t === '11:00'), [allm, mur, , lau] = noon.r
+      const noon = h.find((x) => x.t === '11:00'), [allm, mur, lau] = noon.r
       assert.ok(allm < 10 && mur < 10, `${allm} ${mur}`); assert.ok(lau > 90, String(lau)); assert.ok(noon.at < 10 && noon.up < 10 && noon.open > 80); assert.equal(noon.z.length, L.GRID.length); assert.ok(noon.z[0] > 90 && noon.z[4] < 10)
       // a lid at 1,900 m: the village sees out below it, the terrace is in it
       const lid = { cloud_cover_800hPa: 100, cloud_cover_850hPa: 0, cloud_cover_700hPa: 100, cloud_cover_600hPa: 100, cloud_cover: 100, sunshine_duration: 0 }, damp = { ...lid, relative_humidity_2m: 99 }, ok = { ...lid, relative_humidity_2m: 70 }
@@ -559,15 +558,15 @@ try {
       assert.equal(En.spreadOf(r, '2026-12-29', [10], false), null, 'no data is not a clear sky')
     })
     t('every stop is judged at the time we are there', () => {
-      const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 20 }, D31 = '2026-12-31'
+      const sea = { cloud_cover_925hPa: 100, cloud_cover_900hPa: 100, cloud_cover_850hPa: 20 }, D31 = '2026-12-26'
       const sh = (r) => ({ ...r, time: r.time.map((x) => x.replace(DATE, D31)) }), s4 = (o) => sh(svc(o))
       const daily = { time: [D31], temperature_2m_max: [1], temperature_2m_min: [-4] }
       const names = Object.keys(F.FX_PLACES), pts = [...names, ...HD.RUNGS.map((g) => g.id)]
       const model = (o, val) => Object.fromEntries(pts.map((p) => [p, s4({ ...o, ...(p === 'lauterbrunnen' ? { relative_humidity_2m: 100 } : {}), ...val })]))
       const others = { ch: model(sea), de: model(sea), eu: model(sea), us: model(sea) }
-      const got = W.readForecast(names.map(() => ({ daily, hourly: sh(mainOf(sea)) })), names, others, '2026-12-29')
-      const b = { source: 'live', at: 0, v: 5, ...got }, c = Hx.climbOf(b, 'Mürren', D31, '2026-12-29')
-      assert.deepEqual(c.steps.map((x) => x.g.id), ['allmendhubel', 'murren', 'gimmelwald', 'lauterbrunnen']); assert.equal(c.steps[3].time, '08:26–09:40'); assert.ok(c.steps[0].p <= 10 && c.steps[3].p >= 60, c.steps.map((x) => x.p).join()); assert.match(Hx.climbLine(c), /^ข้างล่างหมอก ข้างบนโปร่ง Allmendhubel กับ Mürren/)
+      const got = W.readForecast(names.map(() => ({ daily, hourly: sh(mainOf(sea)) })), names, others, '2026-12-24')
+      const b = { source: 'live', at: 0, v: 5, ...got }, c = Hx.climbOf(b, 'Mürren', D31, '2026-12-24')
+      assert.deepEqual(c.steps.map((x) => x.g.id), ['allmendhubel', 'murren', 'lauterbrunnen']); assert.equal(c.steps[2].time, '15:17–16:20'); assert.ok(c.steps[0].p <= 10 && c.steps[2].p >= 60, c.steps.map((x) => x.p).join()); assert.match(Hx.climbLine(c), /^ข้างล่างหมอก ข้างบนโปร่ง Allmendhubel กับ Mürren/)
       assert.equal(Hx.climbOf({ ...b, hours: undefined }, 'Mürren', D31, D31), null); assert.equal(Hx.climbOf(b, 'Colmar', D31, D31), null)
       assert.ok(W.viewScore(got.fx['Mürren'][D31]) >= 65); assert.ok(!/NaN|null,null/.test(JSON.stringify(got.fx)))
       assert.deepEqual(Hx.hoursIn('10:55', '13:00'), [11, 12]); assert.deepEqual(Hx.hoursIn('12:34', '13:15'), [12, 13]); assert.deepEqual(Hx.hoursIn('10:15', '10:20'), [10])
@@ -669,6 +668,7 @@ try {
     t('the briefing says something true and complete for every day in both orders', () => {
       const bad = Object.fromEntries(Object.keys(F.FX_PLACES).flatMap((p) => F.FX_DATES.map((d) => [`${p}|${d}`, { snowfall: 1, weather_code: 73, cloud_cover: 100, cloud_cover_700hPa: 100, cloud_cover_800hPa: 100, cloud_cover_600hPa: 100, cloud_cover_900hPa: 100, precipitation_probability: 95, sunshine_duration: 0, apparent_temperature: -19, wind_gusts_10m: 72 }])))
       for (const b of [boardOf(), boardOf(bad), board]) for (const swap of [false, true]) for (const d of daysFor(swap)) {
+        if (b === board && !F.FX_SAVED[R.REGIONS.find((r) => r.cid === d.cid).fx]) { assert.equal(B.skyBrief(b, d, swap, '2026-12-25'), null); continue }
         const x = B.skyBrief(b, d, swap, '2026-12-25'); assert.ok(x && x.title && x.sky && x.wear && x.photo && x.say, d.date)
         assert.ok(!/undefined|NaN|null|Infinity/.test(JSON.stringify(x)), JSON.stringify(x)); assert.ok(!/[°–]/.test(x.say))
       }
@@ -705,17 +705,15 @@ try {
     t('the way home: bags, lockers and the last ride', () => {
       const d6 = daysFor(false)[5], d1 = daysFor(false)[0], d7 = daysFor(false)[6], town = (id) => TOWNS.find((x) => x.id === id), at = (hm, d = d6) => zEpoch(d.date, hm)
       // New Year's Eve: the bags stay in the room, so it is straight home
-      let p = Ho.homePlan(d6, town('murren'), at('12:00'), clean); assert(!p.bag); assert.equal(p.to, 'Interlaken West'); assert.equal(p.first, 'Interlaken West'); assert.equal(p.saved[0].depHM, '12:28'); assert.equal(p.last.at(-1).depHM, '22:39')
-      p = Ho.homePlan(d6, town('gimmelwald'), at('14:30'), clean); assert.equal(p.saved[0].depHM, '14:58'); assert.equal(p.saved[0].arrHM, '16:01'); assert.equal(p.last.at(-1).arrHM, '23:56')
-      // day 1: the last place we left them counts
-      p = Ho.homePlan(d1, town('luzern'), at('13:00', d1), clean); assert.equal(p.bag.town.id, 'luzern'); assert(p.bag.sure); assert.equal(p.to, 'Bern')
-      p = Ho.homePlan(d1, town('bern'), at('16:00', d1), clean); assert.equal(p.bag.town.id, 'bern'); assert(p.bag.sure)
-      p = Ho.homePlan(d1, town('luzern'), at('09:00', d1), clean); assert(!p.bag)
+      let p = Ho.homePlan(d6, town('thun'), at('15:30'), clean); assert(!p.bag); assert.equal(p.to, 'Interlaken West'); assert.equal(p.saved[0].depHM, '16:24')
+      // day 1: the bags wait at the flat in Bern, where we are going anyway
+      p = Ho.homePlan(d1, town('murren'), at('13:00', d1), clean); assert.equal(p.to, 'Bern'); assert.equal(p.last.at(-1).depHM, '22:39')
+      p = Ho.homePlan(d1, town('lauterbrunnen'), at('15:30', d1), clean); assert.equal(p.bag.town.id, 'bern'); assert(p.bag.sure)
       // last day: from the lake to the bags, then the airport
       p = Ho.homePlan(d7, town('iseltwald'), at('10:15', d7), clean); assert.equal(p.goal, 'airport'); assert.equal(p.first, 'Interlaken West'); assert(p.bag.sure); assert.equal(p.saved[0].depHM, '10:29')
       p = Ho.homePlan(d7, town('west'), at('13:35', d7), clean); assert.equal(p.saved.find((r) => !r.to).depHM, '14:04'); assert.equal(p.to, 'Zürich Flughafen')
-      const mine = { ...clean, luggage: [{ id: 'a', ts: 1, place: 'Luzern สถานี', locker: '1', code: '', until: '', note: '', collected: true }] }
-      assert(!Ho.homePlan(d1, town('luzern'), at('13:00', d1), mine).bag)
+      const mine = { ...clean, luggage: [{ id: 'a', ts: 1, place: 'Bern ที่พัก', locker: '1', code: '', until: '', note: '', collected: true }] }
+      assert(!Ho.homePlan(d1, town('murren'), at('13:00', d1), mine).bag)
       const d2 = daysFor(false)[1]; assert(!Ho.homePlan(d2, town('zermatt'), zEpoch(d2.date, '15:00'), clean).bag)
       assert.equal(Ho.homePlan(daysFor(true)[1], town('colmar'), zEpoch('2026-12-27', '17:00'), clean).last.at(-1).depHM, '20:53')
     })
@@ -773,7 +771,7 @@ try {
       for (const id of Object.keys(D.TAXI)) assert.ok(daysFor(false)[2].events.some((e) => e.id === id && e.kind === 'taxi'))
       const h = WPath(P)
       assert.equal(h, 'lift,path')
-      function WPath(Q) { const w = daysFor(false)[5].walks.find((x) => x.id === 'allmendhubel'); return [Q.leg(w, 3, 4).kind, Q.leg(w, 4, 5).kind].join() }
+      function WPath(Q) { const w = daysFor(false)[0].walks.find((x) => x.id === 'allmendhubel'); return [Q.leg(w, 3, 4).kind, Q.leg(w, 4, 5).kind].join() }
     })
   }
   {
@@ -787,7 +785,7 @@ try {
     t('being late is worked out by the re-planning rules, and changes nothing by itself', () => {
       const r = say('ถ้าลงจาก Gornergrat ช้าไป 40 นาที ยังทันรถกลับไหม'); assert.match(r.text, /^# ทัน แต่ต้องเปลี่ยนรถ/); assert.match(r.text, /13:07/); assert.match(r.text, /18:03 \| Zermatt.*เหมือนเดิม/); assert.match(r.text, /ถึง Zermatt 13:51/)
       assert.ok(r.acts[0].adj); assert.deepEqual(St.getState().adjust, {}); assert.ok(!say('ถ้าลงจาก Gornergrat ช้าไป 40 นาที', zEpoch('2026-12-24', '10:00')).acts.some((a) => a.adj), 'no change of plan before the day')
-      assert.match(say('อยู่ต่ออีก 30 นาทีได้ไหม', zEpoch('2026-12-31', '14:20')).text, /เฉียด|เปลี่ยนรถ/); assert.doesNotMatch(say('ถ้าช้าไป 20 นาที ยังทันไหม', zEpoch('2026-12-27', '17:50')).text, /เหมือนเดิม/, 'late for the meeting point is late for the train')
+      assert.match(say('อยู่ต่ออีก 30 นาทีได้ไหม', zEpoch('2026-12-26', '14:20')).text, /เฉียด|เปลี่ยนรถ/); assert.doesNotMatch(say('ถ้าช้าไป 20 นาที ยังทันไหม', zEpoch('2026-12-27', '17:50')).text, /เหมือนเดิม/, 'late for the meeting point is late for the train')
       for (const [q, n] of [['ช้า 40 นาที', 40], ['อีกครึ่งชั่วโมง', 30], ['ช้าชั่วโมงครึ่ง', 90], ['ช้า 2 ชม.', 120], ['ช้าหน่อย', null]]) assert.equal(W.minutesIn(q), n, q)
     })
     t('everyday questions are answered, and what is not known is said', () => {

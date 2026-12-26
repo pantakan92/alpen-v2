@@ -14,7 +14,7 @@ export const VIEWS: View[] = [
     peaks: ['Strahlhorn', 'Rimpfischhorn', 'Monte Rosa · Dufourspitze', 'Lyskamm', 'Castor', 'Pollux', 'Breithorn', 'Matterhorn', 'Dent Blanche', 'Ober Gabelhorn', 'Zinalrothorn', 'Weisshorn'] },
   { id: 'scheidegg', name: 'Kleine Scheidegg', cid: 5, lat: 46.58544, lng: 7.96191, m: 2065, from: 45, to: 235, hour: '11:30', tip: 'เรียงจากซ้ายไปขวา ยักษ์ พระ หญิงสาว พระยืนกันยักษ์ไว้ให้หญิงสาว',
     peaks: ['Wetterhorn', 'Eiger', 'Mönch', 'Jungfrau', 'Silberhorn'] },
-  { id: 'allmendhubel', name: 'Allmendhubel', cid: 6, lat: 46.56423, lng: 7.88909, m: 1907, from: 50, to: 225, hour: '11:10', tip: 'สามยอดดังอยู่ซ้าย แนวผาน้ำแข็งยาวต่อไปทางขวาจนสุดหุบ Lauterbrunnen',
+  { id: 'allmendhubel', name: 'Allmendhubel', cid: 1, lat: 46.56423, lng: 7.88909, m: 1907, from: 50, to: 225, hour: '13:10', tip: 'สามยอดดังอยู่ซ้าย แนวผาน้ำแข็งยาวต่อไปทางขวาจนสุดหุบ Lauterbrunnen',
     peaks: ['Eiger', 'Mönch', 'Jungfrau', 'Gletscherhorn', 'Ebnefluh', 'Mittaghorn', 'Grosshorn', 'Lauterbrunner Breithorn', 'Tschingelhorn', 'Gspaltenhorn'] },
   { id: 'oeschinensee', name: 'Oeschinensee', cid: 4, lat: 46.49754, lng: 7.71404, m: 1580, from: 60, to: 200, hour: '11:40', tip: 'ผาที่ล้อมน้ำคือกลุ่ม Blüemlisalp ยอดหลักอยู่ลึกเข้าไปเหนือน้ำ',
     peaks: ['Blüemlisalphorn', 'Oeschinenhorn', 'Fründenhorn', 'Doldenhorn'] },

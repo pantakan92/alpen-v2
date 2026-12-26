@@ -43,10 +43,12 @@ export const TOWNS: Town[] = [
   { id: 'grindelwald', name: 'Grindelwald', lat: 46.62452, lng: 8.03254, cid: [5] },
   { id: 'scheidegg', name: 'Kleine Scheidegg', lat: 46.5851, lng: 7.96089, cid: [5] },
   { id: 'wengen', name: 'Wengen', lat: 46.60501, lng: 7.92086, cid: [5] },
-  { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.59836, lng: 7.90799, cid: [5, 6] },
-  { id: 'murren', name: 'Mürren', lat: 46.5605, lng: 7.89389, cid: [6] },
-  { id: 'luzern', name: 'Luzern', lat: 47.05105, lng: 8.31022, cid: [1] },
-  { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.54714, lng: 7.89349, cid: [6] },
+  { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.59836, lng: 7.90799, cid: [1, 5, 6] },
+  { id: 'murren', name: 'Mürren', lat: 46.5605, lng: 7.89389, cid: [1] },
+  { id: 'luzern', name: 'Luzern', lat: 47.05105, lng: 8.31022, cid: [7] },
+  { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.54714, lng: 7.89349, cid: [1] },
+  { id: 'isenfluh', name: 'Isenfluh', lat: 46.62036, lng: 7.89522, cid: [6] },
+  { id: 'thun', name: 'Thun', lat: 46.75485, lng: 7.62961, cid: [6] },
   { id: 'iseltwald', name: 'Iseltwald', lat: 46.71159, lng: 7.96386, cid: [7] },
 ]
 
@@ -109,6 +111,8 @@ export const NEAR: NearSpot[] = [
   S('murren', 'blm', 'สถานี BLM Mürren', [46.56381, 7.89727], ['wc', 'warm'], 'ห้องน้ำที่สถานี', { q: 'Mürren BLM' }),
   S('murren', 'liv', 'Café LIV', [46.5605, 7.89389], ['food', 'warm', 'wc'], 'CHF 10–24 · ห้องน้ำสำหรับลูกค้า', { open: ['09:30', '17:30'], near: true, q: 'Café LIV Mürren' }),
   S('murren', 'allmend', 'Panorama Restaurant Allmendhubel', [46.56387, 7.88922], ['wc', 'warm', 'food'], 'ข้างสถานีบน CHF 20–40', { open: ['09:00', '16:00'], q: 'Panorama Restaurant Allmendhubel' }),
+  S('isenfluh', 'stuebli', 'Sulwald Stübli', [46.62333, 7.88805], ['food', 'warm', 'wc'], 'ข้างสถานีบนของกระเช้า จันทร์–ศุกร์ 9–17 · ห้องน้ำสำหรับลูกค้า', { open: ['09:00', '17:00'], q: 'Sulwald Stübli Isenfluh' }),
+  S('thun', 'station', 'สถานี Thun', [46.75485, 7.62961], ['wc', 'warm', 'food', 'shop', 'locker'], 'ห้องน้ำและร้านในสถานี ใช้ก่อนเดินเข้าเมืองเก่า', { q: 'Bahnhof Thun' }),
   S('gimmelwald', 'hostel', 'Mountain Hostel', [46.54671, 7.89297], ['food', 'warm', 'wc'], 'บาร์กับพิซซ่า ข้างสถานีกระเช้า ห้องน้ำสำหรับลูกค้า · เช็กเวลาหน้าหนาวก่อน', { near: true, q: 'Mountain Hostel Gimmelwald' }),
 
   S('luzern', 'station-wc', 'สถานี Luzern ชั้น −1', [47.05105, 8.31022], ['wc'], 'เสียเงิน จ่ายบัตรได้', { q: 'Luzern railway station' }),

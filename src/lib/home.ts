@@ -15,7 +15,7 @@ const FROM: Record<string, { stop: string; pre?: string }> = {
   basel: { stop: 'Basel SBB' }, colmar: { stop: 'Colmar' }, eguisheim: { stop: 'Colmar', pre: 'เรียกแท็กซี่ไปสถานี Colmar ก่อน ราว 20 นาที' },
   spiez: { stop: 'Spiez' }, kandersteg: { stop: 'Kandersteg' }, oeschinensee: { stop: 'Kandersteg', pre: 'ลงกระเช้าก่อน รอบสุดท้ายราว 17:00 แล้วเดินไปสถานี Kandersteg เผื่อรวมราว 1 ชม.' }, blausee: { stop: 'Blausee BE' },
   west: { stop: 'Interlaken West' }, ost: { stop: 'Interlaken Ost' }, grindelwald: { stop: 'Grindelwald' }, scheidegg: { stop: 'Kleine Scheidegg' }, wengen: { stop: 'Wengen' }, lauterbrunnen: { stop: 'Lauterbrunnen' },
-  murren: { stop: 'Mürren BLM' }, gimmelwald: { stop: 'Gimmelwald' }, luzern: { stop: 'Luzern' }, iseltwald: { stop: 'Iseltwald, Dorfplatz' },
+  murren: { stop: 'Mürren BLM' }, gimmelwald: { stop: 'Gimmelwald' }, isenfluh: { stop: 'Isenfluh, Dorf' }, thun: { stop: 'Thun' }, luzern: { stop: 'Luzern' }, iseltwald: { stop: 'Iseltwald, Dorfplatz' },
 }
 /** Minutes to allow from places that need a taxi or a gondola before the first stop. */
 const LEAD: Record<string, number> = { eguisheim: 30, oeschinensee: 60 }
@@ -25,7 +25,7 @@ export const stopOf = (t: Town) => FROM[t.id].stop
 
 /** Bags wait somewhere on moving days: dropped at one step of the plan, collected at another. `tag` is how the place is written in our own list. */
 const BAGS: Record<number, { town: string; tag: string; drop: string; pick: string; end?: boolean }[]> = {
-  1: [{ town: 'luzern', tag: 'luzern', drop: 'd1-bags', pick: 'd1-t2' }, { town: 'bern', tag: 'bern', drop: 'd1-lock', pick: 'd1-t3', end: true }],
+  1: [{ town: 'bern', tag: 'bern', drop: 'd1-drop', pick: 'd1-home', end: true }],
   4: [{ town: 'spiez', tag: 'spiez', drop: 'd4-bags', pick: 'd4-t3' }], 7: [{ town: 'west', tag: 'happy', drop: 'd7-checkout', pick: 'd7-t5' }],
 }
 type Plan = Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'luggage'>
@@ -59,7 +59,7 @@ function dayRides(date: string, stop: string, to: string): Ride[] {
   }))
 }
 /** Rides already in the plan data that head home from here. */
-const HOMEWARD: Record<number, string[]> = { 1: ['d1-t2'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2', 'd4-t3'], 5: ['d5-t4'], 6: ['d6-t2'], 7: ['d7-t2', 'd7-t5'] }
+const HOMEWARD: Record<number, string[]> = { 1: ['d1-home'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2', 'd4-t3'], 5: ['d5-t4'], 6: ['d6-t3'], 7: ['d7-t2', 'd7-t5'] }
 const SAME: Record<string, string> = { Blausee: 'Blausee BE', Mürren: 'Mürren BLM' }
 function planRides(day: Day, stop: string, to: string): Ride[] {
   return (HOMEWARD[day.cid ?? day.n] ?? []).flatMap((id) => {
