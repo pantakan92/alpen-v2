@@ -80,6 +80,7 @@ export function verdict(list: Option[], sw?: ReturnType<typeof swapAdvice>): { t
     return { tone: 'warn', title: 'สลับวันที่ 27 กับ 28 น่าจะดีกว่า', text: `${nums}${sw.risk ? ` · ${sw.risk}` : ''}`, best: pair }
   }
   const alt = view && view.s.tone !== 'stop' ? `ถ้าอยากเห็นวิวเขา ดีสุดคือ ${view.r.name} ${view.s.n} คะแนน` : view ? 'ยอดเขาที่ไปถึงได้วันนี้ฟ้าปิดเกือบหมดอยู่แล้ว' : ''
+  if (plan.s.tone === 'go' && plan.s.mist) return { tone: plan.s.mist === 'fog' ? 'warn' : 'info', title: `ไป ${plan.r.name} ได้ แต่${plan.s.mist === 'fog' ? 'หมอกลง' : 'เสี่ยงหมอก'}`, text: `น่าจะไม่เปียก แต่อาจมองไม่ไกล เช็กกล้องสดก่อนออก ${alt}`.trim(), best: view }
   if (plan.s.tone === 'go') return { tone: 'ok', title: `ไป ${plan.r.name} ตามแผนได้`, text: plan.r.kind === 'town' ? `${plan.s.th} เมฆไม่ค่อยมีผลเพราะเที่ยวในเมือง ${alt}`.trim() : `${plan.s.th} ${plan.s.n} คะแนน`, best: plan.r.kind === 'town' ? view : undefined }
   if (view && view.s.tone !== 'stop' && view.s.n - plan.s.n >= 15) return { tone: 'warn', title: `${view.r.name} ฟ้าดีกว่าแผนเดิม`, text: `${view.s.n} คะแนน เทียบกับ ${plan.r.name} ${plan.s.n} คะแนน · ${FIT_TH[view.fit]}`, best: view }
   if (plan.s.tone === 'stop' && town && town.s.tone !== 'stop') return { tone: 'warn', title: !view ? `${plan.r.name} ไม่น่าไปวันนี้` : view.s.tone === 'stop' ? 'ฟ้าปิดเกือบทุกยอด' : 'ยอดเขาวันนี้ยังไม่น่าเสี่ยง', text: `เที่ยวเมืองคุ้มกว่า ดีสุดคือ ${town.r.name}${town.s.tone === 'wait' ? ' แต่อาจเปียก' : ''}`, best: town }

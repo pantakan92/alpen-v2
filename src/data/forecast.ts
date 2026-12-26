@@ -1,6 +1,8 @@
 /** A real forecast saved with the app (Open-Meteo, CC BY 4.0). Used until a fresher one can be downloaded. */
 export interface DayFx {
   hi: number; lo: number; code: number; rain: number; wind: number; snow: number; sun: number; cloud: number
+  /** fog over a lowland town in these hours: said beside the score, never part of it */
+  mist?: 'fog' | 'risk'
   /**
    * Present when everything except hi and lo was worked out from daylight hours only (08–16, or the hours we are there). Percentages of cloud:
    * `shut` how blocked the view is, `at` where we stand, `up` at the peaks, `low`/`high` the cloud layers;

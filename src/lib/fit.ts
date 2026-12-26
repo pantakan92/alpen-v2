@@ -1,7 +1,8 @@
 import type { Day } from '../data'
 import { hourNo, type Hour } from './daylight'
 import { stayHours } from './stay'
-import type { Board } from './weather'
+import { MIST_TH } from './fog'
+import { townMist, type Board } from './weather'
 
 /** What the weather allows, one line per thing we came to do. Judged only on the hours we are there; no numbers, no verdict. */
 export type FitKind = 'pano' | 'village' | 'town' | 'sledge' | 'walk' | 'portrait'
@@ -49,7 +50,10 @@ export function fitRows(b: Board, day: Day): FitRow[] {
   return (ASKS[day.cid ?? day.n] ?? []).map((a) => {
     const want = stayHours({ from: a.from, to: a.to, plan: true })
     const h = (b.hours?.[a.place]?.[day.date] ?? []).filter((x) => want.includes(hourNo(x)))
-    return { t: a.t, place: a.place, time: `${a.from}–${a.to}`, ...(h.length ? judge(a.kind, h) : { tone: 'none' as const, word: 'ไม่มีข้อมูล', why: 'โหลดพยากรณ์ใหม่ก่อน' }) }
+    const mist = townMist(b, a.place, day.date, want)
+    const got = h.length ? judge(a.kind, h) : null
+    if (got && got.tone === 'ok' && mist) return { t: a.t, place: a.place, time: `${a.from}–${a.to}`, tone: 'warn', word: a.kind === 'portrait' ? 'ถ่ายใกล้ได้' : 'ไม่เปียก', why: MIST_TH[mist] }
+    return { t: a.t, place: a.place, time: `${a.from}–${a.to}`, ...(got ?? { tone: 'none' as const, word: 'ไม่มีข้อมูล', why: 'โหลดพยากรณ์ใหม่ก่อน' }) }
   })
 }
 export const FIT_PLACES = [...new Set(Object.values(ASKS).flat().map((a) => a.place))]

@@ -87,7 +87,7 @@ function DayPick({ board, date, setDate, swap, today, openId, setOpenId }: { boa
       {!isDaylight(board) && <p className="t-note text-mute">ชุดนี้คิดจากค่าทั้งวันทั้งคืน กดโหลดใหม่ตอนมีเน็ต แล้วคะแนนจะคิดเฉพาะเวลากลางวันและแยกชั้นเมฆให้</p>}
       {near.some((o) => o.r.kind === 'view' && !o.r.spare) ? <Sec title="วิวภูเขา" note={`เรียงจากฟ้าดีสุด ออกจาก ${FRAME[date].from}`} className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'view' && !o.r.spare).map(row)}</div></Sec> : !near.some((o) => o.r.kind === 'view') && <p className="t-note text-mute">วันนี้ไม่มียอดเขาที่ไปกลับทัน</p>}
       {near.some((o) => o.r.kind === 'view' && o.r.spare) && <Sec title="ภูเขาสำรอง" note="ไม่อยู่ในแผน ไปแทนได้ แตะดูเวลารถและค่าขึ้น" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'view' && o.r.spare).map(row)}</div></Sec>}
-      <Sec title="เดินเมือง" note="คะแนนดูฝน ลม และความหนาว ไม่ได้บอกว่าฟ้าใส" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'town' && !o.r.spare).map(row)}</div></Sec>
+      <Sec title="เดินเมือง" note="คะแนนดูฝน ลม และความหนาว ไม่ได้บอกว่าฟ้าใส ถ้าเสี่ยงหมอกจะเขียนบอกแยก" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.kind === 'town' && !o.r.spare).map(row)}</div></Sec>
       {near.some((o) => o.r.spare && o.r.kind === 'town') && <Sec title="เมืองสำรอง" note="เมืองในแผนสำรอง ไปแทนได้เมื่อยอดเขาปิด" className="!mt-5"><div className="card rows">{near.filter((o) => o.r.spare && o.r.kind === 'town').map(row)}</div></Sec>}
       {plans.length > 0 && list.find((o) => o.fit === 'plan')?.s.tone !== 'go' && <Sec title="แผนสำรองที่จัดไว้แล้ว" className="!mt-5"><div className="card rows">{plans.map((p) => <Row key={p.id} title={p.title} sub={p.when} onClick={() => leave(`planb/${p.id}`)} />)}</div></Sec>}
       {far.length > 0 && <div className="card"><Fold title={`ไกลเกินไปสำหรับวันนี้ ${far.length} ที่`} sub={far.map((o) => o.r.name).join(', ')}><div className="rows">{far.map((o) => <div key={o.r.id} className="flex items-center gap-3 py-2.5"><ScoreDot n={o.s.n} th={o.s.th} /><span className="min-w-0 flex-1"><span className="t-item block">{o.r.name}</span><span className="t-note block text-mute">{o.ride}</span></span></div>)}</div></Fold></div>}
@@ -113,10 +113,10 @@ function Place({ o, date, today, board, hours, on, toggle }: { o: Option; date: 
   return (
     <div>
       <button className="flex w-full items-center gap-3 border-0 bg-transparent px-4 py-3 text-left" aria-expanded={on} onClick={toggle}>
-        <span className="flex shrink-0 flex-col items-center gap-0.5"><ScoreDot n={s.n} th={s.th} /><Move t={o.trend} num /></span>
+        <span className="flex shrink-0 flex-col items-center gap-0.5"><ScoreDot n={s.n} th={s.th} mist={!!s.mist} /><Move t={o.trend} num /></span>
         <span className="min-w-0 flex-1">
           <span className="t-item block">{r.name}</span>
-          <span className="t-note block text-mute">{town ? townSky(f) ?? s.th : o.sky?.th ?? s.th} · {fit === 'plan' ? <b className="text-link">{FIT_TH.plan}</b> : fit === 'swap' ? <b className="text-link">{FIT_TH.swap}</b> : o.ride}</span>
+          <span className="t-note block text-mute">{town ? (s.mist ? s.th : townSky(f) ?? s.th) : o.sky?.th ?? s.th} · {fit === 'plan' ? <b className="text-link">{FIT_TH.plan}</b> : fit === 'swap' ? <b className="text-link">{FIT_TH.swap}</b> : o.ride}</span>
           <PassTag k={r.pass} className="mt-1" />
           {o.views?.agree === 'split' && <span className="t-tiny mt-1 inline-block rounded-full bg-warn-bg px-2 py-0.5 font-semibold text-warn">{AGREE_TH.split} <span className="num">{o.views.range.join('–')}</span></span>}
         </span>
@@ -279,7 +279,7 @@ function Grid({ board, swap, today, pick }: { board: Board; swap: boolean; today
                   if (mv) moved = true
                   const split = modelViews(board, r.fx, d)?.agree === 'split'
                   if (split) torn = true
-                  return <span key={d} className={cx('block', edge(i))}><button onClick={() => pick(d, r.id)} aria-label={`${r.name} วันที่ ${dayNo(d)} ${s.th} ${s.n} คะแนน${mv ? ` ${t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} ${Math.abs(t.by)}` : ''} ${FIT_TH[fit]}${split ? ' โมเดลขัดกัน' : ''}${isTrend(d, today) ? ' เป็นแค่แนวโน้ม' : ''}`} className={cx('num relative flex h-11 w-full flex-col items-center justify-center rounded-xl p-0 text-[0.875rem] font-bold leading-none', old ? OLD_BG : cx('border-0', TONE_BG[s.tone]), fit === 'plan' && 'ring-[2.5px] ring-ink', fit === 'far' && 'opacity-45')}>{s.n}<Move t={t} size={12} />{split && <span className="absolute right-[3px] top-[3px] h-[7px] w-[7px] rounded-full border-2 border-current" />}</button></span>
+                  return <span key={d} className={cx('block', edge(i))}><button onClick={() => pick(d, r.id)} aria-label={`${r.name} วันที่ ${dayNo(d)} ${s.th} ${s.n} คะแนน${mv ? ` ${t.by > 0 ? 'ดีขึ้น' : 'แย่ลง'} ${Math.abs(t.by)}` : ''} ${FIT_TH[fit]}${split ? ' โมเดลขัดกัน' : ''}${isTrend(d, today) ? ' เป็นแค่แนวโน้ม' : ''}`} className={cx('num relative flex h-11 w-full flex-col items-center justify-center rounded-xl p-0 text-[0.875rem] font-bold leading-none', old ? OLD_BG : cx('border-0', TONE_BG[s.mist && s.tone === 'go' ? 'wait' : s.tone]), fit === 'plan' && 'ring-[2.5px] ring-ink', fit === 'far' && 'opacity-45')}>{s.n}<Move t={t} size={12} />{split && <span className="absolute right-[3px] top-[3px] h-[7px] w-[7px] rounded-full border-2 border-current" />}</button></span>
                 })}
               </div>
             ))}

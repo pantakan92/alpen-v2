@@ -4,6 +4,7 @@ import type { Day } from '../data'
 import { FX_PLACES } from '../data/forecast'
 import { daysFor } from '../lib/days'
 import { basisNow, fxFor, isDaylight, isLoading, isOld, temps, tempTh, layerWord, loadForecast, MOVE, rate, SCORE_TH, scoreTone, swapAdvice, trend, useForecast, VIEW_PLACE, wmo, type Board, type Sky, type Trend } from '../lib/weather'
+import { MIST_TH } from '../lib/fog'
 import { FINE_DAYS, isTrend, trendTh } from '../lib/skyplan'
 import { climbLine, climbOf } from '../lib/heights'
 import { stayFor } from '../lib/stay'
@@ -36,8 +37,9 @@ export const fxStamp = (b: Board, short?: boolean) => `${short ? '' : 'จาก
 export const TONE_BG = { go: 'bg-ok-bg text-ok', wait: 'bg-warn-bg text-warn', stop: 'bg-stop-bg text-stop dark:text-ink' } as const
 /** colours for numbers that are too old to act on */
 export const OLD_BG = 'border-[1.5px] border-dashed border-mute/70 bg-surface-2 text-mute'
-export function ScoreDot({ n, th }: { n: number; th?: string }) {
-  const t = scoreTone(n)
+export function ScoreDot({ n, th, mist }: { n: number; th?: string; mist?: boolean }) {
+  // fog does not move the number, but a green dot over a grey town would mislead
+  const t = mist && scoreTone(n) === 'go' ? 'wait' : scoreTone(n)
   const { board, loading } = useForecast()
   if (isOld(board)) return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', OLD_BG, loading && 'motion-safe:animate-pulse')} title={`ชุดเก่า ${th ?? SCORE_TH[t]}`}>{n}</span>
   return <span className={cx('num inline-grid h-9 w-9 shrink-0 place-items-center rounded-full text-[0.875rem] font-bold', TONE_BG[t])} title={th ?? SCORE_TH[t]}>{n}</span>
@@ -73,13 +75,13 @@ export function WeatherStrip() {
             <span key={d.n} className="flex flex-col items-center gap-1.5">
               <span className="num t-tiny text-mute">{d.date.slice(8).replace(/^0/, '')}</span>
               {fx && <SkyIcon code={fx.code} />}
-              {s && <ScoreDot n={s.n} th={s.th} />}
+              {s && <ScoreDot n={s.n} th={`${VIEW_PLACE[d.cid ?? d.n]} ${s.th}`} mist={!!s.mist} />}
               <Move t={trend(board, VIEW_PLACE[d.cid ?? d.n], d.date)} num />
             </span>
           )
         })}
       </span>
-      <span className="t-tiny mt-3 block text-mute">ยอดเขาดูฟ้าเปิด วัน Colmar ดูฝน{far && ` · ตั้งแต่วันที่ ${Number(far.slice(8))} เป็นแค่แนวโน้ม`} · {fxStamp(board)}</span>
+      <span className="t-tiny mt-3 block text-mute">คะแนนของ {daysFor(swap).map((d) => `${Number(d.date.slice(8))} ${VIEW_PLACE[d.cid ?? d.n]}`).join(' · ')} · ยอดเขาดูฟ้าเปิด เมืองดูฝน หมอกเตือนแยก{far && ` · ตั้งแต่วันที่ ${Number(far.slice(8))} เป็นแค่แนวโน้ม`} · {fxStamp(board)}</span>
     </button>
   )
 }
@@ -115,15 +117,15 @@ export function DayWeather({ day }: { day: Day }) {
   return (
     <div className="card p-4">
       <div className="flex items-center gap-3">
-        <ScoreDot n={score.n} th={score.th} />
-        <div className="min-w-0 flex-1"><p className="t-item">{score.th}ที่ {place}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{temps(main).feel != null && ` · รู้สึกเหมือน ${temps(main).feel}°`}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
+        <ScoreDot n={score.n} th={score.th} mist={!!score.mist} />
+        <div className="min-w-0 flex-1"><p className="t-item">{score.mist ? `${place} · ${score.th}` : `${score.th}ที่ ${place}`}</p><p className="t-note text-mute">{wmo(main.code).th} · แดด {main.sun} ชม. · ลม {main.wind} กม./ชม.{main.snow ? ` · หิมะ ${main.snow} ซม.` : ''}{temps(main).feel != null && ` · รู้สึกเหมือน ${temps(main).feel}°`}{isDaylight(board) && ` · ${slot(place, day.date)} น.`}</p></div>
       </div>
       {sky && <p className="t-note mt-2"><b>{sky.th}</b> <span className="text-mute">{climb?.wet ? 'ตกเกือบทั้งช่วง มองได้ไม่ไกลไม่ว่าสูงแค่ไหน' : climb ? climbLine(climb) : sky.more}</span></p>}
       {tr && <p className="t-note mt-1 text-mute">{trendTh(tr)}</p>}
       <dl className="rows mt-3">
         {places.map((p) => {
           const f = fxFor(board, p, day.date)
-          return f && <div key={p} className="flex items-center gap-3 py-2"><dt className="t-note min-w-0 flex-1">{p}</dt><SkyIcon code={f.code} size={18} className="text-link" /><dd className="num t-body w-24 text-right font-semibold">{tempTh(f)}</dd></div>
+          return f && <div key={p} className="flex items-center gap-3 py-2"><dt className="t-note min-w-0 flex-1">{p}{f.mist && <span className="t-tiny block font-semibold text-warn">{MIST_TH[f.mist]}</span>}</dt><SkyIcon code={f.code} size={18} className="text-link" /><dd className="num t-body w-24 text-right font-semibold">{tempTh(f)}</dd></div>
         })}
       </dl>
       <div className="mt-2 flex flex-wrap gap-2">

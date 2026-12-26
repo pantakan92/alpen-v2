@@ -153,7 +153,7 @@ export type Raws = Partial<Record<ModelId, Raw>> & { main?: Raw }
 /** One value of one service. Sunshine and rain are stamped at the end of their hour. */
 const places = new WeakMap<string[], Map<string, number>>()
 const indexOf = (time: string[]) => { let m = places.get(time); if (!m) places.set(time, (m = new Map(time.map((t, i) => [t, i])))); return m }
-const reader = (raw: Raw, date: string) => {
+export const reader = (raw: Raw, date: string) => {
   const idx = indexOf(raw.time)
   return (k: string, h: number): number | undefined => { const v = raw[k]?.[idx.get(`${date}T${String(h).padStart(2, '0')}:00`) ?? -1]; return fin(v) ? v : undefined }
 }

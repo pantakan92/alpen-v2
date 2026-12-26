@@ -1,3 +1,4 @@
+import { lowTown, MIST_TH, mistLevel, mistOf, type Mist, type MistLevel } from './fog'
 import { useSyncExternalStore } from 'react'
 import type { Day } from '../data'
 import { FX_DATES, FX_PLACES, FX_SAVED, FX_SAVED_AT, type DayFx } from '../data/forecast'
@@ -101,12 +102,13 @@ export function townScore(d: DayFx): number {
   return Math.round(Math.max(0, Math.min(100, s)))
 }
 const TOWN_TH = { go: 'เดินเมืองสบาย', wait: 'อาจเปียก', stop: 'น่าจะเปียก' } as const
-export interface Rating { n: number; tone: 'go' | 'wait' | 'stop'; th: string; town: boolean }
+export interface Rating { n: number; tone: 'go' | 'wait' | 'stop'; th: string; town: boolean; mist?: MistLevel }
 /** One number for any place, judged by what we go there for. */
 export function rate(place: string, d: DayFx): Rating {
   const town = TOWN.has(place)
   const n = town ? townScore(d) : viewScore(d)
   const tone = scoreTone(n)
+  if (town && d.mist) return { n, tone, th: tone === 'go' ? MIST_TH[d.mist] : `${TOWN_TH[tone]} · ${MIST_TH[d.mist]}`, town, mist: d.mist }
   return { n, tone, th: town ? TOWN_TH[tone] : SCORE_TH[tone], town }
 }
 
@@ -273,7 +275,7 @@ export function keepOld(got: Pick<Board, 'fx' | 'hours'>, old: Board) {
 
 /* ------------------------------------------------------------------ what each model says on its own */
 export type { ModelId }
-export interface Models { at: number; /** model → forecast point → date → score by the hours we are there and by all daylight */ by: Partial<Record<ModelId, Record<string, Record<string, { stay?: number; day?: number }>>>> }
+export interface Models { at: number; /** model → forecast point → date → score by the hours we are there and by all daylight */ by: Partial<Record<ModelId, Record<string, Record<string, { stay?: number; day?: number; mist?: Mist }>>>> }
 export const MODELS: { id: ModelId; name: string; org: string; ask: string[] }[] = [
   { id: 'ch', name: 'สวิส', org: 'MeteoSwiss ICON-CH', ask: ['meteoswiss_icon_seamless'] },
   { id: 'de', name: 'เยอรมนี', org: 'DWD ICON', ask: ['icon_seamless'] },
@@ -292,7 +294,7 @@ export function modelScore(place: string, hours: Hour[], want: number[]): number
   return rate(place, { hi: 5, lo: 0, ...c, rain: wet ? Math.round(40 + 55 * wet) : 5 }).n
 }
 export function readModel(rows: { hourly: Raw }[], names: string[], id?: ModelId, today = zParts(nowMs()).date, all?: (place: string) => Raws) {
-  const out: Record<string, Record<string, { stay?: number; day?: number }>> = {}
+  const out: Record<string, Record<string, { stay?: number; day?: number; mist?: Mist }>> = {}
   rows.forEach((r, i) => {
     const p = names[i]
     out[p] = {}
@@ -302,7 +304,8 @@ export function readModel(rows: { hourly: Raw }[], names: string[], id?: ModelId
       const st = stayFor(p, date)
       const day = modelScore(p, h, LIGHT_HOURS)
       const stay = st ? modelScore(p, h, stayHours(st)) : day
-      if (day != null || stay != null) out[p][date] = { ...(stay != null && { stay }), ...(day != null && { day }) }
+      const mist = lowTown(p) ? mistOf(r.hourly, date) : null
+      if (day != null || stay != null) out[p][date] = { ...(stay != null && { stay }), ...(day != null && { day }), ...(mist && (mist.f.length || mist.g.length) && { mist }) }
     }
   })
   return out
@@ -453,7 +456,18 @@ function within(b: Board, place: string, date: string, want: number[]): DayFx | 
 /** The numbers every screen uses: judged by the hours we are there or by all daylight, as chosen on the forecast sheet. */
 export function fxFor(b: Board, place: string, date: string, basis: Basis = basisNow()): DayFx | undefined {
   const st = basis === 'stay' ? stayFor(place, date) : null
-  return (st ? within(b, place, date, stayHours(st)) : b.fx[place]?.[date]) ?? FX_SAVED[place]?.[date]
+  const f = (st ? within(b, place, date, stayHours(st)) : b.fx[place]?.[date]) ?? FX_SAVED[place]?.[date]
+  const mist = f && townMist(b, place, date, st ? stayHours(st) : LIGHT_HOURS)
+  return mist ? { ...f, mist } : f
+}
+/** Fog where we walk, for some hours of a date. Null for summits: their score already counts the cloud at every height. */
+export function townMist(b: Board, place: string, date: string, want: number[]): MistLevel | null {
+  if (!TOWN.has(place) || !lowTown(place)) return null
+  const got = mistLevel(want, MODELS.map((m) => b.models?.by[m.id]?.[place]?.[date]?.mist), b.hours?.[place]?.[date], b.hours?.['Mürren']?.[date])
+  if (got || b.hours?.[place]?.[date]?.length) return got
+  // only whole-day numbers: a fog day without sun
+  const f = b.fx[place]?.[date] ?? FX_SAVED[place]?.[date]
+  return f && (f.code === 45 || f.code === 48) ? (f.sun < 2 ? 'fog' : 'risk') : null
 }
 export const dayRate = (b: Board, d: Day): Rating | null => {
   const p = VIEW_PLACE[d.cid ?? d.n]

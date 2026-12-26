@@ -10,7 +10,7 @@ import { buildIcs } from '../lib/ics'
 import { saveFile } from '../lib/download'
 import { downloadTour } from '../lib/pack'
 import { altPath, highest } from '../lib/profile'
-import { dayRate } from '../lib/weather'
+import { dayRate, VIEW_PLACE } from '../lib/weather'
 import { useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
@@ -67,7 +67,8 @@ export default function Trip() {
                     <button className={cx('card mb-3 grid w-full grid-cols-[6.5rem_1fr] overflow-hidden border-0 text-left', today === d.n && 'ring-[3px] ring-glow')} onClick={() => go(`day/${d.n}`)}>
                       <span className="relative block overflow-hidden" style={art(`day-${d.n}`)}><DayArt cid={d.cid ?? d.n} mood={DAY_MOOD[d.cid ?? d.n]} sun={[230, 70]} id={`t${d.n}`} className="absolute inset-0 h-full w-full" /></span>
                       <span className="block min-w-0 p-3.5">
-                        <span className="flex items-start gap-2"><span className="min-w-0 flex-1"><span className="t-note block text-mute">{d.dowShort} {d.dateTh}{today === d.n ? ' · วันนี้' : ''}</span><span className="t-item block">{d.title}</span></span>{score != null && <ScoreDot n={score.n} th={score.th} />}</span>
+                        <span className="flex items-start gap-2"><span className="min-w-0 flex-1"><span className="t-note block text-mute">{d.dowShort} {d.dateTh}{today === d.n ? ' · วันนี้' : ''}</span><span className="t-item block">{d.title}</span></span>{score != null && <ScoreDot n={score.n} th={score.th} mist={!!score.mist} />}</span>
+                        {score != null && <span className={cx('t-tiny block text-right', score.mist ? 'font-semibold text-warn' : 'text-mute')}>{score.town ? '' : 'วิว '}{VIEW_PLACE[d.cid ?? d.n]} {score.n}{score.mist ? ` · ${score.th}` : ''}</span>}
                         <Spark n={d.n} />
                         <span className="num t-tiny mt-1 block text-mute">{/\d/.test(d.leave) ? `ออก ${d.leave} · ` : ''}กลับ {d.returnBy} · เดิน {d.walkKm}</span>
                         {planB[d.n] && <span className="chip mt-1.5 bg-warn-bg text-warn">ใช้แผน {PLAN_B.find((p) => p.id === planB[d.n])?.title}</span>}

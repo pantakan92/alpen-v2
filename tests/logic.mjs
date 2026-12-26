@@ -623,6 +623,20 @@ try {
       for (const id of ['isenfluh', 'maennlichen', 'first', 'schilthorn']) { const r = R.REGIONS.find((x) => x.id === id); assert.ok(r.cams.every((c) => WEBCAMS.some((w) => w.id === c)), id); assert.ok(PB.PLAN_B.find((p) => p.id === r.spare).applies.includes(5), id); assert.notEqual(K.fitOf(r, '2026-12-30', false), 'far'); assert.equal(K.fitOf(r, '2026-12-26', false), 'far') }
       for (const id of ['B7', 'B11']) { const st = PB.planStepsForDay(PB.PLAN_B.find((p) => p.id === id), 7); assert.equal(st.at(-1)[0], '14:04'); assert.ok(st.every((x, i) => !i || x[0] > st[i - 1][0]), id) }
     })
+    t('fog over a town is said beside the score and never moves it', () => {
+      const F_ = { weather_code: 45, sunshine_duration: 0, cloud_cover_low: 100, wind_speed_10m: 3 }
+      const mk = (own, each, place = 'Colmar', up = -7) => ({ ...boardOf({ 'Mürren|2026-12-28': { temperature_2m: up }, [`${place}|2026-12-28`]: own }), models: { at: 0, by: Object.fromEntries(Object.entries(each).map(([id, o]) => [id, { [place]: W.readModel([{ hourly: { ...raw(o), time: raw(o).time.map((x) => x.replace(DATE, '2026-12-28')) } }], [place])[place] }])) } })
+      const at = (b, place = 'Colmar') => { const f = W.fxFor(b, place, '2026-12-28', 'day'); return { f, r: W.rate(place, f) } }
+      const dry = at(mk({}, { ch: {}, de: {}, eu: {} })), one = at(mk({}, { ch: {}, de: F_, eu: {} }))
+      assert.equal(dry.r.mist, undefined); assert.equal(dry.r.th, 'เดินเมืองสบาย')
+      assert.equal(one.r.mist, 'risk', 'one model is enough to warn'); assert.equal(one.r.th, 'เสี่ยงหมอก เช็กกล้องสด'); assert.equal(at(mk({}, { ch: F_, de: F_, eu: {} })).r.mist, 'fog'); assert.equal(one.r.n, dry.r.n, 'same number')
+      assert.equal(at(mk({}, { eu: { cloud_cover_low: 95, sunshine_duration: 0, wind_speed_10m: 4 } })).r.mist, 'risk')
+      assert.equal(at(mk({}, { eu: { cloud_cover_low: 95, sunshine_duration: 0, wind_speed_10m: 25 } })).r.mist, undefined, 'wind clears it')
+      assert.equal(at(mk({}, { eu: { weather_code: 45, sunshine_duration: 3600 } })).r.mist, undefined, 'fog code in full sun')
+      assert.equal(W.fxFor(mk(F_, { ch: F_ }, 'Gornergrat'), 'Gornergrat', '2026-12-28', 'day').mist, undefined, 'summits keep their own way')
+      assert.equal(at(mk({}, {}, 'Colmar', 2)).r.mist, 'risk', 'warmer up at 1,600 m than in town, still air')
+      assert.equal(W.townMist({ source: 'live', at: 0, fx: {} }, 'Colmar', '2026-12-28', [10, 11]), null)
+    })
     t('models are read alike and compared in words', () => {
       const rows = (o) => W.readModel([{ hourly: { ...raw(o), precipitation: raw(o).snowfall } }], ['Gornergrat'])
       const one = { hourly: raw({ cloud_cover_mid: 100, cloud_cover_low: 100, sunshine_duration: 0 }) }; delete one.hourly.temperature_2m; delete one.hourly.cloud_cover; delete one.hourly.precipitation_probability

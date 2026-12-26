@@ -2,7 +2,8 @@ import type { Day } from '../data'
 import { FRAME, REGIONS } from '../data/regions'
 import { hourNo } from './daylight'
 import { optionsFor, SURE_TH, sureOf, trust, verdict } from './skyplan'
-import { ageTh, agreeTh, isOld, sides, swapAdvice, temps, type Board } from './weather'
+import { MIST_TH } from './fog'
+import { fxFor, ageTh, agreeTh, isOld, sides, swapAdvice, temps, type Board } from './weather'
 
 /**
  * The day in half a minute: go as planned or not, what the sky will do while we are there, what to wear, what to photograph.
@@ -15,7 +16,8 @@ export function wearFor(feel: number, wet: boolean, gust: number): string {
   return `${layers}${wet ? ' รองเท้ากันน้ำกันลื่น' : ''}${gust >= 50 ? ` ลมกระโชกถึง ${gust} กม./ชม. เช็กก่อนว่ากระเช้าหรือรถไฟเขาเปิด` : ''}${feel <= -10 ? ' คุณแม่ควรแวะพักในร่มเป็นระยะ' : ''}`
 }
 
-export function photoFor(sky: string | undefined, town: boolean, wet: boolean, lit: number, pink: boolean): string {
+export function photoFor(sky: string | undefined, town: boolean, wet: boolean, lit: number, pink: boolean, mist = false): string {
+  if (town && mist && !wet) return 'ถ้าหมอกลง วิวไกลจะหาย ให้ถ่ายคนใกล้ ๆ กับโคมไฟและตึกเก่า ใช้ 50mm f/1.4'
   if (town) return wet ? 'พื้นเปียกสะท้อนไฟสวยตอนค่ำ ใช้ 50mm f/1.4' : lit < 0.4 ? 'แสงนุ่ม เหมาะถ่ายคนกับบ้านไม้ ใช้ 50mm f/1.4' : 'แดดแรงช่วงเที่ยง ถ่ายคนในเงาตึก แล้วเก็บไฟตลาดตอนค่ำ'
   const end = pink ? ' ช่วงเย็นลุ้นยอดเขาสีชมพูที่ Riedweg' : ''
   switch (sky) {
@@ -49,11 +51,13 @@ export function skyBrief(b: Board, day: Day, swap: boolean, today: string): Brie
   const late = (b.hours?.[region.fx]?.[day.date] ?? []).filter((x) => [15, 16].includes(hourNo(x)))
   const pink = region.id === 'gornergrat' && late.length === 2 && late.every((x) => (x.shut ?? 100) < 40)
   const sure = sureOf(plan, today)
+  // the number belongs to the main place; the town below can still sit in fog
+  const misty = places.filter((p) => p !== region.fx).flatMap((p) => { const m = fxFor(b, p, day.date)?.mist; return m ? [`${p} ${MIST_TH[m]}`] : [] })
   const time = plan.stay?.plan ? `${plan.stay.from}–${plan.stay.to} ` : ''
-  const sky = `${time}${plan.r.name} ${plan.sky?.th ?? plan.s.th} ${plan.s.n} คะแนน${plan.timing ? ` ${plan.timing}` : ''}`
-  const trusty = plan.views ? `${plan.views.agree === 'split' ? sides(plan.views, town) : agreeTh(plan.views)}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
+  const sky = `${time}${plan.r.name} ${plan.sky?.th ?? plan.s.th} ${plan.s.n} คะแนน${plan.timing ? ` ${plan.timing}` : ''}${misty.length ? ` · ${misty.join(' · ')}` : ''}`
+  const trusty = plan.views ? `${f.mist ? 'เรื่องฝน ' : ''}${plan.views.agree === 'split' ? sides(plan.views, town) : agreeTh(plan.views)}${sure ? ` ${SURE_TH[sure]}` : ''}` : ''
   const wear = `${cold ? `หนาวสุดรู้สึกเหมือน ${feel}° ที่ ${cold.p} ` : `ต่ำสุด ${feel}° `}${wearFor(feel, wet, gust)}`
-  const photo = photoFor(plan.sky?.id, town, wet, f.day?.lit ?? Math.min(1, f.sun / 7.5), pink)
+  const photo = photoFor(plan.sky?.id, town, wet, f.day?.lit ?? Math.min(1, f.sun / 7.5), pink, !!f.mist)
   const note = [trusty, trust(day.date, today)].filter(Boolean).join(' · ')
   return { tone: v.tone, title: v.title, sky, wear, photo, note, cams: region.cams, say: [v.title, sky, trusty, `การแต่งตัว ${wear}`, `ถ่ายรูป ${photo}`].filter(Boolean).join('. ').replace(/–/g, ' ถึง ').replace(/°/g, ' องศา').replace(/mm/g, ' มิล') }
 }
