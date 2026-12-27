@@ -15,7 +15,7 @@ const ASKS: Record<number, Ask[]> = {
     { t: 'เดินหุบ Lauterbrunnen', kind: 'walk', place: 'Lauterbrunnen', from: '15:17', to: '16:20' }, { t: 'เดินเมือง Bern ตอนค่ำ', kind: 'town', place: 'Bern', from: '18:45', to: '20:00' },
   ],
   2: [{ t: 'วิว Matterhorn', kind: 'pano', place: 'Gornergrat', from: '10:05', to: '12:05' }, { t: 'เดินหมู่บ้าน Zermatt', kind: 'town', place: 'Zermatt', from: '14:00', to: '17:30' }],
-  3: [{ t: 'เดินเมืองและตลาด', kind: 'town', place: 'Colmar', from: '10:30', to: '18:00' }, { t: 'ถ่ายคน', kind: 'portrait', place: 'Colmar', from: '10:30', to: '16:00' }],
+  3: [{ t: 'เดินเมืองและตลาด', kind: 'town', place: 'Colmar', from: '10:30', to: '17:35' }, { t: 'ถ่ายคน', kind: 'portrait', place: 'Colmar', from: '10:30', to: '16:00' }],
   4: [{ t: 'วิวทะเลสาบในอ้อมเขา', kind: 'pano', place: 'Oeschinensee', from: '10:30', to: '12:45' }, { t: 'เดินหิมะไปทะเลสาบ', kind: 'walk', place: 'Oeschinensee', from: '10:30', to: '12:45' }],
   5: [{ t: 'วิวผา Eiger', kind: 'pano', place: 'Kleine Scheidegg', from: '11:17', to: '13:05' }, { t: 'เดินหมู่บ้าน', kind: 'village', place: 'Grindelwald', from: '08:40', to: '10:40' }],
   6: [

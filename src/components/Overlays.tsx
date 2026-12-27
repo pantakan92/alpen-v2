@@ -181,7 +181,7 @@ function SearchSheet() {
 }
 
 /* ------------------------------------------------------------------ forecast board and day swap */
-const SWAP_TODO = ['ซื้อหรือเปลี่ยนตั๋ว TER เป็น 27 ธ.ค. ไป 09:21 กลับ 19:23', 'นัดแท็กซี่ Colmar 27 ธ.ค. ไป 10:15 กลับ 13:00', 'ดูกล้องและพยากรณ์ Gornergrat อีกครั้งคืนวันที่ 26']
+const SWAP_TODO = ['ซื้อหรือเปลี่ยนตั๋ว TER เป็น 27 ธ.ค. ไป 09:21 กลับ 18:23', 'นัดแท็กซี่ Colmar 27 ธ.ค. ไป 10:15 กลับ 13:00', 'ดูกล้องและพยากรณ์ Gornergrat อีกครั้งคืนวันที่ 27']
 function SwapSheet() {
   const { board } = useBoard()
   const on = useStore((s) => s.swap23)
@@ -214,7 +214,7 @@ function SwapSheet() {
           <Row title="ตลาดคริสต์มาส" sub="เปิดทั้งสองวัน Eguisheim ถึง 30 ธ.ค. Colmar ถึง 29 ธ.ค." />
           <Row title="ร้านทั่วไป" sub="วันอาทิตย์ปิดเป็นส่วนใหญ่ โทรถามร้านอาหารก่อน" />
         </div></Sec>
-        <Sec title="ถ้าจะสลับ ต้องทำ" className="!mt-6"><div className="card rows">{SWAP_TODO.map((t, i) => <CheckRow key={t} on={!!checks[`swap:${i}`]} onToggle={() => setState((s) => ({ ...s, checks: { ...s.checks, [`swap:${i}`]: !s.checks[`swap:${i}`] } }))}>{t}</CheckRow>)}</div></Sec>
+        <Sec title={started ? 'เช็กให้ครบ' : 'ถ้าจะสลับ ต้องทำ'} className="!mt-6"><div className="card rows">{SWAP_TODO.map((t, i) => <CheckRow key={t} on={!!checks[`swap:${i}`]} onToggle={() => setState((s) => ({ ...s, checks: { ...s.checks, [`swap:${i}`]: !s.checks[`swap:${i}`] } }))}>{t}</CheckRow>)}</div></Sec>
         <Source board={board} />
       </div>
     </Sheet>

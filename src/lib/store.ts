@@ -162,7 +162,8 @@ const initial: State = {
   chat: [],
   dismissed: {},
   adjust: {},
-  swap23: false,
+  // decided on 27 December: Colmar that day, Zermatt on the 28th
+  swap23: true,
   rates: null,
   custom: [],
   shots: {},
@@ -182,6 +183,14 @@ function clean(p: Partial<State>): Partial<State> {
   return out as Partial<State>
 }
 
+/** The trade is final, so every device that still has the old order gets the new one, once. Corrections made for the old order go. */
+export function swapNow<T extends { swap23?: boolean; adjust?: State['adjust']; planB?: State['planB'] }>(p: T): T {
+  if (p.swap23 === true) return p
+  const out = { ...p, swap23: true, adjust: { ...p.adjust }, planB: { ...p.planB } }
+  for (const n of [2, 3]) { delete out.adjust[n]; delete out.planB[n] }
+  return out
+}
+
 function load(): State {
   try {
     const raw = local.get(KEY)
@@ -189,7 +198,7 @@ function load(): State {
     const parsed = clean(JSON.parse(raw) as Partial<State>)
     // moved off the Meta models: devices that saved one pick up the new default
     if (parsed.settings?.orModel?.startsWith('meta/')) parsed.settings.orModel = initial.settings.orModel
-    return { ...initial, ...parsed, settings: { ...initial.settings, ...(parsed.settings ?? {}), aiLocation: parsed.settings?.aiLocationConsent === true && parsed.settings.aiLocation === true }, sim: { ...initial.sim } }
+    return { ...initial, ...swapNow(parsed), settings: { ...initial.settings, ...(parsed.settings ?? {}), aiLocation: parsed.settings?.aiLocationConsent === true && parsed.settings.aiLocation === true }, sim: { ...initial.sim } }
   } catch {
     return initial
   }
@@ -364,5 +373,5 @@ export function importData(json: string) {
       !x || typeof x.from !== 'string' || !Number.isFinite(x.at) ||
       (x.mode === 'dep' ? !Number.isFinite(x.depAt) || (x.arrAt != null && !(Number.isFinite(x.arrAt) && x.arrAt > x.depAt))
         : !['late', 'extend'].includes(x.mode) || !Number.isFinite(x.delay))))) throw new Error('ไฟล์ไม่ใช่ข้อมูล ALPEN')
-  setState((s) => ({ ...initial, ...clean(parsed), sim: s.sim, bookingRefs: s.bookingRefs, settings: { ...initial.settings, ...parsed.settings, apiKey: s.settings.apiKey, orKey: s.settings.orKey } }))
+  setState((s) => ({ ...initial, ...swapNow(clean(parsed)), sim: s.sim, bookingRefs: s.bookingRefs, settings: { ...initial.settings, ...parsed.settings, apiKey: s.settings.apiKey, orKey: s.settings.orKey } }))
 }

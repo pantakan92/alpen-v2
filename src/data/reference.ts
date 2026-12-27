@@ -61,7 +61,7 @@ export const DOCUMENTS: { title: string; detail: string; status: DocStatus; ref?
   { title: 'Happy Inn Lodge 29–31 ธ.ค.', detail: 'สองคืนแรกจ่ายครบแล้ว', status: 'done' },
   { title: 'Happy Inn Lodge คืนที่ 31 ธ.ค.', detail: 'จ่ายครบแล้ว เป็นการจองคนละใบ อาจต้องย้ายห้อง ถามเคาน์เตอร์เย็นวันที่ 30', status: 'done' },
   { title: 'ยกเลิก ibis budget Luzern', detail: 'จอง Happy Inn ได้แล้ว ยกเลิกได้เลย · ฟรีถึง 30 ธ.ค. 23:59 เวลาสวิส หลังจากนั้นเสีย CHF 157.60', status: 'todo' },
-  { title: 'ตั๋ว TER Basel ↔ Colmar', detail: 'ซื้อในแอป SNCF Connect ทั้งไป-กลับ', status: 'todo' },
+  { title: 'ตั๋ว TER Basel ↔ Colmar', detail: '27 ธ.ค. ขาไป 09:21 · ขากลับ 18:23 ซื้อในแอป SNCF Connect แล้วเก็บ QR ออฟไลน์', status: 'todo' },
   { title: 'แท็กซี่ Colmar ↔ Eguisheim', detail: 'ไป 10:15 กลับ 13:00 ขอเบอร์คนขับ', status: 'todo' },
   { title: 'ยกเลิกมื้อเย็น Restaurant Des Alpes ที่ Luzern', detail: 'คืน 31 ธ.ค. ไม่ได้อยู่ Luzern แล้ว โทรหรืออีเมลบอกร้าน', status: 'todo' },
   { title: 'จองมื้อเย็นคืน 31 ธ.ค. ที่ Interlaken', detail: 'เช่น Restaurant Spycher ปาร์ตี้ฟาฮิตา CHF 59 เริ่ม 18:00 · +41 33 827 62 00', status: 'todo' },
@@ -145,7 +145,7 @@ export const SOUVENIRS: [string, string][] = [
 export const HOLIDAYS: { date: string; label: string; text: string; warn?: boolean }[] = [
   { date: '26', label: 'ส. · วันหยุด', text: 'Stephanstag ร้านในเมืองส่วนใหญ่ปิด ร้านในสถานีและสนามบินเปิด', warn: true },
   { date: '27', label: 'อา. · วันอาทิตย์', text: 'ร้านปิด ยกเว้นสถานีและเมืองท่องเที่ยว (Zermatt เปิด)' },
-  { date: '28', label: 'จ. · วันปกติ', text: 'Colmar ร้านเปิด ตลาดคริสต์มาสถึง 29 ธ.ค.' },
+  { date: '28', label: 'จ. · วันปกติ', text: 'ร้านเปิดราว 08:00–18:30 วันนี้เราอยู่ Zermatt' },
   { date: '29', label: 'อ. · วันปกติ', text: 'ร้านเปิดราว 08:00–18:30' },
   { date: '30', label: 'พ. · วันปกติ', text: 'ร้านเปิดราว 08:00–18:30' },
   { date: '31', label: 'พฤ. · ส่งท้ายปี', text: 'ร้านปิดเร็ว ~16:00–17:00 ร้านอาหารต้องจอง', warn: true },
@@ -239,7 +239,7 @@ export const APPS = [
   { name: 'SBB Mobile', use: 'ตารางรถไฟสวิส ชานชาลา ความล่าช้า', tips: ['แตะ Timetable กรอก From / To', 'แตะผลลัพธ์ดูชานชาลา (Pl.) และสถานีระหว่างทาง', 'ตัวเลขแดง +5 = ช้า 5 นาที · ขีดฆ่า = ยกเลิก', 'พาสของเราใส่ในแอปไม่ได้ ใช้ PDF/กระดาษ'], url: 'https://www.sbb.ch/en' },
   { name: 'Google Maps', use: 'นำทางเดิน + แผนที่ออฟไลน์', tips: ['ปุ่มนำทางใช้ตำแหน่งปัจจุบันเป็นต้นทาง', 'ออฟไลน์: รูปโปรไฟล์ → Offline maps → Select your own map', 'แชร์ตำแหน่ง: รูปโปรไฟล์ → Location sharing'], url: 'https://maps.google.com' },
   { name: 'MeteoSwiss', use: 'พยากรณ์ทางการของสวิส แยกยอดเขากับหมู่บ้าน', tips: ['ดูกราฟรายชั่วโมง เมฆ ลม อุณหภูมิ', 'เลือกจุดที่สูงสำหรับพยากรณ์ยอดเขา', 'ดูประกาศเตือนภัยสีส้ม/แดง'], url: 'https://www.meteoswiss.admin.ch/' },
-  { name: 'SNCF Connect', use: 'ตั๋ว TER ฝรั่งเศส (วันที่ 3)', tips: ['เปิด Mes voyages (My trips)', 'เปิด QR ของแต่ละขา ตรวจเลขขบวน', 'จอฝรั่งเศส: Voie = ชานชาลา · Bâle = Basel'], url: 'https://www.sncf-connect.com/en-en/' },
+  { name: 'SNCF Connect', use: 'ตั๋ว TER ฝรั่งเศส (วันไป Colmar)', tips: ['เปิด Mes voyages (My trips)', 'เปิด QR ของแต่ละขา ตรวจเลขขบวน', 'จอฝรั่งเศส: Voie = ชานชาลา · Bâle = Basel'], url: 'https://www.sncf-connect.com/en-en/' },
   { name: 'Rega', use: 'ส่งพิกัดฉุกเฉินบนเขา', tips: ['ติดตั้งและลงทะเบียนก่อนออกเดินทาง'], url: 'https://www.rega.ch/en' },
 ]
 
@@ -286,8 +286,8 @@ export const BINGO = [
 ]
 
 export const SPECIAL_EVENTS = [
-  { date: '28 ธ.ค.', day: 3, title: 'ตลาดคริสต์มาส Eguisheim', text: 'ตลาดเล็กในตรอกวงกลมรอบปราสาท เปิด 27 พ.ย.–30 ธ.ค.', time: '10:00–19:00 · ฟรี' },
-  { date: '28 ธ.ค.', day: 3, title: 'ตลาดคริสต์มาส Colmar · วันรองสุดท้าย', text: 'หลายจุดเปิดถึง 29 ธ.ค. · ชิงช้าสวรรค์และตลาดอาหารอยู่ถึง 3 ม.ค.', time: 'ถึง 29 ธ.ค. · ฟรี' },
+  { date: '27 ธ.ค.', day: 3, title: 'ตลาดคริสต์มาส Eguisheim', text: 'ตลาดเล็กในตรอกวงกลมรอบปราสาท เปิด 27 พ.ย.–30 ธ.ค.', time: '10:00–19:00 · ฟรี' },
+  { date: '27 ธ.ค.', day: 3, title: 'ตลาดคริสต์มาส Colmar', text: 'หลายจุดเปิดถึง 29 ธ.ค. · ชิงช้าสวรรค์และตลาดอาหารอยู่ถึง 3 ม.ค.', time: 'ถึง 29 ธ.ค. · ฟรี' },
   { date: '29 ธ.ค.', day: 4, title: 'Blausee · Path of 1000 Lights', text: 'ทางเดินในป่ารอบทะเลสาบเปิดไฟราวพันดวง งดถ้าลมแรง', time: '16:00–20:00 · รวมในบัตรเข้า' },
   { date: '30 ธ.ค.', day: 5, title: 'ลานสเก็ต Magic Park · Interlaken', text: 'ลานน้ำแข็ง ~1,000 ตร.ม. ในสวน Kursaal เดินจากที่พัก ~10 นาที', time: '15:00–22:00 · CHF 11 + รองเท้า 9' },
   { date: '31 ธ.ค.', day: 6, title: 'พลุคืนข้ามปีที่ Interlaken', text: 'ไม่มีงานนับถอยหลังของเมืองที่หาเจอ พลุเที่ยงคืนเป็นของชาวบ้านและโรงแรม ยืนริมทุ่ง Höhematte เห็นรอบด้าน', time: '00:00 · ฟรี' },
@@ -299,7 +299,7 @@ export const LEADER_NOTES = [
   { title: 'ทุกเช้าก่อนออกจากที่พัก', text: 'เช็กพยากรณ์และรอบรถ ดูกล้องหลังฟ้าสว่าง ตรวจพาส พาสปอร์ต กระเป๋า และบอกจุดนัดทุกคน (หน้าช่องขายตั๋วของสถานีที่เพิ่งลง)' },
   { title: 'อ่านจอรถไฟ', text: 'Abfahrt = ขาออก · Gleis = ชานชาลา · ดูรายชื่อสถานีบนจอ ไม่ดูแค่ปลายทาง · เลข 2 ข้างประตูคือชั้นของเรา · ไม่ต้องจองที่นั่ง' },
   { title: 'รถไฟแยกตู้ (วันที่ 5–6)', text: 'ขบวนจาก Interlaken Ost แยกที่ Zweilütschinen ตู้หน้าและหลังไปคนละหมู่บ้าน ดูป้ายบนตัวตู้' },
-  { title: 'Basel: ชานชาลาฝรั่งเศส (วันที่ 3)', text: 'TER อยู่โซน France / SNCF ปลายสถานี ผ่านจุดตรวจ เผื่อ 10 นาที' },
+  { title: 'Basel: ชานชาลาฝรั่งเศส (วันไป Colmar)', text: 'TER อยู่โซน France / SNCF ปลายสถานี ผ่านจุดตรวจ เผื่อ 10 นาที' },
   { title: 'ซื้อตั๋วภูเขาที่จ่ายเพิ่ม', text: 'ยื่นพาสของทุกคนพร้อมกัน บอกเส้นทางทั้งหมดครั้งเดียว (ใช้ปุ่มขยายในหน้าพาส) เก็บตั๋วจนลงสุดสาย' },
   { title: 'ตู้ล็อกเกอร์', text: 'ป้าย Schliessfächer / Consigne · จ่ายบัตรหรือเหรียญ · ถ่ายรูปเลขตู้และรหัส · ตู้ใหญ่มักเต็ม' },
   { title: 'ส่งต่อแผน', text: 'ถ้าคนนำทริปป่วยหรืออยากพัก ใครก็ได้ที่ถือแอปนี้พาทุกคนเที่ยวต่อได้ ทุกจุดมีเวลา "ออกไม่เกิน" ถ้าเลยให้ตัดจุดที่ไม่บังคับก่อน' },

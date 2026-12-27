@@ -69,8 +69,8 @@ export const RIDES: Record<string, RideLeg[]> = {
     { line: 'TER', pl: '31', plTo: '', stops: [['Basel SBB', '08:51'], ['Saint-Louis', '09:00'], ['Mulhouse', '09:15'], ['Colmar', '09:34']] },
   ],
   'd3-t3': [
-    { line: 'TER', pl: '', plTo: '31', stops: [['Colmar', '19:23'], ['Mulhouse', '19:46'], ['Saint-Louis', '20:01'], ['Basel SBB', '20:08']] },
-    { line: 'IC 6', pl: '8', plTo: '7', stops: [['Basel SBB', '20:30'], ['Olten', '20:58'], ['Bern', '21:26']] },
+    { line: 'TER', pl: '', plTo: '31', stops: [['Colmar', '18:23'], ['Mulhouse', '18:46'], ['Saint-Louis', '19:01'], ['Basel SBB', '19:08']] },
+    { line: 'IC 6', pl: '7', plTo: '7', stops: [['Basel SBB', '19:30'], ['Olten', '19:58'], ['Bern', '20:26']] },
   ],
   'd4-t1': [
     { line: 'IC 81', pl: '8', plTo: '1', stops: [['Bern', '08:04'], ['Thun', '08:24'], ['Spiez', '08:34']] },
@@ -127,7 +127,7 @@ export const RIDES: Record<string, RideLeg[]> = {
 
 /** When days 2 and 3 are swapped, Colmar falls on a Sunday and the trains differ. */
 export const RIDES_SWAPPED: Record<string, RideLeg[]> = {
-  'd3-t1': [{ line: 'IC 61', pl: '4', plTo: '', stops: [['Bern', '07:33'], ['Basel SBB', '08:29']] }],
+  'd3-t1': [{ line: 'IC 6', pl: '5', plTo: '10', stops: [['Bern', '08:04'], ['Basel SBB', '09:00']] }],
   'd3-t2': [{ line: 'TER', pl: '31', plTo: '', stops: [['Basel SBB', '09:21'], ['Colmar', '10:04']] }],
 }
 
@@ -174,7 +174,7 @@ export const SERVICES: Record<string, Service[]> = {
 }
 
 export const SERVICES_SWAPPED: Record<string, Service[]> = {
-  'd3-t1': [['07:04', '08:00', 'ICE', '5'], ['07:33', '08:29', 'IC 61', '4'], ['07:36', '08:44', 'IR 16 + IR 27', '12']],
+  'd3-t1': [['07:04', '08:00', 'ICE', '5'], ['07:33', '08:29', 'IC 61', '4'], ['07:36', '08:44', 'IR 16 + IR 27', '12'], ['08:04', '09:00', 'IC 6', '5'], ['08:33', '09:29', 'IC 6', '4']],
   'd3-t2': [['08:21', '09:04', 'TER', '31'], ['09:21', '10:04', 'TER', '31'], ['09:49', '11:04', 'รถราง 3 + TER', ''], ['10:38', '12:02', 'TER (ต่อรถ)', '33'], ['12:21', '13:04', 'TER', '31']],
-  'd3-t3': [['18:23', '20:26', 'TER + IC 6', ''], ['19:23', '21:26', 'TER + IC 6', ''], ['19:53', '21:56', 'TER + IC 61', ''], ['20:23', '22:26', 'TER + IC 6', '']],
+  'd3-t3': [['17:23', '19:26', 'TER + IC 6', ''], ['18:23', '20:26', 'TER + IC 6', ''], ['19:23', '21:26', 'TER + IC 6', ''], ['19:53', '21:56', 'TER + IC 61', ''], ['20:23', '22:26', 'TER + IC 6', '']],
 }

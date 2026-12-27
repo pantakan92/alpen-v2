@@ -413,7 +413,7 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
   { day: 1, dep: '14:58', label: 'Mürren → Lauterbrunnen', next: 'มีทุก 15 นาที 15:13 · 15:28' },
   { day: 1, dep: '16:31', label: 'Lauterbrunnen → Bern', next: '17:01 ถึง 18:25 · 17:31 ถึง 18:56' },
   { day: 2, dep: '18:03', label: 'Zermatt → Visp', next: 'มีทุก 30 นาที · ถึง Bern ช้าลง 30–60 นาที' },
-  { day: 3, dep: '19:23', label: 'TER Colmar → Basel', next: 'ถามเจ้าหน้าที่ SNCF ว่าตั๋วใช้รอบถัดไปได้ไหม · Basel → Bern ทุก 30 นาที' },
+  { day: 3, dep: '18:23', label: 'TER Colmar → Basel', next: '19:23 ถึง Bern 21:26 · ถามเจ้าหน้าที่ SNCF ว่าตั๋วใช้รอบถัดไปได้ไหม · Basel → Bern ทุก 30 นาที' },
   { day: 4, dep: '18:08', label: 'บัส 230 Blausee', next: 'ชั่วโมงละเที่ยว ~19:08 แล้วรับกระเป๋าที่ Spiez' },
   { day: 4, dep: '19:06', label: 'Spiez → Interlaken West', next: '~19:35 · Happy Inn เช็กอินได้ถึง 23:00' },
   { day: 6, dep: '08:35', label: 'บัส 142 → Isenfluh', next: '10:35 ช้าไปสองชั่วโมง · เดิน Lauterbrunnen แทนได้' },

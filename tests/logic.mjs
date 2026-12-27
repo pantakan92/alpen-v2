@@ -15,6 +15,19 @@ try {
   const E = await load('lib/engine')
   const S = await load('lib/store')
   const { RIDES, RIDES_SWAPPED } = await load('data/timetable')
+  t('Colmar is on the 27th on every phone, with the trains we hold tickets for', () => {
+    assert.equal(S.getState().swap23, true)
+    const c = daysFor(true)[1], z = daysFor(true)[2], ev = (id) => c.events.find((e) => e.id === id)
+    assert.deepEqual([c.date, c.cid, z.date, z.cid], ['2026-12-27', 3, '2026-12-28', 2])
+    assert.deepEqual(['d3-t1', 'd3-t2', 'd3-t3'].map((id) => [ev(id).start, ev(id).end]), [['08:04', '09:00'], ['09:21', '10:04'], ['18:23', '20:26']])
+    const w = c.walks.find((x) => x.id === 'colmar'), m = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))
+    w.stops.forEach((s, i) => i && assert.ok(m(s.at) >= m(w.stops[i - 1].at) + w.stops[i - 1].stay + s.walk, s.name))
+    assert.ok(m('18:23') - m(w.stops.at(-1).at) >= 20, 'time to spare at the station')
+    const old = S.swapNow({ swap23: false, adjust: { 2: [1], 4: [2] }, planB: { 3: 'B1', 5: 'B8' }, notes: 'keep' })
+    assert.deepEqual(old, { swap23: true, adjust: { 4: [2] }, planB: { 5: 'B8' }, notes: 'keep' })
+    const mine = { swap23: true, adjust: { 2: [1] } }; assert.equal(S.swapNow(mine), mine, 'a phone already in the new order keeps its corrections')
+  })
+  S.setState((s) => ({ ...s, swap23: false })) // the checks below start from the old order
 
   t('swap trades only days 2 and 3 and keeps ids unique', () => {
     const [a, b] = [daysFor(false), daysFor(true)]
@@ -79,7 +92,7 @@ try {
     const clear = { hi: 0, lo: -5, code: 0, rain: 0, wind: 10, snow: 0, sun: 8, cloud: 5 }
     assert(W.viewScore(clear) > 90); assert(W.viewScore({ ...clear, sun: 0, cloud: 95, snow: 10 }) < 10)
     const day = (sun, cloud) => ({ ...clear, sun, cloud }); const bd = { source: 'live', at: 0, fx: { Gornergrat: { '2026-12-27': day(0, 90), '2026-12-28': day(8, 10) } } }
-    const a = W.swapAdvice(bd, false); const b = W.swapAdvice(bd, true);
+    const a = W.swapAdvice(bd, false, '2026-12-25'); const b = W.swapAdvice(bd, true, '2026-12-25');
     assert.equal(a.better, true); assert.equal(b.better, false); assert.equal(a.gain, -b.gain)
   })
   const M = await load('lib/money')
@@ -155,7 +168,7 @@ try {
     assert.equal(Y.merge(m, p).expenses.length, 2, 'opening the same link twice adds nothing')
     await assert.rejects(Y.decode('hello')); await assert.rejects(Y.decode(`#sync--${code.slice(0, 40)}`)); assert.throws(() => Y.check({ v: 1, at: 1, plan: null }))
     const evil = Y.check({ v: 1, at: 1, from: 'x'.repeat(99), plan: { done: { nope: 1 }, board: { [id]: 'hack' }, planB: { 2: 'nope', 9: 'x' }, adjust: { 2: [{ from: id, at: 1, mode: 'late', delay: 'x' }] }, swap23: 'yes' }, more: { expenses: [{ id: 1 }], rates: { chf: -1, eur: 2 } } })
-    assert.deepEqual(evil.plan, { done: {}, board: {}, planB: {}, adjust: {}, swap23: false }); assert.equal(evil.more.rates, null); assert.equal(evil.from.length, 30); n++
+    assert.deepEqual(evil.plan, { done: {}, board: {}, planB: {}, adjust: {}, swap23: true }); assert.equal(evil.more.rates, null); assert.equal(evil.from.length, 30); n++
   }
   {
     const [W, { SIGHTS }, { STORIES }, { BRIEFS }, H, A, P, { seatFor }] = await Promise.all(['lib/window', 'data/sights', 'data/stories', 'data/briefs', 'data/howto', 'lib/aim', 'data/peaks', 'lib/seat'].map(load))
@@ -431,7 +444,7 @@ try {
     }
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
-      is('gornergrat', '2026-12-27', '10:05', '12:05', true); is('gornergrat', '2026-12-28', '10:05', '12:05', true); is('colmar', '2026-12-27', '10:30', '18:40', true)
+      is('gornergrat', '2026-12-27', '10:05', '12:05', true); is('gornergrat', '2026-12-28', '10:05', '12:05', true); is('colmar', '2026-12-27', '10:30', '17:35', true)
       is('oeschinen', '2026-12-29', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:42', true); is('luzern', '2027-01-01', '14:08', '15:18', true); is('thun', '2026-12-31', '14:34', '16:40', true)
       is('oeschinen', '2026-12-28', '09:00', '16:00', false); is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:00', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])

@@ -1,6 +1,6 @@
 import { eventById } from '../data'
 import { PLAN_B } from '../data/planb'
-import { getState, setState, type Adjust, type CustomItem, type Expense, type LuggageItem, type State } from './store'
+import { getState, setState, swapNow, type Adjust, type CustomItem, type Expense, type LuggageItem, type State } from './store'
 
 /**
  * Hand the group's plan to another phone without a server: the data travels inside the link (after '#', so it is
@@ -76,14 +76,15 @@ export function check(x: unknown): Packet {
     const ok = list(v).filter((a) => !!eventById(str(a.from)) && num(a.at) && (a.mode === 'dep' ? num(a.depAt) && (a.arrAt == null || (num(a.arrAt) && a.arrAt > a.depAt)) : (a.mode === 'late' || a.mode === 'extend') && num(a.delay) && Math.abs(a.delay) < 1440))
     if (ok.length) adjust[k] = ok as unknown as Adjust[]
   }
+  // a phone that still has the old order may send its plan: it arrives in the new order
   const out: Packet = {
     v: 1, at: x.at, from: str(x.from, 30),
-    plan: {
+    plan: swapNow({
       done: pick(p.done, (k, v): v is number => !!eventById(k) && num(v)),
       board: pick(p.board, (k, v): v is 'boarded' | 'missed' => !!eventById(k) && (v === 'boarded' || v === 'missed')),
       planB: pick(p.planB, (k, v): v is string => day(k) && PLAN_B.some((b) => b.id === v)),
       adjust, swap23: p.swap23 === true,
-    },
+    }),
   }
   if (isRec(x.more)) {
     const m = x.more

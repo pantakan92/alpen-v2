@@ -20,12 +20,12 @@ function buildSwapped(): Day[] {
   const colmar: Day = {
     ...c,
     n: 2, date: z.date, dow: z.dow, dowShort: z.dowShort, dateTh: z.dateTh,
-    wake: '06:30', leave: '07:15', firstTrain: '07:33 Bern → Basel',
-    checkFirst: 'SNCF Connect: TER 09:21 / 19:23 · ยืนยันแท็กซี่',
+    nightLabel: z.nightLabel, wake: '06:45', leave: '07:45', firstTrain: '08:04 Bern → Basel',
+    checkFirst: 'SNCF Connect: TER 09:21 / 18:23 · ยืนยันแท็กซี่',
     notice: { title: 'วันอาทิตย์: ร้านทั่วไปปิด ตลาดคริสต์มาสเปิด', text: 'พาสสวิสใช้ช่วง Basel ↔ Colmar ไม่ได้ ต้องมีตั๋ว TER · วันนี้ไม่มี TER 08:51 ให้ใช้ 09:21 · โทรถามร้านอาหารก่อนเดินไป' },
     events: patch(c, {
-      'd3-prep': { start: '07:15', end: '07:30' },
-      'd3-t1': { start: '07:33', end: '08:29', missed: 'รถ 07:36 (เปลี่ยนรถ 1 ครั้ง) ถึง Basel 08:44 ยังทัน TER 09:21' },
+      'd3-prep': { start: '07:45', end: '08:00' },
+      'd3-t1': { start: '08:04', end: '09:00', detail: 'ชานชาลา 5 · ถึง Basel แล้วมีเวลา 21 นาที เดินไปโซนฝรั่งเศสเลย · ใช้พาส', missed: 'รถถัดไป 08:33 ถึง Basel 09:29 ไม่ทัน TER 09:21 · ต่อรถราง 3 รอบ 09:49 แล้ว TER ถึง Colmar 11:04 · โทรเลื่อนแท็กซี่ และถามเจ้าหน้าที่ SNCF เรื่องตั๋ว' },
       'd3-t2': { start: '09:21', end: '10:04', missed: 'ถัดไป 09:49 รถราง 3 แล้วต่อ TER ถึง Colmar 11:04 · โทรเลื่อนแท็กซี่ทันที' },
       'd3-wait': { start: '10:04', end: '10:15', title: 'พบแท็กซี่หน้าสถานี Colmar', detail: 'มีเวลา 11 นาที เข้าห้องน้ำบนรถไฟมาก่อน' },
       'd3-sleep': { title: 'กลับที่พัก · เตรียมขึ้นเขา', detail: 'พรุ่งนี้ Zermatt ตื่น 05:30 · ชาร์จแบตกล้อง · เตรียมเสื้อกันลมและแว่นกันแดด' },
@@ -33,6 +33,9 @@ function buildSwapped(): Day[] {
   }
   const zermatt: Day = {
     ...z,
+    nightLabel: c.nightLabel, nightBefore: ['ดูกล้องและพยากรณ์ Gornergrat ตอน 18:00', 'ชาร์จแบตกล้องและพาวเวอร์แบงก์', 'ตั้งปลุก 05:30'],
+    ifBroken: { ...z.ifBroken, weather: 'ยอดอยู่ในเมฆทั้งภาพ → อยู่หมู่บ้าน Zermatt หรือเที่ยว Bern แบบไม่เร่ง ยังไม่ซื้อตั๋วขึ้นเขา · เมฆบางส่วนขึ้นได้ ยอดมักโผล่เป็นช่วง' },
+    backups: z.backups.filter((x) => !/สลับ/.test(x)),
     n: 3, date: c.date, dow: c.dow, dowShort: c.dowShort, dateTh: c.dateTh,
     notice: { title: 'สลับมาจากวันที่ 27 แล้ว', text: 'รถทุกขบวนของวันนี้เวลาเหมือนเดิม · ดูกล้อง Gornergrat ก่อนซื้อตั๋วขึ้นเขา' },
     events: patch(z, {
@@ -59,7 +62,7 @@ export const datesNow = (text: string, swap = getState().swap23) => (swap ? text
 
 /** Checklist for the evening of a date. Keys follow the date, so ticking it anywhere ticks it everywhere. */
 export function nightList(date: string, swap = getState().swap23): string[] {
-  if (swap && date === '2026-12-26') return ['ยืนยันแท็กซี่ Eguisheim (ไป 10:15 กลับ 13:00)', 'เตรียมพาสปอร์ต + ยูโร', 'เปิด QR ตั๋ว TER ออฟไลน์ (09:21 และ 19:23)', 'ตั้งปลุก 06:30']
+  if (swap && date === '2026-12-26') return ['ยืนยันแท็กซี่ Eguisheim (ไป 10:15 กลับ 13:00)', 'เตรียมพาสปอร์ต + ยูโร', 'เปิด QR ตั๋ว TER ออฟไลน์ (09:21 และ 18:23)', 'ตั้งปลุก 06:45']
   if (swap && date === '2026-12-27') return ['ดูกล้องและพยากรณ์ Gornergrat ตอน 18:00', 'เสื้อกันลม แว่นกันแดด แบตสำรอง', 'ตั้งปลุก 05:30']
   return NIGHT_CHECK[date] ?? []
 }
