@@ -190,8 +190,7 @@ function byRules(qRaw: string, now: number, about?: number): Reply | string | nu
     return `คืนนี้ (${target.dateTh}): ${stay.name}\n${stay.address}\nเช็กอิน: ${stay.checkIn}\nเช็กเอาต์: ${stay.checkOut}\n${stay.payment}\n${stay.fromStation}`
   }
   if (has(q, 'สลับ')) {
-    const a = swapAdvice(currentBoard(), s.swap23)
-    return a ? `# ${a.better ? 'สลับน่าจะดีกว่า' + (a.split ? ' แต่ยังไม่ชัด รอดูคืนวันที่ 26' : '') : 'ยังไม่ต้องสลับ'}\nGornergrat วันที่ 27 ได้ ${a.d27} วันที่ 28 ได้ ${a.d28}\nColmar วันที่ 27 ได้ ${a.c27} วันที่ 28 ได้ ${a.c28}\nเฉลี่ยสองวัน ลำดับเดิม ${a.plain} ถ้าสลับ ${a.traded}\n${a.better && a.safer ? `${a.backers}ว่าวันที่ ${s.swap23 ? 27 : 28} เปิด แต่อีกวันยังขัดกัน ถ้ายังไม่ได้ซื้อตั๋ว วันที่ ${s.swap23 ? 27 : 28} ปลอดภัยกว่า` : a.split ? 'แต่โมเดลพยากรณ์ยังขัดกัน รอดูคืนวันที่ 26 ก่อน' : a.better ? (s.swap23 ? 'กลับลำดับเดิมน่าจะดีกว่า' : 'สลับน่าจะดีกว่า') : 'ยังไม่คุ้มเปลี่ยน'}\nถ้าสลับ ต้องใช้ตั๋ว TER 27 ธ.ค. 09:21 และนัดแท็กซี่ใหม่ ดูรายละเอียดที่การ์ดสลับวันในหน้าทริป` : 'ยังไม่มีพยากรณ์พอจะเทียบ'
+    return '# สลับวันเรียบร้อยแล้ว\n27 Colmar · 28 Oeschinensee + Blausee · 29 Zermatt แล้วย้ายไปนอน Interlaken\nจะสลับอีกต้องดูเรื่องกระเป๋าและที่พักด้วย ลองบอกว่าอยากเปลี่ยนวันไหน'
   }
   if (has(q, 'พระอาทิตย์', 'อาทิตย์ตก', 'แสงทอง', 'มืดกี่โมง', 'golden')) return `วันที่ ${target.n}: อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set} มืดราว ${target.sun.dark}\n${target.cameraTip}`
   if (has(q, 'กระเป๋า', 'ล็อกเกอร์', 'locker', 'bag')) {
@@ -222,7 +221,7 @@ function byRules(qRaw: string, now: number, about?: number): Reply | string | nu
     return `สำหรับคุณแม่ วันที่ ${target.n}:\n• เดิน: ${m.walking}\n• ทางชัน: ${m.climb}\n• จุดอุ่น: ${m.warm}\n• จุดนั่งรอ: ${m.wait}\n• แบบง่าย: ${m.easy}`
   }
   if (has(q, 'แผนสำรอง', 'plan b', 'ฟ้าปิด', 'ฝน', 'เมฆ')) {
-    const plans = PLAN_B.filter((p) => p.applies.includes(target.n))
+    const plans = PLAN_B.filter((p) => p.applies.includes(target.cid ?? target.n))
     return `วันที่ ${target.n}:\n• ฟ้าปิด: ${target.ifBroken.weather}\n• เหนื่อย: ${target.ifBroken.tired}\n• ช้า: ${target.ifBroken.slow}\n${plans.length ? `แผนสำรองที่ใช้ได้: ${plans.map((p) => `${p.id} ${p.title}`).join(' · ')}` : ''}`
   }
   if (has(q, 'นั่งฝั่ง', 'ฝั่งไหน', 'ที่นั่ง', 'seat', 'วิวดี')) {
@@ -351,7 +350,7 @@ function liveContext(now: number, about?: number): string {
   const misty = days().flatMap((d) => [...new Set([VIEW_PLACE[d.cid ?? d.n], ...d.weather.map((w) => w.place)])].flatMap((p) => { const m = fxFor(board, p, d.date)?.mist; return m ? [`${d.date} ${p} ${m === 'fog' ? 'fog' : 'fog possible'}`] : [] }))
   lines.push(`Fog in the lowland towns is NOT part of the score (a town score only says how dry it is), so always mention it: ${misty.join(', ') || 'none forecast'}. Models are weak at this fog; tell them to check a live camera.`)
   lines.push(`Scores of every place we could go, per date (source Open-Meteo.com): ${days().map((d) => `${d.date}: ${optionsFor(board, d.date, s.swap23).map((o) => `${o.r.name} ${o.s.n} (${o.fit}${o.views ? `, models ${o.views.agree}` : ''})`).join(', ')}`).join('; ')}. Fit: plan = that day's plan, swap = can be traded inside the app, easy/day/long = reachable from where we sleep, far = not realistic. models same/near/split = whether MeteoSwiss, DWD, ECMWF and GFS agree; split means do not change tickets yet.`)
-  lines.push(`Zermatt/Colmar days ${s.swap23 ? 'ARE swapped (Colmar 27 Dec, Zermatt 28 Dec)' : 'are in the original order (Zermatt 27 Dec, Colmar 28 Dec); swapping is possible but TER tickets and the taxi must be booked for the new date'}.`)
+  lines.push('Final order of days: 27 Dec Colmar, 28 Dec Oeschinensee + Blausee (from Bern and back, no luggage), 29 Dec Zermatt (check out of Bern, luggage goes to lockers at Zermatt station, evening train to Interlaken West, check in at Happy Inn). There is no day-swap button any more.')
   lines.push(`Energy mode: ${s.settings.energy}.`)
   const f = currentFix()
   if (s.settings.aiLocation && s.settings.gps && freshFix(f)) {
@@ -373,7 +372,7 @@ function tripContext(): string {
     return `Day ${d.n} ${d.date} ${d.title}. Stay: ${stay.name}, ${stay.address}. Bags: ${d.bags}. Extra cost: ${d.extra}. Events: ${ev}. If slow: ${d.ifBroken.slow} If tired: ${d.ifBroken.tired} If weather bad: ${d.ifBroken.weather} Activities: ${d.walks.flatMap((w) => (ACTIVITIES[w.id] ?? []).map((a) => `${a.name} ${a.price} [${a.fit}] ${a.book}`)).join('; ')}. Restaurants: ${d.restaurants.map((r) => `${r.name} ${r.price} ${r.hours}`).join('; ')}. Mom: ${d.mom.walking}; wait at ${d.mom.wait}.${d.seats.length ? ` Seats: ${d.seats.map((x) => `${x.leg}: ${x.side}`).join('; ')}.` : ''}`
   }).join('\n')
   const pass = days().flatMap((d) => d.walks.flatMap((w) => (PLACE_PASS[w.id] ? [`${w.title}: ${PASS_TH[PLACE_PASS[w.id].k].t} (${PLACE_PASS[w.id].t})`] : []))).join('\n')
-  const plans = PLAN_B.map((p) => `${p.id} ${p.title} (${p.when}; days ${p.days}): ${p.applies.map(n => 'day ' + n + ' (estimated): ' + planStepsForDay(p, n).map(x => x.join(' ')).join('; ')).join(' | ')}`).join('\n')
+  const plans = PLAN_B.map((p) => `${p.id} ${p.title} (${p.when}; days ${p.days}): ${p.applies.map(n => 'day ' + (days().find((d) => d.cid === n)?.n ?? n) + ' (estimated): ' + planStepsForDay(p, n).map(x => x.join(' ')).join('; ')).join(' | ')}`).join('\n')
   const spots = days().flatMap((d) => d.walks.flatMap((w) => w.stops.map((x, i) => { const f = spotRich(`${w.id}:${i}`); return f ? `day ${d.n} ${x.at} ${x.name}: ${[f.hours, f.fee, f.stand, f.wc, f.step].filter(Boolean).join(' | ')}` : '' }))).filter(Boolean).join('\n')
   return `Group: 3 Thai travellers (son who leads, his partner, his mother).\n\nITINERARY\n${list}\n\nSWISS TRAVEL PASS by place (checked ${PASS_CHECKED})\n${pass}\n\nPLACES (hours | fee | where to stand | toilet | footing; checked ${SPOTS_CHECKED})\n${spots}\n\nSTORIES told in the app, by place (full text of the ones that matter now is under NOW)\n${Object.keys(GUIDE).map((id) => `${id}: ${GUIDE[id].hook} | ${storiesOf(id).map((x) => x.story.title).join('; ')}`).join('\n')}\n\nTRAIN WINDOWS (side facing forward)\n${SIGHTS.map((x) => `${x.ride} ${x.a}-${x.b} ${x.side}: ${x.name}`).join('; ')}\n\nPLAN B\n${plans}\n\nPASS: free ${PASS.free.join(', ')}; 50% off ${PASS.half.join(', ')}; 25% off ${PASS.quarter.join(', ')}; not covered ${PASS.none.join(', ')}.\nEMERGENCY: ${EMERGENCY.map((e) => `${e.n} ${e.label} ${e.where}`).join('; ')}.`
 }

@@ -126,7 +126,7 @@ export const STATIONS: Station[] = [
     name: 'Visp',
     lat: 46.2937,
     lng: 7.8814,
-    dates: '27 ธ.ค.',
+    dates: '29 ธ.ค.',
     title: 'เปลี่ยนจาก IC ไปรถไฟแดง Zermatt',
     steps: [
       'ลงทางลอดใต้ชานชาลา',
@@ -141,7 +141,7 @@ export const STATIONS: Station[] = [
     name: 'Zermatt',
     lat: 46.02413,
     lng: 7.74807,
-    dates: '27 ธ.ค.',
+    dates: '29 ธ.ค.',
     title: 'ทางเดินไป Gornergrat Bahn',
     steps: [
       'ออกจากสถานี MGB ข้ามลานหน้าสถานีสั้น ๆ',
@@ -156,7 +156,7 @@ export const STATIONS: Station[] = [
     name: 'Basel SBB',
     lat: 47.5476,
     lng: 7.5897,
-    dates: '28 ธ.ค.',
+    dates: '27 ธ.ค.',
     title: 'ไปโซนรถไฟฝรั่งเศส',
     steps: [
       'ตามป้าย France / SNCF ไปปลายสถานีฝั่งตะวันตก',
@@ -257,9 +257,9 @@ export const ROUTE_NODES: Record<string, [number, number]> = {
 
 export const DAY_ROUTES: Record<number, string[]> = {
   1: ['ZRH', 'Bern', 'Interlaken', 'Lauterbrunnen', 'Mürren', 'Lauterbrunnen', 'Interlaken', 'Bern'],
-  2: ['Bern', 'Visp', 'Zermatt', 'Gornergrat', 'Zermatt', 'Visp', 'Bern'],
+  2: ['Bern', 'Visp', 'Zermatt', 'Gornergrat', 'Zermatt', 'Visp', 'Spiez', 'Interlaken'],
   3: ['Bern', 'Basel', 'Colmar', 'Eguisheim', 'Colmar', 'Basel', 'Bern'],
-  4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Blausee', 'Spiez', 'Interlaken'],
+  4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Blausee', 'Spiez', 'Bern'],
   5: ['Interlaken', 'Grindelwald', 'Kleine Scheidegg', 'Wengen', 'Lauterbrunnen', 'Interlaken'],
   6: ['Interlaken', 'Lauterbrunnen', 'Isenfluh', 'Lauterbrunnen', 'Interlaken', 'Thun', 'Interlaken'],
   7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Luzern', 'ZRH'],
@@ -282,11 +282,11 @@ export interface Webcam {
  */
 export const WEBCAMS: Webcam[] = [
   { id: 'bern', name: 'Bern (Gurten)', m: 858, use: 'วันที่ 1–3 · ภาพรวมเมือง', url: 'https://bern.roundshot.com/', tag: 'bern' },
-  { id: 'gornergrat', name: 'Gornergrat', m: 3089, use: 'วันที่ 2 · เห็นยอด Matterhorn ไหม', url: 'https://gornergrat.roundshot.com/', tag: 'gornergrat' },
-  { id: 'riffelberg', name: 'Riffelberg', m: 2582, use: 'วันที่ 2 · ลานหิมะกลางเขา', url: 'https://zbag.roundshot.com/riffelberg/', tag: 'riffelberg' },
-  { id: 'colmar', name: 'ฟ้าเหนือ Colmar', m: 194, use: 'วันที่ 3 · กล้องสนามบิน ดูได้แค่ฟ้ากับหมอก', url: 'https://webcams.windy.com/webcams/public/embed/player/1793899116/day', tag: 'colmar' },
-  { id: 'oeschinensee', name: 'Oeschinensee สถานีกระเช้าบน', m: 1678, use: 'วันที่ 4 · จุดเริ่มเดินลงทะเลสาบ ถ่ายเฉพาะกลางวัน', url: 'https://oeschinensee.roundshot.com/rodelbahn-sommer/', tag: 'oeschinensee' },
-  { id: 'oeschinensee-lake', name: 'Oeschinensee ริมทะเลสาบ', m: 1598, use: 'วันที่ 4 · ดับตั้งแต่ 21 ธ.ค. ดูวันที่บนภาพก่อนเชื่อ', url: 'https://oeschinensee.roundshot.com/berghotel/' },
+  { id: 'gornergrat', name: 'Gornergrat', m: 3089, use: 'วันที่ 4 · เห็นยอด Matterhorn ไหม', url: 'https://gornergrat.roundshot.com/', tag: 'gornergrat' },
+  { id: 'riffelberg', name: 'Riffelberg', m: 2582, use: 'วันที่ 4 · ลานหิมะกลางเขา', url: 'https://zbag.roundshot.com/riffelberg/', tag: 'riffelberg' },
+  { id: 'colmar', name: 'ฟ้าเหนือ Colmar', m: 194, use: 'วันที่ 2 · กล้องสนามบิน ดูได้แค่ฟ้ากับหมอก', url: 'https://webcams.windy.com/webcams/public/embed/player/1793899116/day', tag: 'colmar' },
+  { id: 'oeschinensee', name: 'Oeschinensee สถานีกระเช้าบน', m: 1678, use: 'วันที่ 3 · จุดเริ่มเดินลงทะเลสาบ ถ่ายเฉพาะกลางวัน', url: 'https://oeschinensee.roundshot.com/rodelbahn-sommer/', tag: 'oeschinensee' },
+  { id: 'oeschinensee-lake', name: 'Oeschinensee ริมทะเลสาบ', m: 1598, use: 'วันที่ 3 · ดับตั้งแต่ 21 ธ.ค. ดูวันที่บนภาพก่อนเชื่อ', url: 'https://oeschinensee.roundshot.com/berghotel/' },
   { id: 'jungfraujoch', name: 'Jungfraujoch', m: 3454, use: 'วันที่ 5–6 · ระดับยอดเขาพ้นเมฆไหม', url: 'https://jungfrau.roundshot.com/top-of-europe-jungfraujoch/', tag: 'jungfraujoch' },
   { id: 'kleine-scheidegg', name: 'Kleine Scheidegg', m: 2061, use: 'วันที่ 5 · สามยอดเขา', url: 'https://webcams.jungfrau.ch/lauberhorn/', tag: 'kleinescheidegg' },
   { id: 'wengen', name: 'Wengen', m: 1274, use: 'วันที่ 5 · หมู่บ้านกลางเขา', url: 'https://wengen-tourismus.roundshot.com/talstation/', tag: 'wengen' },

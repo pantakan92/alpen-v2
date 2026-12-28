@@ -23,7 +23,7 @@ const dm = (date: string) => String(Number(date.slice(8)))
 export function fitOf(r: Region, date: string, swap: boolean, today = zParts(nowMs()).date): Fit {
   const own = daysFor(swap).find((d) => d.cid === r.cid && r.cid != null)
   if (own?.date === date) return 'plan'
-  if (own && swapOpen(today) && PAIR[date] === own.date && (r.cid === 2 || r.cid === 3)) return 'swap'
+  if (own && !swap && swapOpen(today) && PAIR[date] === own.date && (r.cid === 2 || r.cid === 3)) return 'swap'
   const fr = FRAME[date]
   const [a, b] = [MINUTES[fr.from][r.id], MINUTES[fr.to][r.id]]
   if (a == null || b == null || a + b > fr.max) return 'far'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeftRight, Camera, ChevronLeft, ChevronRight, Footprints, MapPin, Navigation, Shuffle, TriangleAlert, Utensils } from 'lucide-react'
+import { Camera, ChevronLeft, ChevronRight, Footprints, MapPin, Navigation, Shuffle, TriangleAlert, Utensils } from 'lucide-react'
 import type { BudgetStatus, Day } from '../data'
 import { stayById } from '../data/places'
 import { PLAN_B } from '../data/planb'
@@ -43,7 +43,6 @@ export default function DayDetail({ n, tab: start }: { n: number; tab?: string }
       <dl className="mt-4 grid grid-cols-4 gap-3"><Stat k="ตื่น" v={day.wake} /><Stat k="ออก" v={day.leave} /><Stat k="กลับ" v={day.returnBy} /><Stat k="สูงสุด" v={`${top.m.toLocaleString()} ม.`} /></dl>
       <div className="mt-4 space-y-3">
         <Note tone="warn" title={day.notice.title}>{day.notice.text}</Note>
-        {(day.cid === 2 || day.cid === 3) && <button className="btn w-full" onClick={() => open({ kind: 'swap' })}><ArrowLeftRight size={18} /> {s.swap23 ? 'สลับวันแล้ว · ดูรายละเอียด' : 'คิดจะสลับ Zermatt กับ Colmar'}</button>}
       </div>
       <div className="sticky top-[calc(env(safe-area-inset-top)+3.5rem)] z-20 -mx-4 mt-5 bg-bg/95 px-4 py-1 backdrop-blur">
         <Pills<Tab> label="หมวดของวัน" value={tab} onChange={setTab} options={[{ v: 'plan', label: 'แผน' }, { v: 'walk', label: 'เดิน' }, { v: 'eat', label: 'กินและเงิน' }, { v: 'photo', label: 'ถ่ายรูป' }, { v: 'care', label: 'เตรียมตัว' }]} />

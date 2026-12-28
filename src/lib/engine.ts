@@ -45,7 +45,7 @@ function nextDayFlag(hhmm: string) {
 export function planBEvents(day: Day, planId: string): TimedEvent[] {
   const plan = PLAN_B.find((p) => p.id === planId)
   if (!plan) return []
-  const timed = planStepsForDay(plan, day.n).filter(([t]) => /^\d{1,2}:\d{2}$/.test(t))
+  const timed = planStepsForDay(plan, day.cid ?? day.n).filter(([t]) => /^\d{1,2}:\d{2}$/.test(t))
   return timed.map(([t, txt], i) => {
     const s = zEpoch(day.date, t)
     const nt = timed[i + 1]?.[0]

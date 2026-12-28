@@ -52,7 +52,7 @@ export default function Trip() {
 
         <div className="mt-5 space-y-3">
           <SwapHint />
-          {swap && <Row icon={ArrowLeftRight} title="สลับวัน 27 กับ 28 อยู่" sub="Colmar วันที่ 27 · Zermatt วันที่ 28" onClick={() => open({ kind: 'swap' })} />}
+          {swap && <Row icon={ArrowLeftRight} title="สลับวันแล้ว" sub="27 Colmar · 28 Oeschinensee · 29 Zermatt แล้วย้ายไป Interlaken" onClick={() => go('day/4')} />}
         </div>
 
         <Sec title="ทีละวัน">

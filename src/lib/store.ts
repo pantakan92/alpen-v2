@@ -118,6 +118,8 @@ export interface State {
   adjust: Record<string, Adjust[]>
   /** days 2 and 3 have traded dates */
   swap23: boolean
+  /** which edition of the order of the days this phone's own corrections were made for */
+  order: number
   /** what the group typed for the exchange rates (null = plan rates) */
   rates: { chf: number; eur: number } | null
   custom: CustomItem[]
@@ -129,6 +131,7 @@ export interface State {
 
 const KEY = 'alpen:v1'
 
+const ORDER = 2812
 const initial: State = {
   v: 1,
   settings: {
@@ -162,8 +165,9 @@ const initial: State = {
   chat: [],
   dismissed: {},
   adjust: {},
-  // decided on 27 December: Colmar that day, Zermatt on the 28th
+  // decided on the way: Colmar on the 27th, the lakes on the 28th, Zermatt on the 29th
   swap23: true,
+  order: ORDER,
   rates: null,
   custom: [],
   shots: {},
@@ -183,12 +187,13 @@ function clean(p: Partial<State>): Partial<State> {
   return out as Partial<State>
 }
 
-/** The trade is final, so every device that still has the old order gets the new one, once. Corrections made for the old order go. */
-export function swapNow<T extends { swap23?: boolean; adjust?: State['adjust']; planB?: State['planB'] }>(p: T): T {
-  if (p.swap23 === true) return p
-  const out = { ...p, swap23: true, adjust: { ...p.adjust }, planB: { ...p.planB } }
-  for (const n of [2, 3]) { delete out.adjust[n]; delete out.planB[n] }
-  return out
+/** Every device that still has an older order of the days gets the new one, once. Corrections and ticks made on the days that moved go. */
+export function swapNow<T extends { swap23?: boolean; order?: number } & Partial<Pick<State, 'adjust' | 'planB' | 'done' | 'board'>>>(p: T): T {
+  if (p.swap23 === true && p.order === ORDER) return p
+  const drop = p.swap23 === true ? [3, 4] : [2, 3, 4]
+  const keep = <V,>(r: Record<string, V> | undefined, gone: (k: string) => boolean) => Object.fromEntries(Object.entries(r ?? {}).filter(([k]) => !gone(k)))
+  const moved = (id: string) => /^d[24]-/.test(id)
+  return { ...p, swap23: true, order: ORDER, adjust: keep(p.adjust, (k) => drop.includes(Number(k))), planB: keep(p.planB, (k) => drop.includes(Number(k))), done: keep(p.done, moved), board: keep(p.board, moved) }
 }
 
 function load(): State {
@@ -363,7 +368,7 @@ export function exportData(): string {
 export function importData(json: string) {
   const parsed = JSON.parse(json) as State
   const invalidField = Object.keys(initial).some(k => {
-    if (['v', 'swap23', 'rates'].includes(k)) return false
+    if (['v', 'swap23', 'order', 'rates'].includes(k)) return false
     const value = parsed?.[k as keyof State]
     if (value === undefined) return false
     return !value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(initial[k as keyof State])

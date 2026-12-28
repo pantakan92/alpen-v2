@@ -34,7 +34,7 @@ export const TOWNS: Town[] = [
   { id: 'basel', name: 'สถานี Basel SBB', lat: 47.5476, lng: 7.5897, cid: [3] },
   { id: 'eguisheim', name: 'Eguisheim', lat: 48.04285, lng: 7.306, cid: [3] },
   { id: 'colmar', name: 'Colmar', lat: 48.07591, lng: 7.35931, cid: [3] },
-  { id: 'spiez', name: 'สถานี Spiez', lat: 46.6863, lng: 7.68, cid: [4] },
+  { id: 'spiez', name: 'สถานี Spiez', lat: 46.6863, lng: 7.68, cid: [2, 4] },
   { id: 'kandersteg', name: 'Kandersteg', lat: 46.49556, lng: 7.67149, cid: [4] },
   { id: 'oeschinensee', name: 'Oeschinensee', lat: 46.49822, lng: 7.71279, cid: [4] },
   { id: 'blausee', name: 'Blausee', lat: 46.53365, lng: 7.66674, cid: [4] },

@@ -22,12 +22,13 @@ const { DAYS } = await import('../src/data/index.ts')
 const { STAYS, FLIGHTS } = await import('../src/data/places.ts')
 const { PLAN_B } = await import('../src/data/planb.ts')
 const { timedEvents, todayView, baseEvents, planBEvents } = await import('../src/lib/engine.ts')
+const { daysFor } = await import('../src/lib/days.ts'); const DAYS_NOW = daysFor(true)
 const { getState, setState, markDone, exportData } = await import('../src/lib/store.ts')
 
 test('three nights in Interlaken up to the flight, none in Luzern, and chronological return flight', () => {
   assert.ok(!STAYS.some(s => s.id === 'luzern'))
   assert.match(STAYS.find(s => s.id === 'interlaken').nights, /3 คืน/)
-  assert.ok(DAYS.slice(3).every(d => d.stayId === 'interlaken'))
+  assert.ok(DAYS_NOW.slice(3).every(d => d.stayId === 'interlaken')); assert.ok(DAYS_NOW.slice(0, 3).every(d => d.stayId === 'bern'))
   assert.match(FLIGHTS.back.legs.at(-1).date, /3 ม.ค./)
 })
 test('public data has no booking references', () => {

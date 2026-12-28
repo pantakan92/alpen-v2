@@ -11,7 +11,7 @@ export interface Packet {
   at: number
   from: string
   /** plan: the receiver takes these as they are */
-  plan: Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'swap23'>
+  plan: Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'swap23'> & { order?: number }
   /** shared lists: added to what the receiver already has */
   more?: { stops: State['stops']; checks: State['checks']; expenses: Expense[]; luggage: LuggageItem[]; custom: CustomItem[]; rates: State['rates'] }
 }
@@ -47,7 +47,7 @@ export function buildPacket(from: string, full: boolean, now = Date.now()): Pack
   const on = <T,>(r: Record<string, T>) => Object.fromEntries(Object.entries(r).filter(([, v]) => v)) as Record<string, T>
   return {
     v: 1, at: now, from,
-    plan: { done: s.done, board: s.board, planB: on(s.planB), adjust: s.adjust, swap23: s.swap23 },
+    plan: { done: s.done, board: s.board, planB: on(s.planB), adjust: s.adjust, swap23: s.swap23, order: s.order },
     ...(full ? { more: { stops: on(s.stops), checks: on(s.checks), expenses: s.expenses, luggage: s.luggage.map(({ photo: _p, code: _c, ...l }) => ({ ...l, code: '' })), custom: s.custom, rates: s.rates } } : {}),
   }
 }
@@ -83,7 +83,7 @@ export function check(x: unknown): Packet {
       done: pick(p.done, (k, v): v is number => !!eventById(k) && num(v)),
       board: pick(p.board, (k, v): v is 'boarded' | 'missed' => !!eventById(k) && (v === 'boarded' || v === 'missed')),
       planB: pick(p.planB, (k, v): v is string => day(k) && PLAN_B.some((b) => b.id === v)),
-      adjust, swap23: p.swap23 === true,
+      adjust, swap23: p.swap23 === true, ...(num(p.order) && { order: p.order }),
     }),
   }
   if (isRec(x.more)) {

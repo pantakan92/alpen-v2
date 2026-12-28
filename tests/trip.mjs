@@ -48,7 +48,7 @@ try {
   const day = DAYS[1]
   const time = hm => zEpoch(day.date, hm)
   const state = {done:{},board:{},planB:{}}
-  assert.equal(todayView(day,time('09:38'),state).confirm.id,'d2-t3')
+  assert.equal(todayView(day,time('10:02'),state).confirm.id,'d2-t3')
   assert.equal(todayView(day,time('11:50'),state).confirm,undefined)
   assert.equal(todayView(day,time('11:50'),{...state,board:{'d2-t3':'missed'}}).confirm,undefined)
   const conn = parseConn({from:{departure:'2026-12-27T12:00:00+0100'},to:{arrival:'2026-12-27T12:33:00+0100'}})

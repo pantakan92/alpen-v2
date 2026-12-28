@@ -1,4 +1,6 @@
 import { DAYS } from '../data'
+import { days } from './days'
+import { getState } from './store'
 import { FRAME, MINUTES, REGIONS } from '../data/regions'
 
 /**
@@ -20,16 +22,17 @@ const PAIR = ['2026-12-27', '2026-12-28']
 const min = (hm: string) => Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5))
 const hm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 
-const PLAN: Record<string, { date: string; from: string; to: string }> = Object.fromEntries(REGIONS.flatMap((r) => {
+const PLAN: Record<string, { cid: number; date: string; from: string; to: string }> = Object.fromEntries(REGIONS.flatMap((r) => {
   const day = DAYS.find((d) => d.n === r.cid) ?? DAYS.find((d) => d.walks.some((w) => VISITS[r.id]?.includes(w.id)))
   const evs = day?.events.filter((e) => e.kind === 'visit' && VISITS[r.id]?.some((v) => v === e.walkId || v === e.id)) ?? []
   if (!day || !evs.length) return []
-  return [[r.id, { date: day.date, from: evs.map((e) => e.start).sort()[0], to: evs.map((e) => e.leaveBy ?? e.end ?? e.start).sort().at(-1)! }]]
+  return [[r.id, { cid: day.n, date: day.date, from: evs.map((e) => e.start).sort()[0], to: evs.map((e) => e.leaveBy ?? e.end ?? e.start).sort().at(-1)! }]]
 }))
 
 export function stayOf(id: string, date: string): Stay | null {
   const p = PLAN[id]
-  if (p && (p.date === date || (PAIR.includes(p.date) && PAIR.includes(date)))) return { from: p.from, to: p.to, plan: true }
+  const now = p && days().find((d) => d.cid === p.cid)?.date
+  if (p && (now === date || (!getState().swap23 && PAIR.includes(p.date) && PAIR.includes(date)))) return { from: p.from, to: p.to, plan: true }
   const fr = FRAME[date]
   const ride = fr && MINUTES[fr.from][id]
   if (ride == null) return null
