@@ -190,7 +190,7 @@ function byRules(qRaw: string, now: number, about?: number): Reply | string | nu
     return `คืนนี้ (${target.dateTh}): ${stay.name}\n${stay.address}\nเช็กอิน: ${stay.checkIn}\nเช็กเอาต์: ${stay.checkOut}\n${stay.payment}\n${stay.fromStation}`
   }
   if (has(q, 'สลับ')) {
-    return '# สลับวันเรียบร้อยแล้ว\n27 Colmar · 28 Oeschinensee + Blausee · 29 Zermatt แล้วย้ายไปนอน Interlaken\nจะสลับอีกต้องดูเรื่องกระเป๋าและที่พักด้วย ลองบอกว่าอยากเปลี่ยนวันไหน'
+    return '# สลับวันเรียบร้อยแล้ว\n27 Colmar · 28 Spiez + Oeschinensee แล้วกลับ Bern · 29 Zermatt แล้วย้ายไปนอน Interlaken\nจะสลับอีกต้องดูเรื่องกระเป๋าและที่พักด้วย ลองบอกว่าอยากเปลี่ยนวันไหน'
   }
   if (has(q, 'พระอาทิตย์', 'อาทิตย์ตก', 'แสงทอง', 'มืดกี่โมง', 'golden')) return `วันที่ ${target.n}: อาทิตย์ขึ้น ${target.sun.rise} ตก ${target.sun.set} มืดราว ${target.sun.dark}\n${target.cameraTip}`
   if (has(q, 'กระเป๋า', 'ล็อกเกอร์', 'locker', 'bag')) {
@@ -350,7 +350,7 @@ function liveContext(now: number, about?: number): string {
   const misty = days().flatMap((d) => [...new Set([VIEW_PLACE[d.cid ?? d.n], ...d.weather.map((w) => w.place)])].flatMap((p) => { const m = fxFor(board, p, d.date)?.mist; return m ? [`${d.date} ${p} ${m === 'fog' ? 'fog' : 'fog possible'}`] : [] }))
   lines.push(`Fog in the lowland towns is NOT part of the score (a town score only says how dry it is), so always mention it: ${misty.join(', ') || 'none forecast'}. Models are weak at this fog; tell them to check a live camera.`)
   lines.push(`Scores of every place we could go, per date (source Open-Meteo.com): ${days().map((d) => `${d.date}: ${optionsFor(board, d.date, s.swap23).map((o) => `${o.r.name} ${o.s.n} (${o.fit}${o.views ? `, models ${o.views.agree}` : ''})`).join(', ')}`).join('; ')}. Fit: plan = that day's plan, swap = can be traded inside the app, easy/day/long = reachable from where we sleep, far = not realistic. models same/near/split = whether MeteoSwiss, DWD, ECMWF and GFS agree; split means do not change tickets yet.`)
-  lines.push('Final order of days: 27 Dec Colmar, 28 Dec Oeschinensee + Blausee (from Bern and back, no luggage), 29 Dec Zermatt (check out of Bern, luggage goes to lockers at Zermatt station, evening train to Interlaken West, check in at Happy Inn). There is no day-swap button any more.')
+  lines.push('Final order of days: 27 Dec Colmar, 28 Dec Spiez stop, Oeschinensee at noon, back in Bern 15:22 for sunset at Rosengarten (no luggage; Blausee was dropped by the user), 29 Dec Zermatt (check out of Bern, luggage goes to lockers at Zermatt station, evening train to Interlaken West, check in at Happy Inn). There is no day-swap button any more.')
   lines.push(`Energy mode: ${s.settings.energy}.`)
   const f = currentFix()
   if (s.settings.aiLocation && s.settings.gps && freshFix(f)) {

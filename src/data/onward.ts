@@ -50,8 +50,8 @@ export const LIFTS: Record<string, Lift> = {
     do: ['ดูสถานะก่อนเดินไป ลมแรงกระเช้าหยุดได้', 'ซื้อตั๋วไปกลับ ยื่นพาสทุกคน', 'กระเช้าไม่หยุดนิ่ง ให้คุณแม่เข้าก่อน บอกเจ้าหน้าที่ให้ชะลอได้'],
   },
   'd4-down': {
-    name: 'กระเช้าลง Kandersteg', dir: 'down', at: { lat: 46.50206, lng: 7.69701 }, q: 'Bergstübli Oeschinensee', station: 'สถานีบน', ride: '8–10 นาที', every: 'วิ่งต่อเนื่อง ไม่มีรอบตายตัว', hours: '9:00–17:00', last: '17:00', url: OE, lead: 45,
-    do: ['ใช้ตั๋วไปกลับใบเดิม', 'ถึงข้างล่างแล้วเดินย้อนทางเช้าไปป้ายบัสหน้าสถานี ราว 22 นาที'],
+    name: 'กระเช้าลง Kandersteg', dir: 'down', at: { lat: 46.50206, lng: 7.69701 }, q: 'Bergstübli Oeschinensee', station: 'สถานีบน', ride: '8–10 นาที', every: 'วิ่งต่อเนื่อง ไม่มีรอบตายตัว', hours: '9:00–17:00', last: '17:00', url: OE, lead: 40,
+    do: ['ใช้ตั๋วไปกลับใบเดิม', 'ถึงข้างล่างแล้วเดินย้อนทางเช้าไปสถานี ราว 22 นาที'],
   },
   'd1-allmendhubel': {
     name: 'รถราง Allmendhubel', dir: 'up', at: { lat: 46.56053, lng: 7.89296 }, q: 'Allmendhubelbahn, Mürren', station: 'สถานีล่าง Mürren', ride: 'ราว 4 นาที', every: 'ทุก 15 นาที', hours: '9:00–17:00', last: '17:00',

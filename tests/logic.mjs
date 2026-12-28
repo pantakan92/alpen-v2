@@ -21,7 +21,7 @@ try {
     assert.deepEqual([c.date, c.cid, o.date, o.cid, z.date, z.cid], ['2026-12-27', 3, '2026-12-28', 4, '2026-12-29', 2])
     assert.deepEqual([o.stayId, z.stayId], ['bern', 'interlaken']); assert.ok(!o.events.some((e) => e.kind === 'bags')); assert.deepEqual(z.events.filter((e) => e.kind === 'bags').map((e) => e.id), ['d4-checkout', 'd4-bags'])
     const oe = (id) => o.events.find((e) => e.id === id), ze = (id) => z.events.find((e) => e.id === id)
-    assert.deepEqual([oe('d4-t1').start, oe('d4-t1').to, oe('d4-bus2').end, oe('d4-bus2').to], ['08:39', 'Kandersteg', '19:22', 'Bern']); assert.deepEqual([ze('d2-t1').start, ze('d2-t6').end, ze('d2-t6').to], ['07:07', '20:22', 'Interlaken West'])
+    assert.deepEqual([oe('d4-t0').start, oe('d4-t1').start, oe('d4-t1').to, oe('d4-lake').start, oe('d4-home').end, oe('d4-home').to, oe('d4-bern').walkId], ['08:34', '10:12', 'Kandersteg', '12:00', '15:22', 'Bern', 'bern-east']); assert.deepEqual([ze('d2-t1').start, ze('d2-t6').end, ze('d2-t6').to], ['07:07', '20:22', 'Interlaken West'])
     assert.deepEqual(['d3-t1', 'd3-t2', 'd3-t3'].map((id) => [ev(id).start, ev(id).end]), [['08:04', '09:00'], ['09:21', '10:04'], ['18:23', '20:26']])
     const w = c.walks.find((x) => x.id === 'colmar'), m = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))
     w.stops.forEach((s, i) => i && assert.ok(m(s.at) >= m(w.stops[i - 1].at) + w.stops[i - 1].stay + s.walk, s.name))
@@ -188,7 +188,7 @@ try {
       for (const d of daysFor(false)) for (const e of d.events) { const s = seatFor(d, e), c = W.cuesFor(e.id, rideFor(e.id, false), d.date); if (s && c.length) assert.ok(c.some((x) => x.side === s.side), `${e.id} seat ${s.side}`) }
     })
     t('a late train is noticed from the position, and a phone elsewhere is ignored', () => {
-      const date = '2026-12-29', legs = RIDES['d4-t1'], now = zEpoch(date, '09:07')
+      const date = '2026-12-29', legs = RIDES['d4-t0'], now = zEpoch(date, '09:00')
       const f = (lat, lng) => ({ lat, lng, acc: 30, ts: now })
       assert.equal(Math.round(W.drift(legs, date, f(46.7548, 7.6296), now) / 60000), 6)
       assert.equal(W.drift(legs, date, f(47.37, 8.54), now), null); assert.equal(W.drift(legs, date, null, now), null)
@@ -449,7 +449,7 @@ try {
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
       is('gornergrat', '2026-12-29', '10:29', '12:29', true); is('colmar', '2026-12-27', '10:30', '17:35', true)
-      is('oeschinen', '2026-12-28', '11:00', '13:00', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:42', true); is('luzern', '2027-01-01', '14:08', '15:18', true); is('thun', '2026-12-31', '14:34', '16:40', true)
+      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:17', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:42', true); is('luzern', '2027-01-01', '14:08', '15:18', true); is('thun', '2026-12-31', '14:34', '16:40', true)
       is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:00', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, true) === 'plan') assert.equal(x.plan, true, r.id + d) }
@@ -816,7 +816,7 @@ try {
       for (const d of daysFor(false)) if (d.n < 7) assert.ok(d.events.some((e) => D.WAY_OF[e.id] && !D.WAY_OF[e.id].out) || d.walks.some((w) => O.afterWalk(plan(d), w.id).is === 'stay'), `day ${d.n} never reaches the bed`)
     })
     t('lifts and the taxi know their place, and the last moment down leaves time for the bus', () => {
-      const d4 = daysFor(false)[3], down = O.downBy(plan(d4), 'd4-down'); assert.equal(down.for.id, 'd4-bus1'); assert.equal(Math.round((down.for.s - down.at) / 60000), 45)
+      const d4 = daysFor(false)[3], down = O.downBy(plan(d4), 'd4-down'); assert.equal(down.for.id, 'd4-home'); assert.equal(Math.round((down.for.s - down.at) / 60000), 40)
       for (const [id, l] of Object.entries(D.LIFTS)) { assert.ok(daysFor(false).some((d) => d.events.some((e) => e.id === id)), id); assert.equal(new URL(l.url).protocol, 'https:') }
       for (const c of D.TAXI_CALL) assert.match(c.tel, /^\+33 \d( \d\d){4}$/)
       for (const id of Object.keys(D.TAXI)) assert.ok(daysFor(false)[2].events.some((e) => e.id === id && e.kind === 'taxi'))

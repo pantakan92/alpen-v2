@@ -92,5 +92,5 @@ export const ACTIVITY_PASS: Record<string, PassKind> = {
 
 /** What still costs money each day of the plan, by content id. Days without a line are free from morning to night. */
 export const DAY_PAY: Record<number, string> = {
-  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50% และค่าเข้า Blausee', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ตู้ฝากกระเป๋าสองที่ และท่าน้ำ Iseltwald ราว CHF 5',
+  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50%', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ตู้ฝากกระเป๋าสองที่ และท่าน้ำ Iseltwald ราว CHF 5',
 }

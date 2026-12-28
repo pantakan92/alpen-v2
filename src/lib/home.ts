@@ -59,7 +59,7 @@ function dayRides(date: string, stop: string, to: string): Ride[] {
   }))
 }
 /** Rides already in the plan data that head home from here. */
-const HOMEWARD: Record<number, string[]> = { 1: ['d1-home'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-bus2'], 5: ['d5-t4'], 6: ['d6-t3'], 7: ['d7-b2', 'd7-air'] }
+const HOMEWARD: Record<number, string[]> = { 1: ['d1-home'], 2: ['d2-t6'], 3: ['d3-t3'], 4: ['d4-home'], 5: ['d5-t4'], 6: ['d6-t3'], 7: ['d7-b2', 'd7-air'] }
 const SAME: Record<string, string> = { Blausee: 'Blausee BE', Mürren: 'Mürren BLM' }
 function planRides(day: Day, stop: string, to: string): Ride[] {
   return (HOMEWARD[day.cid ?? day.n] ?? []).flatMap((id) => {

@@ -52,7 +52,7 @@ export const PLAN_B: PlanB[] = [
     days: '26–29 · 31 ธ.ค.',
     bags: 'วันที่ 31 ไม่กระทบ · วันที่ 29: เก็บกระเป๋าที่ Bern แล้วไป Interlaken ตรง',
     cost: 'พิพิธภัณฑ์รวมในพาส',
-    impact: 'วันที่ 26 ย้าย Mürren ไปวันที่ 31 ได้ (B13) · วันที่ 29 จะข้าม Oeschinensee + Blausee · วันที่ 31 ข้าม Sulwald ต่อด้วย Thun',
+    impact: 'วันที่ 26 ย้าย Mürren ไปวันที่ 31 ได้ (B13) · วันที่ 28 จะข้าม Oeschinensee · วันที่ 31 ข้าม Sulwald ต่อด้วย Thun',
     steps: [
       ['10:00', 'Bern Historical Museum + Einstein Museum (อาคารเดียวกัน)'],
       ['12:30', 'กลางวันใต้ซุ้มโค้งเมืองเก่า'],
@@ -411,7 +411,7 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
   { day: 1, dep: '16:31', label: 'Lauterbrunnen → Bern', next: '17:01 ถึง 18:25 · 17:31 ถึง 18:56' },
   { day: 2, dep: '18:03', label: 'Zermatt → Visp', next: '18:33 ถึง Interlaken West 20:53 · 19:03 ถึง 21:25' },
   { day: 3, dep: '18:23', label: 'TER Colmar → Basel', next: '19:23 ถึง Bern 21:26 · ถามเจ้าหน้าที่ SNCF ว่าตั๋วใช้รอบถัดไปได้ไหม · Basel → Bern ทุก 30 นาที' },
-  { day: 4, dep: '18:08', label: 'บัส 230 Blausee', next: 'ชั่วโมงละเที่ยว 19:08 ถึง Bern 20:25' },
+  { day: 4, dep: '14:14', label: 'Kandersteg → Bern', next: '15:14 ถึง 16:22 แล้วบัส 15 ตรงไป Rosengarten' },
   { day: 6, dep: '08:35', label: 'บัส 142 → Isenfluh', next: '10:35 ช้าไปสองชั่วโมง · เดิน Lauterbrunnen แทนได้' },
   { day: 6, dep: '13:13', label: 'Isenfluh → Thun', next: '15:13 ถึง Thun 16:34 · ตัด Thun กลับ Interlaken แทน' },
   { day: 6, dep: '16:54', label: 'Thun → Interlaken West', next: '17:01 ถึง 17:43 เปลี่ยนที่ Spiez' },

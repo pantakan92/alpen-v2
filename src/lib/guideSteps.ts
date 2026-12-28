@@ -54,7 +54,7 @@ const tips: Record<string, string[]> = {
   'd3-t2': ['เมื่อถึง Basel SBB ดูเลขขบวน TER ที่จอ เทียบเวลาและรายการสถานีว่าจอด Colmar แล้วตามป้ายไปชานชาลาที่ระบุ'],
   'd3-wait': ['เปิดข้อความนัดรถ ตรวจทางออกและชื่อคนขับ รอกันที่จุดเดียวก่อนออกจากสถานี'],
   'd3-t3': ['เปิดตั๋ว TER ขากลับที่ Colmar ลง Basel SBB แล้วเปลี่ยนไปใช้พาสสำหรับช่วงกลับ Bern'],
-  'd4-t1': ['ขึ้น RE 1 ที่มี Kandersteg ในรายชื่อสถานี นั่งยาวถึง Kandersteg ไม่ต้องลง Spiez'],
+  'd4-t1': ['ที่ Spiez ขึ้น RE 1 ชานชาลา 3 ที่มี Kandersteg ในรายชื่อสถานี'],
   'd4-lift': [
     'ซื้อตั๋วกระเช้าไปกลับและตรวจช่วงเวลาขึ้น เก็บตั๋วไว้ใช้ขาลง',
     'ขึ้นกระเช้าถึงสถานีบน ตรวจป้ายทาง C กับเจ้าหน้าที่ ถ้าปิดให้งดเดินไปทะเลสาบ',
@@ -62,7 +62,7 @@ const tips: Record<string, string[]> = {
   ],
   'd4-lake': ['ชมจากฝั่งตามป้ายเปิดจริง งดลงบนน้ำแข็ง', 'ตรวจเวลาเดินกลับขึ้นเนินและรอบลงก่อนแวะพัก'],
   'd4-down': ['เดินกลับสถานีบนตามทางที่เปิด เผื่อทางขึ้นและคิว', 'ใช้ตั๋วขาลงที่สถานีบน ลงกระเช้าแล้วเดินกลับ Kandersteg Bahnhof ไปป้ายบัส'],
-  'd4-bus2': ['จาก Blausee ให้เช็กป้ายทิศ Frutigen แล้วต่อรถไฟที่ Frutigen ขบวน RE 1 ที่ไปถึง Bern'],
+  'd4-home': ['ขึ้น RE 1 ชานชาลา 2 นั่งยาวถึง Bern ไม่ต้องลง Spiez'],
   'd5-out': ['เดินจาก Happy Inn ไป Interlaken West ราว 8 นาที', 'ไปชานชาลา 1 ดูจอว่ารอบ 07:53 จอด Interlaken Ost'],
   'd5-t1': ['ดูป้ายข้างตู้โดยสารให้เขียนว่า Grindelwald ก่อนขึ้น อย่าดูเฉพาะป้ายชานชาลา'],
   'd5-t3': ['ตรวจขบวนฝั่ง Wengen / Lauterbrunnen แล้วลง Wengen ก่อนถึงปลายสาย'],
@@ -99,7 +99,7 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
   const specific = tips[ev.id]
   if (aboard && ev.depart) {
     steps.push(ev.kind === 'taxi' ? 'ยืนยันจุดลงและนัดเวลารับกับคนขับ' : 'ดูจอในรถและเทียบสถานีที่จะลงหรือเปลี่ยนรถกับแผน', ev.detail)
-    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-bus2', 'd5-t4', 'd6-tt', 'd7-air'].includes(ev.id))
+    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-home', 'd5-t4', 'd6-tt', 'd7-air'].includes(ev.id))
       steps.push(...(specific ?? []))
   } else if (specific) steps.push(...specific)
   else if (ev.steps?.length) steps.push(...ev.steps)

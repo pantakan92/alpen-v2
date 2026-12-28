@@ -259,7 +259,7 @@ export const DAY_ROUTES: Record<number, string[]> = {
   1: ['ZRH', 'Bern', 'Interlaken', 'Lauterbrunnen', 'Mürren', 'Lauterbrunnen', 'Interlaken', 'Bern'],
   2: ['Bern', 'Visp', 'Zermatt', 'Gornergrat', 'Zermatt', 'Visp', 'Spiez', 'Interlaken'],
   3: ['Bern', 'Basel', 'Colmar', 'Eguisheim', 'Colmar', 'Basel', 'Bern'],
-  4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Blausee', 'Spiez', 'Bern'],
+  4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Spiez', 'Bern'],
   5: ['Interlaken', 'Grindelwald', 'Kleine Scheidegg', 'Wengen', 'Lauterbrunnen', 'Interlaken'],
   6: ['Interlaken', 'Lauterbrunnen', 'Isenfluh', 'Lauterbrunnen', 'Interlaken', 'Thun', 'Interlaken'],
   7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Luzern', 'ZRH'],

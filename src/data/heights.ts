@@ -30,8 +30,7 @@ export const LADDER: Record<string, Ladder> = {
     { id: 'zermatt', name: 'Zermatt', lat: 46.0207, lng: 7.7491, m: 1608, ev: 'd2-village' }] },
   'Oeschinensee': { stand: 1578, top: { name: 'Blüemlisalphorn', m: 3660 }, valley: 'Spiez', rungs: [
     { id: 'oeschinensee', name: 'Oeschinensee', lat: 46.4975, lng: 7.714, m: 1578, ev: 'd4-lake' },
-    { id: 'kandersteg', name: 'Kandersteg', lat: 46.4947, lng: 7.6733, m: 1176, ev: 'd4-kandersteg' },
-    { id: 'blausee', name: 'Blausee', lat: 46.5325, lng: 7.6647, m: 887, ev: 'd4-blausee' }] },
+    { id: 'kandersteg', name: 'Kandersteg', lat: 46.4947, lng: 7.6733, m: 1176, ev: 'd4-kandersteg' }] },
   'Kleine Scheidegg': { stand: 2061, top: { name: 'Jungfrau', m: 4158 }, valley: 'Grindelwald', rungs: [
     { id: 'scheidegg', name: 'Kleine Scheidegg', lat: 46.5851, lng: 7.9609, m: 2061, ev: 'd5-ks' },
     { id: 'wengen', name: 'Wengen', lat: 46.6055, lng: 7.9215, m: 1274, ev: 'd5-wengen' },
