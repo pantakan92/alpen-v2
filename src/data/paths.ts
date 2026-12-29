@@ -223,18 +223,10 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "ijq{Gkz_p@NoC@KEAH{ACKAMAIAK?MJsB@KLkAFc@FUFQBEj@oA@A@?FG@A@AB@B?D@?GBO"
   ],
   "1-2": [
-   492,
-   "weq{Gsp`p@??Fa@DORgA@I\\gBP}@DYBQ@S@Q?WAY?WCc@Aa@y@KGCECCECGAGCk@C_@K}@AIEc@IQYmCAq@K{@e@FCGEe@QB"
-  ],
-  "2-3": [
-   393,
-   "_jq{Gqqap@PCDd@BFd@GJz@@p@XlCHPDb@@HJ|@B^Bj@AJ@Lc@BINA@?DAFABSRA@?BADAV?B@@@LCz@EfAd@F@?@@?J"
-  ],
-  "1-3": [
    138,
    "weq{Gsp`p@??Fa@DORgA@Is@]CCCEAIC_AA[?CAC?J"
   ],
-  "3-4": [
+  "2-3": [
    442,
    "yfq{Gay`p@?K@B?B@ZB~@@HBDBBr@\\AHSfAENCAAAMl@INGFA?A@k@nACDGPGTGb@MjAAJKrB?L@J@H@LBJIzAD@AJOnC"
   ]
@@ -273,32 +265,16 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
  },
  "interlaken": {
   "0-1": [
-   569,
-   "ye~{Gk|_o@@JHlA?FJAPCJCHAP`DJfB@^FfAHlA?FBT@LBRFNz@~Bd@jAJb@j@xBB?@?JBVFB?^PNHLLBDDF@BBFDHHXDHBD@B@JPCDADA@P"
+   883,
+   "ye~{Gk|_o@@JHlA?FJAPCJCHAP`DJfB@^FfAHlA?FBT@LBRFNz@~BEFBFIZFBFFHPDPLf@XhA@NBLLj@FNFNLf@@BJ`@Np@f@vB^~ADLFVVb@FJVr@l@rBDP`AlDBDD?d@`BA@MJ"
   ],
   "1-2": [
-   558,
-   "aw}{G}x~n@AQE@E@QB@DBN?BBL@FRtAFb@@F@N@DBLDPIFEDCDU^BDHNGHCHEFGLFJVr@l@rBDP`AlDBDD?d@`BPf@DNn@fBd@tATj@GHABCFUCG?"
-  ],
-  "2-3": [
-   392,
-   "ao}{G{u}n@F?TBBG@CFI^|@BJhAnCFIFLVr@Xr@k@l@A?m@n@CBa@d@C@XfA@DJ`@FV@BAD?@H@@??DFf@b@A"
-  ],
-  "2-0": [
-   1034,
-   "ao}{G{u}n@F?TBBG@CFIUk@e@uAo@gBEOQg@e@aBE?CEaAmDEQm@sBWs@GKWc@GWEM_@_Bg@wBOq@Ka@ACMg@GOGOMk@CMAOYiAMg@EQIQGGGCH[CGDG{@_CGOCSAMCU?GImAGgAA_@KgBQaDI@KBQBK@?GImAAK"
+   173,
+   "ir}{Ga_~n@LK@APf@DNn@fBd@tATj@GHABCFUCG?"
   ],
   "3-4": [
-   345,
-   "ci}{G{a}n@c@@Gg@?E@AdCs@^M@JF\\DAXS@?@D@B\\h@DKd@Sr@Y`@QTIVKh@UAEEY"
-  ],
-  "4-2": [
-   508,
-   "g||{G{g}n@DX@Di@TWJUHIWk@k@GGAFw@eA_@g@i@nAEHGHUTe@yAEKQe@ISYs@Ws@GMGHiAoCCK_@}@GHABCFUCG?"
-  ],
-  "0-4": [
-   1485,
-   "ye~{Gk|_o@@JHlA?FJAPCJCHAP`DJfB@^FfAHlA?FBT@LBRFNz@~BEFBFIZFBFFHPDPLf@XhA@NBLLj@FNFNLf@@BJ`@Np@f@vB^~ADLFVVb@FJVr@l@rBDP`AlDBDD?d@`BPf@DNn@fBd@tATj@^|@BJhAnCFIFLVr@Xr@HRPd@DJd@xATUFIDIh@oA^f@v@dA@GFFj@j@HVTIVKh@UAEEY"
+   620,
+   "ir}{Ga_~n@LK@APf@DNn@fBd@tATj@^|@BJhAnCFIFLVr@Xr@HRPd@DJd@xATUFIDIh@oA^f@v@dA@GFFj@j@HVTIVKh@UAECO"
   ]
  },
  "lauterbrunnen": {

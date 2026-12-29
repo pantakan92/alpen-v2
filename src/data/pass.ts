@@ -60,7 +60,7 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
   grindelwald: { k: 'free', t: 'รถไฟ Interlaken–Grindelwald · ถ้าขึ้น First ลด 50%' },
   'kleine-scheidegg': { k: 'quarter', t: 'รถไฟ Grindelwald–Kleine Scheidegg–Wengen ลดแล้วราว CHF 52' },
   wengen: { k: 'free', t: 'รถไฟ Wengen–Lauterbrunnen · ช่วงจาก Kleine Scheidegg ลด 25%' },
-  interlaken: { k: 'free', t: 'รถไฟและบัสในเมือง' },
+  interlaken: { k: 'none', t: 'Höhematte และ Höheweg ฟรี ลานสเก็ต Magic Park จ่ายเอง CHF 11 มี Gästekarte CHF 7' },
   lauterbrunnen: { k: 'free', t: 'รถไฟ Interlaken–Lauterbrunnen' },
   murren: { k: 'free', t: 'กระเช้าและรถไฟขึ้นถึง Mürren · Schilthorn ลด 50%' },
   allmendhubel: { k: 'half', t: 'รถรางไปกลับราว CHF 16 เหลือ 8' },
@@ -76,7 +76,7 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
 /** Stops where a ticket is asked for. */
 export const STOP_PASS: Record<string, PassKind> = {
  'zermatt-transfer:1': 'half', 'gornergrat:0': 'half', 'kandersteg:2': 'half', 'oeschinensee:1': 'half', 'blausee:1': 'none',
-  'grindelwald:2': 'half', 'grindelwald:4': 'quarter', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'sulwald:3': 'none',
+  'grindelwald:0': 'quarter', 'interlaken:1': 'none', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'sulwald:3': 'none',
 }
 
 /** Things to do in town, by their name in the list of activities. */
@@ -92,5 +92,5 @@ export const ACTIVITY_PASS: Record<string, PassKind> = {
 
 /** What still costs money each day of the plan, by content id. Days without a line are free from morning to night. */
 export const DAY_PAY: Record<number, string> = {
-  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50%', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25%', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ตู้ฝากกระเป๋าสองที่ และท่าน้ำ Iseltwald ราว CHF 5',
+  1: 'รถราง Allmendhubel ลด 50%', 2: 'รถไฟขึ้น Gornergrat ลด 50%', 3: 'TER Basel–Colmar และแท็กซี่ Eguisheim', 4: 'กระเช้า Oeschinensee ลด 50%', 5: 'รถไฟขึ้น Kleine Scheidegg ลด 25% และลานสเก็ต Magic Park', 6: 'กระเช้า Sulwald และค่าเช่าเลื่อน จ่ายเอง', 7: 'ตู้ฝากกระเป๋าสองที่ และท่าน้ำ Iseltwald ราว CHF 5',
 }

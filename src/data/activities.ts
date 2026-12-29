@@ -76,7 +76,7 @@ export const ACTIVITIES: Record<string, Activity[]> = {
   ],
   interlaken: [
     { name: 'ทำช็อกโกแลต Funky Chocolate Club', q: 'Funky Chocolate Club, Postgasse 10, Interlaken', min: 75, price: 'เริ่ม CHF 65 · เว็บขายต่อแพงกว่า', ahead: true, book: 'จองในเว็บร้านก่อนไป รอบทั่วไป 12:00 14:00 16:00 18:00 ได้ช็อกโกแลตกลับราว 400 กรัม', fit: 'swap', note: 'เรากลับถึง Interlaken ราว 16:30 วันที่ 30 จึงมีแค่รอบ 18:00 แต่ Google Maps ขึ้นว่าร้านปิด 19:00 ถามก่อนว่ามีรอบนี้จริง', url: 'https://www.funkychocolateclub.com/', tel: '+41 78 606 35 48' },
-    { name: 'ลานสเก็ต Magic Park', q: 'Höhematte Park, Interlaken', min: 60, price: 'CHF 11 · เช่ารองเท้า CHF 9', ahead: false, book: 'ซื้อหน้างาน', hours: '15:00–22:00', fit: 'plan', note: 'ยืนดูไฟและคนเล่นเฉยๆ ก็สนุก', url: 'https://www.interlaken.ch/en' },
+    { name: 'ลานสเก็ต Magic Park', q: 'Congress Kursaal Interlaken', min: 60, price: 'CHF 11 มี Gästekarte CHF 7 · เช่ารองเท้า CHF 9', ahead: false, book: 'ซื้อหน้างาน', hours: '15:00–22:00', fit: 'plan', note: 'ไม่เล่นก็นั่งที่ Winter Lounge ดูไฟได้', url: 'https://magicpark-interlaken.ch/' },
   ],
   lauterbrunnen: [
     { name: 'น้ำตก Staubbach', q: 'Staubbachfall, Lauterbrunnen', min: 25, price: 'ฟรี', ahead: false, book: 'ไม่ต้องจอง ดูจากถนนในหมู่บ้าน', fit: 'plan', note: 'ทางขึ้นหลังน้ำตกมักปิดเพราะน้ำแข็ง', url: 'https://lauterbrunnen.swiss/en/' },
