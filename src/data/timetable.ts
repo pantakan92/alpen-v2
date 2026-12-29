@@ -92,11 +92,11 @@ export const RIDES: Record<string, RideLeg[]> = {
     { line: 'R 61', pl: '2B', plTo: '2', stops: [['Interlaken Ost', '09:04'], ['Matten', '09:07'], ['Wilderswil', '09:10'], ['Zweilütschinen', '09:18'], ['Lütschental', '09:22'], ['Burglauenen', '09:27'], ['Schwendi', '09:31'], ['Grindelwald Terminal', '09:35'], ['Grindelwald', '09:40']] },
   ],
   'd5-t2': [
-    { line: 'WAB 64', pl: '3', plTo: '11', stops: [['Grindelwald', '10:45'], ['Grindelwald Grund', '10:53'], ['Brandegg', '11:00'], ['Alpiglen', '11:05'], ['Kleine Scheidegg', '11:17']] },
+    { line: 'WAB 64', pl: '3', plTo: '11', stops: [['Grindelwald', '11:15'], ['Grindelwald Grund', '11:23'], ['Brandegg', '11:30'], ['Alpiglen', '11:35'], ['Kleine Scheidegg', '11:47']] },
   ],
   'd5-t4': [
-    { line: 'WAB 63', pl: '2', plTo: '3', stops: [['Wengen', '14:41'], ['Wengwald', '14:43'], ['Lauterbrunnen', '14:55']] },
-    { line: 'R 62', pl: '2', plTo: '2A', stops: [['Lauterbrunnen', '15:01'], ['Zweilütschinen', '15:11'], ['Wilderswil', '15:17'], ['Matten', '15:19'], ['Interlaken Ost', '15:24']] },
+    { line: 'WAB 63', pl: '2', plTo: '3', stops: [['Wengen', '15:11'], ['Wengwald', '15:13'], ['Lauterbrunnen', '15:25']] },
+    { line: 'R 62', pl: '2', plTo: '2A', stops: [['Lauterbrunnen', '15:31'], ['Zweilütschinen', '15:41'], ['Wilderswil', '15:47'], ['Matten', '15:49'], ['Interlaken Ost', '15:54']] },
   ],
   'd6-t1': [
     { line: 'R 62', pl: '2A', plTo: '2', stops: [['Interlaken Ost', '08:04'], ['Matten', '08:07'], ['Wilderswil', '08:10'], ['Zweilütschinen', '08:17'], ['Lauterbrunnen', '08:26']] },
@@ -118,7 +118,7 @@ export const RIDES: Record<string, RideLeg[]> = {
   ],
   'd2-t4': [{ line: 'GGB', pl: '', plTo: '', stops: [['Gornergrat', '12:43'], ['Riffelberg', '12:58']] }],
   'd2-t5': [{ line: 'GGB', pl: '', plTo: '', stops: [['Riffelberg', '13:46'], ['Zermatt GGB', '14:15']] }],
-  'd5-t3': [{ line: 'WAB 63', pl: '4', plTo: '2', stops: [['Kleine Scheidegg', '12:44'], ['Wengen', '13:08']] }],
+  'd5-t3': [{ line: 'WAB 63', pl: '4', plTo: '2', stops: [['Kleine Scheidegg', '13:14'], ['Wengen', '13:38']] }],
 }
 
 /** When days 2 and 3 are swapped, Colmar falls on a Sunday and the trains differ. */

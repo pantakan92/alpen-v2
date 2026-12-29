@@ -76,7 +76,7 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
 /** Stops where a ticket is asked for. */
 export const STOP_PASS: Record<string, PassKind> = {
  'zermatt-transfer:1': 'half', 'gornergrat:0': 'half', 'kandersteg:2': 'half', 'oeschinensee:1': 'half', 'blausee:1': 'none',
-  'grindelwald:0': 'quarter', 'interlaken:1': 'none', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'sulwald:3': 'none',
+  'grindelwald:0': 'quarter', 'grindelwald:2': 'half', 'interlaken:3': 'none', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'sulwald:3': 'none',
 }
 
 /** Things to do in town, by their name in the list of activities. */

@@ -23,7 +23,7 @@ try {
     const oe = (id) => o.events.find((e) => e.id === id), ze = (id) => z.events.find((e) => e.id === id)
     assert.deepEqual([oe('d4-t0').start, oe('d4-t1').start, oe('d4-t1').to, oe('d4-lake').start, oe('d4-home').end, oe('d4-home').to, oe('d4-bern').walkId], ['08:34', '10:12', 'Kandersteg', '12:00', '15:22', 'Bern', 'bern-east']); assert.deepEqual([ze('d2-t1').start, ze('d2-t6').end, ze('d2-t6').to], ['07:07', '20:22', 'Interlaken West'])
     assert.deepEqual(['d3-t1', 'd3-t2', 'd3-t3'].map((id) => [ev(id).start, ev(id).end]), [['08:04', '09:00'], ['09:21', '10:04'], ['18:23', '20:26']])
-    const k = daysFor(true)[4], ke = (id) => k.events.find((e) => e.id === id); assert.deepEqual([k.date, ...['d5-out', 'd5-t0', 'd5-t1', 'd5-t2', 'd5-t3', 'd5-t4'].map((id) => ke(id).start), ke('d5-t4').end, ke('d5-evening').walkId], ['2026-12-30', '08:35', '08:53', '09:04', '10:45', '12:44', '14:41', '15:24', 'interlaken'])
+    const k = daysFor(true)[4], ke = (id) => k.events.find((e) => e.id === id); assert.deepEqual([k.date, ...['d5-out', 'd5-t0', 'd5-t1', 'd5-t2', 'd5-t3', 'd5-t4'].map((id) => ke(id).start), ke('d5-t4').end, ke('d5-evening').walkId], ['2026-12-30', '08:35', '08:53', '09:04', '11:15', '13:14', '15:11', '15:54', 'interlaken'])
     for (const kw of k.walks) kw.stops.forEach((s, i) => { const mm = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3)); i && assert.ok(mm(s.at) >= mm(kw.stops[i - 1].at) + kw.stops[i - 1].stay + s.walk, kw.id + s.name) })
     const w = c.walks.find((x) => x.id === 'colmar'), m = (h) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3))
     w.stops.forEach((s, i) => i && assert.ok(m(s.at) >= m(w.stops[i - 1].at) + w.stops[i - 1].stay + s.walk, s.name))
@@ -451,7 +451,7 @@ try {
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
       is('gornergrat', '2026-12-29', '10:29', '12:29', true); is('colmar', '2026-12-27', '10:30', '17:35', true)
-      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:17', '12:35', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:42', true); is('luzern', '2027-01-01', '14:08', '15:18', true); is('thun', '2026-12-31', '14:34', '16:40', true)
+      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:47', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:42', true); is('luzern', '2027-01-01', '14:08', '15:18', true); is('thun', '2026-12-31', '14:34', '16:40', true)
       is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:00', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, true) === 'plan') assert.equal(x.plan, true, r.id + d) }

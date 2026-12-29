@@ -223,10 +223,18 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "ijq{Gkz_p@NoC@KEAH{ACKAMAIAK?MJsB@KLkAFc@FUFQBEj@oA@A@?FG@A@AB@B?D@?GBO"
   ],
   "1-2": [
+   492,
+   "weq{Gsp`p@??Fa@DORgA@I\\gBP}@DYBQ@S@Q?WAY?WCc@Aa@y@KGCECCECGAGCk@C_@K}@AIEc@IQYmCAq@K{@e@FCGEe@QB"
+  ],
+  "2-3": [
+   393,
+   "_jq{Gqqap@PCDd@BFd@GJz@@p@XlCHPDb@@HJ|@B^Bj@AJ@Lc@BINA@?DAFABSRA@?BADAV?B@@@LCz@EfAd@F@?@@?J"
+  ],
+  "1-3": [
    138,
    "weq{Gsp`p@??Fa@DORgA@Is@]CCCEAIC_AA[?CAC?J"
   ],
-  "2-3": [
+  "3-4": [
    442,
    "yfq{Gay`p@?K@B?B@ZB~@@HBDBBr@\\AHSfAENCAAAMl@INGFA?A@k@nACDGPGTGb@MjAAJKrB?L@J@H@LBJIzAD@AJOnC"
   ]
