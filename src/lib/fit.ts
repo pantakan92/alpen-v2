@@ -19,8 +19,8 @@ const ASKS: Record<number, Ask[]> = {
   4: [{ t: 'วิวทะเลสาบในอ้อมเขา', kind: 'pano', place: 'Oeschinensee', from: '12:00', to: '12:45' }, { t: 'เดินหิมะไปทะเลสาบ', kind: 'walk', place: 'Oeschinensee', from: '11:30', to: '13:25' }, { t: 'วิวเมืองจาก Rosengarten', kind: 'town', place: 'Bern', from: '15:22', to: '17:00' }],
   5: [{ t: 'วิวผา Eiger', kind: 'pano', place: 'Kleine Scheidegg', from: '11:47', to: '13:05' }, { t: 'เดินหมู่บ้าน', kind: 'village', place: 'Grindelwald', from: '09:40', to: '11:05' }, { t: 'ลานสเก็ตกลางแจ้งตอนเย็น', kind: 'town', place: 'Interlaken', from: '16:10', to: '18:15' }],
   6: [
-    { t: 'เดินริมทะเลสาบ Iseltwald', kind: 'walk', place: 'Iseltwald', from: '10:26', to: '12:22' }, { t: 'วิวจาก Sulwald', kind: 'pano', place: 'Sulwald', from: '14:05', to: '15:38' },
-    { t: 'เดินหิมะที่ Sulwald', kind: 'village', place: 'Sulwald', from: '14:05', to: '15:38' },
+    { t: 'เดินริมทะเลสาบ Iseltwald', kind: 'walk', place: 'Iseltwald', from: '09:21', to: '10:43' }, { t: 'วิวจาก Sulwald', kind: 'pano', place: 'Sulwald', from: '12:35', to: '14:38' },
+    { t: 'เดินหิมะที่ Sulwald', kind: 'village', place: 'Sulwald', from: '12:35', to: '14:38' },
   ],
   7: [{ t: 'เดินเมือง Luzern', kind: 'town', place: 'Luzern', from: '11:08', to: '15:18' }, { t: 'ถ่ายคนที่สะพานไม้', kind: 'portrait', place: 'Luzern', from: '11:08', to: '12:15' }],
 }

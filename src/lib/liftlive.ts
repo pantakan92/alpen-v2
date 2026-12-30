@@ -45,7 +45,7 @@ export function sayLift(s: LiftState | null, gust: number | null): LiftSay {
 export function gustAt(b: Board, date: string, now = Date.now()): number | null {
   // wind from an old download says nothing about a storm on its way
   if (b.source === 'bundled' || now - b.at > 12 * 3600_000) return null
-  const g = (b.hours?.Sulwald?.[date] ?? []).filter((h) => hourNo(h) >= 13 && hourNo(h) <= 16).flatMap((h) => h.gust ?? [])
+  const g = (b.hours?.Sulwald?.[date] ?? []).filter((h) => hourNo(h) >= 12 && hourNo(h) <= 15).flatMap((h) => h.gust ?? [])
   return g.length ? Math.round(Math.max(...g)) : null
 }
 

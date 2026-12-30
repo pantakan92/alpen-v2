@@ -94,7 +94,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
 
         <div className={cx('space-y-4', aboard ? 'mt-1' : 'mt-4')}>
           {day.n === 6 && now > zEpoch(day.date, '21:00') && <NewYear now={now} />}
-          {day.cid === 6 && !pb && now < zEpoch(day.date, '14:00') && <LiftLive day={day} />}
+          {day.cid === 6 && !pb && now < zEpoch(day.date, '12:35') && <LiftLive day={day} />}
           {day.cid === 7 && <FlightGuard day={day} now={now} live />}
           {pb && <Note tone="warn" title={`ใช้แผนสำรอง ${pb.title}`} action={<button className="btn btn-sm" onClick={() => setPlanB(day.n, null)}><Undo2 size={16} /> กลับแผนหลัก</button>}>{pb.bags}</Note>}
           {missed ? <Missed day={day} ev={missed} now={now} />

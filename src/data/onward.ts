@@ -61,7 +61,7 @@ export const LIFTS: Record<string, Lift> = {
   'd6-cable': {
     name: 'กระเช้า Sulwald', dir: 'up', at: { lat: 46.620361, lng: 7.895221 }, q: 'Luftseilbahn Isenfluh-Sulwald', station: 'สถานีล่าง Isenfluh', ride: '5 นาที', every: 'ทุก 15 นาที', hours: '7:00–18:15', last: '18:15',
     fare: 'CHF 16 ไปกลับ พาสใช้ไม่ได้', url: 'https://isenfluh.ch/', lead: 35,
-    do: ['ลมแรงกระเช้าหยุดได้ ถามเจ้าหน้าที่ก่อนซื้อตั๋ว', 'ซื้อไปกลับ แปดคนต่อรอบ', 'ขึ้น 14:00 ลงก่อน 15:45'],
+    do: ['ลมแรงกระเช้าหยุดได้ ถามเจ้าหน้าที่ก่อนซื้อตั๋ว', 'ซื้อไปกลับ แปดคนต่อรอบ', 'ขึ้น 12:30 ต่อคิวลง 14:38'],
   },
 }
 /** The lift that belongs to a walk, for the map that follows us. */

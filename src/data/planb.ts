@@ -241,13 +241,14 @@ export const PLAN_B: PlanB[] = [
     cost: 'รวมในพาส',
     impact: 'เช้าไป Iseltwald เหมือนเดิม ข้าม Sulwald ได้โบสถ์กับน้ำตก Staubbach แทน',
     steps: [
-      ['09:57', 'เช้าตามแผนเดิม บัส 103 จาก West ไป Iseltwald'],
-      ['12:29', 'บัส 103 กลับ Interlaken Ost ถึง 12:47'],
-      ['13:04', 'รถไฟชานชาลา 2A ไป Lauterbrunnen ถึง 13:26'],
-      ['13:35', 'เดินถนนหมู่บ้านไปโบสถ์ ถ่ายโบสถ์กับน้ำตก'],
-      ['14:15', 'น้ำตก Staubbach ดูจากทางเดิน ไม่ยืนใต้ผา'],
-      ['15:31', 'รถไฟกลับ แล้วต่อบัส 105 ถึง Interlaken West 16:01 มีทุก 30 นาที'],
-      ['16:15', 'พักที่ Happy Inn'],
+      ['08:57', 'เช้าตามแผนเดิม บัส 103 จาก West ไป Iseltwald'],
+      ['10:50', 'บัส 103 กลับ Interlaken Ost ถึง 11:04'],
+      ['11:34', 'รถไฟชานชาลา 2A ไป Lauterbrunnen ถึง 11:56'],
+      ['12:00', 'กินกลางวันแถวสถานี'],
+      ['13:00', 'เดินถนนหมู่บ้านไปโบสถ์ ถ่ายโบสถ์กับน้ำตก'],
+      ['13:40', 'น้ำตก Staubbach ดูจากทางเดิน ไม่ยืนใต้ผา'],
+      ['14:31', 'รถไฟกลับ แล้วต่อบัส 105 ถึง Interlaken West 15:01 มีทุก 30 นาที'],
+      ['15:15', 'พักที่ Happy Inn'],
     ],
     links: [
       { label: 'น้ำตก Staubbach', q: 'Staubbachfall, Lauterbrunnen' },
@@ -338,15 +339,15 @@ export function planStepsForDay(plan: PlanB, n: number): PlanB['steps'] {
     steps[1] = ['10:00', 'เมืองเก่า Thun · Obere Hauptgasse']
     steps[steps.length - 1] = ['15:00', 'กลับ Bern ราว 30 นาที · แพ็กกระเป๋า พรุ่งนี้ออก 06:45']
   }
-  // the same morning as the plan; the ways part at Interlaken Ost, both trains at 13:04
+  // the same morning as the plan; the ways part at Interlaken Ost, 11:33 to Brienz, 11:34 to Lauterbrunnen
   if (plan.id === 'B2' && n === 6) return [
-    ['09:57', 'บัส 103 จาก Interlaken West ป้าย D ถึง Iseltwald 10:26'],
-    ['10:26', 'ท่าน้ำและปลายแหลม พักใกล้ป้ายบัส'],
-    ['12:29', 'บัส 103 กลับ Interlaken Ost ถึง 12:47'],
-    ['13:04', 'รถไฟชานชาลา 4 ไป Brienz ถึง 13:22 · รอบถัดไป 13:33'],
-    ['13:30', 'เดินริมทะเลสาบ แล้วเข้า Brunngasse ถนนบ้านไม้แกะสลัก'],
-    ['14:30', 'พักคาเฟ่ที่เปิด วันนี้ร้านปิดเร็ว'],
-    ['15:37', 'รถไฟกลับ ต่อที่ Ost ถึง Interlaken West 16:03 · รอบถัดไป 16:02 ถึง 16:33'],
+    ['08:57', 'บัส 103 จาก Interlaken West ป้าย D ถึง Iseltwald 09:21'],
+    ['09:21', 'ท่าน้ำและปลายแหลม'],
+    ['10:50', 'บัส 103 กลับ Interlaken Ost ถึง 11:04'],
+    ['11:33', 'รถไฟชานชาลา 4 ไป Brienz ถึง 11:53 · รอบถัดไป 12:04 ถึง 12:21'],
+    ['12:00', 'กลางวันที่ร้านที่เปิด วันนี้ร้านปิดเร็ว'],
+    ['13:15', 'เดินริมทะเลสาบ แล้วเข้า Brunngasse ถนนบ้านไม้แกะสลัก'],
+    ['14:37', 'รถไฟกลับ ต่อที่ Ost ถึง Interlaken West 15:03 · รอบถัดไป 15:02 ถึง 15:32'],
     ['18:30', 'มื้อเย็นส่งท้ายปี แล้วเดิน Höheweg'],
   ]
   if (plan.id === 'B3' && n === 6) return [
@@ -420,10 +421,10 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
   { day: 4, dep: '14:14', label: 'Kandersteg → Bern', next: '15:14 ถึง 16:22 แล้วบัส 15 ตรงไป Rosengarten' },
   { day: 5, dep: '08:53', label: 'Interlaken West → Ost', next: '09:23 ถึง Grindelwald 10:10 ยังทันรถขึ้นเขา 11:15' },
   { day: 5, dep: '15:11', label: 'Wengen → Interlaken Ost', next: '15:41 ถึง 16:24 · 16:11 ถึง 16:54' },
-  { day: 6, dep: '09:57', label: 'บัส 103 → Iseltwald', next: '10:27 ต่อคันที่ Ost ถึง 10:50' },
-  { day: 6, dep: '12:29', label: 'Iseltwald → Interlaken Ost', next: '12:57 ถึง 13:12 ไม่ทันบัสขึ้น Isenfluh ให้ไป Brienz รอบ 13:33' },
-  { day: 6, dep: '13:35', label: 'บัส 142 → Isenfluh', next: '15:35 สายไป เดิน Lauterbrunnen แทน' },
-  { day: 6, dep: '16:13', label: 'Isenfluh → Interlaken West', next: '17:13 ถึง 18:01 คันสุดท้าย' },
+  { day: 6, dep: '08:57', label: 'บัส 103 → Iseltwald', next: '09:27 ถึง 09:51 ยังกลับ 10:50 ได้' },
+  { day: 6, dep: '10:50', label: 'Iseltwald → Interlaken Ost', next: '11:25 ถึง 11:47 กินกลางวันที่ Ost แล้วขึ้น 13:04 ต่อบัส 13:35' },
+  { day: 6, dep: '12:05', label: 'บัส 142 → Isenfluh', next: '13:35 ถึง 13:47 แล้วกลับ 16:13' },
+  { day: 6, dep: '15:13', label: 'Isenfluh → Interlaken West', next: '16:13 ถึง 17:01 · 17:13 ถึง 18:01 คันสุดท้าย' },
   { day: 7, dep: '08:44', label: 'Interlaken West → Ost', next: '08:53 ถึง 08:59 เหลือ 5 นาที ไม่ทันให้ขึ้น 10:04' },
   { day: 7, dep: '09:04', label: 'Interlaken Ost → Luzern', next: '10:04 ถึง 11:55 ตัดสวนธารน้ำแข็ง' },
   { day: 7, dep: '15:35', label: 'Luzern → สนามบิน', next: '16:09 ถึง 17:11 คันสุดท้ายที่ปลอดภัย' },
