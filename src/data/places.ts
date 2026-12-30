@@ -261,8 +261,8 @@ export const DAY_ROUTES: Record<number, string[]> = {
   3: ['Bern', 'Basel', 'Colmar', 'Eguisheim', 'Colmar', 'Basel', 'Bern'],
   4: ['Bern', 'Spiez', 'Kandersteg', 'Oeschinensee', 'Kandersteg', 'Spiez', 'Bern'],
   5: ['Interlaken', 'Grindelwald', 'Kleine Scheidegg', 'Wengen', 'Lauterbrunnen', 'Interlaken'],
-  6: ['Interlaken', 'Lauterbrunnen', 'Isenfluh', 'Lauterbrunnen', 'Interlaken', 'Thun', 'Interlaken'],
-  7: ['Interlaken', 'Iseltwald', 'Interlaken', 'Luzern', 'ZRH'],
+  6: ['Interlaken', 'Iseltwald', 'Interlaken', 'Lauterbrunnen', 'Isenfluh', 'Lauterbrunnen', 'Interlaken'],
+  7: ['Interlaken', 'Luzern', 'ZRH'],
 }
 
 export interface Webcam {
@@ -297,10 +297,10 @@ export const WEBCAMS: Webcam[] = [
   { id: 'schilthorn', name: 'Schilthorn และ Birg', m: 2970, use: 'แผนสำรอง B10 · ยอดพ้นเมฆไหม', url: 'https://schilthorn.roundshot.com/', tag: 'schilthorn' },
   { id: 'maennlichen', name: 'Männlichen', m: 2222, use: 'แผนสำรอง B8 · เที่ยง 25 ธ.ค. กล้องนี้ดับอยู่ ใช้ Kleine Scheidegg แทนได้', url: 'https://www.jungfrau.ch/en-gb/live/webcams/bergstation-maennlichen/', tag: 'maennlichen' },
   { id: 'first', name: 'First (Schreckfeld)', m: 1955, use: 'แผนสำรอง B9 · ฝั่ง Cliff Walk', url: 'https://www.jungfrau.ch/en-gb/live/webcams/first-schreckfeld/', tag: 'grindelwaldfirst' },
-  { id: 'sulwald', name: 'กระเช้า Isenfluh–Sulwald', m: 1520, use: 'แผนสำรอง B7 · ภาพสดจากสถานีกระเช้า', url: 'https://player.castr.com/live_0b5aabc0a2e811f1869863dcd3e73cbf', tag: 'isenfluh' },
+  { id: 'sulwald', name: 'กระเช้า Isenfluh–Sulwald', m: 1520, use: 'วันที่ 6 · ภาพสดจากสถานีกระเช้า', url: 'https://player.castr.com/live_0b5aabc0a2e811f1869863dcd3e73cbf', tag: 'isenfluh' },
   { id: 'interlaken', name: 'Interlaken (Harder Kulm)', m: 1322, use: 'วันที่ 4–7 · เมืองและทะเลสาบสองฝั่ง', url: 'https://jungfrau.roundshot.com/interlaken-harderkulm/', tag: 'interlaken' },
   { id: 'luzern', name: 'Luzern', m: 436, use: 'วันที่ 7 · สะพานไม้และทะเลสาบ', url: 'https://luzerntourismus.roundshot.com/', tag: 'luzern' },
-  { id: 'lakes', name: 'รวมกล้องทะเลสาบ Thun และ Brienz', use: 'วันที่ 7 · ทะเลสาบแถว Iseltwald และเมืองสำรอง Thun Spiez Brienz', url: 'https://www.interlaken.swiss/en/webcam' },
+  { id: 'lakes', name: 'รวมกล้องทะเลสาบ Thun และ Brienz', use: 'วันที่ 6 · ทะเลสาบแถว Iseltwald และเมืองสำรอง Thun Spiez Brienz', url: 'https://www.interlaken.swiss/en/webcam' },
   { id: 'meteoswiss', name: 'MeteoSwiss', use: 'พยากรณ์ทางการของสวิส', url: 'https://www.meteoswiss.admin.ch/' },
 ]
 

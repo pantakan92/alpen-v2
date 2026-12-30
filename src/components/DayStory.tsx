@@ -17,7 +17,7 @@ export default function DayStory({ day, now }: { day: Day; now?: number }) {
   const { board } = useBoard()
   const from = zEpoch(day.date, day.n === 1 ? '08:00' : '06:00')
   const to = zEpoch(day.date, day.n === 6 ? '23:59' : '22:00')
-  const [t, setT] = useState(() => (now && now > from && now < to ? now : zEpoch(day.date, ({ 1: '14:40', 2: '11:20', 3: '16:50', 4: '11:40', 5: '11:30', 6: '08:50', 7: '10:58' } as Record<number, string>)[day.cid ?? day.n])))
+  const [t, setT] = useState(() => (now && now > from && now < to ? now : zEpoch(day.date, ({ 1: '14:40', 2: '11:20', 3: '16:50', 4: '11:40', 5: '11:30', 6: '13:50', 7: '11:20' } as Record<number, string>)[day.cid ?? day.n])))
   const [play, setPlay] = useState(false)
   const [map, setMap] = useState(false)
   const last = useRef(0)

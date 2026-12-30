@@ -19,13 +19,10 @@ const ASKS: Record<number, Ask[]> = {
   4: [{ t: 'วิวทะเลสาบในอ้อมเขา', kind: 'pano', place: 'Oeschinensee', from: '12:00', to: '12:45' }, { t: 'เดินหิมะไปทะเลสาบ', kind: 'walk', place: 'Oeschinensee', from: '11:30', to: '13:25' }, { t: 'วิวเมืองจาก Rosengarten', kind: 'town', place: 'Bern', from: '15:22', to: '17:00' }],
   5: [{ t: 'วิวผา Eiger', kind: 'pano', place: 'Kleine Scheidegg', from: '11:47', to: '13:05' }, { t: 'เดินหมู่บ้าน', kind: 'village', place: 'Grindelwald', from: '09:40', to: '11:05' }, { t: 'ลานสเก็ตกลางแจ้งตอนเย็น', kind: 'town', place: 'Interlaken', from: '16:10', to: '18:15' }],
   6: [
-    { t: 'วิวจาก Sulwald', kind: 'pano', place: 'Sulwald', from: '09:05', to: '12:00' }, { t: 'เลื่อนหิมะ', kind: 'sledge', place: 'Sulwald', from: '10:40', to: '12:00' },
-    { t: 'เดินเมือง Thun', kind: 'town', place: 'Thun', from: '14:34', to: '16:40' },
+    { t: 'เดินริมทะเลสาบ Iseltwald', kind: 'walk', place: 'Iseltwald', from: '10:26', to: '12:22' }, { t: 'วิวจาก Sulwald', kind: 'pano', place: 'Sulwald', from: '14:05', to: '15:38' },
+    { t: 'เดินหิมะที่ Sulwald', kind: 'village', place: 'Sulwald', from: '14:05', to: '15:38' },
   ],
-  7: [
-    { t: 'ท่าน้ำ Iseltwald', kind: 'walk', place: 'Iseltwald', from: '09:21', to: '10:42' }, { t: 'ถ่ายคนริมน้ำ', kind: 'portrait', place: 'Iseltwald', from: '09:21', to: '10:42' },
-    { t: 'เดินเมือง Luzern', kind: 'town', place: 'Luzern', from: '14:08', to: '15:18' },
-  ],
+  7: [{ t: 'เดินเมือง Luzern', kind: 'town', place: 'Luzern', from: '11:08', to: '15:18' }, { t: 'ถ่ายคนที่สะพานไม้', kind: 'portrait', place: 'Luzern', from: '11:08', to: '12:15' }],
 }
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null)
 

@@ -27,6 +27,7 @@ import Scene from '../components/Scene'
 import SpotFacts from '../components/SpotFacts'
 import SkyBrief from '../components/SkyBrief'
 import FlightGuard from '../components/FlightGuard'
+import LiftLive from '../components/LiftLive'
 import StoryCard from '../components/StoryCard'
 import { GuideSwitch, Listen, TownCard } from '../components/TownGuide'
 import { GUIDE } from '../data/guide'
@@ -93,6 +94,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
 
         <div className={cx('space-y-4', aboard ? 'mt-1' : 'mt-4')}>
           {day.n === 6 && now > zEpoch(day.date, '21:00') && <NewYear now={now} />}
+          {day.cid === 6 && !pb && now < zEpoch(day.date, '14:00') && <LiftLive day={day} />}
           {day.cid === 7 && <FlightGuard day={day} now={now} live />}
           {pb && <Note tone="warn" title={`ใช้แผนสำรอง ${pb.title}`} action={<button className="btn btn-sm" onClick={() => setPlanB(day.n, null)}><Undo2 size={16} /> กลับแผนหลัก</button>}>{pb.bags}</Note>}
           {missed ? <Missed day={day} ev={missed} now={now} />
@@ -134,6 +136,7 @@ function TripDay({ day, now }: { day: Day; now: number }) {
 
         {(evening || v.finished) && <NightList date={day.date} />}
         {evening && day.n < 7 && <Tomorrow day={dayN(day.n + 1)} />}
+        {evening && dayN(day.n + 1)?.cid === 6 && <div className="mt-3"><LiftLive day={dayN(day.n + 1)} /></div>}
         {evening && day.n < 7 && <SkyBrief day={dayN(day.n + 1)} head="ฟ้าพรุ่งนี้" className="mt-3" />}
         {evening && day.n === 1 && <div className="mt-4"><SwapHint /></div>}
         <Care day={day} />

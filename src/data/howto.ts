@@ -67,7 +67,6 @@ export function lessonsFor(ev: { id: string; kind: EventKind }): Lesson[] {
   if (ev.id === 'd3-t2') out.push('ter')
   if (COG.includes(ev.id)) out.push('cog')
   if (['d2-ticket'].includes(ev.id)) out.push('cog')
-  if (ev.id === 'd6-cable' || ev.id === 'd6-sulwald') out.push('sledge')
   if (ev.kind === 'bus') out.push('bus')
   if (ev.kind === 'lift') out.push('gondola')
   if (ev.kind === 'bags' && !['d4-checkout', 'd7-checkout', 'd7-pick', 'd7-lug'].includes(ev.id)) out.push('locker')

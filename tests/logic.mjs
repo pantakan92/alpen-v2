@@ -217,7 +217,7 @@ try {
     t('the guide tells the story, and the town only once', () => {
       const first = GM.arrivalText('luzern-town:0', { 'luzern-town:0': true }), later = GM.arrivalText('luzern-town:2', { 'luzern-town:0': true, 'luzern-town:2': true })
       assert.ok(first.includes(GUIDE['luzern-town'].talk) && first.includes('9:03')); assert.ok(!later.includes(GUIDE['luzern-town'].talk) && later.startsWith('ถึง') && later.includes('1758'))
-      assert.ok(T.narration('luzern-town:6', walkById('luzern-town').walk.stops[6]).includes('15:35'), 'practical note stays')
+      assert.ok(T.narration('luzern-town:9', walkById('luzern-town').walk.stops[9]).includes('15:35'), 'practical note stays')
       assert.deepEqual(GM.guideTitle('guide:stop:gimmelwald:1'), { t: 'ร้านที่ไม่มีคนขาย', to: 'walk/gimmelwald/walk/1' }); assert.equal(GM.guideTitle('r1'), null)
       assert.equal(GM.townIn('ที่ เซอร์แมท มีอะไร'), 'zermatt-village-pm'); assert.equal(GM.townIn('Mürren ดียังไง'), 'murren'); assert.equal(GM.townIn('ลูเซิร์นมีอะไร'), 'luzern-town'); assert.equal(GM.townIn('อิเซลท์วัลด์ สวยไหม'), 'iseltwald'); assert.equal(GM.townIn('ห้องน้ำ'), undefined)
     })
@@ -414,14 +414,14 @@ try {
         const m = A.arrivalOf(ev(days_[0]), 'murren'); assert.deepEqual(m.legs.map((l) => l.arr).at(-1), '12:24')
         const l = A.arrivalOf(ev(days_[0]), 'lauterbrunnen'); assert.equal(l.legs.at(-1).arr, '15:17')
         const n = A.arrivalOf(ev(days_[0]), 'bern-night'); assert.equal(n.legs.at(-1).arr, '17:56'); assert.ok(n.hop && n.hop.by === 'walk')
-        const i = A.arrivalOf(ev(days_[6]), 'iseltwald'); assert.deepEqual(i.legs.map((l) => [l.kind, l.dep, l.arr]), [['bus', '09:05', '09:21']])
+        const i = A.arrivalOf(ev(days_[5]), 'iseltwald'); assert.deepEqual(i.legs.map((l) => [l.kind, l.dep, l.arr]), [['bus', '09:57', '10:26']])
         const up = A.arrivalOf(ev(days_[0]), 'allmendhubel'); assert.equal(up.legs.length, 1); assert.equal(up.legs[0].kind, 'lift'); assert.equal(up.before.id, 'murren')
         assert.equal(A.arrivalOf(ev(days_[1]), 'riedweg').legs.length, 0); assert.ok(A.arrivalOf(ev(days_[1]), 'riedweg').before.m < 5)
       })
       t('the pass has a sign on every ride, place and activity', () => {
         const all = days_.flatMap(ev), by = (id) => LP.eventPass(all.find((e) => e.id === id))
         for (const e of all) if (e.depart && e.kind !== 'flight') { const k = LP.eventPass(e); assert.ok(P.PASS_TH[k], e.id); assert.ok(LP.passNote(e.id, k), e.id) }
-        assert.deepEqual(['d1-ti', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd1-blm', 'd1-allmendhubel', 'd6-tt', 'd7-air'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free', 'free'])
+        assert.deepEqual(['d1-ti', 'd2-t3', 'd3-t1', 'd3-t2', 'd3-t3', 'd3-taxi1', 'd4-lift', 'd5-t2', 'd5-t3', 'd5-t4', 'd1-blm', 'd1-allmendhubel', 'd6-t3', 'd7-air'].map(by), ['free', 'half', 'free', 'none', 'part', 'none', 'half', 'quarter', 'quarter', 'free', 'free', 'half', 'free', 'free'])
         for (const d of days_) for (const w of d.walks) assert.ok(P.PLACE_PASS[w.id], w.id)
         for (const a of Object.values(Act.ACTIVITIES).flat()) assert.ok(P.ACTIVITY_PASS[a.name], a.name)
         for (const k of Object.keys(P.STOP_PASS)) { const [id, i] = k.split(':'); assert.ok(walkById(id).walk.stops[+i], k) }
@@ -451,7 +451,7 @@ try {
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
       is('gornergrat', '2026-12-29', '10:29', '12:29', true); is('colmar', '2026-12-27', '10:30', '17:35', true)
-      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:47', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2027-01-01', '09:21', '10:42', true); is('luzern', '2027-01-01', '14:08', '15:18', true); is('thun', '2026-12-31', '14:34', '16:40', true)
+      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:47', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2026-12-31', '10:26', '12:22', true); is('isenfluh', '2026-12-31', '14:05', '15:38', true); is('luzern', '2027-01-01', '11:08', '15:18', true)
       is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:00', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, true) === 'plan') assert.equal(x.plan, true, r.id + d) }
@@ -736,6 +736,18 @@ try {
         if (h >= 10 && h <= 20 && !p.walk?.best && p.from !== p.first && !(p.goal === 'airport' && h > 14)) assert(p.saved.length || ['Bern', 'Spiez', 'Arth-Goldau', 'Basel SBB', 'Blausee BE', 'Interlaken Ost'].includes(p.from), `${d.date} ${h} ${p.from}>${p.first}`)
       }
     })
+    const LL = await load('lib/liftlive')
+    t('the cable car: open, shut, and never open by guess', () => {
+      const sec = (cls, boxes) => `<div class="elementor-element elementor-element-1 ${cls} e-flex e-con e-parent" data-id="1">` + boxes.map(([f, n]) => `<figure class="elementor-image-box-img"><img decoding="async" class="x wp-image-1" height="6" src="https://isenfluh.ch/wp-content/uploads/2025/08/${f}-scaled-e17-768x631.jpg" srcset="a"/></figure><div class="elementor-image-box-content"><h3 class="elementor-image-box-title">${n}</h3></div>`).join('') + '</div>'
+      const old = sec('elementor-hidden-desktop elementor-hidden-tablet elementor-hidden-mobile', [['6', 'Luftseilbahn Isenfluh-Sulwald']])
+      const page = (c, x = '') => old + x + sec('', [[c, 'Luftseilbahn Isenfluh-Sulwald'], ['1', 'Sulwald Stübli '], ['8', 'Sulwald - Isenfluh'], ['4', 'Sulwald - Isenfluh']])
+      const now = LL.readLift(page('6'), '2026-12-22T10:06:37', 5); assert.deepEqual([now.cable, now.stubli, now.sledge, now.notice, now.edited], ['open', 'open', 'closed', undefined, Date.UTC(2026, 11, 22, 10, 6, 37)])
+      assert.equal(LL.readLift(page('5'), undefined, 0).cable, 'closed', 'a hidden section does not count'); assert.equal(LL.readLift(page('9'), undefined, 0).cable, 'unknown'); assert.equal(LL.readLift('', undefined, 0).cable, 'unknown')
+      const info = (cls) => `<div class="elementor-element elementor-element-2 ${cls} e-con e-parent"><h2 class="elementor-heading-title x">Betriebsinformation</h2><h2 class="elementor-heading-title x">Bahn wegen Sturm eingestellt</h2></div>`
+      assert.equal(LL.readLift(page('6', info('')), undefined, 0).notice, 'Bahn wegen Sturm eingestellt'); assert.equal(LL.readLift(page('6', info('elementor-hidden-mobile')), undefined, 0).notice, undefined)
+      const say = (c, g, n) => LL.sayLift({ cable: c, sledge: 'closed', stubli: 'open', edited: null, at: 0, ...(n && { notice: n }) }, g).tone
+      assert.deepEqual([say('open', 30), say('open', 75), say('closed', 10), say('unknown', 10), say('open', 10, 'x'), LL.sayLift(null, null).tone], ['ok', 'warn', 'stop', 'none', 'warn', 'none'])
+    })
     t('the way home: bags, lockers and the last ride', () => {
       const d6 = daysFor(false)[5], d1 = daysFor(false)[0], d7 = daysFor(false)[6], town = (id) => TOWNS.find((x) => x.id === id), at = (hm, d = d6) => zEpoch(d.date, hm)
       // New Year's Eve: the bags stay in the room, so it is straight home
@@ -744,9 +756,10 @@ try {
       p = Ho.homePlan(d1, town('murren'), at('13:00', d1), clean); assert.equal(p.to, 'Bern'); assert.equal(p.last.at(-1).depHM, '22:39')
       p = Ho.homePlan(d1, town('lauterbrunnen'), at('15:30', d1), clean); assert.equal(p.bag.town.id, 'bern'); assert(p.bag.sure)
       // last day: from the lake to the bags, then the airport
-      p = Ho.homePlan(d7, town('iseltwald'), at('10:15', d7), clean); assert.equal(p.goal, 'airport'); assert.equal(p.first, 'Interlaken Ost'); assert(p.bag.sure); assert.equal(p.saved[0].depHM, '10:29')
+      p = Ho.homePlan(d7, town('luzern'), at('13:00', d7), clean); assert.equal(p.goal, 'airport'); assert(p.bag.sure); assert.equal(p.bag.town.id, 'luzern')
+      p = Ho.homePlan(d6, town('isenfluh'), at('15:55'), clean); assert.equal(p.to, 'Interlaken West'); assert.equal(p.saved[0].depHM, '16:13')
       p = Ho.homePlan(d7, town('luzern'), at('15:22', d7), clean); assert.equal(p.to, 'Zürich Flughafen'); assert.equal(p.saved.find((r) => !r.to)?.depHM ?? '', '16:09')
-      p = Ho.homePlan(d7, town('west'), at('13:35', d7), clean); assert.equal(p.saved.find((r) => !r.to).depHM, '14:04'); assert.equal(p.to, 'Zürich Flughafen')
+      p = Ho.homePlan(d7, town('west'), at('13:35', d7), { ...clean, planB: { 7: 'B14' } }); assert.equal(p.saved.find((r) => !r.to).depHM, '14:04'); assert.equal(p.to, 'Zürich Flughafen')
       const mine = { ...clean, luggage: [{ id: 'a', ts: 1, place: 'Bern ที่พัก', locker: '1', code: '', until: '', note: '', collected: true }] }
       assert(!Ho.homePlan(d1, town('murren'), at('13:00', d1), mine).bag)
       const d2 = daysFor(true)[3]; const zp = Ho.homePlan(d2, town('gornergrat'), zEpoch(d2.date, '12:40'), clean); assert.equal(zp.to, 'Interlaken West'); assert.equal(zp.bag.town.id, 'zermatt')
@@ -787,7 +800,7 @@ try {
     {
       const FG = await load('lib/flightguard'), d7 = daysFor(false)[6], at = (hm) => zEpoch(d7.date, hm), clean = { done: {}, board: {}, planB: {}, adjust: {} }
       t('flight guard counts back from the plane', () => {
-        assert.equal(FG.guardFrom(d7, at('10:00'), clean), 'Interlaken Ost'); assert.equal(FG.guardFrom(d7, at('14:30'), clean), 'Luzern'); assert.equal(FG.guardFrom(d7, at('10:00'), { ...clean, planB: { 7: 'B14' } }), 'Interlaken West')
+        assert.equal(FG.guardFrom(d7, at('08:50'), clean), 'Interlaken Ost'); assert.equal(FG.guardFrom(d7, at('14:30'), clean), 'Luzern'); assert.equal(FG.guardFrom(d7, at('10:00'), { ...clean, planB: { 7: 'B14' } }), 'Interlaken West')
         let g = FG.flightGuard(d7, at('14:20'), 'Luzern', '15:35'); assert.equal(g.plan.arrHM, '16:44'); assert.equal(g.safe.depHM, '16:09'); assert.equal(g.next.depHM, '14:35'); assert.equal(g.tone, 'ok'); assert.equal(g.plan.spare, 51)
         g = FG.flightGuard(d7, at('15:40'), 'Luzern', '15:35'); assert.equal(g.plan, undefined); assert.equal(g.next.depHM, '16:09'); assert.equal(g.tone, 'warn')
         g = FG.flightGuard(d7, at('16:20'), 'Luzern', '15:35'); assert.equal(g.next, undefined, '16:35 gets there after check-in closes'); assert.equal(g.tone, 'stop')

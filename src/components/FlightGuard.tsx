@@ -20,14 +20,14 @@ export default function FlightGuard({ day, now, live }: { day: Day; now: number;
   const auto = guardFrom(day, now, st)
   const [pick, setPick] = useState<string | null>(null)
   const from = pick ?? auto
-  const g = flightGuard(day, live ? now : zEpoch(day.date, '08:00'), from, from === 'Luzern' ? '15:35' : from === 'Interlaken West' ? '14:04' : '12:04')
+  const g = flightGuard(day, live ? now : zEpoch(day.date, '08:00'), from, from === 'Luzern' ? '15:35' : from === 'Interlaken West' ? '14:04' : '09:04')
   const [shown, setShown] = useState(!live)
   const [res, setRes] = useState<{ at: number; r: Reply<Trip[]> } | null>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => { setRes(null) }, [from])
   const ask = async () => {
     setBusy(true)
-    const start = Math.max(live ? now : 0, zEpoch(day.date, from === 'Luzern' ? '14:00' : '11:55'))
+    const start = Math.max(live ? now : 0, zEpoch(day.date, from === 'Luzern' ? '14:00' : '09:00'))
     const r = await fetchTrips(from, 'Zürich Flughafen', day.date, fmtClock(start))
     setRes({ at: Date.now(), r }); setBusy(false)
   }

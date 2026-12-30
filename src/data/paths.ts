@@ -334,14 +334,6 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
   ]
  },
  "luzern-town": {
-  "4-6": [
-   457,
-   "yce~Gw`vq@??@DKHGHIRNl@Zt@NNPJFBbALX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
-  ],
-  "3-6": [
-   519,
-   "qzd~Gupuq@]wACEGIM_@GSQHe@PEIIs@@SEg@?II?E@?BI??AAQ?I?C?IAO?GX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
-  ],
   "0-1": [
    411,
    "atd~G{avq@@HB`AGf@?HAHB@B?AP?N?J?H?J?N?JA?EBA@CB?@A?ABDFBHHxBV`IA@YB{@uB_@c@m@m@"
@@ -350,23 +342,35 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    233,
    "kxd~Guquq@qBoBEBEBL^FHMHEDA@CB?BFZDTC@F\\HrABTC@MDE@SF@FDT"
   ],
+  "2-3": [
+   158,
+   "q|d~Gmkuq@??Hd@PzANn@Jb@@@RrABTWNJ^"
+  ],
+  "3-4": [
+   158,
+   "kzd~G{_uq@K_@VOCUSsAAAKc@Oo@Q{AIe@??"
+  ],
   "4-5": [
+   1045,
+   "q|d~Gmkuq@??Hd@q@Xa@Ri@^]m@a@w@]c@QSOUc@oAEI}@mCUo@Si@a@cAg@kAk@mAGIU[i@q@eAw@EEUMECIEKFCBC@C?E?I?I?C?I?[AU?S@I@GBUHCACACCCCACCBGDGQAECEACCBENABEHGHGFC@AAC?UJMFg@VC@e@TCBSHa@REBSHODQFA@?He@F_@FEk@|@a@Gs@??"
+  ],
+  "5-6": [
+   95,
+   "sbf~Guavq@Fr@[N"
+  ],
+  "6-7": [
+   839,
+   "gcf~Gq_vq@a@PDj@^Gd@G?I@APGNERIDC`@SRIBCd@UBAf@WLGTKB?@@BAFGFIDI@CDOBCJYEGPWRSV[DIDEBC@AB??@DJHGJKHGj@i@x@s@AGCGFE@??@@?@A@?z@s@@A@C?CACBCB?BEBABCBEBE?CD@F?FANKHI?@BHDJ?@BA@?l@hBFV@AFGDCDCFCHEB?fAtDxA`FHSFIJIAE??"
+  ],
+  "7-8": [
    484,
    "yce~Gw`vq@????@DKHGHIRNl@Zt@NNPJFBbALX?`AIvEa@NAHCJEDIBI?QEwBRAHAAQ???SAUAQAS?UAI?c@?U@K"
   ],
-  "1-3": [
-   144,
-   "kxd~Guquq@qBoBEBEBL^FHBD\\vA"
+  "7-9": [
+   457,
+   "yce~Gw`vq@??@DKHGHIRNl@Zt@NNPJFBbALX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
   ],
-  "3-2": [
-   107,
-   "qzd~Gupuq@HZJn@UJ[FC@BTC@MDE@SF@FDT"
-  ],
-  "3-4": [
-   334,
-   "qzd~Gupuq@]wACEGIM_@GSQHe@PEIIs@@SEg@?II?E@?BI??AAQ?I?C?IAO?GcAMGCQKOO[u@Om@HSFIJIAE"
-  ],
-  "5-6": [
+  "8-9": [
    126,
    "gtd~Gygvq@AJ?T?b@@H?T@R@P@T?R??@PHAJA\\E@?HANAF?"
   ]

@@ -245,8 +245,8 @@ export function LuggageView() {
 }
 function BagSheet({ l, onClose }: { l?: LuggageItem; onClose: () => void }) {
   const day = useDayN()
-  const guess = { 1: 'Bern ที่พัก', 4: 'Zermatt สถานี', 7: 'Happy Inn Lodge' }[day] ?? ''
-  const until = { 1: '13:45', 4: '19:06', 7: '13:45' }[day] ?? ''
+  const guess = { 1: 'Bern ที่พัก', 4: 'Zermatt สถานี', 7: 'สถานี Luzern' }[day] ?? ''
+  const until = { 1: '13:45', 4: '19:06', 7: '15:20' }[day] ?? ''
   const [f, setF] = useState({ place: l?.place ?? guess, locker: l?.locker ?? '', code: l?.code ?? '', until: l?.until ?? until, note: l?.note ?? '' })
   const p = useDraftPhoto(l?.photo)
   const bind = (k: keyof typeof f) => ({ value: f[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setF((x) => ({ ...x, [k]: e.target.value })) })

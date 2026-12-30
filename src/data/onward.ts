@@ -58,9 +58,14 @@ export const LIFTS: Record<string, Lift> = {
     fare: 'ราว CHF 16 ไปกลับ ยื่นพาสจ่ายราว CHF 8', url: 'https://schilthorn.ch/en/Infos/Timetable__and__Tariff', lead: 58,
     do: ['ดูกล้องกับป้ายก่อน ยอดเขาหายหมดไม่ต้องขึ้น', 'ซื้อไปกลับ ยื่นพาสทุกคน', 'ขึ้น 13:00 ลง 14:00'],
   },
+  'd6-cable': {
+    name: 'กระเช้า Sulwald', dir: 'up', at: { lat: 46.620361, lng: 7.895221 }, q: 'Luftseilbahn Isenfluh-Sulwald', station: 'สถานีล่าง Isenfluh', ride: '5 นาที', every: 'ทุก 15 นาที', hours: '7:00–18:15', last: '18:15',
+    fare: 'CHF 16 ไปกลับ พาสใช้ไม่ได้', url: 'https://isenfluh.ch/', lead: 35,
+    do: ['ลมแรงกระเช้าหยุดได้ ถามเจ้าหน้าที่ก่อนซื้อตั๋ว', 'ซื้อไปกลับ แปดคนต่อรอบ', 'ขึ้น 14:00 ลงก่อน 15:45'],
+  },
 }
 /** The lift that belongs to a walk, for the map that follows us. */
-export const LIFT_OF: Record<string, string> = { oeschinensee: 'd4-lift', allmendhubel: 'd1-allmendhubel' }
+export const LIFT_OF: Record<string, string> = { oeschinensee: 'd4-lift', allmendhubel: 'd1-allmendhubel', sulwald: 'd6-cable' }
 
 /** The ride to Eguisheim. The numbers are on the site of the Colmar tourist office; the bus on that of the regional network (24 Dec 2026). */
 export interface TaxiStop { name: string; q: string; at: LatLng; to: string; toFr: string; here: string; look: string }

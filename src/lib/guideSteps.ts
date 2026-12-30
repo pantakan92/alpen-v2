@@ -23,7 +23,6 @@ const stationByEvent: Record<string, string> = {
   'd2-ticket': 'Zermatt',
   'd3-wait': 'Colmar',
   'd4-bags': 'Zermatt',
-  'd7-store': 'Interlaken Ost',
   'd7-lock': 'Luzern',
   'd4-lift': 'Kandersteg',
   'd4-down': 'Kandersteg',
@@ -67,15 +66,14 @@ const tips: Record<string, string[]> = {
   'd5-t1': ['ดูป้ายข้างตู้โดยสารให้เขียนว่า Grindelwald ก่อนขึ้น อย่าดูเฉพาะป้ายชานชาลา'],
   'd5-t3': ['ตรวจขบวนฝั่ง Wengen / Lauterbrunnen แล้วลง Wengen ก่อนถึงปลายสาย'],
   'd5-t4': ['ขึ้นรถลง Lauterbrunnen จากนั้นดูจอหาขบวน Interlaken Ost แล้วตรวจป้ายบนตู้'],
-  'd6-t1': ['เช็กป้ายบนตู้โดยสารว่าไป Lauterbrunnen ก่อนนั่ง'],
-  'd6-bus': ['หาป้ายที่เขียน 142 Isenfluh หน้าสถานี ถามคนขับว่าไป Isenfluh ก่อนขึ้น'],
-  'd6-cable': ['ถามเจ้าหน้าที่ว่าทางเลื่อนเปิดไหมก่อนซื้อตั๋ว'],
-  'd6-tt': ['ลงบัสหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2', 'ที่ Interlaken Ost ข้ามไปชานชาลา 7 ขบวน IC 81'],
-  'd6-t3': ['ชานชาลา 1 ลงที่ Interlaken West ไม่ใช่ Ost'],
-  'd7-w0': ['ขึ้นชานชาลา 1 พร้อมกระเป๋า ลง Ost สุดทาง'],
-  'd7-b1': ['ป้ายบัส 103 หน้าสถานี Interlaken Ost ดูหน้ารถว่าเขียน Iseltwald', 'กดกริ่งก่อนถึงป้าย Dorfplatz'],
-  'd7-b2': ['ขึ้นที่ป้ายเดิมที่ลงเมื่อเช้า ฝั่งไป Interlaken', 'ลง Interlaken Ost ไปเปิดตู้รับกระเป๋า'],
 
+  'd6-b1': ['ป้าย D หน้าสถานี West ดูหน้ารถว่าเขียน Iseltwald', 'กดกริ่งก่อนถึงป้าย Dorfplatz'],
+  'd6-b2': ['ขึ้นที่ป้ายเดิมที่ลงเมื่อเช้า ฝั่งไป Interlaken', 'ลง Interlaken Ost แล้วดูสถานะกระเช้าก่อนเลือกชานชาลา 2A หรือ 4'],
+  'd6-t1': ['ดูสถานะกระเช้าอีกครั้งก่อนก้าวขึ้น', 'เช็กป้ายบนตู้โดยสารว่าไป Lauterbrunnen ก่อนนั่ง'],
+  'd6-bus': ['หาป้ายที่เขียน 142 Isenfluh หน้าสถานี ถามคนขับว่าไป Isenfluh ก่อนขึ้น'],
+  'd6-cable': ['ถามเจ้าหน้าที่ว่าบ่ายนี้ลมจะทำให้กระเช้าหยุดไหมก่อนซื้อตั๋ว'],
+  'd6-t3': ['ลงบัสหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2', 'ลง Wilderswil แล้วไปป้ายบัส A ขึ้นบัส 105'],
+  'd7-w0': ['ขึ้นชานชาลา 2 พร้อมกระเป๋า ลง Ost สุดทาง'],
   'd7-lie': ['ชานชาลา 4 ที่ Interlaken Ost นั่งฝั่งขวา วางกระเป๋าใหญ่ใกล้ประตู', 'ที่ Meiringen รถกลับหัว ไม่ต้องลงและไม่ต้องย้ายที่'],
   'd7-air': ['ชานชาลา 5 ที่ Luzern ดูจอว่าผ่าน Zürich Flughafen ไม่ต้องเปลี่ยนรถ', 'อย่าลงที่ Zürich HB', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
   'd7-flight': ['เช็กประตูและเวลาขึ้นเครื่องจากจอเทียบกับ boarding pass', 'เมื่อถึง Muscat เปิดบัตรขาต่อไป ตรวจวัน เวลา และประตูอีกครั้ง'],
@@ -99,12 +97,12 @@ export function guideSteps(ev: TripEvent, day: Day, aboard = false) {
   const specific = tips[ev.id]
   if (aboard && ev.depart) {
     steps.push(ev.kind === 'taxi' ? 'ยืนยันจุดลงและนัดเวลารับกับคนขับ' : 'ดูจอในรถและเทียบสถานีที่จะลงหรือเปลี่ยนรถกับแผน', ev.detail)
-    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-home', 'd5-t4', 'd6-tt', 'd7-air'].includes(ev.id))
+    if (['d1-blm', 'd1-down', 'd1-home', 'd2-t6', 'd3-t3', 'd4-home', 'd5-t4', 'd6-t3', 'd7-air'].includes(ev.id))
       steps.push(...(specific ?? []))
   } else if (specific) steps.push(...specific)
   else if (ev.steps?.length) steps.push(...ev.steps)
   else steps.push(ev.detail)
-  if (!aboard && specific && ['d1-blm', 'd1-home', 'd3-t2', 'd6-tt'].includes(ev.id)) steps.push(...(ev.steps ?? []))
+  if (!aboard && specific && ['d1-blm', 'd1-home', 'd3-t2', 'd6-t3'].includes(ev.id)) steps.push(...(ev.steps ?? []))
   if (walk && !ev.depart && !specific) {
     steps.push('เริ่มที่ ' + walk.stops[0].name + ' · ' + walk.stops[0].note)
     steps.push('เปิดทัวร์เดินด้านล่าง กดถึงแล้วเมื่อถึงแต่ละจุด ถ้าเวลาไม่พอให้ข้ามจุดเสริม')

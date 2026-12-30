@@ -15,6 +15,7 @@ import { clearAdjust, markBoard, markDone, toggleCheck, useStore } from '../lib/
 import { go } from '../lib/router'
 import { open } from '../lib/bus'
 import { LiveLine, RideList, Services } from './Board'
+import LiftLive from './LiftLive'
 import { LiftCard, openWay, TaxiCard } from './Onward'
 import { eventPass, passNote } from '../lib/pass'
 import { PassLine, PassTag } from './PassTag'
@@ -69,6 +70,7 @@ export function EventBody({ ev, day, now }: { ev: TimedEvent; day: Day; now: num
       {rail[ev.id] && !cuesKnown(ev.id) && <p className="t-body text-mute">{rail[ev.id]}</p>}
       {!ev.planB && <BriefCard id={ev.id} fold />}
       {TAXI[ev.id] && <TaxiCard id={ev.id} day={day} flat />}
+      {ev.id === 'd6-cable' && <LiftLive day={day} flat />}
       {LIFTS[ev.id] && <LiftCard id={ev.id} events={timedEvents(day, { planB: {}, adjust })} now={today ? now : undefined} flat />}
       {WAY_OF[ev.id] && <button className="btn w-full" onClick={() => openWay(ev.id)}><Footprints size={18} /> {WAY_OF[ev.id].out ? 'เดินตามไปสถานี' : 'เดินตามเข้าที่พัก'}</button>}
       {walk && (

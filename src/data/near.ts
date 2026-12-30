@@ -48,8 +48,8 @@ export const TOWNS: Town[] = [
   { id: 'luzern', name: 'Luzern', lat: 47.05105, lng: 8.31022, cid: [7] },
   { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.54714, lng: 7.89349, cid: [1] },
   { id: 'isenfluh', name: 'Isenfluh', lat: 46.62036, lng: 7.89522, cid: [6] },
-  { id: 'thun', name: 'Thun', lat: 46.75485, lng: 7.62961, cid: [6] },
-  { id: 'iseltwald', name: 'Iseltwald', lat: 46.71159, lng: 7.96386, cid: [7] },
+  { id: 'thun', name: 'Thun', lat: 46.75485, lng: 7.62961, cid: [] },
+  { id: 'iseltwald', name: 'Iseltwald', lat: 46.71159, lng: 7.96386, cid: [6] },
 ]
 
 const S = (town: string, id: string, name: string, at: [number, number], kinds: NearKind[], note: string, more: Partial<NearSpot> = {}): NearSpot => ({ id: `${town}-${id}`, town, name, lat: at[0], lng: at[1], kinds, note, ...more })

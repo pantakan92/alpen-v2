@@ -48,10 +48,9 @@ export const SIGHTS: Sight[] = [
   { ride: 'd5-t4', a: 'Wengen', b: 'Wengwald', f: 0.4, stay: 4, side: 'ซ้าย', name: 'หุบน้ำตกตอนแสงบ่าย', text: 'มองลงไปเห็นน้ำตกกับโบสถ์ Lauterbrunnen', geo: [[46.607, 7.917], [46.6092, 7.9136], [46.585, 7.903]] },
 
   { ride: 'd6-t1', a: 'Zweilütschinen', b: 'Lauterbrunnen', f: 0.88, stay: 2, side: 'ขวา', name: 'น้ำตก Staubbach', text: 'เส้นขาวข้างผาเหนือหมู่บ้าน โผล่ก่อนถึงสถานีนิดเดียว', geo: [[46.604, 7.9068], [46.5984, 7.9081], [46.5906, 7.9028]] },
-  { ride: 'd6-tt', a: 'Interlaken West', b: 'Spiez', f: 0.35, stay: 9, side: 'ขวา', name: 'ทะเลสาบ Thun ตอนบ่าย', text: 'รถเลียบน้ำยาวจนถึง Spiez เขาอีกฝั่งคือ Niederhorn', geo: [[46.676, 7.74], [46.684, 7.7], [46.7, 7.74]] },
 
-  { ride: 'd7-b1', a: 'Bönigen See', b: 'Iseltwald, Dorfplatz', f: 0.4, stay: 8, side: 'ซ้าย', name: 'ทะเลสาบ Brienz', text: 'น้ำสีเขียวอมฟ้าติดข้างถนน เขาฝั่งตรงข้ามคือแนว Brienzer Rothorn', geo: [[46.69, 7.905], [46.7, 7.935], [46.712, 7.92]] },
-  { ride: 'd7-b2', a: 'Iseltwald, Dorfplatz', b: 'Interlaken Ost', f: 0.3, stay: 7, side: 'ขวา', name: 'ทะเลสาบ Brienz ขากลับ', text: 'คราวนี้น้ำอยู่ฝั่งขวา', geo: [[46.7, 7.935], [46.69, 7.905], [46.712, 7.92]] },
+  { ride: 'd6-b1', a: 'Interlaken West', b: 'Iseltwald, Dorfplatz', f: 0.7, stay: 8, side: 'ซ้าย', name: 'ทะเลสาบ Brienz', text: 'น้ำสีเขียวอมฟ้าติดข้างถนน เขาฝั่งตรงข้ามคือแนว Brienzer Rothorn', geo: [[46.69, 7.905], [46.7, 7.935], [46.712, 7.92]] },
+  { ride: 'd6-b2', a: 'Iseltwald, Dorfplatz', b: 'Interlaken Ost', f: 0.3, stay: 7, side: 'ขวา', name: 'ทะเลสาบ Brienz ขากลับ', text: 'คราวนี้น้ำอยู่ฝั่งขวา', geo: [[46.7, 7.935], [46.69, 7.905], [46.712, 7.92]] },
   { ride: 'd7-lie', a: 'Interlaken Ost', b: 'Brienz', f: 0.35, stay: 10, side: 'ขวา', name: 'ทะเลสาบ Brienz ยาวทั้งช่วง', text: 'รถวิ่งเลียบฝั่งเหนือ น้ำสีเขียวติดหน้าต่าง หมู่บ้านฝั่งตรงข้ามคือ Iseltwald ที่เพิ่งไปมา', geo: [[46.722, 7.96], [46.735, 7.99], [46.72, 7.99]] },
   { ride: 'd7-lie', a: 'Brienz', b: 'Meiringen', f: 0.35, stay: 5, side: 'ขวา', name: 'ปลายทะเลสาบและผาฝั่งใต้', text: 'พ้น Brienz แล้วหุบเปิดกว้าง มองผาฝั่งใต้หาน้ำตก', geo: [[46.752, 8.06], [46.748, 8.09], [46.735, 8.07]] },
   { ride: 'd7-lie', a: 'Meiringen', b: 'Brünig-Hasliberg', f: 0.5, stay: 6, side: 'ซ้าย', name: 'หุบ Meiringen จากข้างบน', text: 'รถกลับหัวแล้วไต่ขึ้นช่องเขา Brünig มองย้อนลงไปเห็นพื้นหุบราบ ๆ', geo: [[46.742, 8.155], [46.748, 8.147], [46.738, 8.14]] },
