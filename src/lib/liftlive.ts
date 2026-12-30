@@ -39,10 +39,12 @@ export function sayLift(s: LiftState | null, gust: number | null): LiftSay {
   if (s.cable === 'closed') return { tone: 'stop', head: 'กระเช้า Sulwald ปิด', sub: 'อย่าเพิ่งขึ้นรถไป Isenfluh ใช้แผน Brienz แทน' }
   if (s.notice) return { tone: 'warn', head: 'กระเช้าเปิด แต่มีประกาศ', sub: 'อ่านประกาศด้านล่าง แล้วโทรถาม' }
   if (gust != null && gust >= WINDY) return { tone: 'warn', head: 'เว็บบอกว่าเปิด แต่ลมแรง', sub: `${wind} กระเช้าอาจหยุดกะทันหัน โทรถามก่อนไป` }
-  return { tone: 'ok', head: 'กระเช้า Sulwald เปิด', sub: wind || 'ตามหน้าเว็บของกระเช้า' }
+  return { tone: 'ok', head: 'กระเช้า Sulwald เปิด', sub: wind || 'ยังไม่มีพยากรณ์ลมชุดใหม่ โทรถามก่อนไป' }
 }
 /** strongest gust forecast at Sulwald while we would be up there */
-export function gustAt(b: Board, date: string): number | null {
+export function gustAt(b: Board, date: string, now = Date.now()): number | null {
+  // wind from an old download says nothing about a storm on its way
+  if (b.source === 'bundled' || now - b.at > 12 * 3600_000) return null
   const g = (b.hours?.Sulwald?.[date] ?? []).filter((h) => hourNo(h) >= 13 && hourNo(h) <= 16).flatMap((h) => h.gust ?? [])
   return g.length ? Math.round(Math.max(...g)) : null
 }

@@ -745,6 +745,7 @@ try {
       assert.equal(LL.readLift(page('5'), undefined, 0).cable, 'closed', 'a hidden section does not count'); assert.equal(LL.readLift(page('9'), undefined, 0).cable, 'unknown'); assert.equal(LL.readLift('', undefined, 0).cable, 'unknown')
       const info = (cls) => `<div class="elementor-element elementor-element-2 ${cls} e-con e-parent"><h2 class="elementor-heading-title x">Betriebsinformation</h2><h2 class="elementor-heading-title x">Bahn wegen Sturm eingestellt</h2></div>`
       assert.equal(LL.readLift(page('6', info('')), undefined, 0).notice, 'Bahn wegen Sturm eingestellt'); assert.equal(LL.readLift(page('6', info('elementor-hidden-mobile')), undefined, 0).notice, undefined)
+      const bd = { source: 'live', at: 0, fx: {}, hours: { Sulwald: { '2026-12-31': [{ h: 14, gust: 71 }].map((x) => ({ ...x, t: '14:00' })) } } }; assert.equal(LL.gustAt(bd, '2026-12-31', 13 * 3600_000), null, 'old wind is no wind'); assert.equal(LL.gustAt({ ...bd, source: 'bundled' }, '2026-12-31', 0), null)
       const say = (c, g, n) => LL.sayLift({ cable: c, sledge: 'closed', stubli: 'open', edited: null, at: 0, ...(n && { notice: n }) }, g).tone
       assert.deepEqual([say('open', 30), say('open', 75), say('closed', 10), say('unknown', 10), say('open', 10, 'x'), LL.sayLift(null, null).tone], ['ok', 'warn', 'stop', 'none', 'warn', 'none'])
     })
