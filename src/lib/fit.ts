@@ -22,7 +22,7 @@ const ASKS: Record<number, Ask[]> = {
     { t: 'เดินริมทะเลสาบ Iseltwald', kind: 'walk', place: 'Iseltwald', from: '09:21', to: '10:43' }, { t: 'วิวจาก Sulwald', kind: 'pano', place: 'Sulwald', from: '12:35', to: '14:38' },
     { t: 'เดินหิมะที่ Sulwald', kind: 'village', place: 'Sulwald', from: '12:35', to: '14:38' },
   ],
-  7: [{ t: 'เดินเมือง Luzern', kind: 'town', place: 'Luzern', from: '11:08', to: '15:18' }, { t: 'ถ่ายคนที่สะพานไม้', kind: 'portrait', place: 'Luzern', from: '11:08', to: '12:15' }],
+  7: [{ t: 'เดินเมือง Luzern', kind: 'town', place: 'Luzern', from: '12:05', to: '13:55' }, { t: 'ถ่ายคนที่สะพานไม้', kind: 'portrait', place: 'Luzern', from: '12:12', to: '12:40' }],
 }
 const mean = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null)
 

@@ -307,7 +307,7 @@ export const PLAN_B: PlanB[] = [
     days: '1 ม.ค.',
     bags: 'ถือไป Luzern เลย ฝากตู้ครั้งเดียว',
     cost: 'รวมในพาส + ค่าตู้ฝาก',
-    impact: 'ข้ามสิงโตหินกับสวนธารน้ำแข็ง ยังได้สะพานไม้กับเมืองเก่า',
+    impact: 'ข้าม Zürich ยังได้สะพานไม้กับเมืองเก่า Luzern',
     steps: [
       ['09:30', 'มื้อเช้า แล้วเช็กเอาต์ก่อน 10:00'],
       ['10:30', 'รถไฟหรือบัสจาก West ไป Interlaken Ost ดูรอบในแอปเช้านั้น'],
@@ -316,6 +316,25 @@ export const PLAN_B: PlanB[] = [
       ['14:35', 'รถตรงจาก Luzern ถึงสนามบิน 15:44 หรือรอ 15:35 ถึง 16:44'],
     ],
     links: [{ label: 'Kapellbrücke', q: 'Kapellbrücke, Luzern' }],
+    applies: [7],
+  },
+  {
+    id: 'B16',
+    title: 'ไป Zürich ตรง ๆ ไม่ผ่าน Luzern',
+    when: 'สายไป Luzern มีปัญหา หรือเช้านั้นลมแรงแล้ว',
+    days: '1 ม.ค.',
+    bags: 'ถือไปด้วย ฝากตู้ที่ Zürich HB ครั้งเดียว',
+    cost: 'รวมในพาส + ค่าตู้ฝาก',
+    impact: 'ข้าม Luzern ได้เวลาใน Zürich ตอนลมยังไม่แรง และอยู่ใกล้สนามบินตั้งแต่เที่ยง',
+    steps: [
+      ['09:35', 'เช็กเอาต์ เดินไป Interlaken West'],
+      ['10:04', 'IC 81 ชานชาลา 1 ขบวนตรง ถึง Zürich HB 11:58'],
+      ['12:10', 'ฝากกระเป๋า กินกลางวันในสถานี'],
+      ['13:00', 'Lindenhof แล้วเดินลงไปสะพาน Münsterbrücke'],
+      ['14:00', 'รถรางจาก Helmhaus กลับสถานี เข้าพิพิธภัณฑ์แห่งชาติ เปิดถึง 17:00'],
+      ['15:44', 'รถไปสนามบิน ถึง 15:54'],
+    ],
+    links: [{ label: 'Lindenhof', q: 'Lindenhof, Zürich' }, { label: 'พิพิธภัณฑ์แห่งชาติ', q: 'Landesmuseum Zürich' }],
     applies: [7],
   },
 ]
@@ -425,9 +444,10 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
   { day: 6, dep: '10:50', label: 'Iseltwald → Interlaken Ost', next: '11:25 ถึง 11:47 กินกลางวันที่ Ost แล้วขึ้น 13:04 ต่อบัส 13:35' },
   { day: 6, dep: '12:05', label: 'บัส 142 → Isenfluh', next: '13:35 ถึง 13:47 แล้วกลับ 16:13' },
   { day: 6, dep: '15:13', label: 'Isenfluh → Interlaken West', next: '16:13 ถึง 17:01 · 17:13 ถึง 18:01 คันสุดท้าย' },
-  { day: 7, dep: '08:44', label: 'Interlaken West → Ost', next: '08:53 ถึง 08:59 เหลือ 5 นาที ไม่ทันให้ขึ้น 10:04' },
-  { day: 7, dep: '09:04', label: 'Interlaken Ost → Luzern', next: '10:04 ถึง 11:55 ตัดสวนธารน้ำแข็ง' },
-  { day: 7, dep: '15:35', label: 'Luzern → สนามบิน', next: '16:09 ถึง 17:11 คันสุดท้ายที่ปลอดภัย' },
+  { day: 7, dep: '09:23', label: 'Interlaken West → Ost', next: 'บัส 103 09:27 ป้าย D ถึง 09:46 · 09:53 ถึง 09:59 เหลือ 5 นาที' },
+  { day: 7, dep: '10:04', label: 'Interlaken Ost → Luzern', next: '11:04 ถึง 12:55 ตัด Zürich แล้วขึ้น 14:35 ไปสนามบิน' },
+  { day: 7, dep: '14:09', label: 'Luzern → Zürich HB', next: '14:35 ชานชาลา 5 นั่งยาวถึงสนามบิน 15:44' },
+  { day: 7, dep: '16:14', label: 'Zürich HB → สนามบิน', next: '16:16 ถึง 16:29 · 16:32 ถึง 16:41 มีทุก 10–15 นาที' },
 ]
 
 /** reasons shown in the "แผนไม่เป็นไปตามคาด" sheet */

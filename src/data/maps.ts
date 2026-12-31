@@ -17,6 +17,7 @@ export const MAPS: Record<string, OfflineMap> = {
   lauterbrunnen: { file: 'lauterbrunnen', bounds: [[46.59145, 7.89799], [46.599636, 7.916869]], credit: 'swisstopo' },
   murren: { file: 'murren', bounds: [[46.556469, 7.882798], [46.564663, 7.901668]], credit: 'swisstopo' },
   luzern: { file: 'luzern', bounds: [[47.0487, 8.298418], [47.0602, 8.320582]], credit: 'swisstopo' },
+  zurich: { file: 'zurich', bounds: [[47.369046, 8.534164], [47.378354, 8.549436]], credit: 'swisstopo' },
   'bern-east': { file: 'bern-east', bounds: [[46.943314, 7.437311], [46.954998, 7.464284]], credit: 'swisstopo' },
   gimmelwald: { file: 'gimmelwald', bounds: [[46.545334, 7.887451], [46.549423, 7.896882]], credit: 'swisstopo' },
   iseltwald: { file: 'iseltwald', bounds: [[46.709942, 7.959144], [46.714031, 7.968598]], credit: 'swisstopo' },
@@ -61,6 +62,7 @@ export const WALK_MAP: Record<string, string> = {
   'murren': 'murren',
   'allmendhubel': 'murren',
   'luzern-town': 'luzern',
+  'zurich-old': 'zurich',
   'colmar': 'colmar',
   'eguisheim': 'eguisheim'
 }

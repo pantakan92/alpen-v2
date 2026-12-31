@@ -120,9 +120,11 @@ export const SPOTS: Record<string, Spot> = {
   'luzern-town:2': { q: 'Rathausquai, Luzern', photo: 'luzern-kapellbrucke', see: 'สะพานไม้กับหอน้ำแปดเหลี่ยมเต็มตัว', stand: 'ริมแม่น้ำหน้าศาลาว่าการ หันไปทางตะวันออกเฉียงใต้' },
   'luzern-town:3': { q: 'Weinmarkt, Luzern', see: 'บ้านรอบลานมีภาพเขียนบนผนัง', stand: 'กลางลาน' },
   'luzern-town:4': { q: 'Rathaus Brauerei, Luzern', see: 'โรงเบียร์ใต้ซุ้มศาลาว่าการริมแม่น้ำ', hours: 'เวลาวันหยุดปกติ 10:00–23:00 · 1 ม.ค. โทรยืนยันก่อน', fee: 'มื้อละ CHF 25–45', wc: 'ในร้าน', src: [['myswitzerland.com', 'https://www.myswitzerland.com/de-de/erlebnisse/essen-trinken/restaurant/restaurant-rathaus-brauerei/']] },
-  'luzern-town:5': { q: 'Löwendenkmal, Luzern', see: 'สิงโตบาดเจ็บสลักอยู่ในหน้าผาหิน มีบ่อน้ำอยู่ข้างหน้า', stand: 'ริมรั้วหน้าบ่อ', hours: 'ดูได้ตลอด', fee: 'ฟรี', src: [['visitlucerne.org', 'https://visitlucerne.org/de/sehenswuerdigkeiten/']] },
-  'luzern-town:6': { q: 'Gletschergarten Luzern', see: 'หลุมกลมในหินที่ธารน้ำแข็งเจาะไว้ พิพิธภัณฑ์เล็ก และเขาวงกตกระจก', stand: 'เริ่มที่หลุมใต้หลังคาก่อน แล้วค่อยเข้าอาคาร', hours: '10:00–17:00 เปิดวันปีใหม่', fee: 'CHF 24 · ยื่นพาสเข้าฟรี', wc: 'ในสวนธารน้ำแข็ง', src: [['gletschergarten.ch', 'https://gletschergarten.ch/en/visit/visitor-categories/tourists']] },
-  'luzern-town:8': { q: 'Europaplatz, Luzern', see: 'ลานน้ำแข็งข้างอาคาร KKL ริมทะเลสาบ', hours: 'ลานน้ำแข็ง 11:30–22:00 · เปิดถึง 1 ม.ค.', fee: 'ดูฟรี', wc: 'สถานี Luzern ใกล้สุด', step: 'ลานราบ เดินต่อถึงสถานี 3 นาที', src: [['eiszauber-luzern.ch', 'https://www.eiszauber-luzern.ch/']] },
+  'luzern-town:5': { q: 'Bahnhof Luzern' },
+  'zurich-old:0': { q: 'Zürich HB' },
+  'zurich-old:1': { q: 'Lindenhof, Zürich', see: 'ลานต้นไม้บนเนินเหนือแม่น้ำ มีกำแพงเตี้ยฝั่งน้ำ', stand: 'ริมกำแพงฝั่งแม่น้ำ หันไปทางตะวันออก', hours: 'เข้าได้ตลอด', fee: 'ฟรี', src: [['zuerich.com', 'https://www.zuerich.com/en/node/1594']] },
+  'zurich-old:2': { q: 'Münsterbrücke, Zürich', photo: 'zurich-grossmunster', see: 'สะพานหินระหว่าง Fraumünster กับ Grossmünster', stand: 'กลางสะพานบนทางเท้า', hours: 'เดินได้ตลอด', fee: 'ฟรี', step: 'ลมแรง จับราวและจับมือกัน' },
+  'zurich-old:3': { q: 'Helmhaus tram stop, Zürich' },
   'luzern-town:1': { q: 'Kapellbrücke, Luzern', photo: 'luzern-kapellbrucke', see: 'สะพานไม้มีหลังคาทอดเฉียงข้ามแม่น้ำ หอน้ำแปดเหลี่ยมอยู่กลางน้ำ', stand: 'บนสะพาน Seebrücke หรือริมฝั่ง Rathausquai ให้หอน้ำอยู่กลางภาพ', hours: 'เดินข้ามได้ตลอด ฟรี', step: 'มีขั้นบันไดหัวท้าย พื้นไม้ชื้นลื่น' },
 }
 export const SPOTS_CHECKED = '25 ธ.ค. 2026'

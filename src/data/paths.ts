@@ -351,28 +351,22 @@ export const PATHS: Record<string, Record<string, [number, string]>> = {
    "kzd~G{_uq@K_@VOCUSsAAAKc@Oo@Q{AIe@??"
   ],
   "4-5": [
-   1045,
-   "q|d~Gmkuq@??Hd@q@Xa@Ri@^]m@a@w@]c@QSOUc@oAEI}@mCUo@Si@a@cAg@kAk@mAGIU[i@q@eAw@EEUMECIEKFCBC@C?E?I?I?C?I?[AU?S@I@GBUHCACACCCCACCBGDGQAECEACCBENABEHGHGFC@AAC?UJMFg@VC@e@TCBSHa@REBSHODQFA@?He@F_@FEk@|@a@Gs@??"
+   529,
+   "q|d~Gmkuq@EUAGIq@SkAEBGUACAAEOG[Ke@?A?CCm@A[AQA}@I??AAQ?I?C?IAO?GX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
+  ]
+ },
+ "zurich-old": {
+  "0-1": [
+   616,
+   "}kd`H{~bs@??LFENFHB@FBFD@?DBB@@@FB@@B@@@@?@@@@FB??DBDBB@@?F@H?BM@G@G@GpAh@@KHDHBFBPHRHXL\\NB?FDFB@?PHPF@@D@VLB@NFHBHDN{@BS@KDEFEDEp@GL?B??Q?EACACAA?C?I?A?A?K?A@A@A?C?EF?H?@?@?H@D?H?B??c@F?f@@?A@M@I?E@K@?HBH?PMd@g@HALAX?DHD?DATAD?NA"
   ],
-  "5-6": [
-   95,
-   "sbf~Guavq@Fr@[N"
+  "1-2": [
+   454,
+   "{pc`Hqbcs@??R?RAD?X?n@@`@E\\E@CXMJGDSRc@HSj@YDKFOL}@@Cl@yD?En@GnAOh@OJCh@QH\\@P?D"
   ],
-  "6-7": [
-   839,
-   "gcf~Gq_vq@a@PDj@^Gd@G?I@APGNERIDC`@SRIBCd@UBAf@WLGTKB?@@BAFGFIDI@CDOBCJYEGPWRSV[DIDEBC@AB??@DJHGJKHGj@i@x@s@AGCGFE@??@@?@A@?z@s@@A@C?CACBCB?BEBABCBEBE?CD@F?FANKHI?@BHDJ?@BA@?l@hBFV@AFGDCDCFCHEB?fAtDxA`FHSFIJIAE??"
-  ],
-  "7-8": [
-   484,
-   "yce~Gw`vq@????@DKHGHIRNl@Zt@NNPJFBbALX?`AIvEa@NAHCJEDIBI?QEwBRAHAAQ???SAUAQAS?UAI?c@?U@K"
-  ],
-  "7-9": [
-   457,
-   "yce~Gw`vq@??@DKHGHIRNl@Zt@NNPJFBbALX?`AIvEa@NAHCJEDIBI?QEwBRAHAHAJA\\E@?HANAF?"
-  ],
-  "8-9": [
-   126,
-   "gtd~Gygvq@AJ?T?b@@H?T@R@P@T?R??@PHAJA\\E@?HANAF?"
+  "2-3": [
+   100,
+   "s}b`Hcpcs@?EAQI]B?BCDC@??E@E@EAAAKAI?CDCJCLCPERGAICQ"
   ]
  },
  "bern-east": {

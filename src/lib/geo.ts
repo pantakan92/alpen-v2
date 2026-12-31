@@ -159,6 +159,7 @@ export function fmtDist(m: number) {
 
 /** Where we board. Positions of the stops themselves, from the Swiss timetable (transport.opendata.ch), 24 Dec 2026. */
 const EXTRA: Record<string, LatLng> = {
+  'Zürich HB': { lat: 47.37818, lng: 8.54021 }, 'Zürich, Helmhaus': { lat: 47.36955, lng: 8.54348 }, 'Zürich, Central': { lat: 47.3771, lng: 8.544 },
   Rosengarten: { lat: 46.95212, lng: 7.46119 },
   'Zermatt GGB': { lat: 46.02394, lng: 7.74867 },
   Gornergrat: { lat: 45.98332, lng: 7.7822 },

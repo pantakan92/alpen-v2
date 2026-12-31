@@ -4,6 +4,7 @@ import { ACTIVITIES } from '../data/activities'
 
 export const sources: Record<string, string> = {
   'Zürich Flughafen': 'https://www.sbb.ch/en/travel-information/stations/find-station/station.3016.zurich-airport.html',
+  'Zürich HB': 'https://www.sbb.ch/en/travel-information/stations/find-station/zuerich-hb-station.html',
   Bern: 'https://www.sbb.ch/en/travel-information/stations/find-station/bern-station.html',
   'Basel SBB': 'https://www.sbb.ch/en/travel-information/stations/find-station/basel-sbb-station.html',
   Spiez: 'https://www.sbb.ch/en/travel-information/stations/find-station/station.07483.html',
@@ -24,6 +25,7 @@ const stationByEvent: Record<string, string> = {
   'd3-wait': 'Colmar',
   'd4-bags': 'Zermatt',
   'd7-lock': 'Luzern',
+  'd7-zlock': 'Zürich HB',
   'd4-lift': 'Kandersteg',
   'd4-down': 'Kandersteg',
   'd4-lake': 'Kandersteg',
@@ -73,9 +75,10 @@ const tips: Record<string, string[]> = {
   'd6-bus': ['หาป้ายที่เขียน 142 Isenfluh หน้าสถานี ถามคนขับว่าไป Isenfluh ก่อนขึ้น'],
   'd6-cable': ['ถามเจ้าหน้าที่ว่าบ่ายนี้ลมจะทำให้กระเช้าหยุดไหมก่อนซื้อตั๋ว'],
   'd6-t3': ['ลงบัสหน้าสถานี Lauterbrunnen ขึ้นรถไฟชานชาลา 2', 'ลง Wilderswil แล้วไปป้ายบัส A ขึ้นบัส 105'],
-  'd7-w0': ['ขึ้นชานชาลา 2 พร้อมกระเป๋า ลง Ost สุดทาง'],
+  'd7-w0': ['ขึ้นชานชาลา 1 พร้อมกระเป๋า ลง Ost สุดทาง'],
   'd7-lie': ['ชานชาลา 4 ที่ Interlaken Ost นั่งฝั่งขวา วางกระเป๋าใหญ่ใกล้ประตู', 'ที่ Meiringen รถกลับหัว ไม่ต้องลงและไม่ต้องย้ายที่'],
-  'd7-air': ['ชานชาลา 5 ที่ Luzern ดูจอว่าผ่าน Zürich Flughafen ไม่ต้องเปลี่ยนรถ', 'อย่าลงที่ Zürich HB', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
+  'd7-zh': ['ชานชาลา 6 ที่ Luzern ลง Zürich HB สถานีที่สองหลังจาก Zug'],
+  'd7-air': ['ชานชาลา 34 ชั้นใต้ดินที่ Zürich HB ดูจอว่าเขียน Flughafen', 'ก่อนลงดูป้าย Flughafen และตรวจว่ามีสัมภาระครบ'],
   'd7-flight': ['เช็กประตูและเวลาขึ้นเครื่องจากจอเทียบกับ boarding pass', 'เมื่อถึง Muscat เปิดบัตรขาต่อไป ตรวจวัน เวลา และประตูอีกครั้ง'],
 }
 
@@ -201,5 +204,6 @@ export const observe: Record<string, string> = {
   'bern-east': 'ไล่สายตาตามแม่น้ำ แล้วหาว่าเมืองเก่าถูกล้อมไว้กี่ด้าน',
   murren: 'มองแนวหมู่บ้านที่เกาะไหล่เขาเทียบกับแนวผาฝั่งตรงข้ามจากทางเดินหลัก',
   allmendhubel: 'ใช้ป้ายบอกยอดเขาเทียบกับเส้นขอบฟ้า หากมองไม่เห็นให้เก็บภาพแนวรถรางแทน',
+  'zurich-old': 'บนเนินลองหาหอคู่ Grossmünster แล้วไปดูใกล้ ๆ จากกลางสะพาน',
   'luzern-town': 'บนสะพานไม้ลองเงยดูภาพใต้หลังคา แล้วมองกลับจากริมแม่น้ำเพื่อเห็นแนวสะพานทั้งเส้น',
 }

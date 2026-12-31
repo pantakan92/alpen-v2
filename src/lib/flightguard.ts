@@ -20,10 +20,11 @@ export interface Guard {
 }
 export const FLIGHT_AT = '20:35'
 
-/** Where the last day has got to: at Interlaken until the panorama train has left, then at Luzern. */
+/** Where the last day has got to: at Interlaken until the panorama train has left, then at Luzern, then at Zürich HB. */
 export function guardFrom(day: Day, now: number, st: Pick<State, 'done' | 'board' | 'planB' | 'adjust'>): string {
   if (st.planB[day.n]) return 'Interlaken West'
-  const lie = timedEvents(day, st).find((e) => e.id === 'd7-lie')
+  const evs = timedEvents(day, st), lie = evs.find((e) => e.id === 'd7-lie'), zh = evs.find((e) => e.id === 'd7-zh')
+  if (zh && (now >= zh.s || st.done['d7-zh'])) return 'Zürich HB'
   return lie && (now >= lie.s || st.done['d7-lie']) ? 'Luzern' : 'Interlaken Ost'
 }
 

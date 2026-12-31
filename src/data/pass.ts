@@ -64,7 +64,8 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
   lauterbrunnen: { k: 'free', t: 'รถไฟ Interlaken–Lauterbrunnen' },
   murren: { k: 'free', t: 'กระเช้าและรถไฟขึ้นถึง Mürren · Schilthorn ลด 50%' },
   allmendhubel: { k: 'half', t: 'รถรางไปกลับราว CHF 16 เหลือ 8' },
-  'luzern-town': { k: 'free', t: 'รถไฟ Interlaken–Luzern–สนามบิน บัสในเมือง และสวนธารน้ำแข็ง' },
+  'luzern-town': { k: 'free', t: 'รถไฟ Interlaken–Luzern–Zürich และบัสในเมือง' },
+  'zurich-old': { k: 'free', t: 'รถรางและรถไฟในเมือง รวมถึงรถไปสนามบิน' },
   'bern-east': { k: 'free', t: 'บัส 15 และรถรางในเมือง สวนหมีกับ Rosengarten เข้าฟรี' },
   gimmelwald: { k: 'free', t: 'กระเช้า Mürren–Gimmelwald–Stechelberg และบัส 141' },
   iseltwald: { k: 'free', t: 'บัส 103 จาก Interlaken · ท่าน้ำจ่ายเองราว CHF 5' },
@@ -76,7 +77,7 @@ export const PLACE_PASS: Record<string, { k: PassKind; t: string }> = {
 /** Stops where a ticket is asked for. */
 export const STOP_PASS: Record<string, PassKind> = {
  'zermatt-transfer:1': 'half', 'gornergrat:0': 'half', 'kandersteg:2': 'half', 'oeschinensee:1': 'half', 'blausee:1': 'none',
-  'grindelwald:0': 'quarter', 'grindelwald:2': 'half', 'interlaken:3': 'none', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'luzern-town:6': 'free', 'sulwald:3': 'none',
+  'grindelwald:0': 'quarter', 'grindelwald:2': 'half', 'interlaken:3': 'none', 'lauterbrunnen:3': 'free', 'murren:3': 'half', 'iseltwald:1': 'none', 'thun:4': 'free', 'sulwald:3': 'none',
 }
 
 /** Things to do in town, by their name in the list of activities. */
@@ -87,7 +88,7 @@ export const ACTIVITY_PASS: Record<string, PassKind> = {
   'กระเช้าขึ้น Oeschinensee': 'half', 'Oeschiland ลานหัดเล่นหิมะ': 'open', 'ตกปลาบนน้ำแข็ง และเดินบนทะเลสาบ': 'none', 'Path of 1000 Lights': 'none',
   'First Cliff Walk': 'half', 'เลื่อนหิมะ Eiger Run': 'ask', 'กระเช้าขึ้น Männlichen': 'half', 'ทำช็อกโกแลต Funky Chocolate Club': 'none', 'ลานสเก็ต Magic Park': 'none',
   'น้ำตก Staubbach': 'open', 'Schilthorn · Piz Gloria': 'half', 'รถราง Allmendhubel': 'half', 'ลานน้ำแข็งริมทะเลสาบ': 'open', 
-  'สิงโตหิน Löwendenkmal': 'open', 'สวนธารน้ำแข็ง Gletschergarten': 'free', 'พิพิธภัณฑ์ Rosengart': 'ask', 'พระอาทิตย์ตกที่ Rosengarten': 'open', 'Honesty Shop': 'none', 'ท่าน้ำ Iseltwald': 'none', 'Touch the Mountains': 'open', 'เลื่อนหิมะ Niederhorn': 'half', 'เลื่อนหิมะ Bob Run': 'half', 'เลื่อนหิมะ Sulwald → Isenfluh': 'none', 'เดินหิมะรอบสถานี Sulwald': 'open', 'Schloss Thun': 'free', 'ดูคลื่นเซิร์ฟในแม่น้ำ Aare': 'open',
+  'ลานชมเมือง Lindenhof': 'open', 'พิพิธภัณฑ์แห่งชาติ Landesmuseum': 'free', 'สิงโตหิน Löwendenkmal': 'open', 'สวนธารน้ำแข็ง Gletschergarten': 'free', 'พิพิธภัณฑ์ Rosengart': 'ask', 'พระอาทิตย์ตกที่ Rosengarten': 'open', 'Honesty Shop': 'none', 'ท่าน้ำ Iseltwald': 'none', 'Touch the Mountains': 'open', 'เลื่อนหิมะ Niederhorn': 'half', 'เลื่อนหิมะ Bob Run': 'half', 'เลื่อนหิมะ Sulwald → Isenfluh': 'none', 'เดินหิมะรอบสถานี Sulwald': 'open', 'Schloss Thun': 'free', 'ดูคลื่นเซิร์ฟในแม่น้ำ Aare': 'open',
 }
 
 /** What still costs money each day of the plan, by content id. Days without a line are free from morning to night. */

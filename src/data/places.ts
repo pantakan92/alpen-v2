@@ -209,7 +209,7 @@ export const STATIONS: Station[] = [
       'อ่านป้ายข้างตู้ก่อนขึ้นทุกครั้ง',
     ],
     signs: ['Grindelwald', 'Lauterbrunnen'],
-    note: '30–31 ธ.ค. กระเป๋าอยู่ที่ Happy Inn · 1 ม.ค. ฝากตู้ที่นี่ แล้วขึ้น 12:04 ไป Luzern ชานชาลา 4',
+    note: '30–31 ธ.ค. กระเป๋าอยู่ที่ Happy Inn · 1 ม.ค. ถือกระเป๋าขึ้น 10:04 ไป Luzern ชานชาลา 4',
   },
   {
     id: 'lauterbrunnen',
@@ -327,6 +327,7 @@ export const PHOTO_CREDITS: { file: string; title: string; by: string; lic: stri
   { file: 'bern-rosengarten', title: 'Bern Altstadt von Rosengarten', by: 'Daniel Kraft', lic: 'CC BY-SA 3.0' },
   { file: 'gimmelwald', title: 'Gimmelwald (ครอบตัด)', by: 'edwin.11', lic: 'CC BY 2.0' },
   { file: 'iseltwald', title: 'Iseltwald am Brienzersee', by: 'Fanny88 und Sheepy86', lic: 'CC BY-SA 3.0' },
+  { file: 'zurich-grossmunster', title: 'Grossmünster, Helmhaus-Wasserkirche, Münsterbrücke', by: 'Roland zh', lic: 'CC BY-SA 3.0' },
   { file: 'thun', title: 'Mühleschleusenbrücke über die innere Aare, Thun (ครอป)', by: 'Jag9889', lic: 'CC BY-SA 4.0' },
   { file: 'unterseen', title: 'Stedtli Unterseen', by: 'Roland Zumbühl', lic: 'CC BY-SA 3.0' },
 ]

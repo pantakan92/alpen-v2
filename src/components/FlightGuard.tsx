@@ -9,7 +9,7 @@ import { useStore } from '../lib/store'
 import { fmtClock, fmtDur, zEpoch, zParts } from '../lib/time'
 import { cx, Ext, Note, Pills } from './ui'
 
-const PLACES = ['Interlaken Ost', 'Interlaken West', 'Luzern']
+const PLACES = ['Interlaken Ost', 'Interlaken West', 'Luzern', 'Zürich HB']
 const Line = ({ r, tag }: { r: Run; tag?: string }) => (
   <div className="flex items-center gap-3 px-4 py-3"><b className="num t-item w-28 shrink-0">{r.depHM} ถึง {r.arrHM}</b><span className="t-body min-w-0 flex-1">{r.how}{tag && <span className="t-tiny block text-mute">{tag}</span>}</span><span className={cx('num t-note shrink-0', r.spare < 30 ? 'text-warn' : 'text-mute')}>เผื่อ {r.spare} น.</span></div>
 )
@@ -20,14 +20,14 @@ export default function FlightGuard({ day, now, live }: { day: Day; now: number;
   const auto = guardFrom(day, now, st)
   const [pick, setPick] = useState<string | null>(null)
   const from = pick ?? auto
-  const g = flightGuard(day, live ? now : zEpoch(day.date, '08:00'), from, from === 'Luzern' ? '15:35' : from === 'Interlaken West' ? '14:04' : '09:04')
+  const g = flightGuard(day, live ? now : zEpoch(day.date, '08:00'), from, from === 'Luzern' ? undefined : from === 'Zürich HB' ? '16:14' : from === 'Interlaken West' ? '14:04' : '10:04')
   const [shown, setShown] = useState(!live)
   const [res, setRes] = useState<{ at: number; r: Reply<Trip[]> } | null>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => { setRes(null) }, [from])
   const ask = async () => {
     setBusy(true)
-    const start = Math.max(live ? now : 0, zEpoch(day.date, from === 'Luzern' ? '14:00' : '09:00'))
+    const start = Math.max(live ? now : 0, zEpoch(day.date, from === 'Zürich HB' ? '15:00' : from === 'Luzern' ? '14:00' : '09:00'))
     const r = await fetchTrips(from, 'Zürich Flughafen', day.date, fmtClock(start))
     setRes({ at: Date.now(), r }); setBusy(false)
   }

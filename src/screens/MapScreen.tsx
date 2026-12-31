@@ -19,7 +19,7 @@ import Relief from '../components/Relief'
 import TopBar from '../components/TopBar'
 import { Pills, Row, Sec, Seg } from '../components/ui'
 
-const NAMES: Record<string, string> = { luzern: 'Luzern', bern: 'Bern เมืองเก่า', 'bern-east': 'Bern Rosengarten', zermatt: 'Zermatt', gornergrat: 'Gornergrat', riffelberg: 'Riffelberg', eguisheim: 'Eguisheim', colmar: 'Colmar', kandersteg: 'Kandersteg', oeschinensee: 'Oeschinensee', blausee: 'Blausee', grindelwald: 'Grindelwald', scheidegg: 'Kleine Scheidegg', wengen: 'Wengen', interlaken: 'Interlaken', lauterbrunnen: 'Lauterbrunnen', murren: 'Mürren', gimmelwald: 'Gimmelwald', iseltwald: 'Iseltwald', unterseen: 'Unterseen', sulwald: 'Sulwald', thun: 'Thun' }
+const NAMES: Record<string, string> = { luzern: 'Luzern', zurich: 'Zürich เมืองเก่า', bern: 'Bern เมืองเก่า', 'bern-east': 'Bern Rosengarten', zermatt: 'Zermatt', gornergrat: 'Gornergrat', riffelberg: 'Riffelberg', eguisheim: 'Eguisheim', colmar: 'Colmar', kandersteg: 'Kandersteg', oeschinensee: 'Oeschinensee', blausee: 'Blausee', grindelwald: 'Grindelwald', scheidegg: 'Kleine Scheidegg', wengen: 'Wengen', interlaken: 'Interlaken', lauterbrunnen: 'Lauterbrunnen', murren: 'Mürren', gimmelwald: 'Gimmelwald', iseltwald: 'Iseltwald', unterseen: 'Unterseen', sulwald: 'Sulwald', thun: 'Thun' }
 const ORDER = Object.keys(NAMES)
 const inside = (k: string, p: { lat: number; lng: number }) => { const [[s, w], [n, e]] = MAPS[k].bounds; return p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e }
 const WALKS = [...DAYS.flatMap((d) => d.walks.map((w) => ({ w, cid: d.n }))), ...EXPLORE.map((x) => ({ w: x.walk, cid: x.day }))]

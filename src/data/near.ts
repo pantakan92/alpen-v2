@@ -46,6 +46,7 @@ export const TOWNS: Town[] = [
   { id: 'lauterbrunnen', name: 'Lauterbrunnen', lat: 46.59836, lng: 7.90799, cid: [1, 5, 6] },
   { id: 'murren', name: 'Mürren', lat: 46.5605, lng: 7.89389, cid: [1] },
   { id: 'luzern', name: 'Luzern', lat: 47.05105, lng: 8.31022, cid: [7] },
+  { id: 'zhb', name: 'Zürich', lat: 47.37743, lng: 8.54014, cid: [7] },
   { id: 'gimmelwald', name: 'Gimmelwald', lat: 46.54714, lng: 7.89349, cid: [1] },
   { id: 'isenfluh', name: 'Isenfluh', lat: 46.62036, lng: 7.89522, cid: [6] },
   { id: 'thun', name: 'Thun', lat: 46.75485, lng: 7.62961, cid: [] },
@@ -115,6 +116,8 @@ export const NEAR: NearSpot[] = [
   S('thun', 'station', 'สถานี Thun', [46.75485, 7.62961], ['wc', 'warm', 'food', 'shop', 'locker'], 'ห้องน้ำและร้านในสถานี ใช้ก่อนเดินเข้าเมืองเก่า', { q: 'Bahnhof Thun' }),
   S('gimmelwald', 'hostel', 'Mountain Hostel', [46.54671, 7.89297], ['food', 'warm', 'wc'], 'บาร์กับพิซซ่า ข้างสถานีกระเช้า ห้องน้ำสำหรับลูกค้า · เช็กเวลาหน้าหนาวก่อน', { near: true, q: 'Mountain Hostel Gimmelwald' }),
 
+  S('zhb', 'station', 'สถานี Zürich HB', [47.37743, 8.54014], ['warm', 'food', 'shop', 'locker', 'wc'], 'ร้านในสถานีเปิดวันหยุด 10:00–20:00 เป็นอย่างน้อย · ตู้ฝากตามป้าย Schliessfächer', { q: 'Zürich HB' }),
+  S('zhb', 'museum', 'พิพิธภัณฑ์แห่งชาติ', [47.37903, 8.54042], ['warm', 'wc'], 'ติดสถานี 1 ม.ค. เปิด 10:00–17:00 · มีพาสเข้าฟรี', { open: ['10:00', '17:00'], q: 'Landesmuseum Zürich' }),
   S('luzern', 'station-wc', 'สถานี Luzern ชั้น −1', [47.05105, 8.31022], ['wc'], 'เสียเงิน จ่ายบัตรได้', { q: 'Luzern railway station' }),
   S('luzern', 'station', 'สถานี Luzern', [47.05105, 8.31022], ['warm', 'food', 'shop', 'locker'], 'ร้านในสถานีเปิดวันปีใหม่ · ตู้ล็อกเกอร์ระดับชานชาลา ใกล้ 14/15', { q: 'Bahnhof Luzern' }),
   S('luzern', 'schwanen', 'WC Schwanenplatz', [47.05318, 8.30845], ['wc'], 'ห้องน้ำของเมือง อีกฝั่งสะพาน', { near: true, q: 'Schwanenplatz Luzern' }),

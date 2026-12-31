@@ -12,7 +12,7 @@ import { townOf } from './near'
 /** Where to catch the ride home from each town: the timetable's name for the stop, and what comes before it. */
 const FROM: Record<string, { stop: string; pre?: string }> = {
   zrh: { stop: 'Zürich Flughafen' }, bern: { stop: 'Bern' }, zermatt: { stop: 'Zermatt' }, gornergrat: { stop: 'Gornergrat' }, riffelberg: { stop: 'Riffelberg' },
-  basel: { stop: 'Basel SBB' }, colmar: { stop: 'Colmar' }, eguisheim: { stop: 'Colmar', pre: 'เรียกแท็กซี่ไปสถานี Colmar ก่อน ราว 20 นาที' },
+  zhb: { stop: 'Zürich HB' }, basel: { stop: 'Basel SBB' }, colmar: { stop: 'Colmar' }, eguisheim: { stop: 'Colmar', pre: 'เรียกแท็กซี่ไปสถานี Colmar ก่อน ราว 20 นาที' },
   spiez: { stop: 'Spiez' }, kandersteg: { stop: 'Kandersteg' }, oeschinensee: { stop: 'Kandersteg', pre: 'ลงกระเช้าก่อน รอบสุดท้ายราว 17:00 แล้วเดินไปสถานี Kandersteg เผื่อรวมราว 1 ชม.' }, blausee: { stop: 'Blausee BE' },
   west: { stop: 'Interlaken West' }, ost: { stop: 'Interlaken Ost' }, grindelwald: { stop: 'Grindelwald' }, scheidegg: { stop: 'Kleine Scheidegg' }, wengen: { stop: 'Wengen' }, lauterbrunnen: { stop: 'Lauterbrunnen' },
   murren: { stop: 'Mürren BLM' }, gimmelwald: { stop: 'Gimmelwald' }, isenfluh: { stop: 'Isenfluh, Dorf' }, thun: { stop: 'Thun' }, luzern: { stop: 'Luzern' }, iseltwald: { stop: 'Iseltwald, Dorfplatz' },
@@ -26,7 +26,7 @@ export const stopOf = (t: Town) => FROM[t.id].stop
 /** Bags wait somewhere on moving days: dropped at one step of the plan, collected at another. `tag` is how the place is written in our own list. */
 const BAGS: Record<number, { town: string; tag: string; drop: string; pick: string; end?: boolean }[]> = {
   1: [{ town: 'bern', tag: 'bern', drop: 'd1-drop', pick: 'd1-home', end: true }],
-  2: [{ town: 'zermatt', tag: 'zermatt', drop: 'd4-bags', pick: 'd2-meet' }], 7: [{ town: 'luzern', tag: 'luzern', drop: 'd7-lock', pick: 'd7-lug', end: true }],
+  2: [{ town: 'zermatt', tag: 'zermatt', drop: 'd4-bags', pick: 'd2-meet' }], 7: [{ town: 'luzern', tag: 'luzern', drop: 'd7-lock', pick: 'd7-lug', end: true }, { town: 'zhb', tag: 'zürich', drop: 'd7-zlock', pick: 'd7-zlug', end: true }],
 }
 type Plan = Pick<State, 'done' | 'board' | 'planB' | 'adjust' | 'luggage'>
 export interface BagStop { town: Town; stop: string; /** still before the planned pick-up, or written down as not collected */ sure: boolean; noted: boolean }
@@ -104,7 +104,8 @@ export function homePlan(day: Day, at: LatLng, now: number, st: Plan): HomePlan 
   const from = town ? stopOf(town) : undefined
   // already in the town we sleep in: a locker far behind is worth a line only when it is still on our own list
   const arrived = !!from && from === to
-  const found = bagStop(day, now, st)
+  // still in Luzern when the plan has us in Zürich: the bags never got there
+  const seen = bagStop(day, now, st), found = seen?.town.id === 'zhb' && town?.id === 'luzern' ? null : seen
   const here = !!found && town?.id === found.town.id
   const bag = !found || (arrived && !here && !found.noted) || (here && !found.sure) ? undefined : arrived && !here ? { ...found, sure: false } : found
   const first = bag?.sure && !here ? bag.stop : to

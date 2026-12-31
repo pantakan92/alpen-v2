@@ -63,5 +63,5 @@ export const FRAME: Record<string, { from: Base; to: Base; stop: string; max: nu
   '2026-12-29': { from: 'Bern', to: 'Interlaken', stop: 'Bern', max: 350, note: 'วันย้ายที่พัก ฝากกระเป๋าก่อนเที่ยว คืนนี้นอน Interlaken' },
   '2026-12-30': { from: 'Interlaken', to: 'Interlaken', stop: 'Interlaken West', max: 360 },
   '2026-12-31': { from: 'Interlaken', to: 'Interlaken', stop: 'Interlaken West', max: 360 },
-  '2027-01-01': { from: 'Interlaken', to: 'สนามบิน Zürich', stop: 'Interlaken Ost', max: 300, note: 'ถือกระเป๋าไป Luzern รอบ 09:04 แล้วฝากตู้ที่นั่น คืนนี้บิน 20:35' },
+  '2027-01-01': { from: 'Interlaken', to: 'สนามบิน Zürich', stop: 'Interlaken Ost', max: 300, note: 'ถือกระเป๋าไป Luzern รอบ 10:04 แล้วฝากตู้ที่นั่น คืนนี้บิน 20:35' },
 }
