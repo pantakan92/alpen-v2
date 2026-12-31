@@ -102,19 +102,16 @@ export const RIDES: Record<string, RideLeg[]> = {
     { line: 'B 105', pl: 'A', plTo: 'E', stops: [['Wilderswil', '15:51'], ['Interlaken West', '16:01']] },
   ],
   'd7-w0': [
-    { line: 'IC 61', pl: '1', plTo: '', stops: [['Interlaken West', '09:23'], ['Interlaken Ost', '09:28']] },
+    { line: 'RE 8', pl: '2', plTo: '8', stops: [['Interlaken West', '08:44'], ['Interlaken Ost', '08:48']] },
   ],
   'd7-lie': [
-    { line: 'Luzern–Interlaken Express', pl: '4', plTo: '13', stops: [['Interlaken Ost', '10:04'], ['Brienz', '10:21'], ['Meiringen', '10:35'], ['Brünig-Hasliberg', '10:50'], ['Lungern', '11:03'], ['Kaiserstuhl OW', '11:09'], ['Giswil', '11:18'], ['Sachseln', '11:28'], ['Sarnen', '11:32'], ['Luzern', '11:55']] },
+    { line: 'Luzern–Interlaken Express', pl: '4', plTo: '13', stops: [['Interlaken Ost', '09:04'], ['Brienz', '09:21'], ['Meiringen', '09:35'], ['Brünig-Hasliberg', '09:50'], ['Lungern', '10:03'], ['Kaiserstuhl OW', '10:09'], ['Giswil', '10:18'], ['Sachseln', '10:28'], ['Sarnen', '10:32'], ['Luzern', '10:55']] },
   ],
   'd7-zh': [
     { line: 'IR 70', pl: '6', plTo: '11', stops: [['Luzern', '14:09'], ['Zug', '14:28'], ['Zürich HB', '14:51']] },
   ],
-  'd7-tram': [
-    { line: 'Tram 4', pl: '', plTo: '', stops: [['Zürich, Helmhaus', '15:46'], ['Zürich, Central', '15:49']] },
-  ],
   'd7-air': [
-    { line: 'S 2', pl: '34', plTo: '3', stops: [['Zürich HB', '16:14'], ['Zürich Oerlikon', '16:18'], ['Zürich Flughafen', '16:24']] },
+    { line: 'IC 8', pl: '34', plTo: '', stops: [['Zürich HB', '17:04'], ['Zürich Flughafen', '17:14']] },
   ],
   'd2-t4': [{ line: 'GGB', pl: '', plTo: '', stops: [['Gornergrat', '12:43'], ['Riffelberg', '12:58']] }],
   'd2-t5': [{ line: 'GGB', pl: '', plTo: '', stops: [['Riffelberg', '13:46'], ['Zermatt GGB', '14:15']] }],
@@ -163,8 +160,7 @@ export const SERVICES: Record<string, Service[]> = {
   'd7-w0': [['08:22', '08:26', 'RE 9', '1'], ['08:44', '08:48', 'RE 8', '2'], ['08:53', '08:59', 'IC 81', '1'], ['09:23', '09:28', 'IC 61', '1'], ['09:27', '09:46', 'B 103', 'D'], ['09:53', '09:59', 'ICE', '1']],
   'd7-lie': [['08:04', '09:55', 'Luzern–Interlaken Express', '4'], ['09:04', '10:55', 'Luzern–Interlaken Express', '4'], ['10:04', '11:55', 'Luzern–Interlaken Express', '4'], ['11:04', '12:55', 'Luzern–Interlaken Express', '4'], ['12:04', '13:55', 'Luzern–Interlaken Express', '4']],
   'd7-zh': [['13:09', '13:51', 'IR 70', '6'], ['13:35', '14:25', 'IR 75', '5'], ['14:09', '14:51', 'IR 70', '6'], ['14:35', '15:25', 'IR 75', '5']],
-  'd7-tram': [['15:36', '15:39', 'Tram 4', ''], ['15:40', '15:43', 'Tram 15', ''], ['15:46', '15:49', 'Tram 4', ''], ['15:50', '15:53', 'Tram 15', '']],
-  'd7-air': [['15:34', '15:44', 'IR 75', '10'], ['15:44', '15:54', 'รถไปสนามบิน', '33'], ['16:02', '16:11', 'IC 5', '33'], ['16:04', '16:14', 'IC 81', '34'], ['16:14', '16:24', 'S 2', '34'], ['16:16', '16:29', 'S 16', '41/42'], ['16:32', '16:41', 'IC 5', '34'], ['16:34', '16:44', 'IR 75', '9'], ['17:02', '17:11', 'IC 5', '33'], ['17:14', '17:24', 'S 2', '34']],
+  'd7-air': [['15:34', '15:44', 'IR 75', '10'], ['15:44', '15:54', 'รถไปสนามบิน', '33'], ['16:02', '16:11', 'IC 5', '33'], ['16:04', '16:14', 'IC 81', '34'], ['16:14', '16:24', 'S 2', '34'], ['16:16', '16:29', 'S 16', '41/42'], ['16:32', '16:41', 'IC 5', '34'], ['16:34', '16:44', 'IR 75', '9'], ['16:46', '16:59', 'S 16', '41/42'], ['16:52', '17:03', 'IR 36', '33'], ['17:02', '17:11', 'IC 5', '33'], ['17:04', '17:14', 'IC 8', '34'], ['17:08', '17:21', 'IR 13', '13'], ['17:14', '17:24', 'S 2', '34'], ['17:16', '17:29', 'S 16', '41/42']],
 }
 
 export const SERVICES_SWAPPED: Record<string, Service[]> = {

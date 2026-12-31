@@ -209,7 +209,7 @@ export const STATIONS: Station[] = [
       'อ่านป้ายข้างตู้ก่อนขึ้นทุกครั้ง',
     ],
     signs: ['Grindelwald', 'Lauterbrunnen'],
-    note: '30–31 ธ.ค. กระเป๋าอยู่ที่ Happy Inn · 1 ม.ค. ถือกระเป๋าขึ้น 10:04 ไป Luzern ชานชาลา 4',
+    note: '30–31 ธ.ค. กระเป๋าอยู่ที่ Happy Inn · 1 ม.ค. ถือกระเป๋าขึ้น 09:04 ไป Luzern ชานชาลา 4',
   },
   {
     id: 'lauterbrunnen',

@@ -160,7 +160,7 @@ export const DAY6: Day = {
       start: '00:30',
       kind: 'stay',
       title: 'กลับ Happy Inn · Es guets Neus!',
-      detail: 'พรุ่งนี้วันกลับบ้าน ออกจากที่พัก 09:00',
+      detail: 'พรุ่งนี้วันกลับบ้าน ออกจากที่พัก 08:20',
     },
   ],
   walks: [

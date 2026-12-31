@@ -444,10 +444,10 @@ export const MISSED: { day: number; dep: string; label: string; next: string }[]
   { day: 6, dep: '10:50', label: 'Iseltwald → Interlaken Ost', next: '11:25 ถึง 11:47 กินกลางวันที่ Ost แล้วขึ้น 13:04 ต่อบัส 13:35' },
   { day: 6, dep: '12:05', label: 'บัส 142 → Isenfluh', next: '13:35 ถึง 13:47 แล้วกลับ 16:13' },
   { day: 6, dep: '15:13', label: 'Isenfluh → Interlaken West', next: '16:13 ถึง 17:01 · 17:13 ถึง 18:01 คันสุดท้าย' },
-  { day: 7, dep: '09:23', label: 'Interlaken West → Ost', next: 'บัส 103 09:27 ป้าย D ถึง 09:46 · 09:53 ถึง 09:59 เหลือ 5 นาที' },
-  { day: 7, dep: '10:04', label: 'Interlaken Ost → Luzern', next: '11:04 ถึง 12:55 ตัด Zürich แล้วขึ้น 14:35 ไปสนามบิน' },
+  { day: 7, dep: '08:44', label: 'Interlaken West → Ost', next: '08:53 ถึง 08:59 เหลือ 5 นาที ไม่ทันให้ขึ้น 10:04' },
+  { day: 7, dep: '09:04', label: 'Interlaken Ost → Luzern', next: '10:04 ถึง 11:55 ข้ามสิงโตหิน ที่เหลือตามแผน' },
   { day: 7, dep: '14:09', label: 'Luzern → Zürich HB', next: '14:35 ชานชาลา 5 นั่งยาวถึงสนามบิน 15:44' },
-  { day: 7, dep: '16:14', label: 'Zürich HB → สนามบิน', next: '16:16 ถึง 16:29 · 16:32 ถึง 16:41 มีทุก 10–15 นาที' },
+  { day: 7, dep: '17:04', label: 'Zürich HB → สนามบิน', next: '17:08 ถึง 17:21 · 17:14 ถึง 17:24 · 17:16 ถึง 17:29 คันสุดท้ายที่ทัน 17:35' },
 ]
 
 /** reasons shown in the "แผนไม่เป็นไปตามคาด" sheet */

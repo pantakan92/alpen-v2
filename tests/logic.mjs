@@ -217,7 +217,7 @@ try {
     t('the guide tells the story, and the town only once', () => {
       const first = GM.arrivalText('luzern-town:0', { 'luzern-town:0': true }), later = GM.arrivalText('luzern-town:2', { 'luzern-town:0': true, 'luzern-town:2': true })
       assert.ok(first.includes(GUIDE['luzern-town'].talk) && first.includes('9:03')); assert.ok(!later.includes(GUIDE['luzern-town'].talk) && later.startsWith('ถึง') && later.includes('1758'))
-      assert.ok(T.narration('luzern-town:5', walkById('luzern-town').walk.stops[5]).includes('14:09'), 'practical note stays')
+      assert.ok(T.narration('luzern-town:7', walkById('luzern-town').walk.stops[7]).includes('14:09'), 'practical note stays')
       assert.deepEqual(GM.guideTitle('guide:stop:gimmelwald:1'), { t: 'ร้านที่ไม่มีคนขาย', to: 'walk/gimmelwald/walk/1' }); assert.equal(GM.guideTitle('r1'), null)
       assert.equal(GM.townIn('ที่ เซอร์แมท มีอะไร'), 'zermatt-village-pm'); assert.equal(GM.townIn('Mürren ดียังไง'), 'murren'); assert.equal(GM.townIn('ลูเซิร์นมีอะไร'), 'luzern-town'); assert.equal(GM.townIn('อิเซลท์วัลด์ สวยไหม'), 'iseltwald'); assert.equal(GM.townIn('ห้องน้ำ'), undefined)
     })
@@ -451,7 +451,7 @@ try {
     t('our own hours come from the plan, or from the earliest arrival', () => {
       const is = (id, d, from, to, plan) => assert.deepEqual(S.stayOf(id, d), { from, to, plan })
       is('gornergrat', '2026-12-29', '10:29', '12:29', true); is('colmar', '2026-12-27', '10:30', '17:35', true)
-      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:47', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2026-12-31', '09:21', '10:43', true); is('isenfluh', '2026-12-31', '12:35', '14:38', true); is('luzern', '2027-01-01', '12:05', '13:55', true)
+      is('oeschinen', '2026-12-28', '12:00', '12:45', true); is('jungfrau', '2026-12-30', '11:47', '13:05', true); is('murren', '2026-12-26', '12:24', '14:50', true); is('iseltwald', '2026-12-31', '09:21', '10:43', true); is('isenfluh', '2026-12-31', '12:35', '14:38', true); is('luzern', '2027-01-01', '11:05', '13:55', true)
       is('jungfrau', '2026-12-28', '09:35', '16:00', false); is('interlaken', '2026-12-26', '11:00', '16:00', false); is('niederhorn', '2027-01-01', '09:00', '16:00', false)
       assert.deepEqual(S.stayHours({ from: '10:53', to: '13:15' }), [11, 12]); assert.deepEqual(S.stayHours({ from: '10:05', to: '13:15' }), [10, 11, 12]); assert.deepEqual(S.stayHours({ from: '10:34', to: '11:35' }), [10, 11]); assert.deepEqual(S.stayHours({ from: '10:30', to: '18:40' }), [10, 11, 12, 13, 14, 15, 16, 17, 18])
       for (const r of R.REGIONS) for (const d of F.FX_DATES) { const x = S.stayOf(r.id, d); if (x) { assert.ok(x.from < x.to, r.id + d); assert.ok(S.stayHours(x).every((h) => h >= 7 && h <= 20)) } if (K.fitOf(r, d, true) === 'plan') assert.equal(x.plan, true, r.id + d) }
@@ -801,7 +801,7 @@ try {
     {
       const FG = await load('lib/flightguard'), d7 = daysFor(false)[6], at = (hm) => zEpoch(d7.date, hm), clean = { done: {}, board: {}, planB: {}, adjust: {} }
       t('flight guard counts back from the plane', () => {
-        assert.equal(FG.guardFrom(d7, at('08:50'), clean), 'Interlaken Ost'); assert.equal(FG.guardFrom(d7, at('13:30'), clean), 'Luzern'); assert.equal(FG.guardFrom(d7, at('14:30'), clean), 'Zürich HB'); { const z = FG.flightGuard(d7, at('15:50'), 'Zürich HB', '16:14'); assert.deepEqual([z.plan.arrHM, z.next.depHM, z.safe.depHM, z.tone], ['16:24', '16:02', '17:14', 'ok']) }; assert.equal(FG.guardFrom(d7, at('10:00'), { ...clean, planB: { 7: 'B14' } }), 'Interlaken West')
+        assert.equal(FG.guardFrom(d7, at('08:50'), clean), 'Interlaken Ost'); assert.equal(FG.guardFrom(d7, at('13:30'), clean), 'Luzern'); assert.equal(FG.guardFrom(d7, at('14:30'), clean), 'Zürich HB'); { const z = FG.flightGuard(d7, at('15:50'), 'Zürich HB', '17:04'); assert.deepEqual([z.plan.arrHM, z.next.depHM, z.safe.depHM, z.tone], ['17:14', '16:02', '17:16', 'ok']) }; assert.equal(FG.guardFrom(d7, at('10:00'), { ...clean, planB: { 7: 'B14' } }), 'Interlaken West')
         let g = FG.flightGuard(d7, at('14:20'), 'Luzern', '15:35'); assert.equal(g.plan.arrHM, '16:44'); assert.equal(g.safe.depHM, '16:09'); assert.equal(g.next.depHM, '14:35'); assert.equal(g.tone, 'ok'); assert.equal(g.plan.spare, 51)
         g = FG.flightGuard(d7, at('15:40'), 'Luzern', '15:35'); assert.equal(g.plan, undefined); assert.equal(g.next.depHM, '16:09'); assert.equal(g.tone, 'warn')
         g = FG.flightGuard(d7, at('16:20'), 'Luzern', '15:35'); assert.equal(g.next, undefined, '16:35 gets there after check-in closes'); assert.equal(g.tone, 'stop')
